@@ -15,6 +15,7 @@ export class ViewportScaler {
   private readonly options: ScalingOptions;
   private result: ScaleResult;
   private pixelRatioQuery: MediaQueryList | null = null;
+  private readonly listeners = new Set<(scale: ScaleResult) => void>();
 
   constructor(game: Phaser.Game, container: HTMLElement, options: ScalingOptions) {
     this.game = game;
@@ -37,6 +38,14 @@ export class ViewportScaler {
 
   get current(): ScaleResult {
     return this.result;
+  }
+
+  /** Calls `listener` whenever the scale changes. Returns an unsubscribe function. */
+  onChange(listener: (scale: ScaleResult) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   /** Begins tracking viewport changes. Call once the game has booted. */
@@ -78,5 +87,8 @@ export class ViewportScaler {
     }
     this.result = next;
     this.game.scale.setZoom(next.zoom);
+    for (const listener of this.listeners) {
+      listener(next);
+    }
   }
 }

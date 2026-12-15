@@ -1,12 +1,15 @@
 import type * as Phaser from 'phaser';
 import { RegistryKeys } from './config/registryKeys';
 import type { TouchControls } from './systems/TouchControls';
+import type { UiLayer } from './ui/UiLayer';
 
 /** Long-lived helpers created once with the game and shared by every scene. */
 export interface GameServices {
   readonly touchControls: TouchControls;
-  /** Element that DOM overlays (touch controls, dialogue) are placed in. */
+  /** Full-window element for DOM overlays (touch controls, enlarged photos). */
   readonly overlayRoot: HTMLElement;
+  /** DOM layer exactly over the game canvas, sized in game pixels (dialogue, photos). */
+  readonly uiLayer: UiLayer;
 }
 
 export function provideServices(game: Phaser.Game, services: GameServices): void {

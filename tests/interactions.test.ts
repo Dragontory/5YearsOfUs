@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { speakerName } from '../src/game/interactions/actionHandlers';
 import { placeIndicator } from '../src/game/interactions/indicatorPlacement';
 import { InteractionLog, selectVariant } from '../src/game/interactions/InteractionLog';
 import { runActions, type ActionHandlers } from '../src/game/interactions/runActions';
@@ -108,18 +107,5 @@ describe('placeIndicator', () => {
 
   it('lifts an indicator that would cover the player to just above their head', () => {
     expect(placeIndicator({ x: 102, y: 85 }, player)).toEqual({ x: 102, y: 72 });
-  });
-});
-
-describe('speakerName', () => {
-  it('turns character ids into their configured names', () => {
-    expect(speakerName('her')).toBe('[HER NAME]');
-    expect(speakerName('him')).toBe('[HIS NAME]');
-  });
-
-  it('shows other speakers as written, and nothing for none', () => {
-    expect(speakerName('Shopkeeper')).toBe('Shopkeeper');
-    expect(speakerName('toString')).toBe('toString');
-    expect(speakerName(undefined)).toBeUndefined();
   });
 });

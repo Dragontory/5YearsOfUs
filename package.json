@@ -21,6 +21,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
     "phaser": "~3.90.0"
   },
   "devDependencies": {

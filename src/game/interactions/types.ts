@@ -1,7 +1,17 @@
+import type { Expression } from '../characters/expressions';
+import type { PhotoItem } from '../ui/photos';
 import type { Facing } from '../utils/facing';
 
 /** Icon in the floating indicator (and on the touch button) hinting what will happen. */
-export type IndicatorIcon = 'talk' | 'read' | 'inspect';
+export type IndicatorIcon = 'talk' | 'read' | 'inspect' | 'memory';
+
+/** A dialogue page that names its own speaker or expression (for conversations). */
+export interface DialoguePageDefinition {
+  readonly text: string;
+  /** Character id (shows their name and portrait) or any other name. */
+  readonly speaker?: string;
+  readonly expression?: Expression;
+}
 
 /** A small animation played on (or around) the object being interacted with. */
 export type InteractionEffect = 'shake' | 'sparkle';
@@ -13,10 +23,25 @@ export type InteractionEffect = 'shake' | 'sparkle';
 export type InteractionAction =
   | {
       readonly type: 'dialogue';
-      /** A character id from the character config (shows their name), or any name. */
+      /**
+       * Who is talking: a character id from the character config (shows their name and
+       * portrait), any other name (name only), or nothing for narration.
+       */
       readonly speaker?: string;
-      /** One string per page. */
-      readonly pages: readonly string[];
+      /** Portrait expression for `speaker`; default "neutral". */
+      readonly expression?: Expression;
+      /**
+       * Plain strings use the speaker above. Objects can switch speaker or expression
+       * mid-conversation. Long pages are split to fit the box automatically.
+       */
+      readonly pages: readonly (string | DialoguePageDefinition)[];
+    }
+  | {
+      /** A memory's photographs in the photo viewer. */
+      readonly type: 'photos';
+      readonly title?: string;
+      readonly date?: string;
+      readonly photos: readonly PhotoItem[];
     }
   | { readonly type: 'effect'; readonly effect: InteractionEffect };
 

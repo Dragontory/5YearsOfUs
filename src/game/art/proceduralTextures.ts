@@ -2,11 +2,12 @@ import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { SANDBOX_TILE_COUNT } from '../maps/sandboxMap';
 import type { IndicatorIcon } from '../interactions/types';
-import { paintIndicator, paintSparkle } from './indicatorArt';
+import { GLYPHS, paintIndicator, paintSparkle } from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
 import {
   paintBush,
   paintFence,
+  paintMemoryBoard,
   paintRock,
   paintShadow,
   paintSign,
@@ -21,6 +22,7 @@ export const TextureKeys = {
   Rock: 'sandbox-rock',
   Fence: 'sandbox-fence',
   Sign: 'sandbox-sign',
+  MemoryBoard: 'memory-board',
   Sparkle: 'fx-sparkle',
   ShadowCharacter: 'shadow-character',
   ShadowSmall: 'shadow-small',
@@ -31,7 +33,7 @@ export function indicatorTextureKey(icon: IndicatorIcon): string {
   return `indicator-${icon}`;
 }
 
-const INDICATOR_ICONS: readonly IndicatorIcon[] = ['talk', 'read', 'inspect'];
+const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
 
 /** Paints every procedurally drawn texture into Phaser's texture manager (idempotent). */
 export function createProceduralTextures(textures: Phaser.Textures.TextureManager): void {
@@ -47,6 +49,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Rock, () => paintRock()],
     [TextureKeys.Fence, () => paintFence()],
     [TextureKeys.Sign, () => paintSign()],
+    [TextureKeys.MemoryBoard, () => paintMemoryBoard()],
     [TextureKeys.Sparkle, () => paintSparkle()],
     ...INDICATOR_ICONS.map((icon): [string, () => PixelBuffer] => [
       indicatorTextureKey(icon),

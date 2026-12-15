@@ -80,7 +80,7 @@ describe('generateSandboxMap', () => {
 
   it('includes every kind of prop, and a fence with a gate', () => {
     const kinds = new Set(map.objects.map((object) => object.kind));
-    expect([...kinds].sort()).toEqual(['bush', 'fence', 'rock', 'sign', 'tree']);
+    expect([...kinds].sort()).toEqual(['board', 'bush', 'fence', 'rock', 'sign', 'tree']);
     const fence = map.objects
       .filter((object) => object.kind === 'fence')
       .map((object) => object.tileX)

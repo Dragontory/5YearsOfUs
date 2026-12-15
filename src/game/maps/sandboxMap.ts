@@ -17,7 +17,7 @@ export type SandboxTileId = (typeof SandboxTile)[keyof typeof SandboxTile];
 
 export const SANDBOX_TILE_COUNT = Object.keys(SandboxTile).length;
 
-export type SandboxObjectKind = 'tree' | 'bush' | 'rock' | 'fence' | 'sign';
+export type SandboxObjectKind = 'tree' | 'bush' | 'rock' | 'fence' | 'sign' | 'board';
 
 export interface TilePosition {
   readonly tileX: number;
@@ -168,6 +168,7 @@ export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap 
     ['tree', -3, 3, undefined],
     ['rock', 3, 1, 'sandbox-rock'],
     ['bush', -3, -2, 'sandbox-bush'],
+    ['board', -3, 0, 'memory-board'],
   ] as const) {
     const x = northSouthColumnAt(spawnRow + dy) + (dx > 0 ? 1 + dx : dx);
     if (isFree(x, spawnRow + dy, 1)) place(kind, x, spawnRow + dy, interaction);

@@ -10,6 +10,8 @@ import {
   composeCharacterFrame,
 } from '../game/characters/characterSheet';
 import { HAIR_STYLES } from '../game/characters/parts/hair';
+import { EXPRESSIONS } from '../game/characters/expressions';
+import { PORTRAIT_SIZE, composePortrait } from '../game/characters/portrait';
 import type { CharacterAppearance, HairStyle } from '../game/characters/types';
 import { CHARACTERS } from '../game/config/characters';
 import { FACINGS, type Facing } from '../game/utils/facing';
@@ -103,6 +105,27 @@ function render(): void {
     section(`${character.name} — animations`, ...animations);
   }
 
+  // Dialogue portraits: every expression, plus the blink and talking frames.
+  for (const character of Object.values(CHARACTERS)) {
+    const portraits = EXPRESSIONS.map((expression) => {
+      const ctx = makeCanvas(PORTRAIT_SIZE * 3, PORTRAIT_SIZE, 4);
+      ctx.canvas.classList.add('portrait');
+      composePortrait(character.appearance, expression).draw(ctx, 0, 0);
+      composePortrait(character.appearance, expression, { blink: true }).draw(
+        ctx,
+        PORTRAIT_SIZE,
+        0,
+      );
+      composePortrait(character.appearance, expression, { talking: true }).draw(
+        ctx,
+        PORTRAIT_SIZE * 2,
+        0,
+      );
+      return figure(ctx, `${expression} · blink · talking`);
+    });
+    section(`${character.name} — portraits (expression options)`, ...portraits);
+  }
+
   // Side-by-side height check on a shared ground line.
   const her = CHARACTERS.her.appearance;
   const him = CHARACTERS.him.appearance;
@@ -128,6 +151,19 @@ function render(): void {
     }
   }
   section('Hairstyle gallery (hair.style options)', ...gallery);
+
+  const portraitGallery: HTMLElement[] = [];
+  for (const body of ['female', 'male'] as const) {
+    for (const style of styles) {
+      const base = body === 'female' ? her : him;
+      const appearance: CharacterAppearance = { ...base, body, hair: { ...base.hair, style } };
+      const ctx = makeCanvas(PORTRAIT_SIZE, PORTRAIT_SIZE, 4);
+      ctx.canvas.classList.add('portrait');
+      composePortrait(appearance, 'neutral').draw(ctx, 0, 0);
+      portraitGallery.push(figure(ctx, `${body} · ${style}`));
+    }
+  }
+  section('Portrait hairstyles', ...portraitGallery);
 }
 
 let last = performance.now();

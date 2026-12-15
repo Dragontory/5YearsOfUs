@@ -5,24 +5,33 @@ import { SandboxScene } from './scenes/sandbox/SandboxScene';
 import { provideServices } from './services';
 import { TouchControls, touchControlsModeFromQuery } from './systems/TouchControls';
 import { ViewportScaler } from './systems/ViewportScaler';
+import { UiLayer } from './ui/UiLayer';
 
 export interface GameHandle {
   readonly game: Phaser.Game;
   readonly scaler: ViewportScaler;
 }
 
-/**
- * @param gameRoot element the canvas is placed in
- * @param overlayRoot element that hosts DOM overlays (touch controls)
- */
-export function createGame(gameRoot: HTMLElement, overlayRoot: HTMLElement): GameHandle {
+export interface GameElements {
+  /** Fills the window; the canvas is centered in it. */
+  readonly gameRoot: HTMLElement;
+  /** Wraps the canvas exactly; the canvas is created inside it. */
+  readonly gameFrame: HTMLElement;
+  /** Covers the canvas; hosts the dialogue and photo interfaces. */
+  readonly uiLayer: HTMLElement;
+  /** Full-window layer for touch controls and the enlarged photo view. */
+  readonly overlayRoot: HTMLElement;
+}
+
+export function createGame(elements: GameElements): GameHandle {
+  const { gameRoot, gameFrame, overlayRoot } = elements;
   const { scaling } = GAME_CONFIG;
   // Start at the right size immediately so the canvas doesn't flash at 1× first.
   const initialScale = ViewportScaler.measure(gameRoot, scaling);
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
-    parent: gameRoot,
+    parent: gameFrame,
     title: GAME_CONFIG.title,
     width: GAME_CONFIG.width,
     height: GAME_CONFIG.height,
@@ -45,11 +54,15 @@ export function createGame(gameRoot: HTMLElement, overlayRoot: HTMLElement): Gam
     scene: [BootScene, SandboxScene],
   });
 
-  const touchControls = new TouchControls(overlayRoot, touchControlsModeFromQuery(location.search));
-  provideServices(game, { touchControls, overlayRoot });
-  game.events.once(Phaser.Core.Events.DESTROY, () => touchControls.destroy());
-
   const scaler = new ViewportScaler(game, gameRoot, scaling);
+  const touchControls = new TouchControls(overlayRoot, touchControlsModeFromQuery(location.search));
+  const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
+  provideServices(game, { touchControls, overlayRoot, uiLayer });
+  game.events.once(Phaser.Core.Events.DESTROY, () => {
+    touchControls.destroy();
+    uiLayer.destroy();
+  });
+
   game.events.once(Phaser.Core.Events.READY, () => scaler.start());
 
   return { game, scaler };

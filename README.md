@@ -5,10 +5,10 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 3 of 22 (interaction engine). The game boots into a development
-> sandbox where you can walk around, talk to the other character and interact with a
-> sign, a bush, a rock, a tree and a flower bed. See [PROGRESS.md](PROGRESS.md) for the
-> plan, decisions and known limitations.
+> **Status:** Iteration 4 of 22 (dialogue and photograph engine). The game boots into a
+> development sandbox where you can walk around, have a conversation with portraits and
+> expressions, and open a memory board of sample photos. See [PROGRESS.md](PROGRESS.md)
+> for the plan, decisions and known limitations.
 
 ## Requirements
 
@@ -40,16 +40,20 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 
 ## Controls (so far)
 
-| Input               | Action                                                    |
-| ------------------- | --------------------------------------------------------- |
-| WASD or arrow keys  | Walk (diagonals are normalized)                           |
-| E, Space or Enter   | Interact with what you face; next page of dialogue        |
-| Escape              | Close dialogue                                            |
-| Touch: lower left   | Drag: floating joystick                                   |
-| Touch: round button | Interact / next page (lights up when something is nearby) |
-| Touch: dialogue box | Next page                                                 |
-| C                   | Swap which character you control (development only)       |
-| `` ` `` (backtick)  | Show/hide the dev overlay (development only)              |
+| Input               | Action                                                       |
+| ------------------- | ------------------------------------------------------------ |
+| WASD or arrow keys  | Walk (diagonals are normalized)                              |
+| E, Space or Enter   | Interact; in dialogue, finish the page, then next page       |
+| Escape              | Close dialogue or photos (first leaves the enlarged photo)   |
+| ← → or A D          | Photos: previous / next                                      |
+| E, Space or Enter   | Photos: next, closing after the last one                     |
+| Z                   | Photos: enlarge / shrink                                     |
+| Touch: lower left   | Drag: floating joystick                                      |
+| Touch: round button | Interact (lights up when something is nearby)                |
+| Touch: dialogue box | Finish the page, then next page                              |
+| Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close |
+| C                   | Swap which character you control (development only)          |
+| `` ` `` (backtick)  | Show/hide the dev overlay (development only)                 |
 
 To interact, walk up to something and face it. A small bubble appears above it: faint
 when you're close, solid when pressing interact will use it. The touch controls appear
@@ -65,8 +69,34 @@ skin, eye, hair, clothing and shoe colors. Shading is generated automatically.
 
 To preview changes, run `npm run dev` and open
 <http://localhost:5173/dev/characters.html>. This development-only page shows both sprite
-sheets, live idle/walk animations in all four directions, a height comparison and every
-hairstyle. It reloads automatically when you save.
+sheets, live idle/walk animations in all four directions, a height comparison, every
+hairstyle, and each dialogue portrait expression with its blink and talking frames. It
+reloads automatically when you save.
+
+Dialogue portraits are generated from the same settings. To use your own portrait
+images instead (drawings, or edited photos), add `portraits` to a character, e.g.
+`portraits: { neutral: 'content/portraits/her-neutral.png', happy: '…' }`, with the files
+in `public/content/portraits/`. Expressions you leave out use `neutral`, and a missing
+file falls back to the generated portrait.
+
+## Dialogue and photos
+
+Interactions are written as data. Until Iteration 5 moves content to JSON files, the
+sandbox examples live in `src/game/scenes/sandbox/sandboxInteractions.ts`:
+
+- **Dialogue**: `{ type: 'dialogue', speaker: 'him', expression: 'happy', pages: [...] }`.
+  Write each page as naturally as you like: long text continues on the next page
+  automatically. A page can also be `{ speaker: 'her', expression: 'blush', text: '…' }`
+  to switch speaker mid-conversation. Expressions: `neutral`, `happy`, `blush`,
+  `surprised`, `sad`, `thinking`. Leave out `speaker` for narration.
+- **Photos**: `{ type: 'photos', title: '…', date: '…', photos: [{ src, caption }] }`.
+  `src` is a path inside `public/`, e.g. `content/photos/beach.jpg`. Until a photo is
+  ready, write a label in square brackets instead (`'[INSERT PHOTO FROM THE BEACH]'`):
+  the game shows a "photo coming soon" card. A wrong path shows the same card, plus the
+  path in development builds. Photos are shown at full resolution and never pixelated.
+  Keep files reasonably sized for the web (about 2000 px on the long side is plenty).
+
+Text speed is `textSpeed` in `src/game/config/gameConfig.ts`.
 
 ## Project structure
 
@@ -76,25 +106,26 @@ hairstyle. It reloads automatically when you save.
 ├── dev/characters.html      Dev-only character viewer (not in the build)
 ├── public/                  Copied as-is into the build
 │   ├── favicon.svg
+│   ├── content/examples/    Labeled sample photos used by the sandbox
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
 ├── src/
 │   ├── main.ts              Entry point
-│   ├── styles/main.css      Page layout, letterboxing, touch controls
+│   ├── styles/main.css      Page layout, touch controls, dialogue and photo viewer
 │   ├── dev/                 Dev-only tools (character viewer script)
 │   └── game/
 │       ├── createGame.ts    Phaser game configuration
 │       ├── services.ts      Long-lived helpers shared by all scenes
 │       ├── config/          Central settings (game, ✏️ characters)
-│       ├── characters/      Character art parts, sheet composer, animations
+│       ├── characters/      Character art parts, sheet composer, animations, portraits
 │       ├── scenes/          Phaser scenes (Boot, development Sandbox)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map data (procedural sandbox test map)
-│       ├── art/             Pixel art drawn in code (tiles, props, pixel buffer)
-│       ├── ui/              Dialogue interface (+ temporary box), dev overlay
+│       ├── art/             Pixel art drawn in code (tiles, props, UI frames)
+│       ├── ui/              UI layer, dialogue box, photo viewer, dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping)
 ├── tests/                   Vitest unit tests for the pure logic
 ├── PROGRESS.md              Iteration tracker, decisions, known issues
@@ -134,8 +165,13 @@ automated GitHub Actions deployment is set up in Iteration 22.
 
 ## Assets and licenses
 
-- All current visuals are original and drawn in code (`src/game/art/`). No third-party art,
-  fonts or audio are used yet.
+- All current visuals are original and drawn in code (`src/game/art/`,
+  `src/game/characters/`). No third-party art or audio is used yet.
+- The sample photos in `public/content/examples/photos/` are original images made for
+  this project and labeled "SAMPLE PHOTO".
+- **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type
+  Project Authors, SIL Open Font License 1.1, bundled via the `@fontsource/jersey-10`
+  package (the license ships in `node_modules/@fontsource/jersey-10/LICENSE`).
 - [Phaser](https://phaser.io) is MIT-licensed.
 
 Any third-party asset added later will be listed here with its license.

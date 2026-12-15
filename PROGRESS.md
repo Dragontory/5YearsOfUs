@@ -17,8 +17,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 
 - [x] **1. Project initialization and foundation** (completed 2026-12-15, committed)
 - [x] **2. Character sprites and movement** (completed 2026-12-15, committed)
-- [x] **3. Interaction engine** (completed 2026-12-15, awaiting review)
-- [ ] 4. Dialogue and photograph engine
+- [x] **3. Interaction engine** (completed 2026-12-15, committed)
+- [x] **4. Dialogue and photograph engine** (completed 2026-12-15, awaiting review)
 - [ ] 5. Content configuration and map architecture
 - [ ] 6. Progression and save system
 - [ ] 7. Main menu and memory journal
@@ -77,6 +77,56 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - **Dev character viewer** (`/dev/characters.html`, dev server only): both sprite sheets,
   live animations, a height comparison and every hairstyle on both bodies.
 - 146 unit tests (up from 28).
+
+## Iteration 3: what was built
+
+- **Interaction engine**: face something and press E / Space / Enter (or the touch
+  button). Interactions are data: a list of steps (dialogue, effects) with variants that
+  change on repeat visits.
+- **Targeting** by facing and distance, with floating indicator bubbles (faint when near,
+  solid when usable) that move above the player's head when she would hide them.
+- **Input lock** while an interaction runs, so she can't walk off mid-conversation.
+- **Effects**: shake (bush) and sparkle (flower bed). He turns to face her when spoken to.
+- A sign, a bush, a rock, a tree, the flower bed and both characters are interactable in
+  the sandbox. 188 unit tests.
+
+## Iteration 4: what was built
+
+- **Pixel-art dialogue box**: a nine-slice frame, a name plate, an animated portrait
+  (blinks, and the mouth moves while text is typing), typewriter text with short pauses
+  after sentences, and a bobbing ▼ when the page is complete. E / Space / Enter (or a tap
+  on the box) finishes the page instantly, then moves on. Escape closes. Narration has no
+  name plate and uses the full width.
+- **Automatic pages**: text that doesn't fit the box continues on the next page, broken
+  between words. Content never needs to be split by hand.
+- **Conversations**: each page can switch speaker and expression. A speaker that is a
+  character id shows that character's name and portrait; any other name (e.g.
+  "Shopkeeper") shows just the name.
+- **Portraits with expressions**, generated from the same character settings as the
+  sprites: neutral, happy, blush, surprised, sad and thinking, each with blink and
+  talking frames. Hand-made portrait images can replace them per expression (optional
+  `portraits` in the character config).
+- **Photo viewer**: photos in a Polaroid-style frame with a strip of tape, a memory
+  title, a date label and captions. Real photos are shown at full resolution and never
+  pixelated. Any shape works: portrait, landscape, panoramas and very large files. Long
+  captions get a wider strip, and the photo shrinks to fit.
+  - **Several photos**: ← → / A D, on-screen arrows or a swipe browse them, with dots
+    for position. E steps forward and closes after the last.
+  - **Enlarged view** (Z, or tap the photo) fills the window.
+  - **Missing photos**: a placeholder label like `[INSERT PHOTO FROM THE BEACH]` or a
+    missing file shows a friendly "photo coming soon" card instead of a broken image.
+    The file path is shown in development builds only.
+  - Photos fade in like a developing print, and the next photo is preloaded.
+- **Pixel font**: Jersey 10 (SIL Open Font License), shown at its native pixel size so
+  letters match the art's pixels.
+- **The interface sits exactly on the game canvas** and scales with it. Touch controls
+  hide while dialogue or photos are open, so taps reach them.
+- **Sandbox examples**: a memory board (new heart indicator) with three labeled sample
+  photos, a placeholder photo and a missing one. Talking to him shows a three-page
+  conversation with expressions, then a long message that runs over several pages.
+- Text speed setting (`textSpeed` in `gameConfig.ts`). 223 unit tests (up from 188).
+
+## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
    Phaser 4; upgrading would be a deliberate decision, not an accident (`~3.90.0` pin).
@@ -146,6 +196,31 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     lines of DOM, and Iteration 4 replaces it without touching the interaction code.
 26. **Visit counts** (`InteractionLog`) drive variants now and will feed progress and
     the save file in Iteration 6.
+27. **The interface is DOM over the canvas, measured in game pixels.** `#ui-layer` covers
+    the canvas exactly, and `UiLayer` publishes the scale as the CSS variable `--px`, so
+    `calc(N * var(--px))` is N game pixels. This gives real, crisp text and
+    full-resolution photos, while frames stay pixel art: they are drawn in code
+    (`art/uiArt.ts`) and used as CSS nine-slice `border-image`s.
+28. **Jersey 10 at its native size.** The font is drawn on a grid of 1/18.67 em, so at
+    `font-size: 18.67 game px` one font pixel is exactly one game pixel, and a 16 px line
+    height puts every baseline on a whole pixel. Pixelify Sans was tried first and
+    rejected: its Z and 2, S and 5, and O and 0 look identical, which matters in a game
+    full of dates.
+29. **Pagination and the typewriter are pure and tested** (`ui/dialogue/paginate.ts`,
+    `Typewriter.ts`). Page breaks are measured on a hidden copy of the text box. The
+    typewriter counts graphemes, so emoji and accented letters appear whole. Text not yet
+    typed stays laid out but invisible, so words never jump to the next line mid-typing.
+30. **Presenters behind interfaces** (`DialoguePresenter`, `PhotoPresenter`). Interactions
+    describe _what_ to show; the box and viewer decide _how_. A `photos` step is plain data
+    like `dialogue`, ready for JSON in Iteration 5.
+31. **Photo paths are relative to `public/`** and resolved with Vite's base URL
+    (`utils/assetUrl.ts`), so they work locally and on the GitHub Pages subpath. A
+    source in square brackets is a placeholder label and is never fetched.
+32. **Keyboard input stays in one place.** The photo viewer's on-screen buttons respond to
+    pointer input only and never take focus, so Space or Enter can't trigger both the
+    game's key handling and a focused button.
+33. **Portraits are generated** from the sprite settings (`characters/portrait.ts`), so
+    changing a hairstyle or color updates sprites and portraits together.
 
 ## Known issues and limitations
 
@@ -164,10 +239,28 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - With the variable time step, a very low frame rate (under ~12 FPS) makes each movement
   step bigger. Thin obstacles still hold at normal frame rates; performance is reviewed
   in Iteration 21.
-- **The dialogue box is temporary**: plain text in the system font, with no portraits,
-  typewriter effect or sound. The pixel-art dialogue UI and photo viewer are
-  Iteration 4. The temporary box sits at the bottom of the screen, not the canvas, so
-  on letterboxed screens it can overlap the border.
+- **No sound yet**: dialogue blips and interface sounds come with audio in
+  Iteration 20, along with richer screen transitions (today the box and viewer fade in).
+- **Portraits are placeholder art**, like the sprites: consistent and expressive, but
+  not final artwork. They follow the character config, or can be replaced with
+  hand-made images per expression.
+- **Sample photos**: `public/content/examples/photos/` holds three original, clearly
+  labeled sample images used by the sandbox memory board. They are not personal content
+  and will be replaced or removed when real content arrives.
+- Very long photo captions are cut short in the frame (with a development warning) and
+  shown in full in the enlarged view. Keep captions to a sentence or two; longer text
+  belongs in dialogue.
+- The enlarged view never stretches a photo beyond its own resolution, so a small photo
+  stays small rather than becoming blurry.
+- Jersey 10 covers Latin and Latin Extended letters. Other scripts and emoji fall back to
+  system fonts, so they look smoother than the pixel text.
+- At non-integer scales (`fit` mode, e.g. 1280×720), text and frames are scaled
+  smoothly and are slightly less crisp, like the game itself.
+- The photo viewer's buttons are for mouse and touch. Keyboard players use the keys shown
+  in the hint line. Dialogue text is announced to screen readers through a live region.
+  A full keyboard-focus and screen-reader pass is part of Iteration 21.
+- In development builds the dev overlay can cover the top-left of the photo viewer (press
+  `` ` `` to hide it).
 - Small objects (the sign, the rock) are hidden behind the player when approached from
   directly below, because characters are taller than these props. Their indicator moves
   above the player's head so it stays visible. Chapter maps will place props with this in
@@ -177,8 +270,6 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - On portrait phones the game stays small, with a non-blocking "turn sideways" hint. A
   fuller mobile layout pass is part of Iteration 21. In development builds the hint can
   overlap the dev overlay.
-- No in-game text or pixel font yet. A licensed pixel font will be chosen with the
-  dialogue UI (Iteration 4).
 - In `auto` scaling mode a screen may show wide borders (e.g. 960×540 inside a
   1366×657 window) because whole-pixel scaling is preferred. Tune `minIntegerFill` or
   switch `mode` in `gameConfig.ts` if filling the screen matters more.
@@ -233,3 +324,33 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     keyboard and read it.
 
   No console errors or failed requests occurred.
+
+- **Iteration 4**: `npm run check` (type check, lint, format, 223 tests) passes, and
+  `npm run build` passes. Headless Chromium covered several areas:
+  - **Dialogue (keyboard):** it opens with his name and portrait, text types gradually,
+    and E finishes the page then advances. The conversation switches between his and her
+    portraits. The long message splits into pages that fill all three lines. It closes
+    after the last page.
+  - **Photos (keyboard):** title, date and five position dots appear, and the first photo
+    loads at full resolution (1200×800). → / D and ← / A browse and stop at both ends. Z
+    enlarges, and Escape leaves the enlarged view, then closes. E steps forward and, on
+    the last photo, closes the viewer and continues to her line. The placeholder label
+    and the missing file both show the "coming soon" card, the latter with its path.
+  - **Touch (emulated phone, 844×390):** the interact button opens the board. Touch
+    controls hide while the interface is open and return afterwards. Tapping the box
+    finishes the page and advances. Swiping left and right browses, tapping ▶ advances,
+    tapping the photo enlarges it and tapping again closes it. ✕ closes the viewer. All
+    buttons are at least 44 CSS px.
+  - **Edge cases (1280×720, fractional scale):** a temporary 6000×4000 photo (deleted
+    afterwards) loads, scales down and fits when enlarged. A ~220-character caption keeps
+    the frame between the title and the hints. A long title is cut with an ellipsis.
+    Narration has no name plate or portrait. A non-character speaker shows a name only.
+    Emoji sequences stay whole.
+  - **Regressions:** the Iteration 3 interaction checks pass on the new dialogue box (28
+    checks, typewriter set to instant), as do the rock and tree checks and the Iteration 2
+    collision checks.
+  - **Production:** the build served from `/5YearsOfUs/` loads the font and the sample
+    photos from the subpath and hides the missing file's path. The only failed request
+    is the intentionally missing example photo.
+
+  No unexpected console errors occurred.

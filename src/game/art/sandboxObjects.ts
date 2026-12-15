@@ -12,6 +12,15 @@ const LEAVES = { highlight: '#a9d67a', light: '#7fbd5c', base: '#5d9a49', dark: 
 const BARK = { light: '#9a6b4b', base: '#7a5238', dark: '#583a2b' };
 const STONE = { highlight: '#d9d4cf', light: '#b9b2ad', base: '#99908d', dark: '#756b6d' };
 const WOOD = { light: '#d7a873', base: '#b98653', dark: '#8f6340' };
+const CORK = { base: '#d4a26c', dark: '#b07e4f' };
+const PHOTO = {
+  paper: '#fff6ec',
+  sky: '#9cc9e8',
+  grass: '#7fbd5c',
+  rose: '#e6a2b4',
+  pin: '#d9577a',
+  heart: '#d9577a',
+};
 
 /** Shading by position: light comes from the upper left. Slight noise reads as leaves. */
 function foliageShade(
@@ -147,6 +156,48 @@ export function paintSign(): PixelBuffer {
   sign.fillRect(4, 6, 6, 1, WOOD.dark);
   sign.outline(OUTLINE);
   return sign;
+}
+
+/** 16×20 cork board on two legs, with little photos pinned to it (memories live here). */
+export function paintMemoryBoard(): PixelBuffer {
+  const board = new PixelBuffer(16, 20);
+  // Legs.
+  board.fillRect(3, 12, 2, 7, WOOD.base);
+  board.fillRect(11, 12, 2, 7, WOOD.base);
+  board.fillRect(4, 12, 1, 7, WOOD.dark);
+  board.fillRect(12, 12, 1, 7, WOOD.dark);
+  // Frame and cork.
+  board.fillRect(1, 1, 14, 12, WOOD.base);
+  board.fillRect(1, 1, 14, 1, WOOD.light);
+  board.fillRect(1, 1, 1, 12, WOOD.light);
+  board.fillRect(1, 12, 14, 1, WOOD.dark);
+  board.fillRect(14, 1, 1, 12, WOOD.dark);
+  board.fillRect(2, 2, 12, 10, CORK.base);
+  for (const [x, y] of [
+    [3, 10],
+    [7, 3],
+    [12, 9],
+    [9, 10],
+    [12, 3],
+  ] as const) {
+    board.set(x, y, CORK.dark);
+  }
+  // Pinned photos: white borders around tiny pictures, each with a pin.
+  board.fillRect(3, 3, 4, 5, PHOTO.paper);
+  board.fillRect(4, 4, 2, 2, PHOTO.sky);
+  board.set(4, 5, PHOTO.grass);
+  board.set(5, 5, PHOTO.grass);
+  board.set(5, 3, PHOTO.pin);
+  board.fillRect(8, 5, 5, 4, PHOTO.paper);
+  board.fillRect(9, 6, 3, 2, PHOTO.rose);
+  board.set(10, 5, PHOTO.pin);
+  // A little heart note.
+  board.set(4, 9, PHOTO.heart);
+  board.set(6, 9, PHOTO.heart);
+  board.fillRect(4, 10, 3, 1, PHOTO.heart);
+  board.set(5, 11, PHOTO.heart);
+  board.outline(OUTLINE);
+  return board;
 }
 
 /** Soft ground shadow ellipse. */

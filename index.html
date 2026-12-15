@@ -10,7 +10,10 @@
   </head>
   <body>
     <main id="app">
-      <div id="game-root"></div>
+      <div id="game-root">
+        <!-- Sized to the canvas; the UI layer on top uses the same game-pixel units. -->
+        <div id="game-frame"><div id="ui-layer"></div></div>
+      </div>
       <p class="rotate-hint">Turn your phone sideways for a bigger view ↻</p>
       <noscript>
         <p class="noscript">This little game needs JavaScript turned on to play.</p>

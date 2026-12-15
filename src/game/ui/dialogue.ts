@@ -1,22 +1,29 @@
+import type { Expression } from '../characters/expressions';
+import type { CharacterDefinition } from '../characters/types';
 import type { ActionInput } from '../systems/ActionInput';
 
-export interface DialogueRequest {
-  /** Display name shown above the text. */
+/** One speaker's text. Long text is split into as many pages as it needs. */
+export interface DialogueLine {
+  readonly text: string;
+  /** Name shown on the name plate; none for narration. */
   readonly speaker?: string;
-  /** One string per page. */
-  readonly pages: readonly string[];
+  /** Portrait to show; none for narration and characters without one. */
+  readonly portrait?: { readonly character: CharacterDefinition; readonly expression: Expression };
+}
+
+export interface DialogueRequest {
+  readonly lines: readonly DialogueLine[];
 }
 
 /**
  * Anything that can show dialogue. Interactions only talk to this interface, so the
- * temporary panel can be swapped for the real dialogue UI (Iteration 4) without
- * touching them.
+ * presentation can change without touching them.
  */
 export interface DialoguePresenter {
   readonly isOpen: boolean;
-  /** Shows the pages one at a time; resolves once the player closes the dialogue. */
+  /** Shows the lines in order; resolves once the player closes the dialogue. */
   show(request: DialogueRequest): Promise<void>;
   /** Call every frame before the world reads input, so open dialogue gets presses first. */
-  update(actions: ActionInput): void;
+  update(actions: ActionInput, deltaMs: number): void;
   destroy(): void;
 }

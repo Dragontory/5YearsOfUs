@@ -1,3 +1,5 @@
+import type { Expression } from './expressions';
+
 /** Body builds. They differ in height (2 px) and shoulder width. */
 export type BodyType = 'female' | 'male';
 
@@ -29,6 +31,12 @@ export interface CharacterDefinition {
   /** Name shown in dialogue. */
   readonly name: string;
   readonly appearance: CharacterAppearance;
+  /**
+   * Optional hand-made portrait images per expression (paths inside `public/`), used
+   * instead of the generated portraits. Missing expressions fall back to `neutral`,
+   * then to the generated portrait.
+   */
+  readonly portraits?: Partial<Record<Expression, string>>;
 }
 
 /** The three drawn views; "left" is the mirrored side view. */

@@ -2,13 +2,17 @@ import * as Phaser from 'phaser';
 import type { TouchControls } from './TouchControls';
 
 /** Button-style inputs (as opposed to held movement directions). */
-export type ButtonAction = 'interact' | 'cancel';
+export type ButtonAction = 'interact' | 'cancel' | 'previous' | 'next' | 'zoom';
 
 const { KeyCodes } = Phaser.Input.Keyboard;
 
 const BINDINGS: Readonly<Record<ButtonAction, readonly number[]>> = {
   interact: [KeyCodes.E, KeyCodes.SPACE, KeyCodes.ENTER],
   cancel: [KeyCodes.ESC],
+  // Used by menus and the photo viewer; walking reads the same keys separately.
+  previous: [KeyCodes.LEFT, KeyCodes.A],
+  next: [KeyCodes.RIGHT, KeyCodes.D],
+  zoom: [KeyCodes.Z],
 };
 
 /**

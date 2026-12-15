@@ -50,7 +50,7 @@ export class DevOverlay {
       `scale ×${formatScale(scale.devicePixelsPerGamePixel)} device px (${mode})`,
       typeof status === 'string' ? status : 'starting…',
       'WASD / arrows: move · E / Space: interact · Esc: close',
-      'C: swap character · ` hides this',
+      'Photos: ← → browse · Z enlarge · C: swap character · ` hides this',
     ].join('\n');
   }
 }

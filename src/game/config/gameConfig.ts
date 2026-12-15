@@ -28,4 +28,7 @@ export const GAME_CONFIG = {
 
   /** Walking speed in game pixels per second (5 tiles/s). */
   playerSpeed: 80,
+
+  /** Dialogue typewriter speed in characters per second (0 shows text instantly). */
+  textSpeed: 45,
 } as const;

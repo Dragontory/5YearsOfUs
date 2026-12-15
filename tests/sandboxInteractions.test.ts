@@ -8,6 +8,18 @@ import {
   isSandboxInteractionId,
   SANDBOX_INTERACTIONS,
 } from '../src/game/scenes/sandbox/sandboxInteractions';
+import { classifyPhotoSource } from '../src/game/ui/photos/photoSource';
+
+// Files that exist under public/ (keys only: nothing is imported).
+const publicFiles = new Set(
+  Object.keys(import.meta.glob('/public/content/**/*')).map((path) =>
+    path.slice('/public/'.length),
+  ),
+);
+const existsSync = (path: string): boolean => publicFiles.has(path.replace(/^public\//, ''));
+
+const pageText = (page: string | { readonly text: string }): string =>
+  typeof page === 'string' ? page : page.text;
 
 describe('sandbox interactions', () => {
   it.each(Object.entries(SANDBOX_INTERACTIONS))('%s is well-formed', (key, definition) => {
@@ -18,8 +30,16 @@ describe('sandbox interactions', () => {
       for (const action of actions) {
         if (action.type === 'dialogue') {
           expect(action.pages.length).toBeGreaterThan(0);
-          for (const page of action.pages) expect(page.trim()).not.toBe('');
+          for (const page of action.pages) {
+            expect(pageText(page).trim()).not.toBe('');
+            if (typeof page !== 'string' && 'speaker' in page) {
+              expect(Object.keys(CHARACTERS)).toContain(page.speaker);
+            }
+          }
           if ('speaker' in action) expect(Object.keys(CHARACTERS)).toContain(action.speaker);
+        }
+        if (action.type === 'photos') {
+          expect(action.photos.length).toBeGreaterThan(0);
         }
       }
     }
@@ -33,6 +53,7 @@ describe('sandbox interactions', () => {
     ];
     expect([...referenced].sort()).toEqual([
       'flower-bed',
+      'memory-board',
       'sandbox-bush',
       'sandbox-rock',
       'sandbox-sign',
@@ -52,7 +73,7 @@ describe('sandbox interactions', () => {
     for (const id of ['him', 'her'] as const) {
       for (const actions of SANDBOX_INTERACTIONS[id].variants) {
         for (const action of actions) {
-          for (const page of action.pages) expect(page).toMatch(/^\[INSERT .+\]$/);
+          for (const page of action.pages) expect(pageText(page)).toMatch(/^\[INSERT [^\]]+\]/);
         }
       }
     }
@@ -80,4 +101,15 @@ describe('indicator art', () => {
       expect(bottomRow.lastIndexOf(true)).toBe((art.width - 1) / 2);
     },
   );
+
+  it('shows sample photos that exist, plus one placeholder and one missing file', () => {
+    const [, photos] = SANDBOX_INTERACTIONS['memory-board'].variants[0];
+    const sources = photos.photos.map((photo) => classifyPhotoSource(photo.src));
+    const files = sources.flatMap((source) => (source.kind === 'file' ? [source.path] : []));
+    expect(sources.filter((source) => source.kind === 'placeholder')).toHaveLength(1);
+    expect(files.filter((path) => existsSync(`public/${path}`))).toHaveLength(3);
+    expect(files.filter((path) => !existsSync(`public/${path}`))).toEqual([
+      'content/examples/photos/not-added-yet.jpg',
+    ]);
+  });
 });

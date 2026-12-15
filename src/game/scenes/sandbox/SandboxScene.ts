@@ -22,7 +22,9 @@ import { InputLock } from '../../systems/InputLock';
 import { MovementInput } from '../../systems/MovementInput';
 import type { TouchControls } from '../../systems/TouchControls';
 import type { DialoguePresenter } from '../../ui/dialogue';
-import { PlaceholderDialogue } from '../../ui/PlaceholderDialogue';
+import { DialogueBox } from '../../ui/dialogue/DialogueBox';
+import type { PhotoPresenter } from '../../ui/photos';
+import { PhotoViewer } from '../../ui/photos/PhotoViewer';
 import { getMovementVector } from '../../utils/movement';
 import { SceneKeys } from '../sceneKeys';
 import { isSandboxInteractionId, SANDBOX_INTERACTIONS } from './sandboxInteractions';
@@ -44,6 +46,7 @@ export class SandboxScene extends Phaser.Scene {
   private actions!: ActionInput;
   private inputLock!: InputLock;
   private dialogue!: DialoguePresenter;
+  private photos!: PhotoPresenter;
   private interactions!: InteractionSystem;
   private touch!: TouchControls;
   private cameraFollow!: CameraFollow;
@@ -81,11 +84,14 @@ export class SandboxScene extends Phaser.Scene {
     this.movementInput = new MovementInput(this);
     this.actions = new ActionInput(this, this.touch);
     this.inputLock = new InputLock();
-    this.dialogue = new PlaceholderDialogue(services.overlayRoot);
+    this.dialogue = new DialogueBox(services.uiLayer.element, {
+      charactersPerSecond: GAME_CONFIG.textSpeed,
+    });
+    this.photos = new PhotoViewer(services.uiLayer.element, services.overlayRoot);
     this.interactions = new InteractionSystem(this, this.controlled, {
       lock: this.inputLock,
       actions: this.actions,
-      handlers: createActionHandlers(this.dialogue),
+      handlers: createActionHandlers({ dialogue: this.dialogue, photos: this.photos }),
     });
     this.addInteractables(map);
     this.interactions.events.on(InteractionEvents.Finished, ({ id, count }: InteractionEvent) => {
@@ -104,8 +110,10 @@ export class SandboxScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics);
       this.interactions.destroy();
       this.dialogue.destroy();
+      this.photos.destroy();
       this.actions.destroy();
       this.touch.setInteractHint(null);
+      this.touch.setSuppressed(false);
     });
 
     if (import.meta.env.DEV) {
@@ -115,10 +123,11 @@ export class SandboxScene extends Phaser.Scene {
     this.cameras.main.fadeIn(600, 27, 20, 36);
   }
 
-  override update(): void {
+  override update(_time: number, delta: number): void {
     this.actions.update();
-    // Open dialogue gets first claim on button presses.
-    this.dialogue.update(this.actions);
+    // Open interfaces get first claim on button presses.
+    this.dialogue.update(this.actions, delta);
+    this.photos.update(this.actions, delta);
 
     const direction = this.inputLock.isLocked
       ? STANDING_STILL
@@ -130,8 +139,10 @@ export class SandboxScene extends Phaser.Scene {
     this.her.syncVisuals();
     this.him.syncVisuals();
     this.interactions.update(time, delta);
+    const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen;
+    this.touch.setSuppressed(interfaceOpen);
     this.touch.setInteractHint(
-      this.dialogue.isOpen ? 'next' : (this.interactions.focused?.definition.icon ?? null),
+      interfaceOpen ? null : (this.interactions.focused?.definition.icon ?? null),
     );
     this.world.occlusion.update(this.controlled.sprite, delta);
     this.cameraFollow.update(delta);

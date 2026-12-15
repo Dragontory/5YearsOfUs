@@ -5,6 +5,7 @@ import {
   paintBush,
   paintFence,
   paintRock,
+  paintMemoryBoard,
   paintSign,
   paintTree,
 } from '../src/game/art/sandboxObjects';
@@ -87,6 +88,7 @@ describe('sandbox props', () => {
     ['bush', paintBush()],
     ['rock', paintRock()],
     ['sign', paintSign()],
+    ['memory board', paintMemoryBoard()],
   ])('%s has a complete outline (no fill clipped at the canvas edge)', (_name, art) => {
     for (const edge of ['top', 'bottom', 'left', 'right'] as const) {
       expect(fillOnEdge(art, edge)).toEqual([]);
@@ -106,6 +108,7 @@ describe('sandbox props', () => {
     ['rock', paintRock()],
     ['fence', paintFence()],
     ['sign', paintSign()],
+    ['memory board', paintMemoryBoard()],
   ])('%s rests on its bottom row', (_name, art) => {
     expect(opaqueRows(art).at(-1)).toBe(art.height - 1);
   });

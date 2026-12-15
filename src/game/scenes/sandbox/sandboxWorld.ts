@@ -38,6 +38,11 @@ const OBJECT_SPECS: Readonly<Record<SandboxObjectKind, ObjectSpec>> = {
     body: { width: 8, height: 4 },
     shadow: TextureKeys.ShadowSmall,
   },
+  board: {
+    texture: TextureKeys.MemoryBoard,
+    body: { width: 12, height: 4 },
+    shadow: TextureKeys.ShadowSmall,
+  },
 };
 
 /** A prop as placed in the world. */

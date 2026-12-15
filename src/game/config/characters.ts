@@ -14,6 +14,13 @@ import type { CharacterDefinition } from '../characters/types';
  *   bottom.style:  'pants' | 'skirt' | 'shorts'
  *   colors:        any hex color, e.g. '#e98ea4'. Shadows/highlights are automatic.
  *
+ * Dialogue portraits are drawn from the same settings, with expressions 'neutral',
+ * 'happy', 'blush', 'surprised', 'sad' and 'thinking' (see the dev character viewer).
+ * To use hand-made portrait images instead, add for example
+ *   portraits: { neutral: 'content/portraits/her-neutral.png', happy: '…' }
+ * (paths inside public/; missing expressions fall back to neutral, then to the
+ * generated portrait).
+ *
  * In Iteration 5 these settings move to public/content/characters.json.
  */
 export const CHARACTERS = {

@@ -1,4 +1,5 @@
-import { paintGlyph, type ButtonIcon } from '../art/indicatorArt';
+import { paintGlyph } from '../art/indicatorArt';
+import type { IndicatorIcon } from '../interactions/types';
 import { PixelBuffer } from '../art/pixelBuffer';
 import type { DirectionalInput } from '../utils/movement';
 import { NO_DIRECTION, joystickToDirections } from '../utils/joystick';
@@ -46,8 +47,8 @@ export class TouchControls {
   private readonly button = document.createElement('div');
   private readonly buttonIcon = document.createElement('div');
   private readonly interactListeners = new Set<() => void>();
-  private readonly glyphUrls = new Map<ButtonIcon, string>();
-  private hint: ButtonIcon | null = null;
+  private readonly glyphUrls = new Map<IndicatorIcon, string>();
+  private hint: IndicatorIcon | null = null;
   private readonly mode: TouchControlsMode;
   private readonly coarsePointer: MediaQueryList;
   private pointerId: number | null = null;
@@ -55,6 +56,7 @@ export class TouchControls {
   private originY = 0;
   private directions: DirectionalInput = NO_DIRECTION;
   private touchSeen = false;
+  private suppressed = false;
 
   constructor(container: HTMLElement, mode: TouchControlsMode) {
     this.mode = mode;
@@ -104,11 +106,21 @@ export class TouchControls {
   }
 
   /** What the interact button would do now (null: nothing, shown dimmed). */
-  setInteractHint(hint: ButtonIcon | null): void {
+  setInteractHint(hint: IndicatorIcon | null): void {
     if (hint === this.hint) return;
     this.hint = hint;
     this.button.classList.toggle('is-ready', hint !== null);
     this.buttonIcon.style.backgroundImage = hint ? `url(${this.glyphUrl(hint)})` : '';
+  }
+
+  /**
+   * Hides the joystick and button while a full-screen interface (dialogue, photos) is
+   * open, so taps reach that interface instead.
+   */
+  setSuppressed(suppressed: boolean): void {
+    if (suppressed === this.suppressed) return;
+    this.suppressed = suppressed;
+    this.updateVisibility();
   }
 
   destroy(): void {
@@ -121,8 +133,9 @@ export class TouchControls {
 
   private readonly updateVisibility = (): void => {
     const visible =
-      this.mode === 'on' ||
-      (this.mode === 'auto' && (this.coarsePointer.matches || this.touchSeen));
+      !this.suppressed &&
+      (this.mode === 'on' ||
+        (this.mode === 'auto' && (this.coarsePointer.matches || this.touchSeen)));
     this.root.hidden = !visible;
     if (!visible) this.release();
   };
@@ -190,7 +203,7 @@ export class TouchControls {
     this.button.classList.remove('is-pressed');
   };
 
-  private glyphUrl(icon: ButtonIcon): string {
+  private glyphUrl(icon: IndicatorIcon): string {
     let url = this.glyphUrls.get(icon);
     if (!url) {
       url = toDataUrl(paintGlyph(icon, '#fff6ec'));
