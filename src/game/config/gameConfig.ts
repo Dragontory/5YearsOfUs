@@ -3,14 +3,10 @@ import type { ScalingOptions } from '../utils/scaling';
 /**
  * Central code-level settings.
  *
- * Personal content (names, dialogue, photos, letters) never lives here: from
- * Iteration 5 it moves to JSON files under `public/content/`, and the title will be
- * read from `public/content/game-config.json`.
+ * Personal content (the title, names, dialogue, photos, letters) never lives here: it
+ * is in JSON files under `public/content/` (see CONTENT_GUIDE.md).
  */
 export const GAME_CONFIG = {
-  /** Shown in the browser tab. Change freely. */
-  title: 'Our Little World',
-
   /**
    * Logical resolution in game pixels. 480×270 is 16:9 and scales to exactly
    * ×4 on a 1080p screen and ×8 on 4K.

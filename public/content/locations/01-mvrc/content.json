@@ -1,0 +1,39 @@
+{
+  "id": "mvrc",
+  "chapter": 1,
+  "displayName": "Mayfield Village Racquet Club",
+  "intro": ["[INSERT INTRODUCTION TO MVRC]"],
+  "interactions": [
+    {
+      "id": "tennis-racket",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT OUR FIRST TIME AT MVRC]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM MVRC]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT MVRC]"]
+        }
+      ]
+    }
+  ]
+}

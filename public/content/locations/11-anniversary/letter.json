@@ -1,0 +1,16 @@
+{
+  "_help": "The anniversary card at the end of the game. See CONTENT_GUIDE.md, section Anniversary card.",
+  "title": "Happy 5 Years!",
+  "headline": "[INSERT CARD HEADLINE]",
+  "letter": [
+    "[INSERT PERSONAL ANNIVERSARY MESSAGE]",
+    "[INSERT MORE PARAGRAPHS, ONE PER ENTRY, AS MANY AS YOU LIKE]"
+  ],
+  "photos": [
+    {
+      "src": "[INSERT PHOTO FOR THE CARD]",
+      "caption": "[INSERT CAPTION]"
+    }
+  ],
+  "signature": "[INSERT SIGNATURE]"
+}

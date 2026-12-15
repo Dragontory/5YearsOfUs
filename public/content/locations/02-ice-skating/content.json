@@ -1,0 +1,39 @@
+{
+  "id": "ice-skating",
+  "chapter": 2,
+  "displayName": "Ice Skating Rink",
+  "intro": ["[INSERT INTRODUCTION TO ICE RINK]"],
+  "interactions": [
+    {
+      "id": "ice-skates",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT ICE SKATING MEMORY]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE ICE RINK]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT THE ICE RINK]"]
+        }
+      ]
+    }
+  ]
+}

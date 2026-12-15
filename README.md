@@ -5,10 +5,14 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 4 of 22 (dialogue and photograph engine). The game boots into a
-> development sandbox where you can walk around, have a conversation with portraits and
-> expressions, and open a memory board of sample photos. See [PROGRESS.md](PROGRESS.md)
-> for the plan, decisions and known limitations.
+> **Status:** Iteration 5 of 22 (content configuration and map architecture). All
+> personal content (names, dialogue, photos, the title and date, the letter and the secret
+> ending) now lives in JSON files under `public/content/`, with a folder for each of the
+> 11 chapters. The game boots into a development sandbox built from a map file. See
+> [PROGRESS.md](PROGRESS.md) for the plan, decisions and known limitations.
+
+**To add your own content, read [CONTENT_GUIDE.md](CONTENT_GUIDE.md).** No TypeScript
+needed.
 
 ## Requirements
 
@@ -36,7 +40,8 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | `npm run format:check` | Verify formatting without changing files.                     |
 | `npm test`             | Run the Vitest unit tests once.                               |
 | `npm run test:watch`   | Run tests in watch mode.                                      |
-| `npm run check`        | Type check + lint + format check + tests in one go.           |
+| `npm run validate`     | Check all content files, photos and maps (see the guide).     |
+| `npm run check`        | Type check + lint + format check + tests + content check.     |
 
 ## Controls (so far)
 
@@ -61,42 +66,26 @@ automatically on touch screens. Add `?touch=1` to the URL to show them on a lapt
 (drag or click with the mouse), or `?touch=0` to hide them. The pause menu arrives
 with the menus in Iteration 7.
 
-## Customizing the characters
+## Personal content
 
-Edit `src/game/config/characters.ts`: names, body type, hairstyle (`long`, `bob`,
-`short`, `fluffy`), top (`sweater`, `tee`), bottom (`pants`, `skirt`, `shorts`), and
-skin, eye, hair, clothing and shoe colors. Shading is generated automatically.
+Everything personal is plain JSON under `public/content/`, read when the game starts:
 
-To preview changes, run `npm run dev` and open
-<http://localhost:5173/dev/characters.html>. This development-only page shows both sprite
-sheets, live idle/walk animations in all four directions, a height comparison, every
-hairstyle, and each dialogue portrait expression with its blink and talking frames. It
-reloads automatically when you save.
+- `game-config.json`: the title and the anniversary date;
+- `characters.json`: names, looks (body, hairstyle, clothes, colors) and optional
+  hand-made portrait images;
+- `locations/NN-name/content.json` + `photos/`: each chapter's intro, dialogue,
+  conversations, memories and photos;
+- `locations/11-anniversary/letter.json`: the anniversary card;
+- `secrets/secrets.json`: the five hidden star messages and the secret ending.
 
-Dialogue portraits are generated from the same settings. To use your own portrait
-images instead (drawings, or edited photos), add `portraits` to a character, e.g.
-`portraits: { neutral: 'content/portraits/her-neutral.png', happy: '…' }`, with the files
-in `public/content/portraits/`. Expressions you leave out use `neutral`, and a missing
-file falls back to the generated portrait.
+[CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains every field with examples. Mistakes never
+crash the game: the broken part is skipped or replaced by a default, and
+`npm run validate` points to the exact file and line. To preview character changes, open
+<http://localhost:5173/dev/characters.html> while `npm run dev` runs (development only).
 
-## Dialogue and photos
-
-Interactions are written as data. Until Iteration 5 moves content to JSON files, the
-sandbox examples live in `src/game/scenes/sandbox/sandboxInteractions.ts`:
-
-- **Dialogue**: `{ type: 'dialogue', speaker: 'him', expression: 'happy', pages: [...] }`.
-  Write each page as naturally as you like: long text continues on the next page
-  automatically. A page can also be `{ speaker: 'her', expression: 'blush', text: '…' }`
-  to switch speaker mid-conversation. Expressions: `neutral`, `happy`, `blush`,
-  `surprised`, `sad`, `thinking`. Leave out `speaker` for narration.
-- **Photos**: `{ type: 'photos', title: '…', date: '…', photos: [{ src, caption }] }`.
-  `src` is a path inside `public/`, e.g. `content/photos/beach.jpg`. Until a photo is
-  ready, write a label in square brackets instead (`'[INSERT PHOTO FROM THE BEACH]'`):
-  the game shows a "photo coming soon" card. A wrong path shows the same card, plus the
-  path in development builds. Photos are shown at full resolution and never pixelated.
-  Keep files reasonably sized for the web (about 2000 px on the long side is plenty).
-
-Text speed is `textSpeed` in `src/game/config/gameConfig.ts`.
+Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
+`src/game/config/gameConfig.ts`. Maps are JSON too (`public/maps/`, see
+[docs/maps.md](docs/maps.md)).
 
 ## Project structure
 
@@ -106,10 +95,17 @@ Text speed is `textSpeed` in `src/game/config/gameConfig.ts`.
 ├── dev/characters.html      Dev-only character viewer (not in the build)
 ├── public/                  Copied as-is into the build
 │   ├── favicon.svg
-│   ├── content/examples/    Labeled sample photos used by the sandbox
+│   ├── content/             ✏️ All personal content (see CONTENT_GUIDE.md)
+│   │   ├── game-config.json  characters.json
+│   │   ├── locations/       01-mvrc/ … 11-anniversary/ (content.json + photos/)
+│   │   ├── secrets/         Hidden stars and the secret ending
+│   │   └── sandbox/         Test area content and labeled sample photos
+│   ├── maps/                Map layouts (JSON)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
+├── scripts/validate-content.mjs   `npm run validate`
+├── docs/maps.md             Map file format
 ├── src/
 │   ├── main.ts              Entry point
 │   ├── styles/main.css      Page layout, touch controls, dialogue and photo viewer
@@ -117,23 +113,22 @@ Text speed is `textSpeed` in `src/game/config/gameConfig.ts`.
 │   └── game/
 │       ├── createGame.ts    Phaser game configuration
 │       ├── services.ts      Long-lived helpers shared by all scenes
-│       ├── config/          Central settings (game, ✏️ characters)
+│       ├── config/          Code settings; fallback characters if the JSON is broken
+│       ├── content/         Content types, loading, checking (shared with validate)
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
-│       ├── scenes/          Phaser scenes (Boot, development Sandbox)
+│       ├── scenes/          Phaser scenes (Boot, Location: plays any map + content)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading
 │       ├── entities/        Game objects (Character)
-│       ├── maps/            Map data (procedural sandbox test map)
+│       ├── maps/            Map format, parser, tilesets and prop catalog
 │       ├── art/             Pixel art drawn in code (tiles, props, UI frames)
 │       ├── ui/              UI layer, dialogue box, photo viewer, dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping)
-├── tests/                   Vitest unit tests for the pure logic
+├── tests/                   Vitest unit tests (also validate the real content)
+├── CONTENT_GUIDE.md         How to edit the personal content
 ├── PROGRESS.md              Iteration tracker, decisions, known issues
 └── vite.config.ts           Build + test configuration
 ```
-
-Personal content (dialogue, photos, letters) will live under `public/content/`, kept
-apart from game code, starting in Iteration 5.
 
 ## Display and scaling
 
@@ -147,11 +142,6 @@ would leave more than 20% of the screen unused, it falls back to filling the scr
 - `'fit'` always fills the screen (pixels may differ by one screen pixel).
 - `minIntegerFill` (default `0.8`) tunes when `'auto'` switches.
 
-## Changing the title
-
-Edit `title` in `src/game/config/gameConfig.ts`. In Iteration 5 this moves to
-`public/content/game-config.json`, so it can be changed without touching code.
-
 ## Deployment
 
 `npm run build` produces a fully static `dist/` folder. All URLs in it are **relative**
@@ -159,15 +149,17 @@ Edit `title` in `src/game/config/gameConfig.ts`. In Iteration 5 this moves to
 `https://<user>.github.io/5YearsOfUs/` without hardcoding the repository name. The
 automated GitHub Actions deployment is set up in Iteration 22.
 
-> **Privacy heads-up:** GitHub Pages sites are public, and anything inside `public/` is
-> downloadable by anyone with the link. Iteration 22 adds full guidance and an optional
-> local-only build for content you'd rather keep private.
+> **Privacy heads-up:** GitHub Pages sites are public, and anything inside `public/`
+> (photos, the letter and the "secret" ending included) is downloadable by anyone with
+> the link. Phone photos also carry GPS location data unless it is removed. See
+> [CONTENT_GUIDE.md › Privacy](CONTENT_GUIDE.md#privacy); Iteration 22 adds full
+> deployment guidance.
 
 ## Assets and licenses
 
 - All current visuals are original and drawn in code (`src/game/art/`,
   `src/game/characters/`). No third-party art or audio is used yet.
-- The sample photos in `public/content/examples/photos/` are original images made for
+- The sample photos in `public/content/sandbox/photos/` are original images made for
   this project and labeled "SAMPLE PHOTO".
 - **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type
   Project Authors, SIL Open Font License 1.1, bundled via the `@fontsource/jersey-10`

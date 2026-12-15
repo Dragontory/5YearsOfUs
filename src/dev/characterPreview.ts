@@ -13,7 +13,11 @@ import { HAIR_STYLES } from '../game/characters/parts/hair';
 import { EXPRESSIONS } from '../game/characters/expressions';
 import { PORTRAIT_SIZE, composePortrait } from '../game/characters/portrait';
 import type { CharacterAppearance, HairStyle } from '../game/characters/types';
-import { CHARACTERS } from '../game/config/characters';
+import { ContentLog } from '../game/content/ContentLog';
+import { createFetchReader } from '../game/content/fetchContent';
+import type { ContentIssue } from '../game/content/issues';
+import { loadCoreContent } from '../game/content/loadContent';
+import type { CharacterRegistry } from '../game/content/types';
 import { FACINGS, type Facing } from '../game/utils/facing';
 
 const SCALE = 6;
@@ -67,8 +71,8 @@ function drawFrame(
   if (pose) composeCharacterFrame(appearance, facing, pose).draw(ctx, x, 0);
 }
 
-function render(): void {
-  for (const character of Object.values(CHARACTERS)) {
+function render(characters: CharacterRegistry): void {
+  for (const character of Object.values(characters)) {
     const { appearance } = character;
 
     const sheet = makeCanvas(FRAME_WIDTH * FRAME_POSES.length, FRAME_HEIGHT * FACINGS.length);
@@ -106,7 +110,7 @@ function render(): void {
   }
 
   // Dialogue portraits: every expression, plus the blink and talking frames.
-  for (const character of Object.values(CHARACTERS)) {
+  for (const character of Object.values(characters)) {
     const portraits = EXPRESSIONS.map((expression) => {
       const ctx = makeCanvas(PORTRAIT_SIZE * 3, PORTRAIT_SIZE, 4);
       ctx.canvas.classList.add('portrait');
@@ -127,8 +131,9 @@ function render(): void {
   }
 
   // Side-by-side height check on a shared ground line.
-  const her = CHARACTERS.her.appearance;
-  const him = CHARACTERS.him.appearance;
+  const her = characters.her?.appearance;
+  const him = characters.him?.appearance;
+  if (!her || !him) return;
   const lineup = makeCanvas(FRAME_WIDTH * 4, FRAME_HEIGHT, 8);
   drawFrame(lineup, her, 'down', 0, 0);
   drawFrame(lineup, him, 'down', 0, FRAME_WIDTH);
@@ -184,12 +189,25 @@ function tick(now: number): void {
   requestAnimationFrame(tick);
 }
 
-try {
-  render();
-  requestAnimationFrame(tick);
-} catch (error) {
+function showError(text: string): void {
   const message = document.createElement('pre');
   message.className = 'error';
-  message.textContent = error instanceof Error ? error.message : String(error);
+  message.textContent = text;
   viewer?.append(message);
 }
+
+// Reads public/content/characters.json, so edits show up after a reload.
+async function start(): Promise<void> {
+  const issues: ContentIssue[] = [];
+  const { characters } = await loadCoreContent(createFetchReader(), issues);
+  new ContentLog().report('characters', issues);
+  if (issues.some((issue) => issue.file.endsWith('characters.json'))) {
+    showError('characters.json has problems (see the console); defaults fill the gaps.');
+  }
+  render(characters);
+  requestAnimationFrame(tick);
+}
+
+start().catch((error: unknown) =>
+  showError(error instanceof Error ? error.message : String(error)),
+);

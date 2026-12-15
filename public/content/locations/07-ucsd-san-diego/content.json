@@ -1,0 +1,60 @@
+{
+  "id": "ucsd-san-diego",
+  "chapter": 7,
+  "displayName": "UC San Diego & San Diego",
+  "intro": ["[INSERT INTRODUCTION TO UCSD OR SAN DIEGO]"],
+  "interactions": [
+    {
+      "id": "campus-walkway",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM UCSD]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM UCSD]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenic-viewpoint",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM SAN DIEGO]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM SAN DIEGO]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT UCSD OR SAN DIEGO]"]
+        }
+      ]
+    }
+  ]
+}

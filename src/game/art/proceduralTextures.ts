@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
-import { SANDBOX_TILE_COUNT } from '../maps/sandboxMap';
+import { TILESET_IDS, TILESETS, tilesetTextureKey, type TilesetId } from '../maps/tilesets';
 import type { IndicatorIcon } from '../interactions/types';
 import { GLYPHS, paintIndicator, paintSparkle } from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
@@ -14,24 +14,18 @@ import {
   paintTree,
 } from './sandboxObjects';
 import { paintSandboxTileset } from './sandboxTileset';
-
-export const TextureKeys = {
-  SandboxTiles: 'sandbox-tiles',
-  Tree: 'sandbox-tree',
-  Bush: 'sandbox-bush',
-  Rock: 'sandbox-rock',
-  Fence: 'sandbox-fence',
-  Sign: 'sandbox-sign',
-  MemoryBoard: 'memory-board',
-  Sparkle: 'fx-sparkle',
-  ShadowCharacter: 'shadow-character',
-  ShadowSmall: 'shadow-small',
-  ShadowLarge: 'shadow-large',
-} as const;
+import { TextureKeys } from './textureKeys';
 
 export function indicatorTextureKey(icon: IndicatorIcon): string {
   return `indicator-${icon}`;
 }
+
+/** Paints each tileset's tiles side by side, in the order listed in maps/tilesets.ts. */
+const TILESET_PAINTERS: Readonly<
+  Record<TilesetId, (ctx: CanvasRenderingContext2D, tileSize: number) => void>
+> = {
+  sandbox: paintSandboxTileset,
+};
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
 
@@ -39,9 +33,12 @@ const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
 export function createProceduralTextures(textures: Phaser.Textures.TextureManager): void {
   const tile = GAME_CONFIG.tileSize;
 
-  createCanvasTexture(textures, TextureKeys.SandboxTiles, tile * SANDBOX_TILE_COUNT, tile, (ctx) =>
-    paintSandboxTileset(ctx, tile),
-  );
+  for (const id of TILESET_IDS) {
+    const width = tile * TILESETS[id].tiles.length;
+    createCanvasTexture(textures, tilesetTextureKey(id), width, tile, (ctx) =>
+      TILESET_PAINTERS[id](ctx, tile),
+    );
+  }
 
   const buffers: ReadonlyArray<[string, () => PixelBuffer]> = [
     [TextureKeys.Tree, () => paintTree()],

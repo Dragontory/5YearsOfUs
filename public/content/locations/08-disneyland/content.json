@@ -1,0 +1,39 @@
+{
+  "id": "disneyland",
+  "chapter": 8,
+  "displayName": "Disneyland",
+  "intro": ["[INSERT INTRODUCTION TO DISNEYLAND]"],
+  "interactions": [
+    {
+      "id": "castle",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM DISNEYLAND]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM DISNEYLAND]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT DISNEYLAND]"]
+        }
+      ]
+    }
+  ]
+}

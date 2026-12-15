@@ -1,0 +1,39 @@
+{
+  "id": "beachwood-park",
+  "chapter": 3,
+  "displayName": "Beachwood Park",
+  "intro": ["[INSERT INTRODUCTION TO BEACHWOOD PARK]"],
+  "interactions": [
+    {
+      "id": "park-bench",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM OUR WALK AT BEACHWOOD PARK]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM BEACHWOOD PARK]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT BEACHWOOD PARK]"]
+        }
+      ]
+    }
+  ]
+}

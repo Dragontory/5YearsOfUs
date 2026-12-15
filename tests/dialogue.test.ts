@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS } from '../src/game/config/characters';
+import { DEFAULT_CHARACTERS as CHARACTERS } from '../src/game/config/characters';
 import { toDialogueLines } from '../src/game/interactions/dialogueLines';
 import { paginate } from '../src/game/ui/dialogue/paginate';
 import { splitGraphemes, Typewriter } from '../src/game/ui/dialogue/Typewriter';

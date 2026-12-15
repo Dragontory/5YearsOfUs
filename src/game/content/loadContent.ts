@@ -1,0 +1,125 @@
+import { parseMap } from '../maps/parseMap';
+import type { MapDefinition } from '../maps/mapTypes';
+import { IssueList, type ContentIssue } from './issues';
+import { ContentFiles, locationContentFile, mapFile, type LocationEntry } from './locations';
+import { parseCharacters } from './parseCharacters';
+import { parseLocation } from './parseLocation';
+import { parseGameConfig } from './parseSpecial';
+import { folderOf } from './paths';
+import { parseJson } from './read';
+import type { CharacterRegistry, GameConfig, LocationContent } from './types';
+
+/**
+ * Reads a text file by its path inside `public/`; undefined when the file is missing.
+ * The game reads over HTTP, the validation script from disk.
+ */
+export type TextReader = (path: string) => Promise<string | undefined>;
+
+export async function readJson(read: TextReader, issues: IssueList): Promise<unknown> {
+  const text = await read(issues.file);
+  if (text === undefined) {
+    issues.error('', `File not found: public/${issues.file}`);
+    return undefined;
+  }
+  return parseJson(text, issues);
+}
+
+/** Content needed before anything else: the title and the characters. */
+export interface CoreContent {
+  readonly config: GameConfig;
+  readonly characters: CharacterRegistry;
+}
+
+export async function loadCoreContent(
+  read: TextReader,
+  sink: ContentIssue[],
+): Promise<CoreContent> {
+  const configIssues = new IssueList(ContentFiles.gameConfig, sink);
+  const characterIssues = new IssueList(ContentFiles.characters, sink);
+  const [configJson, characterJson] = await Promise.all([
+    readJson(read, configIssues),
+    readJson(read, characterIssues),
+  ]);
+  return {
+    config: parseGameConfig(configJson, configIssues),
+    characters: parseCharacters(characterJson, characterIssues, folderOf(ContentFiles.characters)),
+  };
+}
+
+/** Everything a location scene needs. */
+export interface LocationData {
+  readonly location: LocationEntry;
+  readonly content: LocationContent;
+  /** Missing only if the location has no map yet or its map could not be read. */
+  readonly map?: MapDefinition;
+}
+
+export async function loadLocationData(
+  read: TextReader,
+  location: LocationEntry,
+  characters: CharacterRegistry,
+  sink: ContentIssue[],
+): Promise<LocationData> {
+  const contentIssues = new IssueList(locationContentFile(location), sink);
+  const characterIds = Object.keys(characters);
+  const mapIssues = location.map ? new IssueList(mapFile(location.map), sink) : undefined;
+  const [contentJson, mapJson] = await Promise.all([
+    readJson(read, contentIssues),
+    mapIssues ? readJson(read, mapIssues) : undefined,
+  ]);
+  const content = parseLocation(
+    contentJson,
+    contentIssues,
+    { folder: location.folder, characterIds },
+    { id: location.id, ...(location.chapter !== undefined ? { chapter: location.chapter } : {}) },
+  );
+  if (!location.map || !mapIssues) return { location, content };
+  const map = parseMap(mapJson, mapIssues, location.map, characterIds);
+  if (!map) {
+    if (mapJson !== undefined) mapIssues.error('', 'The map could not be built.');
+    return { location, content };
+  }
+  // A content file that could not be read has no interactions; one error says enough.
+  if (contentJson !== undefined) checkMapReferences(map, content, mapIssues, contentIssues);
+  return { location, content, map };
+}
+
+/**
+ * Every interaction id on the map must exist in the content file (or it would do
+ * nothing), and every interaction in the content should be placed somewhere on the map
+ * (or it could never be found).
+ */
+export function checkMapReferences(
+  map: MapDefinition,
+  content: LocationContent,
+  mapIssues: IssueList,
+  contentIssues: IssueList,
+): void {
+  const defined = new Set(content.interactions.map((interaction) => interaction.id));
+  const placed = new Map<string, string>();
+  map.props.forEach((prop, i) => {
+    if (prop.interaction) placed.set(prop.interaction, `props[${i}]`);
+  });
+  map.areas.forEach((area, i) => placed.set(area.interaction, `areas[${i}]`));
+  if (map.player.interaction) placed.set(map.player.interaction, 'player');
+  map.characters.forEach((character, i) => {
+    if (character.interaction) placed.set(character.interaction, `characters[${i}]`);
+  });
+
+  for (const [id, path] of placed) {
+    if (!defined.has(id)) {
+      mapIssues.error(
+        path,
+        `Uses interaction "${id}", but ${contentIssues.file} has no interaction with that id.`,
+      );
+    }
+  }
+  content.interactions.forEach((interaction) => {
+    if (!placed.has(interaction.id)) {
+      contentIssues.warning(
+        `interactions › ${interaction.id}`,
+        `"${interaction.id}" is not placed on the map (${mapIssues.file}), so it can't be found in the game.`,
+      );
+    }
+  });
+}

@@ -1,0 +1,75 @@
+import type { CharacterDefinition } from '../characters/types';
+import type {
+  DialoguePageDefinition,
+  IndicatorIcon,
+  InteractionAction,
+} from '../interactions/types';
+import type { PhotoItem } from '../ui/photos';
+
+/**
+ * The shapes of the personal content files in `public/content/`, after loading and
+ * checking. CONTENT_GUIDE.md documents the JSON side of each.
+ */
+
+/** `content/game-config.json` */
+export interface GameConfig {
+  /** Shown in the browser tab and (from Iteration 7) on the title screen. */
+  readonly title: string;
+  /** Shown on the anniversary card, written however you like. */
+  readonly anniversaryDate: string;
+}
+
+/** `content/characters.json`: every character by id ("her" and "him" are required). */
+export type CharacterRegistry = Readonly<Record<string, CharacterDefinition>>;
+
+/** One interaction in a location's content.json. */
+export interface InteractionContent {
+  readonly id: string;
+  /** Memories become journal entries; "object" is everything else. */
+  readonly type: 'memory' | 'object';
+  /** Memory title (memories only). */
+  readonly title?: string;
+  /** Memory date label (memories only), written however you like. */
+  readonly date?: string;
+  readonly icon?: IndicatorIcon;
+  /** What happens on the 1st, 2nd… visit. The last entry repeats. */
+  readonly visits: readonly (readonly InteractionAction[])[];
+}
+
+/** `content/locations/NN-name/content.json` (and the sandbox's). */
+export interface LocationContent {
+  readonly id: string;
+  /** Chapter number (1–11); none for the development sandbox. */
+  readonly chapter?: number;
+  readonly displayName: string;
+  /** Shown when the chapter begins (from Iteration 6). */
+  readonly intro: readonly (string | DialoguePageDefinition)[];
+  readonly interactions: readonly InteractionContent[];
+}
+
+/** `content/locations/11-anniversary/letter.json`: the anniversary card (Iteration 18). */
+export interface AnniversaryLetter {
+  /** The big title reveal, e.g. "Happy 5 Years!". */
+  readonly title: string;
+  readonly headline: string;
+  /** One entry per paragraph. */
+  readonly letter: readonly string[];
+  readonly photos: readonly PhotoItem[];
+  readonly signature: string;
+}
+
+/** `content/secrets/secrets.json`: the hidden stars and secret ending (Iteration 19). */
+export interface SecretContent {
+  readonly stars: readonly { readonly id: string; readonly message: string }[];
+  readonly nextChapter: {
+    readonly title: string;
+    readonly pages: readonly string[];
+    readonly photos: readonly PhotoItem[];
+    readonly closing: readonly string[];
+  };
+}
+
+export const DEFAULT_GAME_CONFIG: GameConfig = {
+  title: 'Our Little World',
+  anniversaryDate: '[INSERT ANNIVERSARY DATE]',
+};

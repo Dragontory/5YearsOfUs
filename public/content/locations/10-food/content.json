@@ -1,0 +1,39 @@
+{
+  "id": "food",
+  "chapter": 10,
+  "displayName": "Food Adventure",
+  "intro": ["[INSERT INTRODUCTION TO FOOD CHAPTER]"],
+  "interactions": [
+    {
+      "id": "food-table",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT FOOD MEMORY]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF FOOD WE ATE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT THE FOOD CHAPTER]"]
+        }
+      ]
+    }
+  ]
+}

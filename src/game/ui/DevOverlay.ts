@@ -1,5 +1,6 @@
 import type { GameHandle } from '../createGame';
 import { RegistryKeys } from '../config/registryKeys';
+import { getServices } from '../services';
 
 const TOGGLE_KEY = '`';
 const REFRESH_MS = 250;
@@ -45,10 +46,17 @@ export class DevOverlay {
     const status: unknown = game.registry.get(RegistryKeys.DebugStatus);
     const mode = scale.pixelPerfect ? 'pixel-perfect' : 'fractional fit';
 
+    const { errors, warnings } = getServices(game).content.log.counts;
+    const content =
+      errors + warnings > 0
+        ? `content: ${errors} error(s), ${warnings} warning(s) (see console or npm run validate)`
+        : 'content: OK';
+
     this.element.textContent = [
       `dev build · ${Math.round(game.loop.actualFps)} fps`,
       `scale ×${formatScale(scale.devicePixelsPerGamePixel)} device px (${mode})`,
       typeof status === 'string' ? status : 'starting…',
+      content,
       'WASD / arrows: move · E / Space: interact · Esc: close',
       'Photos: ← → browse · Z enlarge · C: swap character · ` hides this',
     ].join('\n');

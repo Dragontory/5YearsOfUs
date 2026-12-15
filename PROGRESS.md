@@ -18,8 +18,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **1. Project initialization and foundation** (completed 2026-12-15, committed)
 - [x] **2. Character sprites and movement** (completed 2026-12-15, committed)
 - [x] **3. Interaction engine** (completed 2026-12-15, committed)
-- [x] **4. Dialogue and photograph engine** (completed 2026-12-15, awaiting review)
-- [ ] 5. Content configuration and map architecture
+- [x] **4. Dialogue and photograph engine** (completed 2026-12-15, committed)
+- [x] **5. Content configuration and map architecture** (completed 2026-12-15, awaiting
+      review)
 - [ ] 6. Progression and save system
 - [ ] 7. Main menu and memory journal
 - [ ] 8. Chapter 1: Mayfield Village Racquet Club
@@ -126,6 +127,44 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   conversation with expressions, then a long message that runs over several pages.
 - Text speed setting (`textSpeed` in `gameConfig.ts`). 223 unit tests (up from 188).
 
+## Iteration 5: what was built
+
+- **All personal content is JSON** in `public/content/`, read at startup, so it can be
+  edited without touching (or even rebuilding) the code:
+  - `game-config.json`: title (now the browser tab title) and anniversary date;
+  - `characters.json`: names, looks and optional portrait images (moved out of
+    TypeScript; the TypeScript copy remains only as a fallback);
+  - one folder per chapter, `locations/01-mvrc/` to `locations/11-anniversary/`, each with
+    a `content.json` (display name, intro, interactions) and a `photos/` folder. They hold
+    only `[INSERT …]` placeholders: a memory with a photo slot per place (two for
+    UCSD/San Diego) and a line from him in each chapter;
+  - `locations/11-anniversary/letter.json` (the anniversary card) and
+    `secrets/secrets.json` (five star messages and the secret ending), ready for
+    Iterations 18 and 19.
+- **Interactions in JSON** mirror the engine: `steps` (dialogue, photos, effects) or
+  `visits` for text that changes on repeat visits. Memories (`"type": "memory"`) have a
+  title and date, which their photos inherit; `buildMemories()` turns them into journal
+  entries for Iteration 7. Indicator icons are inferred (heart for memories, speech for
+  characters, magnifier otherwise).
+- **Photo paths are relative to the content file**: `"photos/beach.jpg"` in a chapter's
+  content.json is that chapter's `photos/` folder. A leading `/` starts from `public/`.
+- **Maps are data files** (`public/maps/<id>.json`): ground rows drawn with a character
+  legend, props, interactive areas, the player's start and other characters. A generic
+  `LocationScene` plays any map with its content, and the sandbox is now one such map:
+  an exact snapshot of the old generated layout, which has been removed.
+- **Validation**: `npm run validate` (also part of `npm run check`) checks JSON syntax
+  with line and column, required fields and types, unknown fields with "did you mean"
+  hints, duplicate ids, chapter ids and numbers, speaker and expression names, links
+  between maps and content in both directions, missing or wrongly capitalized photos,
+  HEIC and other unsupported formats, files over 3 MB, unused photos and renamed chapter
+  folders. It ends with a per-chapter summary and a placeholder count. The game uses
+  the same checks while loading: problems go to the browser console, the dev overlay
+  shows a count, and broken parts fall back to safe defaults.
+- **CONTENT_GUIDE.md** explains every file and field for someone who doesn't write code,
+  including JSON basics, photos (formats, HEIC, capitalization, sizes, removing GPS
+  data), privacy and troubleshooting. `docs/maps.md` documents the map format.
+- 239 unit tests (up from 223), including the real content files validating cleanly.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -221,17 +260,52 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     game's key handling and a focused button.
 33. **Portraits are generated** from the sprite settings (`characters/portrait.ts`), so
     changing a hairstyle or color updates sprites and portraits together.
+34. **Content is fetched at runtime, not bundled.** JSON in `public/` is copied as-is,
+    so content can change without a rebuild, and the code never hardcodes a personal
+    word. Requests use `cache: 'no-cache'`, so a reload always picks up edits. The title
+    and characters load before Phaser starts; each location loads when it starts.
+35. **Hand-written validators instead of a schema library.** A few small readers
+    (`content/read.ts`) give exact paths and plain-language messages for a non-developer,
+    with no extra dependency. Every reader returns something usable, so one mistake
+    skips one interaction or step and never a whole chapter.
+36. **One loader for the game and the validator.** `loadContent.ts` takes a
+    `TextReader`: the game reads over HTTP, `scripts/validate-content.mjs` reads from
+    disk (running the TypeScript through Vite's `runnerImport`, with no new dependency)
+    and the tests read through `import.meta.glob`. What the validator accepts is exactly
+    what the game accepts.
+37. **Maps and content are separate files linked by interaction id.** Maps (layout) will
+    be built by code-side work for each chapter; content (words and photos) is the
+    owner's. Neither has to be edited to change the other, and the validator checks the
+    links both ways.
+38. **ASCII ground rows with a legend** keep maps readable and diffable, like the pixel
+    grids (decision 8). Tilesets and prop kinds are registries in code
+    (`maps/tilesets.ts`, `maps/props.ts`); maps refer to tiles by name. `maps/` has no
+    Phaser or canvas imports, so the validator can run it in Node.
+39. **The chapter list is fixed in code** (`content/locations.ts`), in story order, and
+    folder names are derived from it. Content can't reorder chapters by accident.
+40. **Fallback characters stay in TypeScript** (`config/characters.ts`), so a broken
+    characters.json still leaves drawable characters. Roles are code: the player is
+    `her` and the companion is `him`.
 
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
   third-party assets). The characters are a solid, consistent base, but they are not
   professional final art. Their default colors and hairstyles are generic. Adjust them
-  in `src/game/config/characters.ts` to resemble you both (preview with the dev
+  in `public/content/characters.json` to resemble you both (preview with the dev
   character viewer). Real environments start in Iteration 8.
-- The sandbox map is still generated test terrain with hard grass/path edges. Real maps
-  and the content structure come in Iteration 5. (Fixed in this iteration: one of the
-  hand-placed rocks had silently never appeared, because its tile was on the path.)
+- The sandbox map is still test terrain with hard grass/path edges, now stored as
+  `public/maps/sandbox.json`. Chapter maps start in Iteration 8.
+- **Chapter content isn't playable yet.** The 11 chapter folders exist and are
+  validated, but each chapter gets its map (and becomes playable) in Iterations 8–18.
+  Intros are shown from Iteration 6; the letter and secrets are used in Iterations 18
+  and 19.
+- The placeholder chapter content suggests one memory per place, based on the spec's
+  "potential interactions". The real number of memories per chapter is up to the owner;
+  each chapter's map will be built around its content.json.
+- Content JSON changes need a page reload in development (no hot reload for content).
+- The `.gitkeep` files that keep empty `photos/` folders in Git are copied into the
+  build. They are empty and harmless.
 - **He stands still** in the sandbox. Companion behavior is not part of this iteration.
 - Arcade physics has no corner nudging: walking straight into the corner of an obstacle
   stops you, while moving diagonally slides along it. This can be revisited during polish
@@ -244,9 +318,14 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - **Portraits are placeholder art**, like the sprites: consistent and expressive, but
   not final artwork. They follow the character config, or can be replaced with
   hand-made images per expression.
-- **Sample photos**: `public/content/examples/photos/` holds three original, clearly
-  labeled sample images used by the sandbox memory board. They are not personal content
-  and will be replaced or removed when real content arrives.
+- **Sample photos**: `public/content/sandbox/photos/` holds three original, clearly
+  labeled sample images used by the sandbox memory board. They are not personal content.
+  The board no longer includes a deliberately missing file, because shipped content must
+  validate cleanly; the missing-photo card is still verified by temporarily editing the
+  JSON (see the verification log).
+- **"Secret" content is not private.** `secrets.json`, the letter and every photo are
+  downloadable by anyone with the site's address. CONTENT_GUIDE.md says so, and
+  Iteration 22 covers deployment options.
 - Very long photo captions are cut short in the frame (with a development warning) and
   shown in full in the enlarged view. Keep captions to a sentence or two; longer text
   belongs in dialogue.
@@ -354,3 +433,30 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     is the intentionally missing example photo.
 
   No unexpected console errors occurred.
+
+- **Iteration 5**: `npm run check` (type check, lint, format, 239 tests, content
+  validation) passes, and `npm run build` passes. `npm run validate` reports the 11
+  chapters, the sandbox and 93 placeholders, with no errors or warnings. Headless
+  Chromium covered several areas:
+  - **Editing JSON changes the game (dev server):** the scripts edited only JSON files
+    and reloaded. The browser tab title, his name, his shirt color (redrawn sprite), the
+    sign's text, his first line, the memory title, which photo comes first and its
+    caption all changed. A photo pointing to a missing file showed the "coming soon" card
+    with its path. The original files were restored byte for byte afterwards.
+  - **Broken JSON never breaks the game:** with a syntax error in the sandbox content,
+    the map still loads, she can walk, the dev overlay counts the problem and the console
+    explains it (one error, without follow-on errors). With broken `characters.json` and
+    an empty `game-config.json`, the default names and title are used.
+  - **Regressions on the data-driven sandbox:** the Iteration 4 dialogue and photo
+    checks, touch checks and edge cases (with a temporary 6000×4000 photo, deleted
+    afterwards), the Iteration 3 interaction checks, the rock and tree checks and the
+    Iteration 2 collision checks all pass. Collision positions are identical to before,
+    confirming that the map snapshot matches the old generated layout.
+  - **Production:** the build served from `/5YearsOfUs/` fetches
+    `content/game-config.json`, `content/characters.json`, the sandbox content and
+    `maps/sandbox.json` from the subpath, with no failed requests. Changing the title in
+    the built copy's `game-config.json` and reloading changed the tab title, without a
+    rebuild.
+
+  No console errors or failed requests occurred, apart from the deliberately broken
+  files.

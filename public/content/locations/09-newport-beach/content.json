@@ -1,0 +1,39 @@
+{
+  "id": "newport-beach",
+  "chapter": 9,
+  "displayName": "Newport Beach",
+  "intro": ["[INSERT INTRODUCTION TO NEWPORT BEACH]"],
+  "interactions": [
+    {
+      "id": "shoreline",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM NEWPORT BEACH]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM NEWPORT BEACH]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT NEWPORT BEACH]"]
+        }
+      ]
+    }
+  ]
+}

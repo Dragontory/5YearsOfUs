@@ -1,6 +1,9 @@
 import '@fontsource/jersey-10/400.css';
 import './styles/main.css';
-import { GAME_CONFIG } from './game/config/gameConfig';
+import { ContentLog } from './game/content/ContentLog';
+import { createFetchReader } from './game/content/fetchContent';
+import type { ContentIssue } from './game/content/issues';
+import { loadCoreContent } from './game/content/loadContent';
 import { createGame } from './game/createGame';
 
 function required(id: string): HTMLElement {
@@ -11,16 +14,31 @@ function required(id: string): HTMLElement {
   return element;
 }
 
-document.title = GAME_CONFIG.title;
-const handle = createGame({
-  gameRoot: required('game-root'),
-  gameFrame: required('game-frame'),
-  uiLayer: required('ui-layer'),
-  overlayRoot: required('app'),
-});
+async function start(): Promise<void> {
+  // The title and characters come from public/content/ and are needed before the game
+  // starts. Problems never stop the game: built-in defaults fill any gaps.
+  const read = createFetchReader();
+  const log = new ContentLog();
+  const issues: ContentIssue[] = [];
+  const core = await loadCoreContent(read, issues);
+  log.report('startup', issues);
 
-if (import.meta.env.DEV) {
-  // Exposed for debugging in the browser console and for automated smoke tests.
-  (window as unknown as { __game?: typeof handle }).__game = handle;
-  void import('./game/ui/DevOverlay').then(({ DevOverlay }) => new DevOverlay(handle).mount());
+  document.title = core.config.title;
+  const handle = createGame(
+    {
+      gameRoot: required('game-root'),
+      gameFrame: required('game-frame'),
+      uiLayer: required('ui-layer'),
+      overlayRoot: required('app'),
+    },
+    { ...core, read, log },
+  );
+
+  if (import.meta.env.DEV) {
+    // Exposed for debugging in the browser console and for automated smoke tests.
+    (window as unknown as { __game?: typeof handle }).__game = handle;
+    void import('./game/ui/DevOverlay').then(({ DevOverlay }) => new DevOverlay(handle).mount());
+  }
 }
+
+void start();

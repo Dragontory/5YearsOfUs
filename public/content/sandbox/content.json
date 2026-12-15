@@ -1,0 +1,119 @@
+{
+  "_help": "The development test area. Not part of the story: test text and sample photos only.",
+  "id": "sandbox",
+  "displayName": "Sandbox",
+  "interactions": [
+    {
+      "id": "sandbox-sign",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "SANDBOX: a test area for movement and interactions.",
+            "Face something and press E or Space (or the round button on a touch screen) when a bubble appears above it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandbox-bush",
+      "_note": "Visits: what happens on the 1st, 2nd and 3rd time. The last one repeats.",
+      "visits": [
+        [
+          { "type": "effect", "effect": "shake" },
+          { "type": "dialogue", "pages": ["The bush rustles."] }
+        ],
+        [
+          { "type": "effect", "effect": "shake" },
+          { "type": "dialogue", "pages": ["It rustles again. Still just leaves."] }
+        ],
+        [{ "type": "effect", "effect": "shake" }]
+      ]
+    },
+    {
+      "id": "sandbox-rock",
+      "steps": [{ "type": "dialogue", "pages": ["A smooth grey rock."] }]
+    },
+    {
+      "id": "sandbox-tree",
+      "steps": [{ "type": "dialogue", "pages": ["A tall, leafy tree."] }]
+    },
+    {
+      "id": "flower-bed",
+      "visits": [
+        [
+          { "type": "effect", "effect": "sparkle" },
+          { "type": "dialogue", "pages": ["A heart-shaped flower bed."] }
+        ],
+        [{ "type": "effect", "effect": "sparkle" }]
+      ]
+    },
+    {
+      "id": "memory-board",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "_note": "The three sample pictures are generic test images. The last photo shows what a photo that has not been added yet looks like.",
+      "steps": [
+        { "type": "dialogue", "pages": ["A little board covered in photos."] },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "photos/sample-landscape.jpg",
+              "caption": "SAMPLE: a landscape photo. [INSERT CAPTION]"
+            },
+            {
+              "src": "photos/sample-portrait.jpg",
+              "caption": "SAMPLE: a portrait photo, shown just as tall."
+            },
+            { "src": "photos/sample-panorama.jpg", "caption": "SAMPLE: a wide panorama." },
+            {
+              "src": "[INSERT PHOTO]",
+              "caption": "A photo that has not been added yet shows this card."
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "speaker": "her",
+          "expression": "happy",
+          "pages": ["[INSERT WHAT SHE THINKS ABOUT THESE PHOTOS]"]
+        }
+      ]
+    },
+    {
+      "id": "him",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": [
+              "[INSERT WHAT HE SAYS THE FIRST TIME]",
+              { "speaker": "her", "expression": "surprised", "text": "[INSERT HER REPLY]" },
+              { "speaker": "him", "expression": "blush", "text": "[INSERT HIS ANSWER]" }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "thinking",
+            "pages": [
+              "[INSERT A LONGER MESSAGE FROM HIM] This placeholder is deliberately long, to show that text which does not fit in the box simply continues on the next page. Write dialogue naturally, without counting characters or splitting it by hand: the game finds good places to break it."
+            ]
+          }
+        ],
+        [{ "type": "dialogue", "speaker": "him", "pages": ["[INSERT WHAT HE SAYS AFTER THAT]"] }]
+      ]
+    },
+    {
+      "id": "her",
+      "steps": [{ "type": "dialogue", "speaker": "her", "pages": ["[INSERT WHAT SHE SAYS]"] }]
+    }
+  ]
+}

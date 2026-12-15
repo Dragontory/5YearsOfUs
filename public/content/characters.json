@@ -1,0 +1,27 @@
+{
+  "_help": "Names, looks and optional portrait images. See CONTENT_GUIDE.md, section Characters.",
+  "her": {
+    "name": "[HER NAME]",
+    "appearance": {
+      "body": "female",
+      "skin": "#f3cfae",
+      "eyes": "#2b1d2a",
+      "hair": { "style": "long", "color": "#3b2c3e" },
+      "top": { "style": "sweater", "color": "#ee9fb3" },
+      "bottom": { "style": "skirt", "color": "#6f7fbf" },
+      "shoes": "#6b4a48"
+    }
+  },
+  "him": {
+    "name": "[HIS NAME]",
+    "appearance": {
+      "body": "male",
+      "skin": "#eec7a2",
+      "eyes": "#2b1d2a",
+      "hair": { "style": "fluffy", "color": "#352a36" },
+      "top": { "style": "tee", "color": "#86b3d9" },
+      "bottom": { "style": "pants", "color": "#4d5370" },
+      "shoes": "#e9e2d8"
+    }
+  }
+}

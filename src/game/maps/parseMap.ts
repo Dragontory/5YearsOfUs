@@ -1,0 +1,258 @@
+import type { IssueList } from '../content/issues';
+import {
+  at,
+  isObject,
+  readChoice,
+  readInteger,
+  readList,
+  readObject,
+  readText,
+  show,
+  type JsonObject,
+  type ReadContext,
+} from '../content/read';
+import { FACINGS, type Facing } from '../utils/facing';
+import type { MapArea, MapCharacter, MapDefinition, MapPlacement, MapProp } from './mapTypes';
+import { PROP_KINDS } from './props';
+import { TILESET_IDS, tileIndex, TILESETS, type TilesetId } from './tilesets';
+
+/**
+ * Reads a map file. Returns undefined only if the map can't be drawn at all (no usable
+ * ground); smaller mistakes are reported and the affected entry is left out.
+ */
+export function parseMap(
+  json: unknown,
+  issues: IssueList,
+  expectedId: string,
+  characterIds: readonly string[],
+): MapDefinition | undefined {
+  const root = { issues, path: '' };
+  // undefined: the file could not be read, which has already been reported.
+  if (json === undefined) return undefined;
+  const object = readObject(json, root, [
+    'id',
+    'tileset',
+    'legend',
+    'ground',
+    'props',
+    'areas',
+    'player',
+    'characters',
+  ]);
+  if (!object) return undefined;
+
+  const id = readText(object, 'id', root);
+  if (id !== undefined && id !== expectedId) {
+    issues.error('id', `This file is the map "${expectedId}", but its id says "${id}".`);
+  }
+  const tileset = readChoice(object, 'tileset', TILESET_IDS, root, { required: true });
+  if (!tileset) return undefined;
+
+  const legend = parseLegend(object.legend, at(root, 'legend'), tileset);
+  const tiles = parseGround(object, root, legend);
+  if (!tiles) return undefined;
+  const height = tiles.length;
+  const width = tiles[0]?.length ?? 0;
+  const inBounds = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < width && y < height;
+
+  const props = (
+    readList(object, 'props', root, { required: false, allowEmpty: true }) ?? []
+  ).flatMap((item) => {
+    const prop = parseProp(item.value, item.context, inBounds);
+    return prop ? [prop] : [];
+  });
+  const areas = (
+    readList(object, 'areas', root, { required: false, allowEmpty: true }) ?? []
+  ).flatMap((item) => {
+    const area = parseArea(item.value, item.context, width, height);
+    return area ? [area] : [];
+  });
+  const player = parsePlacement(object.player, at(root, 'player'), inBounds, ['interaction']) ?? {
+    x: Math.floor(width / 2),
+    y: Math.floor(height / 2),
+    facing: 'down' as const,
+  };
+  const characters = (
+    readList(object, 'characters', root, { required: false, allowEmpty: true }) ?? []
+  ).flatMap((item) => {
+    const character = parseCharacter(item.value, item.context, inBounds, characterIds);
+    return character ? [character] : [];
+  });
+
+  return { id: expectedId, tileset, width, height, tiles, props, areas, player, characters };
+}
+
+function parseLegend(
+  value: unknown,
+  context: ReadContext,
+  tileset: TilesetId,
+): Map<string, number> {
+  const legend = new Map<string, number>();
+  if (!isObject(value)) {
+    context.issues.error(context.path, 'Expected a legend like { ".": "grass", "#": "path" }.');
+    return legend;
+  }
+  for (const [symbol, name] of Object.entries(value)) {
+    const here = at(context, symbol);
+    if ([...symbol].length !== 1) {
+      here.issues.error(here.path, `Legend keys must be a single character, not "${symbol}".`);
+      continue;
+    }
+    const index = typeof name === 'string' ? tileIndex(tileset, name) : -1;
+    if (index === -1) {
+      here.issues.error(
+        here.path,
+        `"${show(name)}" is not a tile in the "${tileset}" tileset (${TILESETS[tileset].tiles.join(', ')}).`,
+      );
+      continue;
+    }
+    legend.set(symbol, index);
+  }
+  return legend;
+}
+
+function parseGround(
+  object: JsonObject,
+  root: ReadContext,
+  legend: Map<string, number>,
+): number[][] | undefined {
+  const rows = readList(object, 'ground', root);
+  if (!rows || rows.length === 0) return undefined;
+  const width = typeof rows[0]?.value === 'string' ? [...rows[0].value].length : 0;
+  if (width === 0) {
+    root.issues.error('ground', 'The first ground row must be a non-empty string.');
+    return undefined;
+  }
+  const unknown = new Set<string>();
+  const tiles = rows.map(({ value, context }) => {
+    const symbols = typeof value === 'string' ? [...value] : [];
+    if (typeof value !== 'string' || symbols.length !== width) {
+      context.issues.error(context.path, `Every ground row must be ${width} characters long.`);
+    }
+    return Array.from({ length: width }, (_, x) => {
+      const symbol = symbols[x] ?? '';
+      const index = legend.get(symbol);
+      if (index === undefined) {
+        if (symbol !== '') unknown.add(symbol);
+        return 0;
+      }
+      return index;
+    });
+  });
+  if (unknown.size > 0) {
+    root.issues.error(
+      'ground',
+      `Symbols not in the legend (drawn as the first tile): ${[...unknown].map((s) => `"${s}"`).join(', ')}.`,
+    );
+  }
+  return tiles;
+}
+
+function readPosition(
+  object: JsonObject,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+): { x: number; y: number } | undefined {
+  const x = readInteger(object, 'x', context);
+  const y = readInteger(object, 'y', context);
+  if (x === undefined || y === undefined) return undefined;
+  if (!inBounds(x, y)) {
+    context.issues.error(context.path, `Position (${x}, ${y}) is outside the map.`);
+    return undefined;
+  }
+  return { x, y };
+}
+
+function readFacings(object: JsonObject, context: ReadContext): Facing[] | undefined {
+  const items = readList(object, 'from', context, { required: false });
+  if (!items) return undefined;
+  const facings = items.flatMap(({ value, context: here }) => {
+    if (typeof value === 'string' && (FACINGS as readonly string[]).includes(value)) {
+      return [value as Facing];
+    }
+    here.issues.error(here.path, `"${show(value)}" is not one of: ${FACINGS.join(', ')}.`);
+    return [];
+  });
+  return facings.length > 0 ? facings : undefined;
+}
+
+function parseProp(
+  value: unknown,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+): MapProp | undefined {
+  const object = readObject(value, context, ['kind', 'x', 'y', 'interaction', 'from']);
+  if (!object) return undefined;
+  const kind = readChoice(object, 'kind', PROP_KINDS, context, { required: true });
+  const position = readPosition(object, context, inBounds);
+  if (!kind || !position) return undefined;
+  const interaction = readText(object, 'interaction', context, { required: false });
+  const from = readFacings(object, context);
+  return {
+    kind,
+    ...position,
+    ...(interaction !== undefined ? { interaction } : {}),
+    ...(from ? { from } : {}),
+  };
+}
+
+function parseArea(
+  value: unknown,
+  context: ReadContext,
+  width: number,
+  height: number,
+): MapArea | undefined {
+  const object = readObject(value, context, ['interaction', 'x', 'y', 'width', 'height']);
+  if (!object) return undefined;
+  const interaction = readText(object, 'interaction', context);
+  const x = readInteger(object, 'x', context, { min: 0, max: width - 1 });
+  const y = readInteger(object, 'y', context, { min: 0, max: height - 1 });
+  const areaWidth = readInteger(object, 'width', context, { min: 1 });
+  const areaHeight = readInteger(object, 'height', context, { min: 1 });
+  if (
+    interaction === undefined ||
+    x === undefined ||
+    y === undefined ||
+    areaWidth === undefined ||
+    areaHeight === undefined
+  ) {
+    return undefined;
+  }
+  if (x + areaWidth > width || y + areaHeight > height) {
+    context.issues.error(context.path, 'The area reaches outside the map.');
+    return undefined;
+  }
+  return { interaction, x, y, width: areaWidth, height: areaHeight };
+}
+
+function parsePlacement(
+  value: unknown,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+  extraKeys: readonly string[],
+): MapPlacement | undefined {
+  const object = readObject(value, context, ['x', 'y', 'facing', ...extraKeys]);
+  if (!object) return undefined;
+  const position = readPosition(object, context, inBounds);
+  if (!position) return undefined;
+  const facing = readChoice(object, 'facing', FACINGS, context) ?? 'down';
+  const interaction = readText(object, 'interaction', context, { required: false });
+  return { ...position, facing, ...(interaction !== undefined ? { interaction } : {}) };
+}
+
+function parseCharacter(
+  value: unknown,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+  characterIds: readonly string[],
+): MapCharacter | undefined {
+  const placement = parsePlacement(value, context, inBounds, ['character', 'interaction']);
+  if (!placement || !isObject(value)) return undefined;
+  const character = readText(value, 'character', context);
+  if (character === undefined) return undefined;
+  if (!characterIds.includes(character)) {
+    context.issues.error(at(context, 'character').path, `There is no character "${character}".`);
+    return undefined;
+  }
+  return { ...placement, character };
+}

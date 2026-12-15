@@ -1,0 +1,39 @@
+{
+  "id": "cleveland",
+  "chapter": 4,
+  "displayName": "Cleveland, Ohio",
+  "intro": ["[INSERT INTRODUCTION TO CLEVELAND]"],
+  "interactions": [
+    {
+      "id": "neighborhood-sign",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM BEACHWOOD OR SOLON]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM CLEVELAND]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT CLEVELAND]"]
+        }
+      ]
+    }
+  ]
+}

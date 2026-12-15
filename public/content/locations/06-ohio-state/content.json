@@ -1,0 +1,39 @@
+{
+  "id": "ohio-state",
+  "chapter": 6,
+  "displayName": "Ohio State University",
+  "intro": ["[INSERT INTRODUCTION TO OHIO STATE]"],
+  "interactions": [
+    {
+      "id": "campus-sign",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM OHIO STATE]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM OHIO STATE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT OHIO STATE]"]
+        }
+      ]
+    }
+  ]
+}

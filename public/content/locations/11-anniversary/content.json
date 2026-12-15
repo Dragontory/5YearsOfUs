@@ -1,0 +1,18 @@
+{
+  "id": "anniversary",
+  "chapter": 11,
+  "displayName": "Somewhere Just for Us",
+  "intro": ["[INSERT INTRODUCTION TO ANNIVERSARY GARDEN]"],
+  "interactions": [
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT THE ANNIVERSARY GARDEN]"]
+        }
+      ]
+    }
+  ]
+}

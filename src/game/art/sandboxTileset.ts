@@ -1,4 +1,4 @@
-import { SandboxTile } from '../maps/sandboxMap';
+import { tileIndex } from '../maps/tilesets';
 import { createRng, randomInt, type Rng } from '../utils/random';
 import { drawPixelGrid, parsePixelGrid, type PixelGrid } from './pixelGrid';
 
@@ -29,23 +29,23 @@ const PEBBLE: PixelGrid = parsePixelGrid(['lp', 'pp'], { l: PATH.light, p: PATH.
 
 export const SANDBOX_TILESET_SEED = 1234;
 
-/** Paints all sandbox tiles side by side into a (tileCount × tileSize) by tileSize canvas. */
+/** Paints the sandbox tiles side by side, in the order listed in maps/tilesets.ts. */
 export function paintSandboxTileset(ctx: CanvasRenderingContext2D, tileSize: number): void {
   const rng = createRng(SANDBOX_TILESET_SEED);
-  const origin = (tile: number): number => tile * tileSize;
+  const origin = (name: string): number => tileIndex('sandbox', name) * tileSize;
 
-  paintGrass(ctx, origin(SandboxTile.Grass), tileSize, rng);
+  paintGrass(ctx, origin('grass'), tileSize, rng);
 
-  paintGrass(ctx, origin(SandboxTile.GrassTuft), tileSize, rng);
-  drawPixelGrid(ctx, TUFT, origin(SandboxTile.GrassTuft) + 2, 4);
-  drawPixelGrid(ctx, TUFT, origin(SandboxTile.GrassTuft) + 9, 10);
+  paintGrass(ctx, origin('grass-tuft'), tileSize, rng);
+  drawPixelGrid(ctx, TUFT, origin('grass-tuft') + 2, 4);
+  drawPixelGrid(ctx, TUFT, origin('grass-tuft') + 9, 10);
 
-  paintGrass(ctx, origin(SandboxTile.Flowers), tileSize, rng);
-  drawPixelGrid(ctx, FLOWER_PINK, origin(SandboxTile.Flowers) + 2, 2);
-  drawPixelGrid(ctx, FLOWER_WHITE, origin(SandboxTile.Flowers) + 10, 5);
-  drawPixelGrid(ctx, FLOWER_PINK, origin(SandboxTile.Flowers) + 5, 11);
+  paintGrass(ctx, origin('flowers'), tileSize, rng);
+  drawPixelGrid(ctx, FLOWER_PINK, origin('flowers') + 2, 2);
+  drawPixelGrid(ctx, FLOWER_WHITE, origin('flowers') + 10, 5);
+  drawPixelGrid(ctx, FLOWER_PINK, origin('flowers') + 5, 11);
 
-  paintPath(ctx, origin(SandboxTile.Path), tileSize, rng);
+  paintPath(ctx, origin('path'), tileSize, rng);
 }
 
 function paintGrass(ctx: CanvasRenderingContext2D, x: number, size: number, rng: Rng): void {

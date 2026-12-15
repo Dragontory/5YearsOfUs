@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { CHARACTERS } from '../config/characters';
+import type { CharacterDefinition } from '../characters/types';
 import type { Character } from '../entities/Character';
 import type { DialoguePresenter } from '../ui/dialogue';
 import type { PhotoPresenter } from '../ui/photos';
@@ -16,13 +16,14 @@ export interface InteractionContext {
 }
 
 /** How each kind of interaction step is carried out. */
-export function createActionHandlers(presenters: {
-  readonly dialogue: DialoguePresenter;
-  readonly photos: PhotoPresenter;
-}): ActionHandlers<InteractionAction, InteractionContext> {
+export function createActionHandlers(
+  presenters: { readonly dialogue: DialoguePresenter; readonly photos: PhotoPresenter },
+  /** Characters by id, to show speakers' names and portraits. */
+  characters: Readonly<Record<string, CharacterDefinition>>,
+): ActionHandlers<InteractionAction, InteractionContext> {
   const { dialogue, photos } = presenters;
   return {
-    dialogue: (action) => dialogue.show({ lines: toDialogueLines(action, CHARACTERS) }),
+    dialogue: (action) => dialogue.show({ lines: toDialogueLines(action, characters) }),
     photos: (action) => photos.show(action),
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {

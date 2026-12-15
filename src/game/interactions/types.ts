@@ -17,8 +17,9 @@ export interface DialoguePageDefinition {
 export type InteractionEffect = 'shake' | 'sparkle';
 
 /**
- * One step of an interaction. Interactions are plain data, so from Iteration 5 they can
- * come straight from content JSON. New step types are added here and in actionHandlers.
+ * One step of an interaction. Interactions are plain data, read from each location's
+ * content.json (content/parseLocation.ts). A new step type is added here, in
+ * actionHandlers, in the parser and in CONTENT_GUIDE.md.
  */
 export type InteractionAction =
   | {

@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
 import { GAME_CONFIG } from './config/gameConfig';
 import { BootScene } from './scenes/BootScene';
-import { SandboxScene } from './scenes/sandbox/SandboxScene';
-import { provideServices } from './services';
+import { LocationScene } from './scenes/location/LocationScene';
+import { provideServices, type ContentServices } from './services';
 import { TouchControls, touchControlsModeFromQuery } from './systems/TouchControls';
 import { ViewportScaler } from './systems/ViewportScaler';
 import { UiLayer } from './ui/UiLayer';
@@ -23,7 +23,7 @@ export interface GameElements {
   readonly overlayRoot: HTMLElement;
 }
 
-export function createGame(elements: GameElements): GameHandle {
+export function createGame(elements: GameElements, content: ContentServices): GameHandle {
   const { gameRoot, gameFrame, overlayRoot } = elements;
   const { scaling } = GAME_CONFIG;
   // Start at the right size immediately so the canvas doesn't flash at 1× first.
@@ -32,7 +32,7 @@ export function createGame(elements: GameElements): GameHandle {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameFrame,
-    title: GAME_CONFIG.title,
+    title: content.config.title,
     width: GAME_CONFIG.width,
     height: GAME_CONFIG.height,
     backgroundColor: GAME_CONFIG.backgroundColor,
@@ -51,13 +51,13 @@ export function createGame(elements: GameElements): GameHandle {
       arcade: { debug: false, fixedStep: false },
     },
     disableContextMenu: true,
-    scene: [BootScene, SandboxScene],
+    scene: [BootScene, LocationScene],
   });
 
   const scaler = new ViewportScaler(game, gameRoot, scaling);
   const touchControls = new TouchControls(overlayRoot, touchControlsModeFromQuery(location.search));
   const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
-  provideServices(game, { touchControls, overlayRoot, uiLayer });
+  provideServices(game, { touchControls, overlayRoot, uiLayer, content });
   game.events.once(Phaser.Core.Events.DESTROY, () => {
     touchControls.destroy();
     uiLayer.destroy();

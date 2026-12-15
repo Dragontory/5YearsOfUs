@@ -1,7 +1,11 @@
 import * as Phaser from 'phaser';
-import { CHARACTERS, COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
+import type { CharacterDefinition } from '../../characters/types';
+import { PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
+import type { LocationData } from '../../content/loadContent';
+import { toInteractionDefinition } from '../../content/toInteraction';
+import type { InteractionContent } from '../../content/types';
 import { Character } from '../../entities/Character';
 import { createActionHandlers } from '../../interactions/actionHandlers';
 import {
@@ -14,7 +18,7 @@ import {
   InteractionSystem,
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
-import { generateSandboxMap, type SandboxMap, type TilePosition } from '../../maps/sandboxMap';
+import type { MapDefinition, MapPlacement } from '../../maps/mapTypes';
 import { getServices } from '../../services';
 import { ActionInput } from '../../systems/ActionInput';
 import { CameraFollow } from '../../systems/CameraFollow';
@@ -27,21 +31,22 @@ import type { PhotoPresenter } from '../../ui/photos';
 import { PhotoViewer } from '../../ui/photos/PhotoViewer';
 import { getMovementVector } from '../../utils/movement';
 import { SceneKeys } from '../sceneKeys';
-import { isSandboxInteractionId, SANDBOX_INTERACTIONS } from './sandboxInteractions';
-import { buildSandboxWorld, type SandboxWorld } from './sandboxWorld';
+import { buildWorld, feetOnTile, tileRect, type World } from './buildWorld';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
 
 /**
- * Development sandbox for checking movement, animation, collision, depth sorting and
- * interactions. Not part of the final adventure. In development builds, press C to swap
+ * Plays one location: builds its map, places the characters and connects every
+ * interaction on the map to its content from content.json. Started with the
+ * LocationData returned by loadLocationData(). In development builds, press C to swap
  * which character you control.
  */
-export class SandboxScene extends Phaser.Scene {
-  private her!: Character;
-  private him!: Character;
+export class LocationScene extends Phaser.Scene {
+  private loaded!: LocationData;
+  /** Every character on the map; the first is the player character. */
+  private cast: Character[] = [];
   private controlled!: Character;
-  private world!: SandboxWorld;
+  private world!: World;
   private movementInput!: MovementInput;
   private actions!: ActionInput;
   private inputLock!: InputLock;
@@ -54,32 +59,36 @@ export class SandboxScene extends Phaser.Scene {
   private lastDebugStatus = '';
 
   constructor() {
-    super(SceneKeys.Sandbox);
+    super(SceneKeys.Location);
   }
 
-  create(): void {
-    const map = generateSandboxMap();
-    this.world = buildSandboxWorld(this, map);
-
-    const feetAt = ({ tileX, tileY }: TilePosition): [number, number] => {
-      const tile = GAME_CONFIG.tileSize;
-      return [(tileX + 0.5) * tile, (tileY + 1) * tile - 3];
-    };
-    this.her = new Character(this, CHARACTERS[PLAYER_CHARACTER], ...feetAt(map.playerSpawn), {
-      facing: 'down',
-    });
-    this.him = new Character(this, CHARACTERS[COMPANION_CHARACTER], ...feetAt(map.companionSpawn), {
-      facing: 'left',
-      immovable: true,
-    });
-    this.controlled = this.her;
-
-    for (const character of [this.her, this.him]) {
-      this.physics.add.collider(character.sprite, this.world.obstacles);
+  create(data: LocationData): void {
+    const { map } = data;
+    if (!map) {
+      throw new Error(`Location "${data.location.id}" has no map.`);
     }
-    this.physics.add.collider(this.her.sprite, this.him.sprite);
+    this.loaded = data;
+    this.cast = [];
+    this.world = buildWorld(this, map);
 
     const services = getServices(this);
+    const { characters } = services.content;
+    const player = this.placeCharacter(characters[PLAYER_CHARACTER], map.player, false);
+    if (!player) {
+      throw new Error(`The player character "${PLAYER_CHARACTER}" is missing.`);
+    }
+    for (const placement of map.characters) {
+      this.placeCharacter(characters[placement.character], placement, true);
+    }
+    this.controlled = player;
+
+    for (const [index, character] of this.cast.entries()) {
+      this.physics.add.collider(character.sprite, this.world.obstacles);
+      for (const other of this.cast.slice(index + 1)) {
+        this.physics.add.collider(character.sprite, other.sprite);
+      }
+    }
+
     this.touch = services.touchControls;
     this.movementInput = new MovementInput(this);
     this.actions = new ActionInput(this, this.touch);
@@ -91,7 +100,7 @@ export class SandboxScene extends Phaser.Scene {
     this.interactions = new InteractionSystem(this, this.controlled, {
       lock: this.inputLock,
       actions: this.actions,
-      handlers: createActionHandlers({ dialogue: this.dialogue, photos: this.photos }),
+      handlers: createActionHandlers({ dialogue: this.dialogue, photos: this.photos }, characters),
     });
     this.addInteractables(map);
     this.interactions.events.on(InteractionEvents.Finished, ({ id, count }: InteractionEvent) => {
@@ -136,8 +145,9 @@ export class SandboxScene extends Phaser.Scene {
   }
 
   private readonly afterPhysics = (time: number, delta: number): void => {
-    this.her.syncVisuals();
-    this.him.syncVisuals();
+    for (const character of this.cast) {
+      character.syncVisuals();
+    }
     this.interactions.update(time, delta);
     const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen;
     this.touch.setSuppressed(interfaceOpen);
@@ -151,40 +161,67 @@ export class SandboxScene extends Phaser.Scene {
     }
   };
 
-  private addInteractables(map: SandboxMap): void {
-    const { tileSize } = GAME_CONFIG;
-    for (const { object, image, base } of this.world.props) {
-      if (object.interaction && isSandboxInteractionId(object.interaction)) {
-        this.interactions.add(
-          propInteractable(SANDBOX_INTERACTIONS[object.interaction], image, base),
+  private placeCharacter(
+    definition: CharacterDefinition | undefined,
+    placement: MapPlacement,
+    immovable: boolean,
+  ): Character | undefined {
+    if (!definition) return undefined;
+    const feet = feetOnTile(placement.x, placement.y);
+    const character = new Character(this, definition, feet.x, feet.y, {
+      facing: placement.facing,
+      immovable,
+    });
+    this.cast.push(character);
+    return character;
+  }
+
+  /** Connects map objects to their interactions. Unknown ids were reported while loading. */
+  private addInteractables(map: MapDefinition): void {
+    const content = new Map<string, InteractionContent>(
+      this.loaded.content.interactions.map((interaction) => [interaction.id, interaction]),
+    );
+
+    for (const { prop, image, base } of this.world.props) {
+      const interaction = prop.interaction ? content.get(prop.interaction) : undefined;
+      if (interaction) {
+        const definition = toInteractionDefinition(
+          interaction,
+          prop.from ? { from: prop.from } : {},
         );
+        this.interactions.add(propInteractable(definition, image, base));
       }
     }
     for (const area of map.areas) {
-      if (!isSandboxInteractionId(area.interaction)) continue;
-      const rect = {
-        x: area.tileX * tileSize,
-        y: area.tileY * tileSize,
-        width: area.width * tileSize,
-        height: area.height * tileSize,
-      };
+      const interaction = content.get(area.interaction);
+      if (!interaction) continue;
+      const rect = tileRect(area);
       const anchor = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-      this.interactions.add(areaInteractable(SANDBOX_INTERACTIONS[area.interaction], rect, anchor));
+      this.interactions.add(areaInteractable(toInteractionDefinition(interaction), rect, anchor));
     }
-    this.interactions.add(characterInteractable(SANDBOX_INTERACTIONS.him, this.him));
-    this.interactions.add(characterInteractable(SANDBOX_INTERACTIONS.her, this.her));
+    // The cast is in map order: the player first, then map.characters.
+    const placements = [map.player, ...map.characters];
+    for (const [index, character] of this.cast.entries()) {
+      const id = placements[index]?.interaction;
+      const interaction = id ? content.get(id) : undefined;
+      if (interaction) {
+        const definition = toInteractionDefinition(interaction, { isCharacter: true });
+        this.interactions.add(characterInteractable(definition, character));
+      }
+    }
   }
 
-  /** Dev tool: control the other character to inspect their animations. */
+  /** Dev tool: control another character to inspect their animations. */
   private swapControlledCharacter(): void {
-    if (this.inputLock.isLocked) return;
+    if (this.inputLock.isLocked || this.cast.length < 2) return;
     const previous = this.controlled;
     previous.stop();
     previous.setImmovable(true);
-    this.controlled = previous === this.her ? this.him : this.her;
-    this.controlled.setImmovable(false);
-    this.interactions.setPlayer(this.controlled);
-    this.cameraFollow.follow(this.controlled.sprite);
+    const next = this.cast[(this.cast.indexOf(previous) + 1) % this.cast.length] ?? previous;
+    this.controlled = next;
+    next.setImmovable(false);
+    this.interactions.setPlayer(next);
+    this.cameraFollow.follow(next.sprite);
   }
 
   private publishDebugStatus(): void {
@@ -192,7 +229,8 @@ export class SandboxScene extends Phaser.Scene {
     const { tileSize } = GAME_CONFIG;
     const target = this.interactions.focused?.definition.id ?? '–';
     const status =
-      `${this.controlled.definition.id} · tile (${Math.floor(x / tileSize)}, ${Math.floor(y / tileSize)})` +
+      `${this.loaded.location.id} · ${this.controlled.definition.id}` +
+      ` · tile (${Math.floor(x / tileSize)}, ${Math.floor(y / tileSize)})` +
       ` · facing ${this.controlled.facing}\n` +
       `target ${target} · last ${this.lastInteraction || '–'}` +
       (this.inputLock.isLocked ? ' · input locked' : '');

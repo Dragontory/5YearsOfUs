@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { TextureKeys } from '../art/proceduralTextures';
+import { TextureKeys } from '../art/textureKeys';
 import type { CharacterAnimationName } from '../characters/characterAnimations';
 import {
   FRAME_HEIGHT,

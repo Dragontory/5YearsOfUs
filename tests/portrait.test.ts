@@ -10,8 +10,8 @@ import {
 } from '../src/game/art/uiArt';
 import { EXPRESSIONS, isExpression } from '../src/game/characters/expressions';
 import { composePortrait, PORTRAIT_SIZE } from '../src/game/characters/portrait';
-import type { CharacterAppearance, HairStyle } from '../src/game/characters/types';
-import { CHARACTERS } from '../src/game/config/characters';
+import type { HairStyle } from '../src/game/characters/types';
+import { DEFAULT_CHARACTERS as CHARACTERS } from '../src/game/config/characters';
 import type { PixelBuffer } from '../src/game/art/pixelBuffer';
 
 const HAIR_STYLES: readonly HairStyle[] = ['long', 'bob', 'short', 'fluffy'];
@@ -29,7 +29,7 @@ function differs(a: PixelBuffer, b: PixelBuffer): boolean {
 }
 
 describe('portraits', () => {
-  const appearances = Object.values(CHARACTERS).map((c) => c.appearance as CharacterAppearance);
+  const appearances = Object.values(CHARACTERS).map((c) => c.appearance);
   const variants = appearances.flatMap((appearance) =>
     HAIR_STYLES.map((style) => ({ ...appearance, hair: { ...appearance.hair, style } })),
   );

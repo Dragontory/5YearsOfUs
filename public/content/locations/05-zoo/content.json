@@ -1,0 +1,39 @@
+{
+  "id": "zoo",
+  "chapter": 5,
+  "displayName": "The Zoo",
+  "intro": ["[INSERT INTRODUCTION TO ZOO]"],
+  "interactions": [
+    {
+      "id": "exhibit-sign",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM THE ZOO]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE ZOO]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AT THE ZOO]"]
+        }
+      ]
+    }
+  ]
+}

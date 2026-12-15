@@ -1,0 +1,361 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_CHARACTERS } from '../src/game/config/characters';
+import { IssueList, type ContentIssue } from '../src/game/content/issues';
+import { buildMemories } from '../src/game/content/memories';
+import { parseCharacters } from '../src/game/content/parseCharacters';
+import { parseLocation } from '../src/game/content/parseLocation';
+import { parseGameConfig, parseLetter, parseSecrets } from '../src/game/content/parseSpecial';
+import {
+  findPlaceholders,
+  folderOf,
+  isPlaceholderLabel,
+  resolveContentPath,
+} from '../src/game/content/paths';
+import { closest, parseJson, readObject } from '../src/game/content/read';
+import { toInteractionDefinition } from '../src/game/content/toInteraction';
+import type { InteractionContent } from '../src/game/content/types';
+
+function collect(file = 'test.json'): { issues: IssueList; list: ContentIssue[] } {
+  const list: ContentIssue[] = [];
+  return { issues: new IssueList(file, list), list };
+}
+
+const messages = (list: readonly ContentIssue[]): string[] =>
+  list.map((issue) => `${issue.level} ${issue.path}: ${issue.message}`);
+
+const scope = { folder: 'content/locations/01-mvrc', characterIds: ['her', 'him'] };
+const expected = { id: 'mvrc', chapter: 1 };
+
+function location(interactions: unknown[], extra: Record<string, unknown> = {}): unknown {
+  return { id: 'mvrc', chapter: 1, displayName: 'Club', intro: ['Hi'], interactions, ...extra };
+}
+
+describe('reading helpers', () => {
+  it('reports JSON syntax errors in plain language', () => {
+    const { issues, list } = collect();
+    expect(parseJson('{ "a": 1, }', issues)).toBeUndefined();
+    expect(list[0]?.message).toMatch(/not valid JSON .*comma/);
+  });
+
+  it('warns about unknown fields with a suggestion, and ignores "_" notes', () => {
+    const { issues, list } = collect();
+    readObject({ captoin: 'x', _note: 'hello', src: 'a' }, { issues, path: 'p' }, [
+      'src',
+      'caption',
+    ]);
+    expect(messages(list)).toEqual([
+      'warning p.captoin: Unknown field "captoin" is ignored. Did you mean "caption"?',
+    ]);
+  });
+
+  it('suggests only close matches', () => {
+    expect(closest('hm', ['her', 'him'])).toBe('him');
+    expect(closest('photso', ['photos', 'dialogue'])).toBe('photos');
+    expect(closest('grandma', ['her', 'him'])).toBeUndefined();
+  });
+});
+
+describe('content paths', () => {
+  it('resolves photo paths relative to the content file folder', () => {
+    expect(resolveContentPath('photos/a.jpg', 'content/locations/01-mvrc')).toEqual({
+      ok: true,
+      path: 'content/locations/01-mvrc/photos/a.jpg',
+    });
+    expect(resolveContentPath('./photos/../photos/b.png', 'content/x')).toEqual({
+      ok: true,
+      path: 'content/x/photos/b.png',
+    });
+  });
+
+  it('treats a leading slash as the public/ folder', () => {
+    expect(resolveContentPath('/content/shared/us.jpg', 'content/x')).toEqual({
+      ok: true,
+      path: 'content/shared/us.jpg',
+    });
+  });
+
+  it('leaves placeholders and full URLs alone', () => {
+    expect(resolveContentPath('[INSERT PHOTO]', 'content/x')).toEqual({
+      ok: true,
+      path: '[INSERT PHOTO]',
+    });
+    expect(resolveContentPath('https://example.com/a.jpg', 'content/x')).toEqual({
+      ok: true,
+      path: 'https://example.com/a.jpg',
+    });
+  });
+
+  it('rejects backslashes and paths that leave public/', () => {
+    expect(resolveContentPath('photos\\a.jpg', 'content/x').ok).toBe(false);
+    expect(resolveContentPath('../../../secret.jpg', 'content/x').ok).toBe(false);
+  });
+
+  it('finds placeholders', () => {
+    expect(isPlaceholderLabel(' [INSERT PHOTO] ')).toBe(true);
+    expect(isPlaceholderLabel('photos/a.jpg')).toBe(false);
+    expect(findPlaceholders('Hi [INSERT NAME], see [INSERT PLACE].')).toHaveLength(2);
+    expect(folderOf('content/a/b.json')).toBe('content/a');
+  });
+});
+
+describe('characters.json', () => {
+  it('reads names, looks and portraits', () => {
+    const { issues, list } = collect('content/characters.json');
+    const characters = parseCharacters(
+      {
+        her: {
+          name: 'Alex',
+          appearance: DEFAULT_CHARACTERS.her.appearance,
+          portraits: { happy: 'portraits/her-happy.png' },
+        },
+        him: { name: 'Sam', appearance: DEFAULT_CHARACTERS.him.appearance },
+        friend: { name: 'Friend', appearance: DEFAULT_CHARACTERS.him.appearance },
+      },
+      issues,
+      'content',
+    );
+    expect(list).toEqual([]);
+    expect(characters.her?.name).toBe('Alex');
+    expect(characters.her?.portraits).toEqual({ happy: 'content/portraits/her-happy.png' });
+    expect(characters.friend?.id).toBe('friend');
+  });
+
+  it('falls back to defaults for invalid values and missing characters', () => {
+    const { issues, list } = collect('content/characters.json');
+    const characters = parseCharacters(
+      {
+        her: {
+          name: 'Alex',
+          appearance: {
+            ...DEFAULT_CHARACTERS.her.appearance,
+            skin: 'peach',
+            hair: { style: 'mohawk', color: '#000' },
+          },
+        },
+      },
+      issues,
+      'content',
+    );
+    expect(characters.her?.appearance.skin).toBe(DEFAULT_CHARACTERS.her.appearance.skin);
+    expect(characters.her?.appearance.hair).toEqual({ style: 'long', color: '#000' });
+    expect(characters.him).toEqual(DEFAULT_CHARACTERS.him);
+    expect(messages(list)).toEqual([
+      'error her.appearance.skin: "peach" is not a color. Use a hex color like "#e98ea4".',
+      'error her.appearance.hair.style: "mohawk" is not one of: long, bob, short, fluffy.',
+      'error him: Missing the required character "him"; using defaults.',
+    ]);
+  });
+
+  it('uses the defaults silently when the file could not be read', () => {
+    const { issues, list } = collect();
+    expect(parseCharacters(undefined, issues, 'content')).toEqual(DEFAULT_CHARACTERS);
+    expect(list).toEqual([]);
+  });
+});
+
+describe('location content.json', () => {
+  it('reads steps, visits, memories and photos', () => {
+    const { issues, list } = collect();
+    const content = parseLocation(
+      location([
+        {
+          id: 'tennis-racket',
+          type: 'memory',
+          title: 'First game',
+          date: 'Spring',
+          steps: [
+            {
+              type: 'dialogue',
+              speaker: 'him',
+              expression: 'happy',
+              pages: ['One', { text: 'Two', speaker: 'her' }],
+            },
+            { type: 'photos', photos: [{ src: 'photos/a.jpg', caption: 'Us' }] },
+          ],
+        },
+        {
+          id: 'bench',
+          visits: [[{ type: 'effect', effect: 'shake' }], [{ type: 'dialogue', pages: ['Again'] }]],
+        },
+      ]),
+      issues,
+      scope,
+      expected,
+    );
+    expect(list).toEqual([]);
+    expect(content.displayName).toBe('Club');
+    const [memory, bench] = content.interactions;
+    expect(memory?.type).toBe('memory');
+    // A memory's photos are titled and dated after the memory.
+    expect(memory?.visits[0]?.[1]).toEqual({
+      type: 'photos',
+      title: 'First game',
+      date: 'Spring',
+      photos: [{ src: 'content/locations/01-mvrc/photos/a.jpg', caption: 'Us' }],
+    });
+    expect(bench?.type).toBe('object');
+    expect(bench?.visits).toHaveLength(2);
+  });
+
+  it('skips invalid interactions and steps but keeps the rest', () => {
+    const { issues, list } = collect();
+    const content = parseLocation(
+      location([
+        {
+          id: 'ok',
+          steps: [
+            { type: 'dialog', pages: ['x'] },
+            { type: 'dialogue', pages: ['kept'] },
+          ],
+        },
+        { id: 'ok', steps: [{ type: 'dialogue', pages: ['duplicate'] }] },
+        { id: 'Bad Id', steps: [{ type: 'dialogue', pages: ['x'] }] },
+        { id: 'empty', steps: [] },
+        { steps: [{ type: 'dialogue', pages: ['no id'] }] },
+      ]),
+      issues,
+      scope,
+      expected,
+    );
+    expect(content.interactions.map((interaction) => interaction.id)).toEqual(['ok']);
+    expect(content.interactions[0]?.visits[0]).toEqual([{ type: 'dialogue', pages: ['kept'] }]);
+    expect(messages(list)).toEqual([
+      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect. Did you mean "dialogue"?',
+      'error interactions[1]: Duplicate interaction id "ok"; this one is skipped.',
+      'error interactions[2].id: Id "Bad Id" should use lowercase letters, digits and dashes (like "tennis-racket").',
+      'error interactions[3]: Interaction "empty" has no usable steps, so it is skipped.',
+      'error interactions[4].id: Missing "id".',
+    ]);
+  });
+
+  it('checks the id and chapter against the folder', () => {
+    const { issues, list } = collect();
+    parseLocation(location([], { id: 'zoo', chapter: 5 }), issues, scope, expected);
+    expect(messages(list)).toEqual([
+      'error id: This file belongs to "mvrc", but its id says "zoo".',
+      'error chapter: This is chapter 1; the file says 5.',
+    ]);
+  });
+
+  it('hints at speaker typos but allows any display name', () => {
+    const { issues, list } = collect();
+    const content = parseLocation(
+      location([
+        { id: 'a', steps: [{ type: 'dialogue', speaker: 'hm', pages: ['x'] }] },
+        { id: 'b', steps: [{ type: 'dialogue', speaker: 'Receptionist', pages: ['y'] }] },
+      ]),
+      issues,
+      scope,
+      expected,
+    );
+    expect(content.interactions).toHaveLength(2);
+    expect(messages(list)).toEqual([
+      'warning interactions[0].steps[0].speaker: "hm" is not a character id, so it is shown as a plain name. Did you mean "him"?',
+    ]);
+  });
+
+  it('returns safe empty content when the file is missing', () => {
+    const { issues } = collect();
+    const content = parseLocation(undefined, issues, scope, expected);
+    expect(content.interactions).toEqual([]);
+    expect(content.displayName).toMatch(/^\[INSERT/);
+  });
+});
+
+describe('memories and interactions', () => {
+  const { issues } = collect();
+  const content = parseLocation(
+    location([
+      {
+        id: 'racket',
+        type: 'memory',
+        title: 'T',
+        steps: [
+          { type: 'dialogue', pages: ['Line one', { text: 'Line two', speaker: 'her' }] },
+          { type: 'photos', photos: [{ src: 'photos/a.jpg' }, { src: '[INSERT PHOTO]' }] },
+        ],
+      },
+      { id: 'bench', steps: [{ type: 'dialogue', pages: ['Not a memory'] }] },
+    ]),
+    issues,
+    scope,
+    expected,
+  );
+
+  it('builds journal entries from memory interactions only', () => {
+    expect(buildMemories(content)).toEqual([
+      {
+        key: 'mvrc/racket',
+        id: 'racket',
+        locationId: 'mvrc',
+        chapter: 1,
+        locationName: 'Club',
+        title: 'T',
+        photos: [{ src: 'content/locations/01-mvrc/photos/a.jpg' }, { src: '[INSERT PHOTO]' }],
+        text: ['Line one', 'Line two'],
+      },
+    ]);
+  });
+
+  it('picks indicator icons from the interaction type', () => {
+    const [memory, bench] = content.interactions as [InteractionContent, InteractionContent];
+    expect(toInteractionDefinition(memory).icon).toBe('memory');
+    expect(toInteractionDefinition(bench).icon).toBe('inspect');
+    expect(toInteractionDefinition(bench, { isCharacter: true }).icon).toBe('talk');
+    expect(toInteractionDefinition({ ...bench, icon: 'read' }, { from: ['up'] })).toMatchObject({
+      icon: 'read',
+      from: ['up'],
+    });
+  });
+});
+
+describe('game config, letter and secrets', () => {
+  it('reads the title and date, with defaults', () => {
+    const { issues, list } = collect();
+    expect(parseGameConfig({ title: 'Ours', anniversaryDate: 'June' }, issues)).toEqual({
+      title: 'Ours',
+      anniversaryDate: 'June',
+    });
+    expect(parseGameConfig({}, issues).title).toBe('Our Little World');
+    expect(list.map((issue) => issue.path)).toEqual(['title', 'anniversaryDate']);
+  });
+
+  it('reads the anniversary letter', () => {
+    const { issues, list } = collect();
+    const letter = parseLetter(
+      {
+        title: 'Happy 5 Years!',
+        headline: 'H',
+        letter: ['P1', 'P2'],
+        photos: [{ src: 'photos/x.jpg' }],
+        signature: 'S',
+      },
+      issues,
+      { folder: 'content/locations/11-anniversary', characterIds: [] },
+    );
+    expect(list).toEqual([]);
+    expect(letter.letter).toEqual(['P1', 'P2']);
+    expect(letter.photos[0]?.src).toBe('content/locations/11-anniversary/photos/x.jpg');
+  });
+
+  it('reads the secrets and expects five unique stars', () => {
+    const { issues, list } = collect();
+    const secrets = parseSecrets(
+      {
+        stars: [
+          { id: 'a', message: '1' },
+          { id: 'a', message: '2' },
+        ],
+        nextChapter: { title: 'T', pages: ['p'], photos: [], closing: ['c'] },
+      },
+      issues,
+      { folder: 'content/secrets', characterIds: [] },
+    );
+    expect(secrets.stars).toEqual([{ id: 'a', message: '1' }]);
+    expect(secrets.nextChapter.pages).toEqual(['p']);
+    expect(messages(list)).toEqual([
+      'error stars[1]: Duplicate star id "a"; this one is skipped.',
+      'warning stars: There should be 5 stars (one per year); found 1.',
+    ]);
+  });
+});

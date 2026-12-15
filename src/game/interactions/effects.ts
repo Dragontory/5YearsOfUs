@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { TextureKeys } from '../art/proceduralTextures';
+import { TextureKeys } from '../art/textureKeys';
 import { Depth } from '../systems/depth';
 import type { Rect } from '../utils/geometry';
 

@@ -9,7 +9,7 @@ export default defineConfig([
   globalIgnores(['dist/', 'coverage/', 'node_modules/']),
 
   {
-    files: ['**/*.{js,ts}'],
+    files: ['**/*.{js,mjs,ts}'],
     extends: [js.configs.recommended],
   },
 
@@ -29,7 +29,10 @@ export default defineConfig([
   },
 
   { files: ['src/**/*.ts'], languageOptions: { globals: globals.browser } },
-  { files: ['tests/**/*.ts', '*.config.{js,ts}'], languageOptions: { globals: globals.node } },
+  {
+    files: ['tests/**/*.ts', 'scripts/**/*.mjs', '*.config.{js,ts}'],
+    languageOptions: { globals: globals.node },
+  },
 
   // Must stay last: turns off stylistic rules that Prettier owns.
   prettierConfig,

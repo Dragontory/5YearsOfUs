@@ -18,7 +18,7 @@ import type {
   HairStyle,
   TopStyle,
 } from '../src/game/characters/types';
-import { CHARACTERS } from '../src/game/config/characters';
+import { DEFAULT_CHARACTERS as CHARACTERS } from '../src/game/config/characters';
 import { isHexColor } from '../src/game/utils/color';
 import { FACINGS } from '../src/game/utils/facing';
 
