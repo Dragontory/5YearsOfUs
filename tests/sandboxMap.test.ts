@@ -80,13 +80,33 @@ describe('generateSandboxMap', () => {
 
   it('includes every kind of prop, and a fence with a gate', () => {
     const kinds = new Set(map.objects.map((object) => object.kind));
-    expect([...kinds].sort()).toEqual(['bush', 'fence', 'rock', 'tree']);
+    expect([...kinds].sort()).toEqual(['bush', 'fence', 'rock', 'sign', 'tree']);
     const fence = map.objects
       .filter((object) => object.kind === 'fence')
       .map((object) => object.tileX)
       .sort((a, b) => a - b);
     const gaps = fence.slice(1).filter((x, i) => x - fence[i]! > 1);
     expect(gaps.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('sandbox interaction placement', () => {
+  const map = generateSandboxMap();
+
+  it('puts the signpost right beside the starting path', () => {
+    const sign = map.objects.find((object) => object.kind === 'sign');
+    expect(sign?.interaction).toBe('sandbox-sign');
+    expect(tileAt(map, sign!.tileX + 1, sign!.tileY)).toBe(SandboxTile.Path);
+    expect(Math.abs(sign!.tileY - map.playerSpawn.tileY)).toBeLessThanOrEqual(2);
+  });
+
+  it('keeps interactive areas inside the map', () => {
+    for (const area of map.areas) {
+      expect(area.tileX).toBeGreaterThanOrEqual(0);
+      expect(area.tileY).toBeGreaterThanOrEqual(0);
+      expect(area.tileX + area.width).toBeLessThanOrEqual(map.width);
+      expect(area.tileY + area.height).toBeLessThanOrEqual(map.height);
+    }
   });
 });
 

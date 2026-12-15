@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isHiddenBehind, stepAlpha } from '../src/game/utils/occlusion';
+import { stepAlpha } from '../src/game/utils/fade';
+import { isHiddenBehind } from '../src/game/utils/occlusion';
 
 const tree = { left: 0, right: 32, top: 0, bottom: 48 };
 

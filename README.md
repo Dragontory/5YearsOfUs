@@ -5,9 +5,10 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 2 of 22 (character sprites and movement). The game boots into a
-> development sandbox where you can walk around with both characters. See
-> [PROGRESS.md](PROGRESS.md) for the plan, decisions and known limitations.
+> **Status:** Iteration 3 of 22 (interaction engine). The game boots into a development
+> sandbox where you can walk around, talk to the other character and interact with a
+> sign, a bush, a rock, a tree and a flower bed. See [PROGRESS.md](PROGRESS.md) for the
+> plan, decisions and known limitations.
 
 ## Requirements
 
@@ -39,16 +40,22 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 
 ## Controls (so far)
 
-| Input              | Action                                              |
-| ------------------ | --------------------------------------------------- |
-| WASD or arrow keys | Walk (diagonals are normalized)                     |
-| Touch screen       | Drag in the lower-left area: floating joystick      |
-| C                  | Swap which character you control (development only) |
-| `` ` `` (backtick) | Show/hide the dev overlay (development only)        |
+| Input               | Action                                                    |
+| ------------------- | --------------------------------------------------------- |
+| WASD or arrow keys  | Walk (diagonals are normalized)                           |
+| E, Space or Enter   | Interact with what you face; next page of dialogue        |
+| Escape              | Close dialogue                                            |
+| Touch: lower left   | Drag: floating joystick                                   |
+| Touch: round button | Interact / next page (lights up when something is nearby) |
+| Touch: dialogue box | Next page                                                 |
+| C                   | Swap which character you control (development only)       |
+| `` ` `` (backtick)  | Show/hide the dev overlay (development only)              |
 
-The joystick appears automatically on touch screens. Add `?touch=1` to the URL to show
-it on a laptop (drag with the mouse to test it), or `?touch=0` to hide it. Interaction
-(E / Space) and the pause menu (Escape) arrive in later iterations.
+To interact, walk up to something and face it. A small bubble appears above it: faint
+when you're close, solid when pressing interact will use it. The touch controls appear
+automatically on touch screens. Add `?touch=1` to the URL to show them on a laptop
+(drag or click with the mouse), or `?touch=0` to hide them. The pause menu arrives
+with the menus in Iteration 7.
 
 ## Customizing the characters
 
@@ -82,11 +89,12 @@ hairstyle. It reloads automatically when you save.
 │       ├── config/          Central settings (game, ✏️ characters)
 │       ├── characters/      Character art parts, sheet composer, animations
 │       ├── scenes/          Phaser scenes (Boot, development Sandbox)
-│       ├── systems/         Scaling, input, camera, depth, canopy fading
+│       ├── interactions/    Interactables, targeting, indicators, interaction runner
+│       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map data (procedural sandbox test map)
 │       ├── art/             Pixel art drawn in code (tiles, props, pixel buffer)
-│       ├── ui/              Dev overlay (development builds only)
+│       ├── ui/              Dialogue interface (+ temporary box), dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping)
 ├── tests/                   Vitest unit tests for the pure logic
 ├── PROGRESS.md              Iteration tracker, decisions, known issues

@@ -5,6 +5,8 @@ import type { TouchControls } from './systems/TouchControls';
 /** Long-lived helpers created once with the game and shared by every scene. */
 export interface GameServices {
   readonly touchControls: TouchControls;
+  /** Element that DOM overlays (touch controls, dialogue) are placed in. */
+  readonly overlayRoot: HTMLElement;
 }
 
 export function provideServices(game: Phaser.Game, services: GameServices): void {

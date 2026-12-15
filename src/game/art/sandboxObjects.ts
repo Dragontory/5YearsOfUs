@@ -132,6 +132,23 @@ export function paintFence(): PixelBuffer {
   return fence;
 }
 
+/** 16×16 wooden signpost: a board on a single post. */
+export function paintSign(): PixelBuffer {
+  const sign = new PixelBuffer(16, 16);
+  sign.fillRect(7, 9, 2, 6, WOOD.base);
+  sign.fillRect(8, 9, 1, 6, WOOD.dark);
+  sign.fillRect(1, 2, 14, 8, WOOD.base);
+  sign.fillRect(1, 2, 14, 1, WOOD.light);
+  sign.fillRect(1, 2, 1, 8, WOOD.light);
+  sign.fillRect(1, 9, 14, 1, WOOD.dark);
+  sign.fillRect(14, 2, 1, 8, WOOD.dark);
+  // Carved "writing".
+  sign.fillRect(4, 4, 8, 1, WOOD.dark);
+  sign.fillRect(4, 6, 6, 1, WOOD.dark);
+  sign.outline(OUTLINE);
+  return sign;
+}
+
 /** Soft ground shadow ellipse. */
 export function paintShadow(width: number, height: number): PixelBuffer {
   const shadow = new PixelBuffer(width, height);

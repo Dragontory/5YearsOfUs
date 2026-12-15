@@ -16,8 +16,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 ## Iterations
 
 - [x] **1. Project initialization and foundation** (completed 2026-12-15, committed)
-- [x] **2. Character sprites and movement** (completed 2026-12-15, awaiting review)
-- [ ] 3. Interaction engine
+- [x] **2. Character sprites and movement** (completed 2026-12-15, committed)
+- [x] **3. Interaction engine** (completed 2026-12-15, awaiting review)
 - [ ] 4. Dialogue and photograph engine
 - [ ] 5. Content configuration and map architecture
 - [ ] 6. Progression and save system
@@ -127,6 +127,25 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     don't create duplicate DOM controls on restart.
 20. **The character viewer is a separate dev page** (`dev/characters.html`) and is not
     part of the production build.
+21. **Interactions are data plus a small runtime.** Definitions (`interactions/types.ts`)
+    contain no code, so Iteration 5 can load them from JSON. Each action type has one
+    handler (`interactions/actionHandlers.ts`), so a new kind of step means one union
+    member and one handler. Code-only behavior (an NPC turning to face you) lives in the
+    interactable's `begin`/`end` hooks.
+22. **Targeting is a pure function** (`interactions/targeting.ts`): the feet position,
+    the facing and each object's footprint go in, and the target plus nearby objects
+    come out. It is fully unit-tested without Phaser.
+23. **Button presses belong to one frame and one consumer** (`systems/ActionInput.ts`).
+    Open dialogue reads input before the world does. So the press that closes a dialogue
+    can't also start the next interaction, and a press nothing used is dropped instead
+    of firing later.
+24. **One input lock with named holders** (`systems/InputLock.ts`), so menus and
+    cutscenes can lock input later without fighting dialogue. Interactions hold it from
+    start to finish and always release it, even if a step fails.
+25. **Dialogue is behind an interface** (`ui/dialogue.ts`). The temporary panel is a few
+    lines of DOM, and Iteration 4 replaces it without touching the interaction code.
+26. **Visit counts** (`InteractionLog`) drive variants now and will feed progress and
+    the save file in Iteration 6.
 
 ## Known issues and limitations
 
@@ -136,7 +155,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   in `src/game/config/characters.ts` to resemble you both (preview with the dev
   character viewer). Real environments start in Iteration 8.
 - The sandbox map is still generated test terrain with hard grass/path edges. Real maps
-  and the content structure come in Iteration 5.
+  and the content structure come in Iteration 5. (Fixed in this iteration: one of the
+  hand-placed rocks had silently never appeared, because its tile was on the path.)
 - **He stands still** in the sandbox. Companion behavior is not part of this iteration.
 - Arcade physics has no corner nudging: walking straight into the corner of an obstacle
   stops you, while moving diagonally slides along it. This can be revisited during polish
@@ -144,9 +164,16 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - With the variable time step, a very low frame rate (under ~12 FPS) makes each movement
   step bigger. Thin obstacles still hold at normal frame rates; performance is reviewed
   in Iteration 21.
-- Touch controls only move for now. The interact button arrives with the interaction
-  engine (Iteration 3), and a setting to hide the joystick comes with the menus
-  (Iteration 7).
+- **The dialogue box is temporary**: plain text in the system font, with no portraits,
+  typewriter effect or sound. The pixel-art dialogue UI and photo viewer are
+  Iteration 4. The temporary box sits at the bottom of the screen, not the canvas, so
+  on letterboxed screens it can overlap the border.
+- Small objects (the sign, the rock) are hidden behind the player when approached from
+  directly below, because characters are taller than these props. Their indicator moves
+  above the player's head so it stays visible. Chapter maps will place props with this in
+  mind.
+- Visit counts are in memory only and reset on reload; saving arrives in Iteration 6.
+- A setting to hide the touch controls comes with the menus (Iteration 7).
 - On portrait phones the game stays small, with a non-blocking "turn sideways" hint. A
   fuller mobile layout pass is part of Iteration 21. In development builds the hint can
   overlap the dev overlay.
@@ -177,5 +204,32 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - **Touch:** an emulated phone in landscape shows the joystick and drags move the
     character. Portrait shows the rotate hint, and desktop hides both.
   - **Production:** the build served from `/5YearsOfUs/` loads with no dev tools.
+
+  No console errors or failed requests occurred.
+
+- **Iteration 3**: `npm run check` (type check, lint, format, 188 tests) passes, and
+  `npm run build` passes. Headless Chromium ran 28 scripted interaction checks, all
+  passing:
+  - **Targeting:** the sign is targeted only when faced from the front, and nothing is
+    targeted when facing away.
+  - **Dialogue:** E opens it, Space and Enter turn pages, the last press closes it
+    without reopening it, and Escape closes from any page.
+  - **Input lock:** she can't walk while dialogue is open, and can again afterwards.
+  - **Him:** he turns to face her, then turns back. His three dialogue variants appear
+    in order, and the multi-page one pages correctly.
+  - **Bush:** it shakes with a changing line, and from the third visit it only shakes.
+  - **Flower bed:** inside it, any facing works. It sparkles with a line the first
+    time, then only sparkles.
+  - **Stray presses:** an unused press doesn't fire later.
+  - **Swap:** controlling him, she is talkable.
+
+  Further checks:
+  - **Rock and tree:** walking up to each and interacting works.
+  - **Touch:** on an emulated phone, the interact button is dim when nothing is near,
+    lights up near the sign, opens the dialogue, shows the next-page arrow and closes it.
+    Tapping the box turns the page.
+  - **Collision:** the Iteration 2 checks still pass.
+  - **Production:** the build served from `/5YearsOfUs/` lets you walk to the sign by
+    keyboard and read it.
 
   No console errors or failed requests occurred.

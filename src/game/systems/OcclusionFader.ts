@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
-import { isHiddenBehind, stepAlpha } from '../utils/occlusion';
+import { stepAlpha } from '../utils/fade';
+import { isHiddenBehind } from '../utils/occlusion';
 
 /** How see-through a prop becomes while the player is behind it. */
 const FADED_ALPHA = 0.5;

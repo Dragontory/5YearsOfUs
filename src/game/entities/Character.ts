@@ -1,11 +1,17 @@
 import * as Phaser from 'phaser';
 import { TextureKeys } from '../art/proceduralTextures';
 import type { CharacterAnimationName } from '../characters/characterAnimations';
-import { FRAME_HEIGHT, frameName } from '../characters/characterSheet';
+import {
+  FRAME_HEIGHT,
+  FRAME_POSES,
+  composeCharacterFrame,
+  frameName,
+} from '../characters/characterSheet';
 import { characterAnimationKey, characterTextureKey } from '../characters/characterTextures';
 import type { CharacterDefinition } from '../characters/types';
 import { Depth } from '../systems/depth';
-import { resolveFacing, type Facing } from '../utils/facing';
+import { facingToward, resolveFacing, type Facing } from '../utils/facing';
+import type { Rect } from '../utils/geometry';
 import type { Vector2Like } from '../utils/movement';
 
 /** Collision box around the feet: top-down games collide at the feet, not the head. */
@@ -24,6 +30,8 @@ export interface CharacterOptions {
 export class Character {
   readonly definition: CharacterDefinition;
   readonly sprite: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
+  /** Visible height in pixels, from the feet to the top of the hair. */
+  readonly height: number;
   private readonly shadow: Phaser.GameObjects.Image;
   private currentFacing: Facing;
   private walking = false;
@@ -37,6 +45,7 @@ export class Character {
   ) {
     this.definition = definition;
     this.currentFacing = options.facing ?? 'down';
+    this.height = FRAME_HEIGHT - topOpaqueRow(definition);
 
     this.sprite = scene.physics.add.sprite(
       x,
@@ -63,6 +72,21 @@ export class Character {
 
   get isWalking(): boolean {
     return this.walking;
+  }
+
+  get x(): number {
+    return this.sprite.x;
+  }
+
+  /** The point between the feet. */
+  get y(): number {
+    return this.sprite.y;
+  }
+
+  /** The feet collision box, in world pixels. */
+  feetArea(): Rect {
+    const { x, y, width, height } = this.sprite.body;
+    return { x, y, width, height };
   }
 
   /**
@@ -98,6 +122,11 @@ export class Character {
     }
   }
 
+  /** Turns (without moving) toward a world position. */
+  faceToward(x: number, y: number): void {
+    this.face(facingToward(x - this.x, y - this.y, this.currentFacing));
+  }
+
   setImmovable(immovable: boolean): void {
     this.sprite.body.setImmovable(immovable);
     this.sprite.body.pushable = !immovable;
@@ -124,4 +153,15 @@ export class Character {
     const startFrame = options.keepPhase && current ? current.index - 1 : 0;
     this.sprite.anims.play({ key, startFrame, randomFrame: options.randomStart ?? false });
   }
+}
+
+/** First non-transparent row of a character's standing frame (top of the hair). */
+function topOpaqueRow(definition: CharacterDefinition): number {
+  const frame = composeCharacterFrame(definition.appearance, 'down', FRAME_POSES[0]!);
+  for (let y = 0; y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
+      if (frame.isOpaque(x, y)) return y;
+    }
+  }
+  return 0;
 }

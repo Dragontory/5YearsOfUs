@@ -49,7 +49,8 @@ export class DevOverlay {
       `dev build · ${Math.round(game.loop.actualFps)} fps`,
       `scale ×${formatScale(scale.devicePixelsPerGamePixel)} device px (${mode})`,
       typeof status === 'string' ? status : 'starting…',
-      'WASD / arrows: move · C: swap character · ` hides this',
+      'WASD / arrows: move · E / Space: interact · Esc: close',
+      'C: swap character · ` hides this',
     ].join('\n');
   }
 }

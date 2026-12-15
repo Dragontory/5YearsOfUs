@@ -1,9 +1,10 @@
 import type * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/proceduralTextures';
 import { GAME_CONFIG } from '../../config/gameConfig';
-import type { SandboxMap, SandboxObjectKind } from '../../maps/sandboxMap';
+import type { SandboxMap, SandboxObject, SandboxObjectKind } from '../../maps/sandboxMap';
 import { Depth } from '../../systems/depth';
 import { OcclusionFader } from '../../systems/OcclusionFader';
+import { rectAboveBase, type Rect } from '../../utils/geometry';
 
 interface ObjectSpec {
   readonly texture: string;
@@ -32,7 +33,20 @@ const OBJECT_SPECS: Readonly<Record<SandboxObjectKind, ObjectSpec>> = {
     shadow: TextureKeys.ShadowSmall,
   },
   fence: { texture: TextureKeys.Fence, body: { width: 16, height: 5 } },
+  sign: {
+    texture: TextureKeys.Sign,
+    body: { width: 8, height: 4 },
+    shadow: TextureKeys.ShadowSmall,
+  },
 };
+
+/** A prop as placed in the world. */
+export interface PlacedProp {
+  readonly object: SandboxObject;
+  readonly image: Phaser.GameObjects.Image;
+  /** Its collision box (also a good interaction footprint), in world pixels. */
+  readonly base: Rect;
+}
 
 export interface SandboxWorld {
   readonly width: number;
@@ -41,6 +55,7 @@ export interface SandboxWorld {
   readonly obstacles: Phaser.Physics.Arcade.StaticGroup;
   /** Fades tall props while the player is behind them. */
   readonly occlusion: OcclusionFader;
+  readonly props: readonly PlacedProp[];
 }
 
 /** Builds the sandbox's ground, props and collision from generated map data. */
@@ -65,6 +80,7 @@ export function buildSandboxWorld(scene: Phaser.Scene, map: SandboxMap): Sandbox
   // comes from an invisible box at the base, so characters can walk behind the canopy.
   const obstacles = scene.physics.add.staticGroup();
   const occlusion = new OcclusionFader();
+  const props: PlacedProp[] = [];
   for (const object of map.objects) {
     const spec = OBJECT_SPECS[object.kind];
     const x = (object.tileX + 0.5) * tile;
@@ -77,6 +93,7 @@ export function buildSandboxWorld(scene: Phaser.Scene, map: SandboxMap): Sandbox
       scene.add.image(x, y - 2, spec.shadow).setDepth(Depth.Shadows);
     }
     obstacles.add(scene.add.zone(x, y - spec.body.height / 2, spec.body.width, spec.body.height));
+    props.push({ object, image, base: rectAboveBase({ x, y }, spec.body.width, spec.body.height) });
   }
 
   scene.physics.world.setBounds(0, 0, tilemap.widthInPixels, tilemap.heightInPixels);
@@ -85,5 +102,6 @@ export function buildSandboxWorld(scene: Phaser.Scene, map: SandboxMap): Sandbox
     height: tilemap.heightInPixels,
     obstacles,
     occlusion,
+    props,
   };
 }

@@ -130,6 +130,80 @@ body {
   image-rendering: pixelated;
 }
 
+/* Interact button (lower right). Dim until there is something to interact with. */
+.touch-button {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 28px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  z-index: 6;
+  width: 80px;
+  height: 80px;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0.45;
+  transition: opacity 120ms ease-out;
+}
+
+.touch-button.is-ready {
+  opacity: 0.95;
+}
+
+.touch-button.is-pressed {
+  transform: translateY(4px);
+}
+
+.touch-button__icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 20px;
+  margin: -10px 0 0 -14px;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ── Temporary dialogue box (replaced by the pixel-art dialogue UI in Iteration 4) ── */
+
+.placeholder-dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  z-index: 8;
+  width: min(92vw, 560px);
+  transform: translateX(-50%);
+  padding: 12px 16px 10px;
+  border: 3px solid #22161f;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #f6e7d8;
+  background: #3a2a40;
+  color: #f6e7d8;
+  font-size: 17px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.placeholder-dialogue[hidden] {
+  display: none;
+}
+
+.placeholder-dialogue p {
+  margin: 0;
+}
+
+.placeholder-dialogue__speaker {
+  margin-bottom: 4px !important;
+  color: #ffc7d6;
+  font-weight: 700;
+}
+
+.placeholder-dialogue__hint {
+  text-align: right;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
 /* ── Portrait phones: suggest turning sideways (non-blocking) ─────────────── */
 
 .rotate-hint {

@@ -1,3 +1,4 @@
+import { paintGlyph, type ButtonIcon } from '../art/indicatorArt';
 import { PixelBuffer } from '../art/pixelBuffer';
 import type { DirectionalInput } from '../utils/movement';
 import { NO_DIRECTION, joystickToDirections } from '../utils/joystick';
@@ -23,18 +24,30 @@ const ART_SCALE = 5;
 const BASE_RADIUS_CSS = (BASE_ART * ART_SCALE) / 2;
 /** How far the knob can travel from the center, in CSS pixels. */
 const KNOB_TRAVEL_CSS = 34;
+/** Interact button art size in art pixels (shown at 4 CSS px per art pixel). */
+const BUTTON_ART = 20;
 
 /**
- * On-screen movement for phones and tablets: a floating joystick. Touch anywhere in
- * the lower-left area and drag; the joystick appears under the thumb and returns to
- * its resting corner on release. DOM-based, so it stays thumb-sized whatever the
- * game's pixel scale is, and multi-touch friendly (each control tracks its own pointer).
+ * On-screen controls for phones and tablets.
+ *
+ * - A floating joystick: touch anywhere in the lower-left area and drag. It appears
+ *   under the thumb and returns to its resting corner on release.
+ * - An interact button (lower right). It lights up and shows an icon when there is
+ *   something to interact with, or an arrow while dialogue is open.
+ *
+ * DOM-based, so the controls stay thumb-sized whatever the game's pixel scale is, and
+ * multi-touch friendly (walk with one thumb while pressing the button with the other).
  */
 export class TouchControls {
   private readonly root = document.createElement('div');
   private readonly zone = document.createElement('div');
   private readonly joystick = document.createElement('div');
   private readonly knob = document.createElement('div');
+  private readonly button = document.createElement('div');
+  private readonly buttonIcon = document.createElement('div');
+  private readonly interactListeners = new Set<() => void>();
+  private readonly glyphUrls = new Map<ButtonIcon, string>();
+  private hint: ButtonIcon | null = null;
   private readonly mode: TouchControlsMode;
   private readonly coarsePointer: MediaQueryList;
   private pointerId: number | null = null;
@@ -54,7 +67,11 @@ export class TouchControls {
     this.joystick.style.backgroundImage = `url(${joystickBaseArt()})`;
     this.knob.style.backgroundImage = `url(${joystickKnobArt()})`;
     this.joystick.append(this.knob);
-    this.root.append(this.zone, this.joystick);
+    this.button.className = 'touch-button';
+    this.button.style.backgroundImage = `url(${buttonBaseArt()})`;
+    this.buttonIcon.className = 'touch-button__icon';
+    this.button.append(this.buttonIcon);
+    this.root.append(this.zone, this.joystick, this.button);
     this.root.setAttribute('aria-hidden', 'true');
     container.append(this.root);
 
@@ -63,6 +80,10 @@ export class TouchControls {
     this.zone.addEventListener('pointerup', this.handlePointerEnd);
     this.zone.addEventListener('pointercancel', this.handlePointerEnd);
     this.zone.addEventListener('lostpointercapture', this.handlePointerEnd);
+    this.button.addEventListener('pointerdown', this.handleButtonDown);
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
+      this.button.addEventListener(type, this.handleButtonUp);
+    }
     window.addEventListener('pointerdown', this.handleAnyPointer, { passive: true });
     window.addEventListener('blur', this.release);
     this.coarsePointer.addEventListener('change', this.updateVisibility);
@@ -74,7 +95,24 @@ export class TouchControls {
     return this.directions;
   }
 
+  /** Calls `listener` whenever the interact button is pressed. Returns an unsubscribe function. */
+  onInteract(listener: () => void): () => void {
+    this.interactListeners.add(listener);
+    return () => {
+      this.interactListeners.delete(listener);
+    };
+  }
+
+  /** What the interact button would do now (null: nothing, shown dimmed). */
+  setInteractHint(hint: ButtonIcon | null): void {
+    if (hint === this.hint) return;
+    this.hint = hint;
+    this.button.classList.toggle('is-ready', hint !== null);
+    this.buttonIcon.style.backgroundImage = hint ? `url(${this.glyphUrl(hint)})` : '';
+  }
+
   destroy(): void {
+    this.interactListeners.clear();
     window.removeEventListener('pointerdown', this.handleAnyPointer);
     window.removeEventListener('blur', this.release);
     this.coarsePointer.removeEventListener('change', this.updateVisibility);
@@ -140,6 +178,27 @@ export class TouchControls {
     this.joystick.classList.add('is-resting');
   };
 
+  private readonly handleButtonDown = (event: PointerEvent): void => {
+    event.preventDefault();
+    this.button.classList.add('is-pressed');
+    for (const listener of this.interactListeners) {
+      listener();
+    }
+  };
+
+  private readonly handleButtonUp = (): void => {
+    this.button.classList.remove('is-pressed');
+  };
+
+  private glyphUrl(icon: ButtonIcon): string {
+    let url = this.glyphUrls.get(icon);
+    if (!url) {
+      url = toDataUrl(paintGlyph(icon, '#fff6ec'));
+      this.glyphUrls.set(icon, url);
+    }
+    return url;
+  }
+
   private track(event: PointerEvent): void {
     const dx = event.clientX - this.originX;
     const dy = event.clientY - this.originY;
@@ -168,6 +227,16 @@ function joystickBaseArt(): string {
     art.fillRect(BASE_ART - 5 - i, center - 1 - i, 1, 2 + i * 2, arrow);
   }
   art.outline('rgba(34, 22, 31, 0.6)');
+  return toDataUrl(art);
+}
+
+/** Round button base for the interact button, as a data URL. */
+function buttonBaseArt(): string {
+  const art = new PixelBuffer(BUTTON_ART, BUTTON_ART);
+  const center = BUTTON_ART / 2;
+  art.fillEllipse(center, center, center - 1, center - 1, 'rgba(246, 231, 216, 0.55)');
+  art.fillEllipse(center, center, center - 2.5, center - 2.5, 'rgba(90, 61, 85, 0.7)');
+  art.outline('rgba(34, 22, 31, 0.7)');
   return toDataUrl(art);
 }
 

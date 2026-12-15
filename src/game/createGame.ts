@@ -46,7 +46,7 @@ export function createGame(gameRoot: HTMLElement, overlayRoot: HTMLElement): Gam
   });
 
   const touchControls = new TouchControls(overlayRoot, touchControlsModeFromQuery(location.search));
-  provideServices(game, { touchControls });
+  provideServices(game, { touchControls, overlayRoot });
   game.events.once(Phaser.Core.Events.DESTROY, () => touchControls.destroy());
 
   const scaler = new ViewportScaler(game, gameRoot, scaling);

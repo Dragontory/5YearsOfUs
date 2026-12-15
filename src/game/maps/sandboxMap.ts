@@ -17,7 +17,7 @@ export type SandboxTileId = (typeof SandboxTile)[keyof typeof SandboxTile];
 
 export const SANDBOX_TILE_COUNT = Object.keys(SandboxTile).length;
 
-export type SandboxObjectKind = 'tree' | 'bush' | 'rock' | 'fence';
+export type SandboxObjectKind = 'tree' | 'bush' | 'rock' | 'fence' | 'sign';
 
 export interface TilePosition {
   readonly tileX: number;
@@ -27,6 +27,15 @@ export interface TilePosition {
 /** An object standing on a tile; its base sits on the bottom edge of that tile. */
 export interface SandboxObject extends TilePosition {
   readonly kind: SandboxObjectKind;
+  /** Id of the interaction this object offers, if any. */
+  readonly interaction?: string;
+}
+
+/** A rectangular region of tiles with an interaction (e.g. a flower bed). */
+export interface SandboxArea extends TilePosition {
+  readonly interaction: string;
+  readonly width: number;
+  readonly height: number;
 }
 
 export interface SandboxMap {
@@ -35,6 +44,7 @@ export interface SandboxMap {
   /** Row-major: tiles[y][x]. */
   readonly tiles: SandboxTileId[][];
   readonly objects: readonly SandboxObject[];
+  readonly areas: readonly SandboxArea[];
   readonly playerSpawn: TilePosition;
   readonly companionSpawn: TilePosition;
 }
@@ -128,8 +138,13 @@ export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap 
     }
     return true;
   };
-  const place = (kind: SandboxObjectKind, tileX: number, tileY: number): void => {
-    objects.push({ kind, tileX, tileY });
+  const place = (
+    kind: SandboxObjectKind,
+    tileX: number,
+    tileY: number,
+    interaction?: string,
+  ): void => {
+    objects.push(interaction ? { kind, tileX, tileY, interaction } : { kind, tileX, tileY });
     occupied.add(key(tileX, tileY));
   };
 
@@ -142,16 +157,20 @@ export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap 
     }
   }
 
-  // Hand-placed props right beside the starting path, for checking depth sorting:
-  // walk above and below these to see the character pass behind and in front.
-  for (const [kind, dx, dy] of [
-    ['tree', 3, -3],
-    ['tree', -3, 3],
-    ['rock', 3, 2],
-    ['bush', -3, -2],
+  // A signpost right beside the start, on the grass at the path's west edge.
+  const signRow = spawnRow + 1;
+  place('sign', northSouthColumnAt(signRow) - 1, signRow, 'sandbox-sign');
+
+  // Hand-placed props beside the starting path, for checking depth sorting (walk above
+  // and below them) and for trying interactions.
+  for (const [kind, dx, dy, interaction] of [
+    ['tree', 3, -3, 'sandbox-tree'],
+    ['tree', -3, 3, undefined],
+    ['rock', 3, 1, 'sandbox-rock'],
+    ['bush', -3, -2, 'sandbox-bush'],
   ] as const) {
     const x = northSouthColumnAt(spawnRow + dy) + (dx > 0 ? 1 + dx : dx);
-    if (isFree(x, spawnRow + dy, 1)) place(kind, x, spawnRow + dy);
+    if (isFree(x, spawnRow + dy, 1)) place(kind, x, spawnRow + dy, interaction);
   }
 
   // Scatter the rest.
@@ -169,5 +188,15 @@ export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap 
   scatter('bush', 10, 1);
   scatter('rock', 8, 1);
 
-  return { width, height, tiles, objects, playerSpawn, companionSpawn };
+  const areas: SandboxArea[] = [
+    {
+      interaction: 'flower-bed',
+      tileX: heartLeft,
+      tileY: heartTop,
+      width: HEART_WIDTH,
+      height: HEART.length,
+    },
+  ];
+
+  return { width, height, tiles, objects, areas, playerSpawn, companionSpawn };
 }

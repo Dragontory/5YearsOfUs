@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PixelBuffer } from '../src/game/art/pixelBuffer';
 import { parsePixelGrid } from '../src/game/art/pixelGrid';
-import { paintBush, paintFence, paintRock, paintTree } from '../src/game/art/sandboxObjects';
+import {
+  paintBush,
+  paintFence,
+  paintRock,
+  paintSign,
+  paintTree,
+} from '../src/game/art/sandboxObjects';
 
 const OUTLINE = '#000';
 
@@ -80,6 +86,7 @@ describe('sandbox props', () => {
     ['tree', paintTree()],
     ['bush', paintBush()],
     ['rock', paintRock()],
+    ['sign', paintSign()],
   ])('%s has a complete outline (no fill clipped at the canvas edge)', (_name, art) => {
     for (const edge of ['top', 'bottom', 'left', 'right'] as const) {
       expect(fillOnEdge(art, edge)).toEqual([]);
@@ -98,6 +105,7 @@ describe('sandbox props', () => {
     ['bush', paintBush()],
     ['rock', paintRock()],
     ['fence', paintFence()],
+    ['sign', paintSign()],
   ])('%s rests on its bottom row', (_name, art) => {
     expect(opaqueRows(art).at(-1)).toBe(art.height - 1);
   });

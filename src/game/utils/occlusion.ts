@@ -22,14 +22,3 @@ export function isHiddenBehind(
     character.bottom > prop.top;
   return overlaps && characterBaseY < propBaseY;
 }
-
-/** Moves an alpha value toward its target at `perSecond` units per second. */
-export function stepAlpha(
-  current: number,
-  target: number,
-  deltaMs: number,
-  perSecond: number,
-): number {
-  const step = (perSecond * deltaMs) / 1000;
-  return current < target ? Math.min(target, current + step) : Math.max(target, current - step);
-}

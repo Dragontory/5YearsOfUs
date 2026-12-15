@@ -20,3 +20,22 @@ export function resolveFacing(direction: Vector2Like, previous: Facing): Facing 
   }
   return horizontal ?? vertical ?? previous;
 }
+
+/** Unit vector for each facing (screen coordinates: y grows downward). */
+export const FACING_VECTORS: Readonly<Record<Facing, Vector2Like>> = {
+  down: { x: 0, y: 1 },
+  up: { x: 0, y: -1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
+/**
+ * The facing that points along (dx, dy), e.g. for an NPC turning toward the player.
+ * The longer axis wins; exact diagonals prefer the front/back view, which reads best
+ * face to face. Returns `fallback` for a zero vector.
+ */
+export function facingToward(dx: number, dy: number, fallback: Facing): Facing {
+  if (dx === 0 && dy === 0) return fallback;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+  return dy > 0 ? 'down' : 'up';
+}
