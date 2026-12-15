@@ -1,0 +1,114 @@
+import { PixelBuffer } from '../art/pixelBuffer';
+import { parsePixelGrid } from '../art/pixelGrid';
+import { FACINGS, type Facing } from '../utils/facing';
+import { buildCharacterPalette } from './palette';
+import { BODIES } from './parts/bodies';
+import { mirrorRows } from './parts/gridTransforms';
+import { HAIR_STYLES } from './parts/hair';
+import { HEADS } from './parts/heads';
+import type { ArmPose, CharacterAppearance, LegPose, View } from './types';
+
+/**
+ * Builds a character's sprite sheet by layering parts (legs, skirt, torso, head, hair)
+ * colored with the character's palette.
+ *
+ * Sheet layout: one row per facing (down, left, right, up), one column per pose below.
+ * All frames are 16×32 with the feet on the bottom row.
+ */
+export const FRAME_WIDTH = 16;
+export const FRAME_HEIGHT = 32;
+
+export interface FramePose {
+  readonly legs: LegPose;
+  readonly arms: ArmPose;
+  /** Moves the upper body down by this many pixels (breathing, weight shift). */
+  readonly bob: 0 | 1;
+  readonly blink: boolean;
+}
+
+/** Columns of the sheet. Animations reference these by index. */
+export const FRAME_POSES: readonly FramePose[] = [
+  { legs: 'stand', arms: 'stand', bob: 0, blink: false }, // 0 standing
+  { legs: 'stand', arms: 'stand', bob: 1, blink: false }, // 1 breathing out
+  { legs: 'stand', arms: 'stand', bob: 0, blink: true }, //  2 blink
+  { legs: 'stepA', arms: 'swingB', bob: 1, blink: false }, // 3 stride (arms oppose legs)
+  { legs: 'stepB', arms: 'swingA', bob: 1, blink: false }, // 4 other stride
+];
+
+export const SHEET_WIDTH = FRAME_WIDTH * FRAME_POSES.length;
+export const SHEET_HEIGHT = FRAME_HEIGHT * FACINGS.length;
+
+const VIEW_FOR_FACING: Readonly<Record<Facing, View>> = {
+  down: 'front',
+  up: 'back',
+  left: 'side',
+  right: 'side',
+};
+
+type LayerName = 'hairBehind' | 'legs' | 'skirt' | 'torso' | 'head' | 'hairOver';
+
+/** Draw order per view: what is in front of what. */
+const LAYER_ORDER: Readonly<Record<View, readonly LayerName[]>> = {
+  front: ['hairBehind', 'legs', 'skirt', 'torso', 'head', 'hairOver'],
+  side: ['legs', 'skirt', 'torso', 'hairBehind', 'head', 'hairOver'],
+  back: ['legs', 'skirt', 'torso', 'head', 'hairBehind', 'hairOver'],
+};
+
+interface Layer {
+  readonly rows: readonly string[];
+  readonly top: number;
+}
+
+export function composeCharacterFrame(
+  appearance: CharacterAppearance,
+  facing: Facing,
+  pose: FramePose,
+): PixelBuffer {
+  const view = VIEW_FOR_FACING[facing];
+  const body = BODIES[appearance.body];
+  const hair = HAIR_STYLES[appearance.hair.style][view];
+  const palette = buildCharacterPalette(appearance, { blink: pose.blink });
+  const hairTop = body.headTop - 1 + pose.bob;
+
+  const layers: Readonly<Record<LayerName, Layer | null>> = {
+    hairBehind: hair.behind ? { rows: hair.behind, top: hairTop } : null,
+    legs: { rows: body.legs[view][pose.legs], top: body.legsTop },
+    skirt:
+      appearance.bottom.style === 'skirt'
+        ? { rows: body.skirt[view], top: body.legsTop + pose.bob }
+        : null,
+    torso: { rows: body.torso[view][pose.arms], top: body.torsoTop + pose.bob },
+    head: { rows: HEADS[view], top: body.headTop + pose.bob },
+    hairOver: { rows: hair.over, top: hairTop },
+  };
+
+  const frame = new PixelBuffer(FRAME_WIDTH, FRAME_HEIGHT);
+  for (const name of LAYER_ORDER[view]) {
+    const layer = layers[name];
+    if (layer) {
+      const rows = facing === 'left' ? mirrorRows(layer.rows) : layer.rows;
+      frame.stamp(parsePixelGrid(rows, palette), 0, layer.top);
+    }
+  }
+  return frame;
+}
+
+export function frameName(facing: Facing, column: number): string {
+  return `${facing}-${column}`;
+}
+
+/** Paints the whole sheet (SHEET_WIDTH × SHEET_HEIGHT) into a canvas context. */
+export function paintCharacterSheet(
+  ctx: CanvasRenderingContext2D,
+  appearance: CharacterAppearance,
+): void {
+  FACINGS.forEach((facing, row) => {
+    FRAME_POSES.forEach((pose, column) => {
+      composeCharacterFrame(appearance, facing, pose).draw(
+        ctx,
+        column * FRAME_WIDTH,
+        row * FRAME_HEIGHT,
+      );
+    });
+  });
+}

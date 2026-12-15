@@ -1,11 +1,11 @@
-import { createRng } from '../utils/random';
+import { createRng, randomInt } from '../utils/random';
 
 /**
- * TEMPORARY development map used to exercise rendering, scaling and movement.
- * Real chapter maps arrive with the map architecture in Iteration 5.
+ * TEMPORARY development map used to exercise rendering, movement, collision and depth
+ * sorting. Real chapter maps arrive with the map architecture in Iteration 5.
  */
 
-/** Tile indices into the placeholder sandbox tileset (left to right). */
+/** Tile indices into the sandbox tileset (left to right). */
 export const SandboxTile = {
   Grass: 0,
   GrassTuft: 1,
@@ -17,9 +17,16 @@ export type SandboxTileId = (typeof SandboxTile)[keyof typeof SandboxTile];
 
 export const SANDBOX_TILE_COUNT = Object.keys(SandboxTile).length;
 
+export type SandboxObjectKind = 'tree' | 'bush' | 'rock' | 'fence';
+
 export interface TilePosition {
   readonly tileX: number;
   readonly tileY: number;
+}
+
+/** An object standing on a tile; its base sits on the bottom edge of that tile. */
+export interface SandboxObject extends TilePosition {
+  readonly kind: SandboxObjectKind;
 }
 
 export interface SandboxMap {
@@ -27,7 +34,9 @@ export interface SandboxMap {
   readonly height: number;
   /** Row-major: tiles[y][x]. */
   readonly tiles: SandboxTileId[][];
-  readonly spawn: TilePosition;
+  readonly objects: readonly SandboxObject[];
+  readonly playerSpawn: TilePosition;
+  readonly companionSpawn: TilePosition;
 }
 
 export interface SandboxMapOptions {
@@ -47,6 +56,7 @@ const HEART = [
   '...XXX...',
   '....X....',
 ];
+const HEART_WIDTH = 9;
 
 export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap {
   const { width = 40, height = 30, seed = 7 } = options;
@@ -61,6 +71,7 @@ export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap 
     }),
   );
 
+  const tileAt = (x: number, y: number): SandboxTileId | undefined => tiles[y]?.[x];
   const setTile = (x: number, y: number, tile: SandboxTileId): void => {
     const row = tiles[y];
     if (row !== undefined && x >= 0 && x < width) {
@@ -90,20 +101,73 @@ export function generateSandboxMap(options: SandboxMapOptions = {}): SandboxMap 
   const heartTop = Math.floor(height / 4) - 4;
   HEART.forEach((row, dy) => {
     for (let dx = 0; dx < row.length; dx++) {
-      const x = heartLeft + dx;
-      const y = heartTop + dy;
-      if (row.charAt(dx) === 'X' && tiles[y]?.[x] !== SandboxTile.Path) {
-        setTile(x, y, SandboxTile.Flowers);
+      if (row.charAt(dx) === 'X' && tileAt(heartLeft + dx, heartTop + dy) !== SandboxTile.Path) {
+        setTile(heartLeft + dx, heartTop + dy, SandboxTile.Flowers);
       }
     }
   });
 
   // Start on the north–south path, just above the crossing, with the heart in view.
   const spawnRow = pathRow - 4;
-  return {
-    width,
-    height,
-    tiles,
-    spawn: { tileX: northSouthColumnAt(spawnRow), tileY: spawnRow },
+  const playerSpawn = { tileX: northSouthColumnAt(spawnRow), tileY: spawnRow };
+  const companionSpawn = { tileX: northSouthColumnAt(spawnRow - 1) + 1, tileY: spawnRow - 1 };
+
+  const objects: SandboxObject[] = [];
+  const occupied = new Set<string>();
+  const key = (x: number, y: number): string => `${x},${y}`;
+  const isFree = (x: number, y: number, clearance: number): boolean => {
+    if (x < 1 || x >= width - 1 || y < 2 || y >= height) return false;
+    if (tileAt(x, y) === SandboxTile.Path || tileAt(x, y) === SandboxTile.Flowers) return false;
+    for (const spawn of [playerSpawn, companionSpawn]) {
+      if (Math.abs(spawn.tileX - x) <= 2 && Math.abs(spawn.tileY - y) <= 2) return false;
+    }
+    for (let dy = -clearance; dy <= clearance; dy++) {
+      for (let dx = -clearance; dx <= clearance; dx++) {
+        if (occupied.has(key(x + dx, y + dy))) return false;
+      }
+    }
+    return true;
   };
+  const place = (kind: SandboxObjectKind, tileX: number, tileY: number): void => {
+    objects.push({ kind, tileX, tileY });
+    occupied.add(key(tileX, tileY));
+  };
+
+  // A fence below the flower bed with a one-tile gate under the heart's tip.
+  const fenceRow = heartTop + HEART.length;
+  for (let dx = -1; dx <= HEART_WIDTH; dx++) {
+    const x = heartLeft + dx;
+    if (dx !== 4 && tileAt(x, fenceRow) !== SandboxTile.Path) {
+      place('fence', x, fenceRow);
+    }
+  }
+
+  // Hand-placed props right beside the starting path, for checking depth sorting:
+  // walk above and below these to see the character pass behind and in front.
+  for (const [kind, dx, dy] of [
+    ['tree', 3, -3],
+    ['tree', -3, 3],
+    ['rock', 3, 2],
+    ['bush', -3, -2],
+  ] as const) {
+    const x = northSouthColumnAt(spawnRow + dy) + (dx > 0 ? 1 + dx : dx);
+    if (isFree(x, spawnRow + dy, 1)) place(kind, x, spawnRow + dy);
+  }
+
+  // Scatter the rest.
+  const scatter = (kind: SandboxObjectKind, count: number, clearance: number): void => {
+    for (let placed = 0, attempts = 0; placed < count && attempts < 400; attempts++) {
+      const x = randomInt(rng, 1, width - 1);
+      const y = randomInt(rng, 2, height);
+      if (isFree(x, y, clearance)) {
+        place(kind, x, y);
+        placed++;
+      }
+    }
+  };
+  scatter('tree', 14, 2);
+  scatter('bush', 10, 1);
+  scatter('rock', 8, 1);
+
+  return { width, height, tiles, objects, playerSpawn, companionSpawn };
 }

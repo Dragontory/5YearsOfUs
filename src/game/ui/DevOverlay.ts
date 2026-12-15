@@ -5,7 +5,7 @@ const TOGGLE_KEY = '`';
 const REFRESH_MS = 250;
 
 /**
- * Development-only diagnostics (scale, FPS, player position). Loaded through a
+ * Development-only diagnostics (scale, FPS, controlled character and position). Loaded through a
  * dynamic import guarded by `import.meta.env.DEV`, so it never ships in production.
  * Press ` (backtick) to hide or show it.
  */
@@ -49,7 +49,7 @@ export class DevOverlay {
       `dev build · ${Math.round(game.loop.actualFps)} fps`,
       `scale ×${formatScale(scale.devicePixelsPerGamePixel)} device px (${mode})`,
       typeof status === 'string' ? status : 'starting…',
-      'WASD / arrows: move · ` hides this',
+      'WASD / arrows: move · C: swap character · ` hides this',
     ].join('\n');
   }
 }

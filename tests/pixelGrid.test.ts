@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPORARY_PLAYER, TEMPORARY_PLAYER_BODY } from '../src/game/art/temporaryPlayer';
 import { parsePixelGrid } from '../src/game/art/pixelGrid';
 
 describe('parsePixelGrid', () => {
@@ -24,15 +23,5 @@ describe('parsePixelGrid', () => {
   it('rejects empty grids', () => {
     expect(() => parsePixelGrid([], {})).toThrow();
     expect(() => parsePixelGrid([''], {})).toThrow();
-  });
-});
-
-describe('temporary player sprite', () => {
-  it('is a valid 16×24 grid with its collision box inside the frame', () => {
-    expect(TEMPORARY_PLAYER.width).toBe(16);
-    expect(TEMPORARY_PLAYER.height).toBe(24);
-    const body = TEMPORARY_PLAYER_BODY;
-    expect(body.offsetX + body.width).toBeLessThanOrEqual(TEMPORARY_PLAYER.width);
-    expect(body.offsetY + body.height).toBeLessThanOrEqual(TEMPORARY_PLAYER.height);
   });
 });

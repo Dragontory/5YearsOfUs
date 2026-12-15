@@ -4,6 +4,7 @@ import {
   SANDBOX_TILE_COUNT,
   SandboxTile,
   type SandboxMap,
+  type TilePosition,
 } from '../src/game/maps/sandboxMap';
 import { createRng } from '../src/game/utils/random';
 
@@ -11,10 +12,10 @@ function tileAt(map: SandboxMap, x: number, y: number): number | undefined {
   return map.tiles[y]?.[x];
 }
 
-/** Every path tile reachable from the spawn point by walking along the path. */
-function reachablePathTiles(map: SandboxMap): Set<string> {
+/** Every path tile reachable from a start tile by walking along the path. */
+function reachablePathTiles(map: SandboxMap, start: TilePosition): Set<string> {
   const seen = new Set<string>();
-  const queue: Array<[number, number]> = [[map.spawn.tileX, map.spawn.tileY]];
+  const queue: Array<[number, number]> = [[start.tileX, start.tileY]];
   while (queue.length > 0) {
     const [x, y] = queue.pop()!;
     const key = `${x},${y}`;
@@ -48,16 +49,44 @@ describe('generateSandboxMap', () => {
     expect(generateSandboxMap({ seed: 42 })).toEqual(generateSandboxMap({ seed: 42 }));
   });
 
-  it('spawns the player on the path', () => {
-    expect(tileAt(map, map.spawn.tileX, map.spawn.tileY)).toBe(SandboxTile.Path);
+  it('places both characters on the path', () => {
+    expect(tileAt(map, map.playerSpawn.tileX, map.playerSpawn.tileY)).toBe(SandboxTile.Path);
+    expect(tileAt(map, map.companionSpawn.tileX, map.companionSpawn.tileY)).toBe(SandboxTile.Path);
   });
 
   it('has a continuous path that reaches all four edges', () => {
-    const reachable = [...reachablePathTiles(map)].map((key) => key.split(',').map(Number));
+    const reachable = [...reachablePathTiles(map, map.playerSpawn)].map((key) =>
+      key.split(',').map(Number),
+    );
     expect(reachable.some(([x]) => x === 0)).toBe(true);
     expect(reachable.some(([x]) => x === map.width - 1)).toBe(true);
     expect(reachable.some(([, y]) => y === 0)).toBe(true);
     expect(reachable.some(([, y]) => y === map.height - 1)).toBe(true);
+  });
+
+  it('never blocks the path or the spawn points with objects', () => {
+    for (const object of map.objects) {
+      expect(tileAt(map, object.tileX, object.tileY)).not.toBe(SandboxTile.Path);
+      for (const spawn of [map.playerSpawn, map.companionSpawn]) {
+        expect(object.tileX === spawn.tileX && object.tileY === spawn.tileY).toBe(false);
+      }
+    }
+  });
+
+  it('never stacks two objects on one tile', () => {
+    const tiles = map.objects.map((object) => `${object.tileX},${object.tileY}`);
+    expect(new Set(tiles).size).toBe(tiles.length);
+  });
+
+  it('includes every kind of prop, and a fence with a gate', () => {
+    const kinds = new Set(map.objects.map((object) => object.kind));
+    expect([...kinds].sort()).toEqual(['bush', 'fence', 'rock', 'tree']);
+    const fence = map.objects
+      .filter((object) => object.kind === 'fence')
+      .map((object) => object.tileX)
+      .sort((a, b) => a - b);
+    const gaps = fence.slice(1).filter((x, i) => x - fence[i]! > 1);
+    expect(gaps.length).toBeGreaterThanOrEqual(1);
   });
 });
 
