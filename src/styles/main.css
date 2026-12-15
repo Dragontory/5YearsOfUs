@@ -1,0 +1,77 @@
+:root {
+  color-scheme: dark;
+  --letterbox: #140f1c;
+  --letterbox-glow: #241a30;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: radial-gradient(ellipse at center, var(--letterbox-glow) 0%, var(--letterbox) 70%);
+  font-family: system-ui, sans-serif;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+/* The canvas is sized by ViewportScaler; this container only centers it. */
+#game-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-root canvas {
+  display: block;
+  /* Nearest-neighbor upscaling. `pixelated` wins where supported. */
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.noscript {
+  margin: 0;
+  padding: 2rem;
+  color: #f6e7d8;
+  text-align: center;
+}
+
+/* Development-only diagnostics panel (never included in production builds). */
+.dev-overlay {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgb(20 15 28 / 75%);
+  color: #f6e7d8;
+  font:
+    11px/1.45 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.dev-overlay[hidden] {
+  display: none;
+}
