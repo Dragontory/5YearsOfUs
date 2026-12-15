@@ -33,6 +33,8 @@ export interface InteractionSystemOptions {
   readonly actions: ActionInput;
   readonly handlers: ActionHandlers<InteractionAction, InteractionContext>;
   readonly targeting?: TargetingOptions;
+  /** Completion counts to continue from (e.g. from the save). */
+  readonly log?: InteractionLog;
 }
 
 /** Characters are about this wide inside their 16 px frames. */
@@ -51,7 +53,7 @@ interface Entry {
 export class InteractionSystem {
   /** Listen here to react to interactions (progress, memories, scripted events). */
   readonly events = new Phaser.Events.EventEmitter();
-  readonly log = new InteractionLog();
+  readonly log: InteractionLog;
   private readonly scene: Phaser.Scene;
   private readonly options: InteractionSystemOptions;
   private readonly entries = new Map<string, Entry>();
@@ -62,6 +64,7 @@ export class InteractionSystem {
     this.scene = scene;
     this.player = player;
     this.options = options;
+    this.log = options.log ?? new InteractionLog();
   }
 
   add(interactable: Interactable): void {

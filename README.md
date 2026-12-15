@@ -5,11 +5,13 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 5 of 22 (content configuration and map architecture). All
-> personal content (names, dialogue, photos, the title and date, the letter and the secret
-> ending) now lives in JSON files under `public/content/`, with a folder for each of the
-> 11 chapters. The game boots into a development sandbox built from a map file. See
-> [PROGRESS.md](PROGRESS.md) for the plan, decisions and known limitations.
+> **Status:** Iteration 6 of 22 (progression and saving). All 11 chapters are playable
+> in order, each on a temporary layout built from its content until its real environment
+> is made (Iterations 8–18). Finding a chapter's memories opens the way to the next, with
+> a title card between places; progress saves automatically in the browser and the game
+> continues where it was left. All personal content lives in JSON under
+> `public/content/`. See [PROGRESS.md](PROGRESS.md) for the plan, decisions and known
+> limitations.
 
 **To add your own content, read [CONTENT_GUIDE.md](CONTENT_GUIDE.md).** No TypeScript
 needed.
@@ -57,14 +59,21 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | Touch: round button | Interact (lights up when something is nearby)                |
 | Touch: dialogue box | Finish the page, then next page                              |
 | Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close |
+| Walk into an exit   | Go to the next or previous chapter (arrow = open)            |
 | C                   | Swap which character you control (development only)          |
 | `` ` `` (backtick)  | Show/hide the dev overlay (development only)                 |
+| Shift+R             | Reset all progress, after a confirmation (development only)  |
 
 To interact, walk up to something and face it. A small bubble appears above it: faint
 when you're close, solid when pressing interact will use it. The touch controls appear
 automatically on touch screens. Add `?touch=1` to the URL to show them on a laptop
 (drag or click with the mouse), or `?touch=0` to hide them. The pause menu arrives
 with the menus in Iteration 7.
+
+The game saves automatically and continues where it was left (see "Saved progress" in the
+[content guide](CONTENT_GUIDE.md#saved-progress)). In development, add
+`?location=<id>` to start anywhere without changing the save's progress, for example
+`?location=sandbox` for the test area or `?location=zoo`.
 
 ## Personal content
 
@@ -108,7 +117,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 ├── docs/maps.md             Map file format
 ├── src/
 │   ├── main.ts              Entry point
-│   ├── styles/main.css      Page layout, touch controls, dialogue and photo viewer
+│   ├── styles/main.css      Page layout, touch controls, dialogue, photos, progress UI
 │   ├── dev/                 Dev-only tools (character viewer script)
 │   └── game/
 │       ├── createGame.ts    Phaser game configuration
@@ -116,13 +125,17 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── config/          Code settings; fallback characters if the JSON is broken
 │       ├── content/         Content types, loading, checking (shared with validate)
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
-│       ├── scenes/          Phaser scenes (Boot, Location: plays any map + content)
+│       ├── scenes/          Phaser scenes (Boot, Location: plays any map + content,
+│       │                    exits, travel between places)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading
 │       ├── entities/        Game objects (Character)
-│       ├── maps/            Map format, parser, tilesets and prop catalog
+│       ├── maps/            Map format, parser, temporary maps, tilesets, props
+│       ├── progress/        Progression rules (pure) and the Progress service
+│       ├── save/            Versioned save data, migrations, localStorage store
 │       ├── art/             Pixel art drawn in code (tiles, props, UI frames)
-│       ├── ui/              UI layer, dialogue box, photo viewer, dev overlay
+│       ├── ui/              UI layer, dialogue box, photo viewer, title card, chapter
+│       │                    counter and notices, dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping)
 ├── tests/                   Vitest unit tests (also validate the real content)
 ├── CONTENT_GUIDE.md         How to edit the personal content

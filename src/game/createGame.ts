@@ -2,9 +2,12 @@ import * as Phaser from 'phaser';
 import { GAME_CONFIG } from './config/gameConfig';
 import { BootScene } from './scenes/BootScene';
 import { LocationScene } from './scenes/location/LocationScene';
+import { Progress } from './progress/Progress';
+import { SaveStore } from './save/SaveStore';
 import { provideServices, type ContentServices } from './services';
 import { TouchControls, touchControlsModeFromQuery } from './systems/TouchControls';
 import { ViewportScaler } from './systems/ViewportScaler';
+import { TitleCard } from './ui/progress/TitleCard';
 import { UiLayer } from './ui/UiLayer';
 
 export interface GameHandle {
@@ -57,9 +60,12 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
   const scaler = new ViewportScaler(game, gameRoot, scaling);
   const touchControls = new TouchControls(overlayRoot, touchControlsModeFromQuery(location.search));
   const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
-  provideServices(game, { touchControls, overlayRoot, uiLayer, content });
+  const progress = new Progress(new SaveStore(SaveStore.browserStorage()));
+  const titleCard = new TitleCard(uiLayer.element);
+  provideServices(game, { touchControls, overlayRoot, uiLayer, content, progress, titleCard });
   game.events.once(Phaser.Core.Events.DESTROY, () => {
     touchControls.destroy();
+    titleCard.destroy();
     uiLayer.destroy();
   });
 

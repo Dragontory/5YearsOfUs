@@ -178,6 +178,22 @@ export function readInteger(
   return value;
 }
 
+export function readBoolean(
+  object: JsonObject,
+  key: string,
+  context: ReadContext,
+): boolean | undefined {
+  const value = object[key];
+  if (value === undefined) return undefined;
+  if (typeof value === 'boolean') return value;
+  const here = at(context, key);
+  here.issues.error(
+    here.path,
+    `Expected true or false (without quotes), found ${describe(value)}.`,
+  );
+  return undefined;
+}
+
 /** Reads a list, returning each element with its own context. */
 export function readList(
   object: JsonObject,

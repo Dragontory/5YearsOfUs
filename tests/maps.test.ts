@@ -29,6 +29,40 @@ const small = {
   characters: [{ character: 'him', x: 2, y: 1, facing: 'left', interaction: 'him' }],
 };
 
+describe('map references in chapters', () => {
+  it('treats a required interaction missing from the map as an error', () => {
+    const { map } = parse(small);
+    const content: LocationContent = {
+      id: 'test',
+      displayName: 'Test',
+      intro: [],
+      interactions: ['tree', 'him', 'bed'].map((id) => ({
+        id,
+        type: 'object',
+        required: false,
+        visits: [[{ type: 'effect', effect: 'shake' }]],
+      })),
+    };
+    const withMemory: LocationContent = {
+      ...content,
+      interactions: [
+        ...content.interactions,
+        {
+          id: 'lost-memory',
+          type: 'memory',
+          required: true,
+          visits: [[{ type: 'effect', effect: 'shake' }]],
+        },
+      ],
+    };
+    const list: ContentIssue[] = [];
+    const issues = (file: string): IssueList => new IssueList(file, list);
+    checkMapReferences(map!, withMemory, issues('maps/test.json'), issues('content.json'), true);
+    expect(list.map((issue) => issue.level)).toEqual(['error']);
+    expect(list[0]?.message).toMatch(/required to finish the chapter but is not placed/);
+  });
+});
+
 describe('parseMap', () => {
   it('reads ground through the legend, props, areas and characters', () => {
     const { map, list } = parse(small);
@@ -67,6 +101,25 @@ describe('parseMap', () => {
     ]);
   });
 
+  it('reads exits and rejects confusing ones', () => {
+    const exit = { x: 0, y: 1, width: 1, height: 1, arrive: { x: 1, y: 1, facing: 'right' } };
+    const { map, list } = parse({
+      ...small,
+      exits: [
+        { to: 'previous', ...exit },
+        { to: 'previous', ...exit },
+        { to: 'next', ...exit, x: 2, arrive: { x: 2, y: 1, facing: 'left' } },
+        { to: 'elsewhere', ...exit },
+      ],
+    });
+    expect(map?.exits).toEqual([{ to: 'previous', ...exit }]);
+    expect(messages(list)).toEqual([
+      'error exits[1]: There is already an exit to "previous"; this one is skipped.',
+      'error exits[2].arrive: The arrival point must be outside the exit, or arriving would leave again at once.',
+      'error exits[3].to: "elsewhere" is not one of: next, previous.',
+    ]);
+  });
+
   it('cannot build a map without a known tileset or ground', () => {
     expect(parse({ ...small, tileset: 'moon' }).map).toBeUndefined();
     expect(parse({ ...small, ground: [] }).map).toBeUndefined();
@@ -81,6 +134,7 @@ describe('parseMap', () => {
       interactions: ['tree', 'him', 'unplaced'].map((id) => ({
         id,
         type: 'object',
+        required: false,
         visits: [[{ type: 'effect', effect: 'shake' }]],
       })),
     };

@@ -1,0 +1,119 @@
+import { CHAPTERS, type LocationEntry } from '../content/locations';
+import type { LocationContent } from '../content/types';
+import type { SaveData, SavedPosition } from '../save/saveData';
+import type { SaveStore } from '../save/SaveStore';
+import {
+  arrive,
+  completeIfDone,
+  interactionKey,
+  isChapterCompleted,
+  isUnlocked,
+  recordInteraction,
+  resolveStart,
+  storePosition,
+  type RecordResult,
+} from './rules';
+
+/**
+ * The player's progress for this session: applies the rules in rules.ts and saves
+ * after every meaningful event. Only chapters are tracked; the development sandbox
+ * never touches the save.
+ */
+export class Progress {
+  private readonly store: SaveStore;
+  private readonly chapters: readonly LocationEntry[];
+  private current: SaveData;
+  /** Problems found while loading the save (shown in development). */
+  readonly loadNotes: readonly string[];
+
+  constructor(store: SaveStore, chapters: readonly LocationEntry[] = CHAPTERS) {
+    const first = chapters[0];
+    if (!first) throw new Error('There are no chapters.');
+    this.store = store;
+    this.chapters = chapters;
+    const { save, notes } = store.load(first.id);
+    this.current = save;
+    this.loadNotes = notes;
+  }
+
+  get save(): SaveData {
+    return this.current;
+  }
+
+  /** False when the browser doesn't let the game store anything. */
+  get persistent(): boolean {
+    return this.store.persistent;
+  }
+
+  /** Where "continue" begins. */
+  start(): { location: LocationEntry; position?: SavedPosition } {
+    return resolveStart(this.current, this.chapters);
+  }
+
+  isUnlocked(location: LocationEntry): boolean {
+    return isUnlocked(this.current, location, this.chapters);
+  }
+
+  isCompleted(location: LocationEntry): boolean {
+    return isChapterCompleted(this.current, location);
+  }
+
+  /** Completion counts of a location's interactions, to continue their variants. */
+  counts(location: LocationEntry): [string, number][] {
+    if (location.chapter === undefined) return [];
+    const prefix = interactionKey(location.id, '');
+    return Object.entries(this.current.interactions)
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([key, count]) => [key.slice(prefix.length), count]);
+  }
+
+  /** Records arriving somewhere; true on the first visit to a chapter. */
+  arrive(location: LocationEntry, position: SavedPosition): boolean {
+    if (location.chapter === undefined) return false;
+    const { save, firstVisit } = arrive(this.current, location, position);
+    this.commit(save);
+    return firstVisit;
+  }
+
+  /** Completes the chapter if nothing required is left; true if that happened now. */
+  completeIfDone(location: LocationEntry, required: readonly string[]): boolean {
+    const { save, completed } = completeIfDone(this.current, location, required);
+    if (completed) this.commit(save);
+    return completed;
+  }
+
+  record(
+    location: LocationEntry,
+    content: LocationContent,
+    required: readonly string[],
+    interactionId: string,
+  ): Omit<RecordResult, 'save'> {
+    if (location.chapter === undefined) return { chapterCompleted: false };
+    const { save, ...result } = recordInteraction(
+      this.current,
+      location,
+      content,
+      required,
+      interactionId,
+    );
+    this.commit(save);
+    return result;
+  }
+
+  storePosition(location: LocationEntry, position: SavedPosition): void {
+    const save = storePosition(this.current, location, position);
+    if (save !== this.current) this.commit(save);
+  }
+
+  /** Starts over from the very beginning (the menu asks for confirmation first). */
+  reset(): void {
+    this.store.clear();
+    const first = this.chapters[0];
+    if (first) this.current = this.store.load(first.id).save;
+  }
+
+  private commit(save: SaveData): void {
+    this.current = { ...save, savedAt: new Date().toISOString() };
+    this.store.write(this.current);
+  }
+}

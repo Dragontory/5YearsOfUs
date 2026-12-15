@@ -3,23 +3,28 @@ import type { CharacterDefinition } from '../../characters/types';
 import { PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
-import type { LocationData } from '../../content/loadContent';
+import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
 import { toInteractionDefinition } from '../../content/toInteraction';
-import type { InteractionContent } from '../../content/types';
+import type { InteractionContent, LocationContent } from '../../content/types';
 import { Character } from '../../entities/Character';
 import { createActionHandlers } from '../../interactions/actionHandlers';
+import { toDialogueLines } from '../../interactions/dialogueLines';
 import {
   areaInteractable,
   characterInteractable,
   propInteractable,
 } from '../../interactions/Interactable';
+import { InteractionLog } from '../../interactions/InteractionLog';
 import {
   InteractionEvents,
   InteractionSystem,
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
 import type { MapDefinition, MapPlacement } from '../../maps/mapTypes';
-import { getServices } from '../../services';
+import { exitDirection, feetOnTile, placedInteractions, startPosition } from '../../maps/placement';
+import type { Progress } from '../../progress/Progress';
+import { remainingRequired, requiredInteractions } from '../../progress/rules';
+import { getServices, type GameServices } from '../../services';
 import { ActionInput } from '../../systems/ActionInput';
 import { CameraFollow } from '../../systems/CameraFollow';
 import { InputLock } from '../../systems/InputLock';
@@ -29,32 +34,50 @@ import type { DialoguePresenter } from '../../ui/dialogue';
 import { DialogueBox } from '../../ui/dialogue/DialogueBox';
 import type { PhotoPresenter } from '../../ui/photos';
 import { PhotoViewer } from '../../ui/photos/PhotoViewer';
+import { ChapterHud } from '../../ui/progress/ChapterHud';
+import { Notices } from '../../ui/progress/Notices';
+import { UI_TEXT } from '../../ui/strings';
+import { FACING_VECTORS } from '../../utils/facing';
 import { getMovementVector } from '../../utils/movement';
 import { SceneKeys } from '../sceneKeys';
-import { buildWorld, feetOnTile, tileRect, type World } from './buildWorld';
+import { buildWorld, tileRect, type World } from './buildWorld';
+import { ExitGates, type ExitGate } from './ExitGates';
+import { travelTo, type LocationSceneData } from './travel';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
+const FADE_COLOR = [27, 20, 36] as const;
 
 /**
- * Plays one location: builds its map, places the characters and connects every
- * interaction on the map to its content from content.json. Started with the
- * LocationData returned by loadLocationData(). In development builds, press C to swap
- * which character you control.
+ * Plays one place: builds its map, places the characters, connects every interaction on
+ * the map to its content, and tracks progress. Walking into an exit travels to the
+ * neighbouring chapter (the way forward opens once the chapter is complete). Started
+ * by travelTo(). In development builds, press C to swap which character you control.
  */
 export class LocationScene extends Phaser.Scene {
-  private loaded!: LocationData;
+  private location!: LocationEntry;
+  private content!: LocationContent;
+  private map!: MapDefinition;
+  private services!: GameServices;
+  private progress!: Progress;
+  /** Ids of the interactions that must be completed to finish this chapter. */
+  private required: string[] = [];
   /** Every character on the map; the first is the player character. */
   private cast: Character[] = [];
   private controlled!: Character;
   private world!: World;
+  private exits!: ExitGates;
   private movementInput!: MovementInput;
   private actions!: ActionInput;
   private inputLock!: InputLock;
   private dialogue!: DialoguePresenter;
   private photos!: PhotoPresenter;
+  private hud!: ChapterHud;
+  private notices!: Notices;
   private interactions!: InteractionSystem;
   private touch!: TouchControls;
   private cameraFollow!: CameraFollow;
+  /** Set while walking out to another place. */
+  private leaving: { readonly x: number; readonly y: number } | null = null;
   private lastInteraction = '';
   private lastDebugStatus = '';
 
@@ -62,26 +85,38 @@ export class LocationScene extends Phaser.Scene {
     super(SceneKeys.Location);
   }
 
-  create(data: LocationData): void {
-    const { map } = data;
-    if (!map) {
-      throw new Error(`Location "${data.location.id}" has no map.`);
-    }
-    this.loaded = data;
+  create(start: LocationSceneData): void {
+    // The same scene object is reused for every place, so reset everything.
+    const { data, map } = start;
+    this.location = data.location;
+    this.content = data.content;
+    this.map = map;
     this.cast = [];
-    this.world = buildWorld(this, map);
+    this.leaving = null;
+    this.lastInteraction = '';
+    this.lastDebugStatus = '';
 
-    const services = getServices(this);
-    const { characters } = services.content;
-    const player = this.placeCharacter(characters[PLAYER_CHARACTER], map.player, false);
+    this.services = getServices(this);
+    this.progress = this.services.progress;
+    this.touch = this.services.touchControls;
+    const { characters } = this.services.content;
+    const tracked = this.location.chapter !== undefined;
+
+    this.world = buildWorld(this, map);
+    const spot = startPosition(map, start.arrival);
+    const player = this.addCharacter(characters[PLAYER_CHARACTER], spot, false);
     if (!player) {
       throw new Error(`The player character "${PLAYER_CHARACTER}" is missing.`);
     }
     for (const placement of map.characters) {
-      this.placeCharacter(characters[placement.character], placement, true);
+      const feet = feetOnTile(placement.x, placement.y);
+      this.addCharacter(
+        characters[placement.character],
+        { ...feet, facing: placement.facing },
+        true,
+      );
     }
     this.controlled = player;
-
     for (const [index, character] of this.cast.entries()) {
       this.physics.add.collider(character.sprite, this.world.obstacles);
       for (const other of this.cast.slice(index + 1)) {
@@ -89,23 +124,38 @@ export class LocationScene extends Phaser.Scene {
       }
     }
 
-    this.touch = services.touchControls;
+    // Progress: what this chapter needs, and recording the arrival.
+    this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
+    const firstVisit = this.progress.arrive(this.location, spot);
+    // A chapter with nothing (reachable) left to do is complete: never block the way.
+    this.progress.completeIfDone(this.location, this.required);
+
+    // Interface, in stacking order: counter, dialogue, photos, notices.
+    const ui = this.services.uiLayer.element;
+    this.hud = new ChapterHud(ui);
     this.movementInput = new MovementInput(this);
     this.actions = new ActionInput(this, this.touch);
     this.inputLock = new InputLock();
-    this.dialogue = new DialogueBox(services.uiLayer.element, {
-      charactersPerSecond: GAME_CONFIG.textSpeed,
-    });
-    this.photos = new PhotoViewer(services.uiLayer.element, services.overlayRoot);
+    this.dialogue = new DialogueBox(ui, { charactersPerSecond: GAME_CONFIG.textSpeed });
+    this.photos = new PhotoViewer(ui, this.services.overlayRoot);
+    this.notices = new Notices(ui);
+    this.updateHud();
+
     this.interactions = new InteractionSystem(this, this.controlled, {
       lock: this.inputLock,
       actions: this.actions,
       handlers: createActionHandlers({ dialogue: this.dialogue, photos: this.photos }, characters),
+      log: new InteractionLog(this.progress.counts(this.location)),
     });
     this.addInteractables(map);
-    this.interactions.events.on(InteractionEvents.Finished, ({ id, count }: InteractionEvent) => {
-      this.lastInteraction = `${id} ×${count}`;
-    });
+    this.interactions.events.on(InteractionEvents.Finished, this.onInteractionFinished);
+
+    this.exits = new ExitGates(
+      this,
+      map,
+      (to) => (to === 'next' ? nextChapter(this.location) : previousChapter(this.location)),
+      (to) => to === 'previous' || this.progress.isCompleted(this.location),
+    );
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
       halfLifeMs: 90,
@@ -115,11 +165,17 @@ export class LocationScene extends Phaser.Scene {
     // Sprite positions are final only after physics runs, so visuals, interaction
     // targeting and the camera are updated in POST_UPDATE rather than in update().
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    window.addEventListener('pagehide', this.savePosition);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics);
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      window.removeEventListener('pagehide', this.savePosition);
       this.interactions.destroy();
       this.dialogue.destroy();
       this.photos.destroy();
+      this.hud.destroy();
+      this.notices.destroy();
       this.actions.destroy();
       this.touch.setInteractHint(null);
       this.touch.setSuppressed(false);
@@ -129,7 +185,14 @@ export class LocationScene extends Phaser.Scene {
       this.input.keyboard?.on('keydown-C', () => this.swapControlledCharacter());
     }
 
-    this.cameras.main.fadeIn(600, 27, 20, 36);
+    // Arrive: fade in from under the title card, then the intro on a first visit.
+    const releaseArrival = this.inputLock.acquire('arrival');
+    this.services.titleCard.hide();
+    this.cameras.main.fadeIn(600, ...FADE_COLOR);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => {
+      releaseArrival();
+      if (firstVisit && this.content.intro.length > 0) void this.playIntro();
+    });
   }
 
   override update(_time: number, delta: number): void {
@@ -138,9 +201,11 @@ export class LocationScene extends Phaser.Scene {
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
 
-    const direction = this.inputLock.isLocked
-      ? STANDING_STILL
-      : getMovementVector(this.movementInput.read());
+    const direction = this.leaving
+      ? this.leaving
+      : this.inputLock.isLocked
+        ? STANDING_STILL
+        : getMovementVector(this.movementInput.read());
     this.controlled.move(direction, GAME_CONFIG.playerSpeed);
   }
 
@@ -150,26 +215,30 @@ export class LocationScene extends Phaser.Scene {
     }
     this.interactions.update(time, delta);
     const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen;
-    this.touch.setSuppressed(interfaceOpen);
+    this.touch.setSuppressed(interfaceOpen || this.leaving !== null);
     this.touch.setInteractHint(
       interfaceOpen ? null : (this.interactions.focused?.definition.icon ?? null),
     );
     this.world.occlusion.update(this.controlled.sprite, delta);
     this.cameraFollow.update(delta);
+
+    if (!this.leaving && !this.inputLock.isLocked) {
+      const gate = this.exits.check(this.controlled.feetArea());
+      if (gate) void this.useExit(gate);
+    }
     if (import.meta.env.DEV) {
       this.publishDebugStatus();
     }
   };
 
-  private placeCharacter(
+  private addCharacter(
     definition: CharacterDefinition | undefined,
-    placement: MapPlacement,
+    spot: { readonly x: number; readonly y: number; readonly facing: MapPlacement['facing'] },
     immovable: boolean,
   ): Character | undefined {
     if (!definition) return undefined;
-    const feet = feetOnTile(placement.x, placement.y);
-    const character = new Character(this, definition, feet.x, feet.y, {
-      facing: placement.facing,
+    const character = new Character(this, definition, spot.x, spot.y, {
+      facing: spot.facing,
       immovable,
     });
     this.cast.push(character);
@@ -179,7 +248,7 @@ export class LocationScene extends Phaser.Scene {
   /** Connects map objects to their interactions. Unknown ids were reported while loading. */
   private addInteractables(map: MapDefinition): void {
     const content = new Map<string, InteractionContent>(
-      this.loaded.content.interactions.map((interaction) => [interaction.id, interaction]),
+      this.content.interactions.map((interaction) => [interaction.id, interaction]),
     );
 
     for (const { prop, image, base } of this.world.props) {
@@ -211,6 +280,89 @@ export class LocationScene extends Phaser.Scene {
     }
   }
 
+  private readonly onInteractionFinished = ({ id, count }: InteractionEvent): void => {
+    this.lastInteraction = `${id} ×${count}`;
+    const result = this.progress.record(this.location, this.content, this.required, id);
+    this.savePosition();
+    if (result.memoryCollected) {
+      this.notices.memory(result.memoryCollected.title ?? '');
+    }
+    this.updateHud();
+    if (result.chapterCompleted && nextChapter(this.location)) {
+      this.notices.chapterComplete();
+      this.exits.open('next');
+    }
+  };
+
+  private updateHud(): void {
+    const left = remainingRequired(this.progress.save, this.location.id, this.required).length;
+    this.hud.update(this.required.length - left, this.required.length);
+  }
+
+  private async playIntro(): Promise<void> {
+    const release = this.inputLock.acquire('intro');
+    try {
+      const lines = toDialogueLines(
+        { type: 'dialogue', pages: this.content.intro },
+        this.services.content.characters,
+      );
+      await this.dialogue.show({ lines });
+    } finally {
+      release();
+    }
+  }
+
+  private async useExit(gate: ExitGate): Promise<void> {
+    if (gate.isOpen) {
+      this.leave(gate);
+      return;
+    }
+    // Not yet: say what's left, then step back inside.
+    const remaining = remainingRequired(this.progress.save, this.location.id, this.required);
+    const allMemories = remaining.every(
+      (id) => this.content.interactions.find((item) => item.id === id)?.type === 'memory',
+    );
+    const release = this.inputLock.acquire('exit-closed');
+    this.controlled.stop();
+    this.hud.pulse();
+    try {
+      await this.dialogue.show({
+        lines: [{ text: UI_TEXT.notYet(Math.max(1, remaining.length), allMemories) }],
+      });
+    } finally {
+      const back = feetOnTile(gate.exit.arrive.x, gate.exit.arrive.y);
+      this.controlled.placeAt(back.x, back.y, gate.exit.arrive.facing);
+      this.exits.reset();
+      release();
+    }
+  }
+
+  /** Walks out through an exit while the screen fades, then travels on. */
+  private leave(gate: ExitGate): void {
+    // The scene restarts for the next place, which releases this lock.
+    this.inputLock.acquire('travel');
+    this.leaving = FACING_VECTORS[exitDirection(this.map, gate.exit)];
+    this.cameras.main.fadeOut(450, ...FADE_COLOR);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      void travelTo(this, gate.target, { via: gate.exit.to === 'next' ? 'previous' : 'next' });
+    });
+  }
+
+  /** Remembers where she is, so "continue" puts her back on the same spot. */
+  private readonly savePosition = (): void => {
+    const player = this.cast[0];
+    if (!player || this.leaving) return;
+    this.progress.storePosition(this.location, {
+      x: Math.round(player.x),
+      y: Math.round(player.y),
+      facing: player.facing,
+    });
+  };
+
+  private readonly onVisibilityChange = (): void => {
+    if (document.visibilityState === 'hidden') this.savePosition();
+  };
+
   /** Dev tool: control another character to inspect their animations. */
   private swapControlledCharacter(): void {
     if (this.inputLock.isLocked || this.cast.length < 2) return;
@@ -229,11 +381,11 @@ export class LocationScene extends Phaser.Scene {
     const { tileSize } = GAME_CONFIG;
     const target = this.interactions.focused?.definition.id ?? '–';
     const status =
-      `${this.loaded.location.id} · ${this.controlled.definition.id}` +
+      `${this.location.id} · ${this.controlled.definition.id}` +
       ` · tile (${Math.floor(x / tileSize)}, ${Math.floor(y / tileSize)})` +
       ` · facing ${this.controlled.facing}\n` +
       `target ${target} · last ${this.lastInteraction || '–'}` +
-      (this.inputLock.isLocked ? ' · input locked' : '');
+      (this.inputLock.isLocked ? ` · locked (${this.inputLock.reasons.join(', ')})` : '');
     if (status !== this.lastDebugStatus) {
       this.lastDebugStatus = status;
       this.registry.set(RegistryKeys.DebugStatus, status);

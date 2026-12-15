@@ -2,7 +2,7 @@ import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { TILESET_IDS, TILESETS, tilesetTextureKey, type TilesetId } from '../maps/tilesets';
 import type { IndicatorIcon } from '../interactions/types';
-import { GLYPHS, paintIndicator, paintSparkle } from './indicatorArt';
+import { GLYPHS, paintExitArrow, paintIndicator, paintSparkle } from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
 import {
   paintBush,
@@ -48,6 +48,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Sign, () => paintSign()],
     [TextureKeys.MemoryBoard, () => paintMemoryBoard()],
     [TextureKeys.Sparkle, () => paintSparkle()],
+    [TextureKeys.ExitArrow, () => paintExitArrow()],
     ...INDICATOR_ICONS.map((icon): [string, () => PixelBuffer] => [
       indicatorTextureKey(icon),
       () => paintIndicator(icon),

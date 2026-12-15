@@ -1,9 +1,13 @@
 /**
- * Remembers how many times each interaction has been completed. Variants and, from
- * Iteration 6, progress and the save file build on these counts.
+ * Remembers how many times each interaction has been completed, so repeat visits get
+ * their next variant. Starts from the saved counts, so this carries over between visits.
  */
 export class InteractionLog {
-  private readonly counts = new Map<string, number>();
+  private readonly counts: Map<string, number>;
+
+  constructor(initial: Iterable<readonly [string, number]> = []) {
+    this.counts = new Map(initial);
+  }
 
   count(id: string): number {
     return this.counts.get(id) ?? 0;

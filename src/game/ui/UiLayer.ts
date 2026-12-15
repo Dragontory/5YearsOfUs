@@ -50,6 +50,9 @@ function installUiArt(root: HTMLElement): void {
     '--icon-right': toDataUrl(paintIcon('right', UI_COLORS.plateText)),
     '--icon-close': toDataUrl(paintIcon('close', UI_COLORS.plateText)),
     '--icon-zoom-ink': toDataUrl(paintIcon('zoom', UI_COLORS.ink)),
+    '--icon-heart': toDataUrl(paintIcon('heart', UI_COLORS.plateText)),
+    '--icon-heart-rose': toDataUrl(paintIcon('heart', UI_COLORS.frame)),
+    '--icon-heart-gold': toDataUrl(paintIcon('heart', UI_COLORS.gold)),
   };
   for (const [name, url] of Object.entries(art)) {
     root.style.setProperty(name, `url("${url}")`);

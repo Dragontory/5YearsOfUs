@@ -61,3 +61,27 @@ export function paintSparkle(): PixelBuffer {
   );
   return art;
 }
+
+/** 9×9 arrow pointing right, shown at an open exit (rotated for other directions). */
+export function paintExitArrow(): PixelBuffer {
+  const art = new PixelBuffer(9, 9);
+  art.stamp(
+    parsePixelGrid(
+      [
+        '....o....',
+        '....oo...',
+        'ooooowo..',
+        'owwwwwwo.',
+        'owwwwwwwo',
+        'owwwwwwo.',
+        'ooooowo..',
+        '....oo...',
+        '....o....',
+      ],
+      { o: '#3b2c3e', w: '#fff3d6' },
+    ),
+    0,
+    0,
+  );
+  return art;
+}

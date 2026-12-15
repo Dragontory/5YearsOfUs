@@ -171,6 +171,18 @@ describe('validation catches common mistakes', () => {
     ]);
   });
 
+  it('a chapter with nothing required', async () => {
+    const source = withChanges({
+      [MVRC_FILE]: await editedJson(MVRC_FILE, (json) => {
+        const [memory] = json.interactions as Record<string, unknown>[];
+        memory!.required = false;
+      }),
+    });
+    expect(await issuesOf(source)).toEqual([
+      `warning ${MVRC_FILE} › interactions: Nothing here is required (memories are, unless marked "required": false), so the chapter is complete as soon as the player arrives.`,
+    ]);
+  });
+
   it('broken portraits and speakers', async () => {
     const source = withChanges({
       'content/characters.json': await editedJson('content/characters.json', (json) => {

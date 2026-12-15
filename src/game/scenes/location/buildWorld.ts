@@ -5,7 +5,7 @@ import { PROP_SPECS } from '../../maps/props';
 import { tilesetTextureKey } from '../../maps/tilesets';
 import { Depth } from '../../systems/depth';
 import { OcclusionFader } from '../../systems/OcclusionFader';
-import { rectAboveBase, type Point, type Rect } from '../../utils/geometry';
+import { rectAboveBase, type Rect } from '../../utils/geometry';
 
 /** A prop as placed in the world. */
 export interface PlacedProp {
@@ -23,12 +23,6 @@ export interface World {
   /** Fades tall props while the player is behind them. */
   readonly occlusion: OcclusionFader;
   readonly props: readonly PlacedProp[];
-}
-
-/** Where a character standing on tile (x, y) puts their feet, in world pixels. */
-export function feetOnTile(x: number, y: number): Point {
-  const tile = GAME_CONFIG.tileSize;
-  return { x: (x + 0.5) * tile, y: (y + 1) * tile - 3 };
 }
 
 /** Tile rectangle → world-pixel rectangle. */

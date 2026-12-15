@@ -228,6 +228,38 @@ describe('location content.json', () => {
     ]);
   });
 
+  it('requires memories unless they say otherwise', () => {
+    const { issues, list } = collect();
+    const content = parseLocation(
+      location([
+        { id: 'a', type: 'memory', title: 'A', steps: [{ type: 'effect', effect: 'shake' }] },
+        {
+          id: 'b',
+          type: 'memory',
+          title: 'B',
+          required: false,
+          steps: [{ type: 'effect', effect: 'shake' }],
+        },
+        { id: 'c', required: true, steps: [{ type: 'effect', effect: 'shake' }] },
+        { id: 'd', steps: [{ type: 'effect', effect: 'shake' }] },
+        { id: 'e', required: 'yes', steps: [{ type: 'effect', effect: 'shake' }] },
+      ]),
+      issues,
+      scope,
+      expected,
+    );
+    expect(content.interactions.map((interaction) => interaction.required)).toEqual([
+      true,
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(messages(list)).toEqual([
+      'error interactions[4].required: Expected true or false (without quotes), found text.',
+    ]);
+  });
+
   it('checks the id and chapter against the folder', () => {
     const { issues, list } = collect();
     parseLocation(location([], { id: 'zoo', chapter: 5 }), issues, scope, expected);

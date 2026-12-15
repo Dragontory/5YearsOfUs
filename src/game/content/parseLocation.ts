@@ -12,6 +12,7 @@ import {
   at,
   closest,
   isObject,
+  readBoolean,
   readChoice,
   readInteger,
   readList,
@@ -105,6 +106,7 @@ function parseInteraction(
   const object = readObject(value, context, [
     'id',
     'type',
+    'required',
     'title',
     'date',
     'icon',
@@ -136,6 +138,7 @@ function parseInteraction(
     );
   }
   const icon = readChoice(object, 'icon', ICONS, context);
+  const required = readBoolean(object, 'required', context) ?? isMemory;
 
   let visitSources: { value: unknown; context: ReadContext }[];
   if (object.steps !== undefined && object.visits !== undefined) {
@@ -168,6 +171,7 @@ function parseInteraction(
   return {
     id,
     type,
+    required,
     ...(title !== undefined && isMemory ? { title } : {}),
     ...(date !== undefined && isMemory ? { date } : {}),
     ...(icon ? { icon } : {}),

@@ -127,6 +127,12 @@ export class Character {
     this.face(facingToward(x - this.x, y - this.y, this.currentFacing));
   }
 
+  /** Moves straight to a spot (feet position), e.g. stepping back from a closed exit. */
+  placeAt(x: number, y: number, facing?: Facing): void {
+    this.sprite.body.reset(x, y);
+    if (facing) this.face(facing);
+  }
+
   setImmovable(immovable: boolean): void {
     this.sprite.body.setImmovable(immovable);
     this.sprite.body.pushable = !immovable;

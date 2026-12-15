@@ -27,6 +27,11 @@ export interface InteractionContent {
   readonly id: string;
   /** Memories become journal entries; "object" is everything else. */
   readonly type: 'memory' | 'object';
+  /**
+   * Must be completed to finish the chapter. Defaults to true for memories and false
+   * for everything else.
+   */
+  readonly required: boolean;
   /** Memory title (memories only). */
   readonly title?: string;
   /** Memory date label (memories only), written however you like. */

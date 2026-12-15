@@ -19,9 +19,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **2. Character sprites and movement** (completed 2026-12-15, committed)
 - [x] **3. Interaction engine** (completed 2026-12-15, committed)
 - [x] **4. Dialogue and photograph engine** (completed 2026-12-15, committed)
-- [x] **5. Content configuration and map architecture** (completed 2026-12-15, awaiting
-      review)
-- [ ] 6. Progression and save system
+- [x] **5. Content configuration and map architecture** (completed 2026-12-15, committed)
+- [x] **6. Progression and save system** (completed 2026-12-15, awaiting review)
 - [ ] 7. Main menu and memory journal
 - [ ] 8. Chapter 1: Mayfield Village Racquet Club
 - [ ] 9. Chapter 2: Ice skating rink
@@ -165,6 +164,58 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   data), privacy and troubleshooting. `docs/maps.md` documents the map format.
 - 239 unit tests (up from 223), including the real content files validating cleanly.
 
+## Iteration 6: what was built
+
+- **The story is playable from start to finish.** The game starts at chapter 1 and the
+  chapters follow in order. Each chapter has required interactions: memories by default,
+  plus anything marked `"required": true` (and minus memories marked `false`). Finding
+  them all completes the chapter and opens the way to the next.
+- **Temporary maps.** Until a chapter has its real map (Iterations 8–18), or if its map
+  fails to load, a layout is built from its content: a path from the way back to the way
+  forward, a board for each memory, a sign for each object, trees, and him near the start
+  with the chapter's `companion` line. This verifies progression now and lets the owner
+  see every chapter's text and photos in the game.
+- **Exits** in the map format (`"to": "next" | "previous"`, a tile rectangle and an
+  arrival point). The way back is always open (revisiting). The way forward is closed
+  until the chapter is complete; walking into it then shows how much is left ("Not
+  yet... there's still one more memory to find here."), bounces the counter and steps her
+  back. Open exits are marked by a small bobbing arrow.
+- **Transitions:** walking into an open exit takes her off screen as the camera fades.
+  A title card follows (the chapter number in rose, the place name large, a row of
+  hearts) while the next place loads. The new place then fades in, and on a first visit
+  its intro narration plays. Startup uses the same title card.
+- **Clear feedback:** a heart counter in the top-right corner (`♥ 0/1`, gold when
+  complete), a **Memory collected** note with the memory's title, a **Chapter
+  complete!** banner, and a sparkle as the way forward opens.
+- **Saving** (`src/game/save/`): a versioned save in `localStorage` (key
+  `5yearsofus:save`), written after every meaningful event: arrival, each completed
+  interaction, memory, chapter, and when the tab is hidden or closed. It records:
+  - the current place and the player's position;
+  - visited places, completed chapters, and interaction counts (so repeat-visit text
+    continues across sessions);
+  - collected memories, plus hidden stars and endings (both empty until Iterations 18 and
+    19).
+- **Continue:** on load the game resumes in the saved chapter, on the saved spot. The
+  title screen's Start/Continue buttons come in Iteration 7.
+- **Robust loading:**
+  - An unreadable save is backed up (`5yearsofus:save-backup`) and replaced with a new
+    one.
+  - A partly damaged save is repaired field by field.
+  - Saves from older versions go through a migration table.
+  - A save from a newer version keeps what it understands.
+  - If storage is blocked or full, the game keeps playing and saves nothing.
+  - Saved positions that no longer make sense (off the map, on a prop, in an exit) fall
+    back to the arrival point.
+- **Development tools:**
+  - `?location=<id>` starts anywhere, e.g. the sandbox, which is never saved.
+  - Shift+R resets progress after a confirmation.
+  - The dev overlay shows the save state and warns when storage is unavailable.
+- **Validator:** an error for a required interaction that isn't on its chapter's map,
+  which the game treats as optional so the way forward never stays closed; a warning for
+  a chapter with nothing required; and the required count in the summary.
+- 286 unit tests (up from 239) in 23 files, including temporary maps built from every
+  real chapter.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -286,6 +337,33 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 40. **Fallback characters stay in TypeScript** (`config/characters.ts`), so a broken
     characters.json still leaves drawable characters. Roles are code: the player is
     `her` and the companion is `him`.
+41. **Progression rules are pure functions over plain save data** (`progress/rules.ts`),
+    with no Phaser or storage. `Progress` is a thin service that applies them and writes
+    the result. They are easy to test exhaustively, and Iteration 7's journal and
+    chapter map read the same data.
+42. **Unlocked chapters are derived, not stored**: chapter _n_ is unlocked when chapter
+    *n*−1 is complete. A save can't contain an unlocked chapter with nothing leading to
+    it, and there is one fewer list to keep consistent.
+43. **"Required" means required _and reachable_.** Only interactions that are both
+    required and placed on the map count, and a chapter with none is complete on arrival.
+    Completed chapters stay completed even if content later adds a requirement. Together
+    these mean she can never be stuck behind a closed exit, whatever the content says.
+44. **Save keys are prefixed with the project name** (`5yearsofus:save`). Every GitHub
+    Pages site of an account shares one origin (`<user>.github.io`), and therefore one
+    `localStorage`.
+45. **Saves are sanitized field by field, not all-or-nothing.** A typo-level corruption
+    loses one list rather than five years of memories; the raw text is backed up whenever
+    anything was repaired. Migrations are an explicit table from version _n_ to _n_+1,
+    tested with an injected table, so Iteration 7 (settings) can add version 2 safely.
+46. **Temporary maps are ordinary `MapDefinition`s**, so the real maps of Iterations
+    8–18 replace them without changes to the scene or progression code. Even then a
+    temporary map stays as the fallback when a map file fails to load.
+47. **Exits are edge-triggered**: walking into one fires once, and she must step out
+    before it fires again. Being put back at `arrive` can't loop, and holding a direction
+    key doesn't spam the "not yet" hint.
+48. **One `LocationScene`, restarted per place** with `{data, map, arrival}`. Travel
+    loads the next place behind the title card and then restarts the scene, so every
+    place starts from a clean scene, and HTML interface pieces are destroyed on shutdown.
 
 ## Known issues and limitations
 
@@ -296,10 +374,20 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   character viewer). Real environments start in Iteration 8.
 - The sandbox map is still test terrain with hard grass/path edges, now stored as
   `public/maps/sandbox.json`. Chapter maps start in Iteration 8.
-- **Chapter content isn't playable yet.** The 11 chapter folders exist and are
-  validated, but each chapter gets its map (and becomes playable) in Iterations 8–18.
-  Intros are shown from Iteration 6; the letter and secrets are used in Iterations 18
-  and 19.
+- **Chapters use temporary layouts** (a path with boards and signs) until their real
+  environments are built in Iterations 8–18. They are functional, not pretty. The letter
+  and secrets are used in Iterations 18 and 19.
+- **Chapter 11 is a dead end for now**: it has no way forward and nothing required
+  (only his line). Its garden and the main ending arrive in Iteration 18.
+- **Every transition takes about 3 seconds** (fade out, title card at least 1.5 s, fade
+  in). This is deliberate, but `TITLE_CARD_MS` in `scenes/location/travel.ts` tunes it.
+- **Resetting progress is development-only** (Shift+R) until the menus of Iteration 7.
+  On the published site, clearing the site data in the browser resets it. Settings are
+  not saved yet; Iteration 7 adds them through a save migration.
+- The position is saved on arrival, after each interaction and when the tab is hidden or
+  closed. If the browser is killed abruptly, she may continue a few steps from where she
+  was; progress itself is saved immediately.
+- An intro plays only on the first visit to a place; there is no way to replay it yet.
 - The placeholder chapter content suggests one memory per place, based on the spec's
   "potential interactions". The real number of memories per chapter is up to the owner;
   each chapter's map will be built around its content.json.
@@ -344,7 +432,6 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   directly below, because characters are taller than these props. Their indicator moves
   above the player's head so it stays visible. Chapter maps will place props with this in
   mind.
-- Visit counts are in memory only and reset on reload; saving arrives in Iteration 6.
 - A setting to hide the touch controls comes with the menus (Iteration 7).
 - On portrait phones the game stays small, with a non-blocking "turn sideways" hint. A
   fuller mobile layout pass is part of Iteration 21. In development builds the hint can
@@ -460,3 +547,40 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 
   No console errors or failed requests occurred, apart from the deliberately broken
   files.
+
+- **Iteration 6**: `npm run check` (type check, lint, format, 286 tests in 23 files,
+  content validation) passes, and `npm run build` passes. `npm run validate` reports
+  every chapter's required count (one memory each, two for UCSD/San Diego, none for
+  chapter 11) with no errors or warnings. Headless Chromium covered several areas:
+  - **A full progression run (dev server, a fresh browser profile; 40 checks):**
+    - The chapter 1 title card appears, then the intro, with the counter at 0/1.
+    - The way forward is closed: the "not yet" hint appears, she stays in chapter 1 and
+      is stepped back to the arrival tile.
+    - The memory board is in reach. Using it shows **Memory collected** with the title,
+      the counter turns 1/1 and gold, **Chapter complete!** follows, and the exit opens
+      with its arrow.
+    - The save records the memory, the completed chapter and the counts. Talking to him
+      is counted but is not required.
+    - Walking out shows the chapter 2 title card. She arrives at the way back, and the
+      chapter 2 intro plays.
+    - After a reload she continues in chapter 2 on the exact saved spot, without the
+      intro.
+    - Walking back to chapter 1 puts her beside its way forward: complete, no intro, exit
+      open. That exit leads straight back to chapter 2.
+    - No console errors or warnings appeared during the run.
+  - **Damaged save:** an unreadable save restarts at chapter 1, keeps a backup and
+    explains in the console. **Blocked storage** (`localStorage` throwing): the game
+    plays normally, the overlay shows "NOT SAVING", and there is one console warning.
+    **Sandbox** (`?location=sandbox`): no chapter label or counter, and nothing saved.
+  - **Regressions:** the Iteration 2–5 scripts were run with `?location=sandbox`:
+    dialogue (23 checks), touch interface (18), edge cases (9, with a temporary large
+    photo deleted afterwards), interactions (29), rock and tree (4) and collision (6).
+    All pass, as does the JSON-editing check, which restored the files byte for byte.
+  - **Production** (`/5YearsOfUs/` subpath, played by keyboard only):
+    - title card, intro and counter;
+    - the closed exit;
+    - walking to the board, collecting the memory, and the banner;
+    - the save in `localStorage`;
+    - walking into chapter 2, then reloading to continue there.
+
+    No failed requests and no console errors or warnings occurred.

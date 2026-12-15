@@ -25,6 +25,8 @@ export interface LocationSummary {
   readonly chapter?: number;
   readonly displayName: string;
   readonly interactions: number;
+  /** Interactions that must be completed to finish the chapter. */
+  readonly required: number;
   readonly memories: number;
   /** Photos with a real file (not "[INSERT …]" placeholders). */
   readonly photos: number;
@@ -76,11 +78,21 @@ export async function validateContent(source: ContentSource): Promise<Validation
         }
       });
     }
+    const required = data.content.interactions.filter((interaction) => interaction.required);
+    // The last chapter is finished by the ending, not by its interactions.
+    const lastChapter = CHAPTERS[CHAPTERS.length - 1];
+    if (location.chapter !== undefined && location !== lastChapter && required.length === 0) {
+      issues.warning(
+        'interactions',
+        'Nothing here is required (memories are, unless marked "required": false), so the chapter is complete as soon as the player arrives.',
+      );
+    }
     locations.push({
       id: location.id,
       ...(location.chapter !== undefined ? { chapter: location.chapter } : {}),
       displayName: data.content.displayName,
       interactions: data.content.interactions.length,
+      required: location.chapter === undefined ? 0 : required.length,
       memories: buildMemories(data.content).length,
       photos,
       hasMap: data.map !== undefined,

@@ -12,6 +12,8 @@ export const UI_COLORS = {
   plate: '#c97b90',
   plateLight: '#e6a2b4',
   plateText: '#fff6ec',
+  /** Marks something finished, e.g. a completed chapter's heart counter. */
+  gold: '#ffe08a',
 } as const;
 
 function grid(rows: readonly string[], palette: Palette): PixelBuffer {
@@ -89,6 +91,7 @@ export const UI_ICONS = {
   right: ['o...', 'oo..', 'ooo.', 'oooo', 'ooo.', 'oo..', 'o...'],
   close: ['o...o', '.o.o.', '..o..', '.o.o.', 'o...o'],
   zoom: ['.ooo..', 'o...o.', 'o...o.', 'o...o.', '.oooo.', '....oo'],
+  heart: ['.oo.oo.', 'ooooooo', 'ooooooo', '.ooooo.', '..ooo..', '...o...'],
 } as const;
 
 export type UiIcon = keyof typeof UI_ICONS;

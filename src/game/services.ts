@@ -2,7 +2,9 @@ import type * as Phaser from 'phaser';
 import { RegistryKeys } from './config/registryKeys';
 import type { ContentLog } from './content/ContentLog';
 import type { CoreContent, TextReader } from './content/loadContent';
+import type { Progress } from './progress/Progress';
 import type { TouchControls } from './systems/TouchControls';
+import type { TitleCard } from './ui/progress/TitleCard';
 import type { UiLayer } from './ui/UiLayer';
 
 /** Long-lived helpers created once with the game and shared by every scene. */
@@ -13,6 +15,10 @@ export interface GameServices {
   /** DOM layer exactly over the game canvas, sized in game pixels (dialogue, photos). */
   readonly uiLayer: UiLayer;
   readonly content: ContentServices;
+  /** The player's progress and save. */
+  readonly progress: Progress;
+  /** Covers the game while travelling between places. */
+  readonly titleCard: TitleCard;
 }
 
 /** Personal content loaded at startup, and what is needed to load the rest. */

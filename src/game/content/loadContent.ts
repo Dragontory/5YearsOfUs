@@ -80,7 +80,9 @@ export async function loadLocationData(
     return { location, content };
   }
   // A content file that could not be read has no interactions; one error says enough.
-  if (contentJson !== undefined) checkMapReferences(map, content, mapIssues, contentIssues);
+  if (contentJson !== undefined) {
+    checkMapReferences(map, content, mapIssues, contentIssues, location.chapter !== undefined);
+  }
   return { location, content, map };
 }
 
@@ -94,6 +96,8 @@ export function checkMapReferences(
   content: LocationContent,
   mapIssues: IssueList,
   contentIssues: IssueList,
+  /** True for chapters, where required interactions gate the way forward. */
+  progression = false,
 ): void {
   const defined = new Set(content.interactions.map((interaction) => interaction.id));
   const placed = new Map<string, string>();
@@ -115,7 +119,13 @@ export function checkMapReferences(
     }
   }
   content.interactions.forEach((interaction) => {
-    if (!placed.has(interaction.id)) {
+    if (placed.has(interaction.id)) return;
+    if (progression && interaction.required) {
+      contentIssues.error(
+        `interactions › ${interaction.id}`,
+        `"${interaction.id}" is required to finish the chapter but is not placed on the map (${mapIssues.file}). Until it is, the game treats it as optional so the way forward never stays closed.`,
+      );
+    } else {
       contentIssues.warning(
         `interactions › ${interaction.id}`,
         `"${interaction.id}" is not placed on the map (${mapIssues.file}), so it can't be found in the game.`,

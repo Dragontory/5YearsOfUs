@@ -13,10 +13,12 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Title and anniversary date](#title-and-anniversary-date)
 - [Characters](#characters)
 - [Chapters, dialogue and memories](#chapters-dialogue-and-memories)
+- [Finishing a chapter](#finishing-a-chapter)
 - [Photos](#photos)
 - [The anniversary card](#the-anniversary-card)
 - [Hidden stars and the secret ending](#hidden-stars-and-the-secret-ending)
 - [Checking your content](#checking-your-content)
+- [Saved progress](#saved-progress)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
 
@@ -54,15 +56,20 @@ the validator warns if a folder doesn't match.
 
 ## Seeing your changes
 
-- **While developing** (`npm run dev`): save the file and reload the page.
+- **While developing** (`npm run dev`): save the file and reload the page. The game
+  continues where you were (see [Saved progress](#saved-progress)); to jump to any chapter,
+  add `?location=` and its id to the address, for example
+  `http://localhost:5173/?location=zoo` (development only).
 - **On the published site:** once automatic deployment is set up (Iteration 22), commit
   and push, and the change goes live a minute or two later. Content files are read when
   the game starts, so editing them in an already built `dist/` folder works too, without
   rebuilding.
 
-Right now only the sandbox is playable. Each chapter's content becomes playable when that
-chapter is built (Iterations 8–18). Until then, `npm run validate` checks it, and you can
-try out text and photos in `public/content/sandbox/content.json`.
+All eleven chapters are playable in order already. Until a chapter's real environment is
+built (Iterations 8–18), it uses a **temporary layout**: a grassy path with a board for
+each memory, a sign for each object, and him standing near the start. It's plain, but it
+shows exactly what your text and photos look like in the game. You can also try things
+out in `public/content/sandbox/content.json`, which is not part of the story.
 
 ## JSON in two minutes
 
@@ -190,19 +197,21 @@ Each chapter's `content.json` looks like this:
 
 - **`id` and `chapter`**: leave these as they are.
 - **`displayName`**: the place's name as shown in the game.
-- **`intro`**: narration when the chapter begins (from Iteration 6).
+- **`intro`**: narration shown the first time she arrives (not on later visits). Use
+  `[]` for none.
 - **`interactions`**: everything the player can examine or talk to in this place.
 
 ### Interactions
 
-| Field   | Meaning                                                                         |
-| ------- | ------------------------------------------------------------------------------- |
-| `id`    | Name used by the chapter's map. Lowercase letters, digits and dashes            |
-| `type`  | `"memory"` (goes in the memory journal) or `"object"` (default)                 |
-| `title` | Memory title (memories only)                                                    |
-| `date`  | Memory date label, written any way you like (memories only, optional)           |
-| `icon`  | Bubble shown above it: `talk`, `read`, `inspect` or `memory` (usually leave it) |
-| `steps` | What happens, in order                                                          |
+| Field      | Meaning                                                                         |
+| ---------- | ------------------------------------------------------------------------------- |
+| `id`       | Name used by the chapter's map. Lowercase letters, digits and dashes            |
+| `type`     | `"memory"` (goes in the memory journal) or `"object"` (default)                 |
+| `title`    | Memory title (memories only)                                                    |
+| `date`     | Memory date label, written any way you like (memories only, optional)           |
+| `required` | `true` or `false`: needed to finish the chapter? (see below)                    |
+| `icon`     | Bubble shown above it: `talk`, `read`, `inspect` or `memory` (usually leave it) |
+| `steps`    | What happens, in order                                                          |
 
 **Keep the existing ids.** When a chapter's map is built, every interaction gets a place
 on it by id. You can add new interactions at any time; the validator warns about any
@@ -210,6 +219,10 @@ that do not have a place on the map yet.
 
 Memories become journal entries (Iteration 7): their title, date, photos and dialogue
 text are collected automatically.
+
+**Talking to him.** An interaction with the id `companion` is what he says when she talks
+to him in that chapter. In temporary layouts he is given it automatically; real maps place
+it on him like any other interaction.
 
 ### Steps
 
@@ -267,6 +280,34 @@ last one repeats forever.
   ]
 }
 ```
+
+## Finishing a chapter
+
+Each chapter is finished by finding its **required** interactions. Finishing it opens the
+way to the next chapter.
+
+- **Memories are required** unless you add `"required": false`.
+- **Everything else is optional** unless you add `"required": true`.
+- Optional things still count: talking to him, reading signs and so on are remembered.
+
+The player always knows where she stands:
+
+- A small heart counter in the corner shows how many required things she has found (for
+  example `♥ 1/2`). It turns gold once the chapter is complete, and stays gold on later visits.
+- Each new memory shows a **Memory collected** note with the memory's title.
+- When the last required thing is found, **Chapter complete!** appears, and an arrow marks
+  the way forward.
+- Walking to the way forward too early says what's left ("Not yet... there's still one
+  more memory to find here.") and the counter bounces to draw her eye.
+- The way back to the previous chapter is always open, so any chapter can be visited
+  again. Its memories can be replayed; they are only collected once.
+
+**She can never get stuck.** A required interaction that isn't on the map yet (the
+validator reports it as an error) is treated as optional until it is placed, and a chapter
+with nothing required is complete as soon as she arrives. If you add a new required memory
+to a chapter she has already finished, the chapter stays finished.
+
+Chapter 11 has no way forward: the main ending arrives with it in Iteration 18.
 
 ## Photos
 
@@ -350,15 +391,38 @@ The validator reads every content file, without starting the game, and reports:
 - JSON mistakes (with the line and column), missing or misspelled fields, and unknown
   options, with "did you mean …?" suggestions;
 - duplicate ids, and links between maps and content that don't match;
+- required interactions that aren't placed on their chapter's map (so they can't be found),
+  and chapters with nothing required;
 - photos that are missing, wrongly capitalized, in an unsupported format, very large, or
   sitting in a `photos/` folder without being used;
-- a per-chapter summary, and how many `[INSERT …]` placeholders are left in each file.
+- a per-chapter summary (interactions, how many are required, memories, photos, and
+  whether the chapter has its real map yet), and how many `[INSERT …]` placeholders are
+  left in each file.
 
 **Errors** mean something will be skipped in the game; fix them. **Warnings** are worth a
 look but harmless. `npm run check` runs the validator too.
 
 While the game runs in development, the dev overlay (top left) shows `content: OK` or the
 number of problems, and the browser console (F12) lists them.
+
+## Saved progress
+
+The game saves automatically after every meaningful moment: arriving somewhere, finishing
+an interaction, collecting a memory, finishing a chapter, and when the tab is hidden or
+closed. Opening the game again continues in the same chapter, on the same spot.
+
+- **Saves are kept in the browser** (`localStorage`), on that device only. Nothing is
+  sent anywhere, and the save holds only progress: chapter ids, interaction ids, counts,
+  and where she stands. No names, text or photos.
+- **Editing content does not reset progress.** Collected memories stay collected. If you
+  rename an interaction's `id`, it counts as a new one.
+- **Private browsing** or blocked storage: the game still plays, but progress lasts only
+  until the tab closes.
+- **A damaged save** (rare) is backed up under `5yearsofus:save-backup` and the game
+  starts again from chapter 1, rather than failing to start.
+- **Starting over:** a _Reset progress_ option with a confirmation arrives with the menus
+  in Iteration 7. Until then, in development press **Shift+R**, or clear the site's data in
+  the browser's settings.
 
 ## Privacy
 
@@ -386,5 +450,8 @@ Deployment options, including keeping things more private, are covered in Iterat
 | `Unknown field "captoin" is ignored`           | A typo in a field name; use the suggested spelling.                             |
 | `"hm" is not a character id`                   | A typo in `speaker`; use `her`, `him` or another id from characters.json.       |
 | `is not placed on the map`                     | The interaction has no place on the chapter's map yet, so it can't be found.    |
+| `required to finish the chapter but is not …`  | Place it on the map, or add `"required": false` if it shouldn't be needed.      |
+| `Nothing here is required`                     | Every memory says `"required": false`: the chapter finishes on arrival.         |
+| The way forward stays closed                   | Something required is still unfound: the heart counter shows how many are left. |
 | A "photo coming soon" card instead of my photo | The `src` is still a placeholder or the path is wrong. Run `npm run validate`.  |
 | A name shows as `[HER NAME]`                   | Set `name` in `characters.json`.                                                |

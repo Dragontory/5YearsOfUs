@@ -1,0 +1,61 @@
+import type * as Phaser from 'phaser';
+import type { ContentIssue } from '../../content/issues';
+import { loadLocationData, type LocationData } from '../../content/loadContent';
+import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
+import type { MapDefinition } from '../../maps/mapTypes';
+import type { Arrival } from '../../maps/placement';
+import { buildTemporaryMap } from '../../maps/temporaryMap';
+import { getServices } from '../../services';
+import { wait } from '../../ui/progress/TitleCard';
+import { UI_TEXT } from '../../ui/strings';
+import { SceneKeys } from '../sceneKeys';
+
+/** What LocationScene is started with. */
+export interface LocationSceneData {
+  readonly data: LocationData;
+  readonly map: MapDefinition;
+  /** True when the map was built from the content (no real map yet, or it failed). */
+  readonly temporaryMap: boolean;
+  readonly arrival: Arrival;
+}
+
+/** How long the title card stays up at least, so it can be read. */
+const TITLE_CARD_MS = 1500;
+
+/**
+ * Loads a place and starts it behind the title card ("Chapter 2 · Ice Skating Rink").
+ * The calling scene should already have faded out. A place without a usable map gets a
+ * temporary one built from its content, so no chapter is ever unplayable.
+ */
+export async function travelTo(
+  scene: Phaser.Scene,
+  location: LocationEntry,
+  arrival: Arrival,
+): Promise<void> {
+  const { content, titleCard } = getServices(scene);
+  const issues: ContentIssue[] = [];
+  const data = await loadLocationData(content.read, location, content.characters, issues);
+  content.log.report(location.id, issues);
+
+  const map =
+    data.map ??
+    buildTemporaryMap(location.id, data.content, {
+      hasPrevious: previousChapter(location) !== undefined,
+      hasNext: nextChapter(location) !== undefined,
+    });
+  if (!data.map && location.map) {
+    console.warn(
+      `[content] Using a temporary layout for "${location.id}" (its map failed to load).`,
+    );
+  }
+
+  const kicker = location.chapter === undefined ? null : UI_TEXT.chapterLabel(location.chapter);
+  await titleCard.show(kicker, data.content.displayName);
+  await wait(TITLE_CARD_MS);
+  scene.scene.start(SceneKeys.Location, {
+    data,
+    map,
+    temporaryMap: data.map === undefined,
+    arrival,
+  } satisfies LocationSceneData);
+}

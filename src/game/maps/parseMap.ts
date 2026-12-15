@@ -12,7 +12,15 @@ import {
   type ReadContext,
 } from '../content/read';
 import { FACINGS, type Facing } from '../utils/facing';
-import type { MapArea, MapCharacter, MapDefinition, MapPlacement, MapProp } from './mapTypes';
+import {
+  EXIT_TARGETS,
+  type MapArea,
+  type MapCharacter,
+  type MapDefinition,
+  type MapExit,
+  type MapPlacement,
+  type MapProp,
+} from './mapTypes';
 import { PROP_KINDS } from './props';
 import { TILESET_IDS, tileIndex, TILESETS, type TilesetId } from './tilesets';
 
@@ -38,6 +46,7 @@ export function parseMap(
     'areas',
     'player',
     'characters',
+    'exits',
   ]);
   if (!object) return undefined;
 
@@ -79,7 +88,55 @@ export function parseMap(
     return character ? [character] : [];
   });
 
-  return { id: expectedId, tileset, width, height, tiles, props, areas, player, characters };
+  const exits: MapExit[] = [];
+  for (const item of readList(object, 'exits', root, { required: false, allowEmpty: true }) ?? []) {
+    const exit = parseExit(item.value, item.context, width, height, inBounds);
+    if (!exit) continue;
+    if (exits.some((other) => other.to === exit.to)) {
+      issues.error(
+        item.context.path,
+        `There is already an exit to "${exit.to}"; this one is skipped.`,
+      );
+      continue;
+    }
+    exits.push(exit);
+  }
+
+  return { id: expectedId, tileset, width, height, tiles, props, areas, player, characters, exits };
+}
+
+function parseExit(
+  value: unknown,
+  context: ReadContext,
+  width: number,
+  height: number,
+  inBounds: (x: number, y: number) => boolean,
+): MapExit | undefined {
+  const object = readObject(value, context, ['to', 'x', 'y', 'width', 'height', 'arrive']);
+  if (!object) return undefined;
+  const to = readChoice(object, 'to', EXIT_TARGETS, context, { required: true });
+  const { x, y, width: w, height: h } = object;
+  const area = parseArea(
+    { interaction: 'exit', x, y, width: w, height: h },
+    context,
+    width,
+    height,
+  );
+  const arrive = parsePlacement(object.arrive, at(context, 'arrive'), inBounds, []);
+  if (!to || !area || !arrive) return undefined;
+  const inside =
+    arrive.x >= area.x &&
+    arrive.x < area.x + area.width &&
+    arrive.y >= area.y &&
+    arrive.y < area.y + area.height;
+  if (inside) {
+    context.issues.error(
+      at(context, 'arrive').path,
+      'The arrival point must be outside the exit, or arriving would leave again at once.',
+    );
+    return undefined;
+  }
+  return { to, x: area.x, y: area.y, width: area.width, height: area.height, arrive };
 }
 
 function parseLegend(

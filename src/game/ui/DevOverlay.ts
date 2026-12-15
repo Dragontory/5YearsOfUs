@@ -38,6 +38,13 @@ export class DevOverlay {
     if (event.key === TOGGLE_KEY) {
       this.element.hidden = !this.element.hidden;
     }
+    // Shift+R: start over (the real menu with a confirmation arrives in Iteration 7).
+    if (event.key === 'R' && event.shiftKey && !event.repeat) {
+      if (window.confirm('Reset all progress and start again from chapter 1? (development)')) {
+        getServices(this.handle.game).progress.reset();
+        window.location.reload();
+      }
+    }
   };
 
   private render(): void {
@@ -46,7 +53,14 @@ export class DevOverlay {
     const status: unknown = game.registry.get(RegistryKeys.DebugStatus);
     const mode = scale.pixelPerfect ? 'pixel-perfect' : 'fractional fit';
 
-    const { errors, warnings } = getServices(game).content.log.counts;
+    const services = getServices(game);
+    const { errors, warnings } = services.content.log.counts;
+    const { progress } = services;
+    const save = progress.save;
+    const saveLine =
+      `save: ${save.location} · ${save.completedChapters.length} chapter(s) complete · ` +
+      `${save.memories.length} memor${save.memories.length === 1 ? 'y' : 'ies'}` +
+      (progress.persistent ? '' : ' · NOT SAVING (storage unavailable)');
     const content =
       errors + warnings > 0
         ? `content: ${errors} error(s), ${warnings} warning(s) (see console or npm run validate)`
@@ -57,8 +71,10 @@ export class DevOverlay {
       `scale ×${formatScale(scale.devicePixelsPerGamePixel)} device px (${mode})`,
       typeof status === 'string' ? status : 'starting…',
       content,
+      saveLine,
       'WASD / arrows: move · E / Space: interact · Esc: close',
       'Photos: ← → browse · Z enlarge · C: swap character · ` hides this',
+      'Shift+R: reset progress · ?location=<id> jumps (e.g. sandbox, zoo)',
     ].join('\n');
   }
 }

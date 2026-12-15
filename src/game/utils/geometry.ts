@@ -23,3 +23,8 @@ export function closestPointOnRect(point: Point, rect: Rect): Point {
 export function rectAboveBase(base: Point, width: number, height: number): Rect {
   return { x: base.x - width / 2, y: base.y - height, width, height };
 }
+
+/** True when two rectangles overlap (touching edges don't count). */
+export function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}

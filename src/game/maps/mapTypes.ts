@@ -18,6 +18,25 @@ export interface MapDefinition {
   /** Where the player starts (more entrances arrive with chapter travel). */
   readonly player: MapPlacement;
   readonly characters: readonly MapCharacter[];
+  /** Ways out to the neighbouring chapters. */
+  readonly exits: readonly MapExit[];
+}
+
+export const EXIT_TARGETS = ['next', 'previous'] as const;
+export type ExitTarget = (typeof EXIT_TARGETS)[number];
+
+/**
+ * A rectangle of tiles that leads to the next or previous chapter when the player walks
+ * into it. The way to the next chapter opens once this one is complete.
+ */
+export interface MapExit {
+  readonly to: ExitTarget;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  /** Where the player appears when arriving here through this exit (just inside it). */
+  readonly arrive: MapPlacement;
 }
 
 export interface MapPlacement {

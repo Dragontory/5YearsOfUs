@@ -41,6 +41,18 @@ export function findLocation(id: string): LocationEntry | undefined {
   return LOCATIONS.find((location) => location.id === id);
 }
 
+/** The chapter after this one (none after the last chapter or outside the story). */
+export function nextChapter(location: LocationEntry): LocationEntry | undefined {
+  return location.chapter === undefined ? undefined : CHAPTERS[location.chapter];
+}
+
+/** The chapter before this one (none before chapter 1 or outside the story). */
+export function previousChapter(location: LocationEntry): LocationEntry | undefined {
+  return location.chapter === undefined || location.chapter < 2
+    ? undefined
+    : CHAPTERS[location.chapter - 2];
+}
+
 /** Content files outside the locations. */
 export const ContentFiles = {
   gameConfig: 'content/game-config.json',

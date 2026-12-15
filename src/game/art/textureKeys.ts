@@ -7,6 +7,8 @@ export const TextureKeys = {
   Sign: 'sandbox-sign',
   MemoryBoard: 'memory-board',
   Sparkle: 'fx-sparkle',
+  /** Points the way out at an open exit (drawn pointing right). */
+  ExitArrow: 'exit-arrow',
   ShadowCharacter: 'shadow-character',
   ShadowSmall: 'shadow-small',
   ShadowLarge: 'shadow-large',

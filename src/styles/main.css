@@ -225,6 +225,7 @@ body {
   --ui-paper: #fff6ec;
   --ui-rose: #c97b90;
   --ui-cream: #f6e7d8;
+  --ui-gold: #ffe08a;
 
   position: absolute;
   inset: 0;
@@ -239,7 +240,9 @@ body {
 
 /* Nine-slice pixel frames. */
 .pixel-panel,
-.dialogue__panel {
+.dialogue__panel,
+.notice,
+.banner {
   border: calc(4 * var(--px)) solid transparent;
   border-image: var(--ui-panel) 4 fill / calc(4 * var(--px)) stretch;
   image-rendering: pixelated;
@@ -707,6 +710,176 @@ body {
   .photos,
   .polaroid__image,
   .photo-enlarged {
+    animation: none;
+  }
+}
+
+/* ── Progress: title card, chapter counter, notices ───────────────────────── */
+
+.title-card {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--px));
+  background: #1b1424;
+  color: var(--ui-cream);
+  opacity: 0;
+  transition: opacity 450ms ease;
+  pointer-events: auto;
+}
+
+.title-card.is-visible {
+  opacity: 1;
+}
+
+.title-card__kicker {
+  color: #e6a2b4;
+}
+
+.title-card__title {
+  max-width: calc(440 * var(--px));
+  color: var(--ui-paper);
+  /* Twice the native size: two game pixels per font pixel, still crisp. */
+  font-size: calc(2 * var(--ui-font-size));
+  line-height: calc(32 * var(--px));
+  text-align: center;
+  transform: translateY(calc(4 * var(--px)));
+  transition: transform 700ms ease-out;
+}
+
+.title-card.is-visible .title-card__title {
+  transform: none;
+}
+
+.title-card__hearts {
+  width: calc(31 * var(--px));
+  height: calc(6 * var(--px));
+  margin-top: calc(4 * var(--px));
+  background: var(--icon-heart-rose) space 0 0 / calc(7 * var(--px)) calc(6 * var(--px));
+  image-rendering: pixelated;
+}
+
+.chapter-hud {
+  position: absolute;
+  top: calc(5 * var(--px));
+  right: calc(5 * var(--px));
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--px));
+  padding: 0 calc(4 * var(--px)) 0 calc(3 * var(--px));
+  color: var(--ui-paper);
+  animation: ui-fade 300ms ease-out;
+}
+
+.chapter-hud__heart {
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-heart) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* Complete: a gold heart, also when visiting the chapter again later. */
+.chapter-hud.is-complete {
+  color: var(--ui-gold);
+}
+
+.chapter-hud.is-complete .chapter-hud__heart {
+  background-image: var(--icon-heart-gold);
+}
+
+.chapter-hud.is-pulsing {
+  animation: hud-pulse 700ms ease-in-out 2;
+}
+
+@keyframes hud-pulse {
+  50% {
+    transform: translateY(calc(-2 * var(--px)));
+  }
+}
+
+.notice {
+  position: absolute;
+  top: calc(6 * var(--px));
+  left: 50%;
+  /* Centered with translate, so size to the text rather than to the remaining half. */
+  width: max-content;
+  min-width: calc(120 * var(--px));
+  max-width: calc(260 * var(--px));
+  padding: 0 calc(8 * var(--px));
+  text-align: center;
+  translate: -50% 0;
+  animation: ui-rise 260ms ease-out;
+  transition: opacity 300ms ease;
+}
+
+.notice__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--px));
+  color: var(--ui-rose);
+}
+
+.notice__heading::before,
+.notice__heading::after {
+  content: '';
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-heart-rose) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.notice__detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.banner {
+  position: absolute;
+  top: calc(40 * var(--px));
+  left: 50%;
+  width: max-content;
+  max-width: calc(400 * var(--px));
+  padding: calc(4 * var(--px)) calc(16 * var(--px));
+  text-align: center;
+  translate: -50% 0;
+  animation: banner-in 450ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: opacity 300ms ease;
+}
+
+.banner__heading {
+  color: var(--ui-rose);
+  font-size: calc(2 * var(--ui-font-size));
+  line-height: calc(32 * var(--px));
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.notice.is-leaving,
+.banner.is-leaving {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-card,
+  .title-card__title,
+  .notice,
+  .banner {
+    transition: none;
+    animation: none;
+  }
+
+  .chapter-hud.is-pulsing {
     animation: none;
   }
 }

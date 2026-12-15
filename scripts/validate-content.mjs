@@ -59,9 +59,10 @@ for (const location of report.locations) {
   const label = location.chapter ? `${String(location.chapter).padStart(2)}.` : ' –';
   const details = [
     `${location.interactions} interaction(s)`,
+    `${location.required} required`,
     `${location.memories} memor${location.memories === 1 ? 'y' : 'ies'}`,
     `${location.photos} photo(s)`,
-    location.hasMap ? 'map ✓' : 'no map yet',
+    location.hasMap ? 'map ✓' : location.chapter ? 'temporary map' : 'no map',
   ].join(' · ');
   console.log(`  ${label} ${location.displayName.padEnd(34)} ${paint(2, details)}`);
 }
