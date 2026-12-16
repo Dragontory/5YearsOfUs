@@ -84,6 +84,11 @@ export class DialogueBox implements DialoguePresenter {
     this.fontsReady = document.fonts.load(FONT_CHECK).catch(() => undefined);
   }
 
+  /** Changes the text speed (the settings menu); 0 shows whole pages at once. */
+  setSpeed(charactersPerSecond: number): void {
+    this.typewriter.setSpeed(charactersPerSecond);
+  }
+
   get isOpen(): boolean {
     return this.request !== null;
   }

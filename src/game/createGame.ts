@@ -2,9 +2,12 @@ import * as Phaser from 'phaser';
 import { GAME_CONFIG } from './config/gameConfig';
 import { BootScene } from './scenes/BootScene';
 import { LocationScene } from './scenes/location/LocationScene';
+import { MenuScene } from './scenes/MenuScene';
+import { TitleScene } from './scenes/TitleScene';
 import { Progress } from './progress/Progress';
 import { SaveStore } from './save/SaveStore';
 import { provideServices, type ContentServices } from './services';
+import { Preferences } from './systems/Preferences';
 import { TouchControls, touchControlsModeFromQuery } from './systems/TouchControls';
 import { ViewportScaler } from './systems/ViewportScaler';
 import { TitleCard } from './ui/progress/TitleCard';
@@ -54,16 +57,32 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
       arcade: { debug: false, fixedStep: false },
     },
     disableContextMenu: true,
-    scene: [BootScene, LocationScene],
+    // In drawing order: the menus go over the title screen or the paused game.
+    scene: [BootScene, TitleScene, LocationScene, MenuScene],
   });
 
   const scaler = new ViewportScaler(game, gameRoot, scaling);
-  const touchControls = new TouchControls(overlayRoot, touchControlsModeFromQuery(location.search));
-  const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
   const progress = new Progress(new SaveStore(SaveStore.browserStorage()));
+  const touchControls = new TouchControls(overlayRoot, progress.settings.touchControls);
+  const preferences = new Preferences(
+    game,
+    progress,
+    touchControls,
+    touchControlsModeFromQuery(location.search),
+  );
+  const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
   const titleCard = new TitleCard(uiLayer.element);
-  provideServices(game, { touchControls, overlayRoot, uiLayer, content, progress, titleCard });
+  provideServices(game, {
+    touchControls,
+    overlayRoot,
+    uiLayer,
+    content,
+    progress,
+    titleCard,
+    preferences,
+  });
   game.events.once(Phaser.Core.Events.DESTROY, () => {
+    preferences.destroy();
     touchControls.destroy();
     titleCard.destroy();
     uiLayer.destroy();

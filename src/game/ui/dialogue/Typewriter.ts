@@ -24,13 +24,19 @@ export function splitGraphemes(text: string): string[] {
  * (only when a space follows, so "3.5" or "..." don't stutter).
  */
 export class Typewriter {
-  private readonly msPerCharacter: number;
+  private msPerCharacter: number;
   private units: readonly string[] = [];
   private shown = 0;
   private elapsed = 0;
 
   /** @param charactersPerSecond reveal speed; 0 or less shows text instantly */
   constructor(charactersPerSecond: number) {
+    this.msPerCharacter = 0;
+    this.setSpeed(charactersPerSecond);
+  }
+
+  /** Changes the reveal speed from the next page on (0 or less: instantly). */
+  setSpeed(charactersPerSecond: number): void {
     this.msPerCharacter = charactersPerSecond > 0 ? 1000 / charactersPerSecond : 0;
   }
 

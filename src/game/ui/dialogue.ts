@@ -25,5 +25,7 @@ export interface DialoguePresenter {
   show(request: DialogueRequest): Promise<void>;
   /** Call every frame before the world reads input, so open dialogue gets presses first. */
   update(actions: ActionInput, deltaMs: number): void;
+  /** Characters revealed per second from the next page on (0: whole pages at once). */
+  setSpeed(charactersPerSecond: number): void;
   destroy(): void;
 }

@@ -8,8 +8,8 @@ import { SAVE_VERSION } from './saveData';
 export type Migration = (save: Record<string, unknown>) => Record<string, unknown>;
 
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
-  // Version 1 is the first. Example for the future:
-  // 1: (save) => ({ ...save, version: 2, settings: {} }),
+  // Version 2 adds the player's settings. Missing values become the defaults.
+  1: (save) => ({ ...save, version: 2, settings: {} }),
 };
 
 export type MigrationResult =

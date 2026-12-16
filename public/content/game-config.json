@@ -1,5 +1,19 @@
 {
   "_help": "How to edit this file: see CONTENT_GUIDE.md. After editing, run: npm run validate",
   "title": "Our Little World",
-  "anniversaryDate": "[INSERT ANNIVERSARY DATE]"
+  "anniversaryDate": "[INSERT ANNIVERSARY DATE]",
+  "credits": [
+    {
+      "heading": "Made with love by",
+      "lines": ["[INSERT YOUR NAME]"]
+    },
+    {
+      "heading": "For",
+      "lines": ["[INSERT HER NAME]"]
+    },
+    {
+      "heading": "Special thanks",
+      "lines": ["[INSERT SPECIAL THANKS, OR DELETE THIS SECTION]"]
+    }
+  ]
 }

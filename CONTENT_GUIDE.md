@@ -11,6 +11,7 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Seeing your changes](#seeing-your-changes)
 - [JSON in two minutes](#json-in-two-minutes)
 - [Title and anniversary date](#title-and-anniversary-date)
+- [Credits](#credits)
 - [Characters](#characters)
 - [Chapters, dialogue and memories](#chapters-dialogue-and-memories)
 - [Finishing a chapter](#finishing-a-chapter)
@@ -19,6 +20,7 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Hidden stars and the secret ending](#hidden-stars-and-the-secret-ending)
 - [Checking your content](#checking-your-content)
 - [Saved progress](#saved-progress)
+- [The journal and the chapter map](#the-journal-and-the-chapter-map)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
 
@@ -26,7 +28,7 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 
 ```text
 public/content/
-├── game-config.json             Game title and anniversary date
+├── game-config.json             Game title, anniversary date and credits
 ├── characters.json              Names, looks and optional portrait images
 ├── locations/
 │   ├── 01-mvrc/
@@ -56,9 +58,9 @@ the validator warns if a folder doesn't match.
 
 ## Seeing your changes
 
-- **While developing** (`npm run dev`): save the file and reload the page. The game
-  continues where you were (see [Saved progress](#saved-progress)); to jump to any chapter,
-  add `?location=` and its id to the address, for example
+- **While developing** (`npm run dev`): save the file and reload the page, then choose
+  **Continue Adventure** (see [Saved progress](#saved-progress)). To skip the title and
+  jump to any chapter, add `?location=` and its id to the address, for example
   `http://localhost:5173/?location=zoo` (development only).
 - **On the published site:** once automatic deployment is set up (Iteration 22), commit
   and push, and the change goes live a minute or two later. Content files are read when
@@ -103,13 +105,33 @@ and `npm run validate` tells you exactly where the problem is.
 ```json
 {
   "title": "Our Little World",
-  "anniversaryDate": "[INSERT ANNIVERSARY DATE]"
+  "anniversaryDate": "[INSERT ANNIVERSARY DATE]",
+  "credits": [ … see Credits below … ]
 }
 ```
 
-- `title` appears in the browser tab now, and on the title screen from Iteration 7.
+- `title` appears in the browser tab and, large, on the title screen. Keep it short
+  enough for one line (about 20 characters).
 - `anniversaryDate` is written however you like ("June 1, 2021", "1.6.2021", "five years
   ago today") and appears on the anniversary card.
+
+## Credits
+
+The Credits screen (on the title screen) starts with your own sections, from
+`credits` in `game-config.json`:
+
+```json
+"credits": [
+  { "heading": "Made with love by", "lines": ["[INSERT YOUR NAME]"] },
+  { "heading": "For", "lines": ["[INSERT HER NAME]"] },
+  { "heading": "Special thanks", "lines": ["[INSERT SPECIAL THANKS, OR DELETE THIS SECTION]"] }
+]
+```
+
+- Each section has a `heading` and a list of `lines`. Add, reorder or remove sections
+  freely; an empty list (`"credits": []`) shows only the technical credits.
+- The technical credits (the code-drawn art, the font and its license, the libraries)
+  always follow yours and are not edited here.
 
 ## Characters
 
@@ -217,8 +239,8 @@ Each chapter's `content.json` looks like this:
 on it by id. You can add new interactions at any time; the validator warns about any
 that do not have a place on the map yet.
 
-Memories become journal entries (Iteration 7): their title, date, photos and dialogue
-text are collected automatically.
+Memories become journal entries automatically: their title, date, photos and dialogue
+text (see [The journal and the chapter map](#the-journal-and-the-chapter-map)).
 
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
@@ -409,7 +431,8 @@ number of problems, and the browser console (F12) lists them.
 
 The game saves automatically after every meaningful moment: arriving somewhere, finishing
 an interaction, collecting a memory, finishing a chapter, and when the tab is hidden or
-closed. Opening the game again continues in the same chapter, on the same spot.
+closed. Opening the game again and choosing **Continue Adventure** returns to the same
+chapter, on the same spot.
 
 - **Saves are kept in the browser** (`localStorage`), on that device only. Nothing is
   sent anywhere, and the save holds only progress: chapter ids, interaction ids, counts,
@@ -420,9 +443,31 @@ closed. Opening the game again continues in the same chapter, on the same spot.
   until the tab closes.
 - **A damaged save** (rare) is backed up under `5yearsofus:save-backup` and the game
   starts again from chapter 1, rather than failing to start.
-- **Starting over:** a _Reset progress_ option with a confirmation arrives with the menus
-  in Iteration 7. Until then, in development press **Shift+R**, or clear the site's data in
-  the browser's settings.
+- **Settings are saved too** (volumes, mute, text speed, reduced motion, touch controls).
+  Saves from before settings existed are upgraded automatically.
+- **Starting over:** _Settings → Reset progress…_ (from the pause menu or the title
+  screen), or _Start Adventure_ when a save exists. Both ask first, with "Keep my
+  progress" selected and the erase button inactive for a moment, so a stray key or tap
+  can't erase anything. Settings are kept. In development, **Shift+R** also works.
+
+## The journal and the chapter map
+
+The pause menu (Escape, or the menu button in the top-right corner) opens two views of
+the journey. Both are built from your content and the save; there is nothing extra to
+fill in.
+
+- **Memory Journal.** Each chapter lists its memories. A collected memory shows its
+  `title`, `date` and first photo; opening it shows all its photos (with captions) beside
+  the words of its dialogue, to reread. Memories not found yet are shown as "? ? ?", and
+  chapters not visited yet as "???", so the journal never spoils what's ahead.
+- **Chapter Map.** An illustrated map from Ohio to the California coast with a numbered
+  stop per chapter: gold when complete, rose when visited, "?" when unlocked but not yet
+  visited, grey when locked. She can travel to any visited or unlocked stop from here.
+  The stop positions are part of the drawing, not content: to move one, edit its `x`/`y`
+  in `src/game/ui/map/mapLayout.ts` (map pixels, 440 × 188, with Ohio on the right).
+
+What the journal shows comes from each memory's fields, so filling in `title`, `date`,
+the `photos` and their `caption`s, and the dialogue gives the journal its pages.
 
 ## Privacy
 

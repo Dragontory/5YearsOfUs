@@ -8,14 +8,13 @@ export type TouchControlsMode = 'auto' | 'on' | 'off';
 
 /**
  * `?touch=1` forces the controls on (handy for testing on a laptop), `?touch=0` hides
- * them; otherwise they appear on touch devices and after the first touch anywhere.
- * A visibility option joins the settings menu in Iteration 7.
+ * them, overriding the settings menu. Undefined when the address doesn't say.
  */
-export function touchControlsModeFromQuery(search: string): TouchControlsMode {
+export function touchControlsModeFromQuery(search: string): TouchControlsMode | undefined {
   const value = new URLSearchParams(search).get('touch');
   if (value === '1' || value === 'on') return 'on';
   if (value === '0' || value === 'off') return 'off';
-  return 'auto';
+  return undefined;
 }
 
 /** Joystick art size in art pixels and on screen in CSS pixels (5 CSS px per art pixel). */
@@ -49,7 +48,7 @@ export class TouchControls {
   private readonly interactListeners = new Set<() => void>();
   private readonly glyphUrls = new Map<IndicatorIcon, string>();
   private hint: IndicatorIcon | null = null;
-  private readonly mode: TouchControlsMode;
+  private mode: TouchControlsMode;
   private readonly coarsePointer: MediaQueryList;
   private pointerId: number | null = null;
   private originX = 0;
@@ -111,6 +110,13 @@ export class TouchControls {
     this.hint = hint;
     this.button.classList.toggle('is-ready', hint !== null);
     this.buttonIcon.style.backgroundImage = hint ? `url(${this.glyphUrl(hint)})` : '';
+  }
+
+  /** "auto" shows the controls on touch screens and after the first touch anywhere. */
+  setMode(mode: TouchControlsMode): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.updateVisibility();
   }
 
   /**

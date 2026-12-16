@@ -123,7 +123,7 @@ export class PhotoViewer implements PhotoPresenter {
     );
 
     this.root.hidden = false;
-    this.showPhoto(0);
+    this.showPhoto(Math.min(Math.max(0, request.start ?? 0), request.photos.length - 1));
     return new Promise((resolve) => {
       this.resolveClosed = resolve;
     });

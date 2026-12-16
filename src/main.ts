@@ -1,5 +1,6 @@
 import '@fontsource/jersey-10/400.css';
 import './styles/main.css';
+import { ChapterContent } from './game/content/ChapterContent';
 import { ContentLog } from './game/content/ContentLog';
 import { createFetchReader } from './game/content/fetchContent';
 import type { ContentIssue } from './game/content/issues';
@@ -31,7 +32,7 @@ async function start(): Promise<void> {
       uiLayer: required('ui-layer'),
       overlayRoot: required('app'),
     },
-    { ...core, read, log },
+    { ...core, read, log, chapters: new ChapterContent(read, core.characters) },
   );
 
   if (import.meta.env.DEV) {

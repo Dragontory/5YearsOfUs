@@ -13,10 +13,17 @@ import type { PhotoItem } from '../ui/photos';
 
 /** `content/game-config.json` */
 export interface GameConfig {
-  /** Shown in the browser tab and (from Iteration 7) on the title screen. */
+  /** Shown in the browser tab and on the title screen. */
   readonly title: string;
   /** Shown on the anniversary card, written however you like. */
   readonly anniversaryDate: string;
+  /** The personal part of the credits; the technical credits are added after it. */
+  readonly credits: readonly CreditSection[];
+}
+
+export interface CreditSection {
+  readonly heading: string;
+  readonly lines: readonly string[];
 }
 
 /** `content/characters.json`: every character by id ("her" and "him" are required). */
@@ -77,4 +84,8 @@ export interface SecretContent {
 export const DEFAULT_GAME_CONFIG: GameConfig = {
   title: 'Our Little World',
   anniversaryDate: '[INSERT ANNIVERSARY DATE]',
+  credits: [
+    { heading: 'Made with love by', lines: ['[INSERT YOUR NAME]'] },
+    { heading: 'For', lines: ['[INSERT HER NAME]'] },
+  ],
 };

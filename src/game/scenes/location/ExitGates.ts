@@ -18,6 +18,8 @@ export interface ExitGate {
 interface Gate extends ExitGate {
   isOpen: boolean;
   readonly arrow: Phaser.GameObjects.Image;
+  readonly bob: Phaser.Tweens.Tween;
+  readonly rest: { readonly x: number; readonly y: number };
 }
 
 const ARROW_ANGLE = { right: 0, down: 90, left: 180, up: -90 } as const;
@@ -51,7 +53,7 @@ export class ExitGates {
       arrow.setDepth(area.y + area.height);
       const dx = direction === 'right' ? BOB : direction === 'left' ? -BOB : 0;
       const dy = direction === 'down' ? BOB : direction === 'up' ? -BOB : 0;
-      scene.tweens.add({
+      const bob = scene.tweens.add({
         targets: arrow,
         x: x + dx,
         y: y + dy,
@@ -62,7 +64,7 @@ export class ExitGates {
       });
       const open = isOpen(exit.to);
       arrow.setVisible(open);
-      this.gates.push({ exit, target, area, isOpen: open, arrow });
+      this.gates.push({ exit, target, area, isOpen: open, arrow, bob, rest: { x, y } });
     }
   }
 
@@ -81,6 +83,18 @@ export class ExitGates {
   /** Forgets that the player is standing in an exit (after moving them out of it). */
   reset(): void {
     this.inside = null;
+  }
+
+  /** Keeps the arrows still (reduced motion) or lets them bob. */
+  setReducedMotion(reduced: boolean): void {
+    for (const gate of this.gates) {
+      if (reduced) {
+        gate.bob.pause();
+        gate.arrow.setPosition(gate.rest.x, gate.rest.y);
+      } else {
+        gate.bob.resume();
+      }
+    }
   }
 
   /** Opens an exit, with a little sparkle to draw the eye. */

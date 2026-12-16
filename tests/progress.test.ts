@@ -19,6 +19,7 @@ import {
   storePosition,
 } from '../src/game/progress/rules';
 import { emptySave, type SaveData } from '../src/game/save/saveData';
+import { DEFAULT_SETTINGS } from '../src/game/save/settings';
 import { SaveStore, type StorageLike } from '../src/game/save/SaveStore';
 
 const [MVRC, SKATING, PARK] = CHAPTERS as [LocationEntry, LocationEntry, LocationEntry];
@@ -186,14 +187,37 @@ describe('Progress', () => {
     expect(memory.items.size).toBe(0);
   });
 
-  it('starts over after a reset', () => {
+  it('starts over after a reset, keeping the settings', () => {
     const memory = storage();
     const progress = new Progress(new SaveStore(memory));
     progress.arrive(MVRC, spot);
     progress.record(MVRC, content, required, 'racket');
+    progress.updateSettings({ textSpeed: 'fast' });
+    expect(progress.hasProgress).toBe(true);
     progress.reset();
-    expect(progress.save).toEqual(emptySave(MVRC.id));
-    expect(memory.items.size).toBe(0);
+    expect({ ...progress.save, savedAt: '' }).toEqual({
+      ...emptySave(MVRC.id, { ...DEFAULT_SETTINGS, textSpeed: 'fast' }),
+      savedAt: '',
+    });
+    expect(progress.hasProgress).toBe(false);
+    // The fresh save (with the settings) is what a new session loads.
+    expect(new Progress(new SaveStore(memory)).settings.textSpeed).toBe('fast');
+    expect(memory.items.has('5yearsofus:save-backup')).toBe(false);
+  });
+
+  it('saves settings and tells listeners', () => {
+    const memory = storage();
+    const progress = new Progress(new SaveStore(memory));
+    const heard: string[] = [];
+    const stop = progress.onSettingsChange((settings) => heard.push(settings.textSpeed));
+    progress.updateSettings({ textSpeed: 'slow' });
+    stop();
+    progress.updateSettings({ textSpeed: 'instant' });
+    expect(heard).toEqual(['slow']);
+    expect(new Progress(new SaveStore(memory)).settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      textSpeed: 'instant',
+    });
   });
 
   it('works without storage', () => {

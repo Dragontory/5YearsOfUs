@@ -75,6 +75,28 @@ export function paintPlate(): PixelBuffer {
   );
 }
 
+/** The selected version of the plate: warm gold, so it stands out from the others. */
+export function paintPlateSelected(): PixelBuffer {
+  return grid(
+    [
+      '.oooooo.',
+      'oLLLLLLo',
+      'oLppppPo',
+      'oLppppPo',
+      'oLppppPo',
+      'oLppppPo',
+      'oPPPPPPo',
+      '.oooooo.',
+    ],
+    {
+      o: UI_COLORS.outline,
+      L: '#fff3c4',
+      p: UI_COLORS.gold,
+      P: '#e0b44c',
+    },
+  );
+}
+
 /** 6×6 nine-slice frame (2 px border) for portraits: outline plus rose edge. */
 export function paintPortraitFrame(): PixelBuffer {
   return grid(['.oooo.', 'offffo', 'of..fo', 'of..fo', 'offffo', '.oooo.'], {
@@ -92,6 +114,9 @@ export const UI_ICONS = {
   close: ['o...o', '.o.o.', '..o..', '.o.o.', 'o...o'],
   zoom: ['.ooo..', 'o...o.', 'o...o.', 'o...o.', '.oooo.', '....oo'],
   heart: ['.oo.oo.', 'ooooooo', 'ooooooo', '.ooooo.', '..ooo..', '...o...'],
+  /** The pause menu button. */
+  menu: ['ooooooo', '.......', 'ooooooo', '.......', 'ooooooo'],
+  lock: ['.ooo.', 'o...o', 'o...o', 'ooooo', 'oo.oo', 'ooooo'],
 } as const;
 
 export type UiIcon = keyof typeof UI_ICONS;

@@ -1,4 +1,5 @@
 import { FACINGS, type Facing } from '../utils/facing';
+import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from './settings';
 
 /**
  * Everything the game remembers between visits. Stored as JSON in localStorage.
@@ -7,7 +8,7 @@ import { FACINGS, type Facing } from '../utils/facing';
  * When the shape changes, bump SAVE_VERSION and add a migration (see migrations.ts), so
  * existing saves carry over.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SavedPosition {
   /** Feet position in world pixels. */
@@ -34,11 +35,13 @@ export interface SaveData {
   readonly stars: readonly string[];
   /** Endings seen (Iterations 18 and 19). */
   readonly endings: { readonly main: boolean; readonly secret: boolean };
+  /** Player preferences (version 2 and later). */
+  readonly settings: Settings;
   /** When this was saved (ISO time), for display and debugging. */
   readonly savedAt: string;
 }
 
-export function emptySave(firstLocation: string): SaveData {
+export function emptySave(firstLocation: string, settings: Settings = DEFAULT_SETTINGS): SaveData {
   return {
     version: SAVE_VERSION,
     location: firstLocation,
@@ -48,6 +51,7 @@ export function emptySave(firstLocation: string): SaveData {
     memories: [],
     stars: [],
     endings: { main: false, secret: false },
+    settings,
     savedAt: new Date(0).toISOString(),
   };
 }
@@ -103,6 +107,8 @@ export function sanitizeSave(raw: unknown, firstLocation: string): Sanitized {
 
   const endings = value.endings as Record<string, unknown> | undefined;
   const position = sanitizePosition(value.position);
+  const settings = sanitizeSettings(value.settings);
+  problems.push(...settings.problems);
   if (value.position !== undefined && !position) problems.push('"position" is invalid.');
 
   const save: SaveData = {
@@ -115,6 +121,7 @@ export function sanitizeSave(raw: unknown, firstLocation: string): Sanitized {
     memories: strings('memories'),
     stars: strings('stars'),
     endings: { main: endings?.main === true, secret: endings?.secret === true },
+    settings: settings.settings,
     savedAt: typeof value.savedAt === 'string' ? value.savedAt : empty.savedAt,
   };
   return { save, problems };

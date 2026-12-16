@@ -1,8 +1,10 @@
 import type * as Phaser from 'phaser';
 import { RegistryKeys } from './config/registryKeys';
+import type { ChapterContent } from './content/ChapterContent';
 import type { ContentLog } from './content/ContentLog';
 import type { CoreContent, TextReader } from './content/loadContent';
 import type { Progress } from './progress/Progress';
+import type { Preferences } from './systems/Preferences';
 import type { TouchControls } from './systems/TouchControls';
 import type { TitleCard } from './ui/progress/TitleCard';
 import type { UiLayer } from './ui/UiLayer';
@@ -19,6 +21,8 @@ export interface GameServices {
   readonly progress: Progress;
   /** Covers the game while travelling between places. */
   readonly titleCard: TitleCard;
+  /** The settings as they apply right now (text speed, reduced motion…). */
+  readonly preferences: Preferences;
 }
 
 /** Personal content loaded at startup, and what is needed to load the rest. */
@@ -26,6 +30,8 @@ export interface ContentServices extends CoreContent {
   readonly read: TextReader;
   /** Problems found while loading (printed to the console). */
   readonly log: ContentLog;
+  /** Every chapter's content, for the journal and the chapter map. */
+  readonly chapters: ChapterContent;
 }
 
 export function provideServices(game: Phaser.Game, services: GameServices): void {

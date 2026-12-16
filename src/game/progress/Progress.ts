@@ -1,6 +1,7 @@
 import { CHAPTERS, type LocationEntry } from '../content/locations';
 import type { LocationContent } from '../content/types';
-import type { SaveData, SavedPosition } from '../save/saveData';
+import { emptySave, type SaveData, type SavedPosition } from '../save/saveData';
+import type { Settings } from '../save/settings';
 import type { SaveStore } from '../save/SaveStore';
 import {
   arrive,
@@ -23,6 +24,7 @@ export class Progress {
   private readonly store: SaveStore;
   private readonly chapters: readonly LocationEntry[];
   private current: SaveData;
+  private readonly settingsListeners = new Set<(settings: Settings) => void>();
   /** Problems found while loading the save (shown in development). */
   readonly loadNotes: readonly string[];
 
@@ -43,6 +45,30 @@ export class Progress {
   /** False when the browser doesn't let the game store anything. */
   get persistent(): boolean {
     return this.store.persistent;
+  }
+
+  /** True once the adventure has begun (the title screen then offers "Continue"). */
+  get hasProgress(): boolean {
+    return this.current.visited.length > 0;
+  }
+
+  get settings(): Settings {
+    return this.current.settings;
+  }
+
+  /** Changes some settings, saves them and tells every listener. */
+  updateSettings(changes: Partial<Settings>): void {
+    const settings = { ...this.current.settings, ...changes };
+    this.commit({ ...this.current, settings });
+    for (const listener of this.settingsListeners) listener(settings);
+  }
+
+  /** Calls `listener` after every settings change. Returns an unsubscribe function. */
+  onSettingsChange(listener: (settings: Settings) => void): () => void {
+    this.settingsListeners.add(listener);
+    return () => {
+      this.settingsListeners.delete(listener);
+    };
   }
 
   /** Where "continue" begins. */
@@ -105,11 +131,15 @@ export class Progress {
     if (save !== this.current) this.commit(save);
   }
 
-  /** Starts over from the very beginning (the menu asks for confirmation first). */
+  /**
+   * Starts over from the very beginning (the menus ask for confirmation first). The
+   * settings are preferences, not progress, so they are kept.
+   */
   reset(): void {
+    const { settings } = this.current;
     this.store.clear();
     const first = this.chapters[0];
-    if (first) this.current = this.store.load(first.id).save;
+    if (first) this.commit(emptySave(first.id, settings));
   }
 
   private commit(save: SaveData): void {

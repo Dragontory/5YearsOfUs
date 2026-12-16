@@ -1,11 +1,12 @@
 import { toDataUrl } from '../art/toDataUrl';
 import {
+  UI_COLORS,
   paintIcon,
   paintPanel,
   paintPhotoPlaceholder,
   paintPlate,
+  paintPlateSelected,
   paintPortraitFrame,
-  UI_COLORS,
 } from '../art/uiArt';
 import type { ViewportScaler } from '../systems/ViewportScaler';
 
@@ -53,6 +54,13 @@ function installUiArt(root: HTMLElement): void {
     '--icon-heart': toDataUrl(paintIcon('heart', UI_COLORS.plateText)),
     '--icon-heart-rose': toDataUrl(paintIcon('heart', UI_COLORS.frame)),
     '--icon-heart-gold': toDataUrl(paintIcon('heart', UI_COLORS.gold)),
+    '--icon-heart-ink': toDataUrl(paintIcon('heart', UI_COLORS.ink)),
+    '--icon-menu': toDataUrl(paintIcon('menu', UI_COLORS.plateText)),
+    '--icon-lock': toDataUrl(paintIcon('lock', '#9c9095')),
+    '--icon-close-ink': toDataUrl(paintIcon('close', UI_COLORS.ink)),
+    '--icon-left-ink': toDataUrl(paintIcon('left', UI_COLORS.ink)),
+    '--icon-right-ink': toDataUrl(paintIcon('right', UI_COLORS.ink)),
+    '--ui-plate-selected': toDataUrl(paintPlateSelected()),
   };
   for (const [name, url] of Object.entries(art)) {
     root.style.setProperty(name, `url("${url}")`);

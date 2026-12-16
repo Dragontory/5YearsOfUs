@@ -4,6 +4,7 @@ import { PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
 import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
+import { buildMemories } from '../../content/memories';
 import { toInteractionDefinition } from '../../content/toInteraction';
 import type { InteractionContent, LocationContent } from '../../content/types';
 import { Character } from '../../entities/Character';
@@ -32,6 +33,7 @@ import { MovementInput } from '../../systems/MovementInput';
 import type { TouchControls } from '../../systems/TouchControls';
 import type { DialoguePresenter } from '../../ui/dialogue';
 import { DialogueBox } from '../../ui/dialogue/DialogueBox';
+import { PauseButton } from '../../ui/menu/PauseButton';
 import type { PhotoPresenter } from '../../ui/photos';
 import { PhotoViewer } from '../../ui/photos/PhotoViewer';
 import { ChapterHud } from '../../ui/progress/ChapterHud';
@@ -39,6 +41,7 @@ import { Notices } from '../../ui/progress/Notices';
 import { UI_TEXT } from '../../ui/strings';
 import { FACING_VECTORS } from '../../utils/facing';
 import { getMovementVector } from '../../utils/movement';
+import type { MenuChoice, MenuSceneData } from '../MenuScene';
 import { SceneKeys } from '../sceneKeys';
 import { buildWorld, tileRect, type World } from './buildWorld';
 import { ExitGates, type ExitGate } from './ExitGates';
@@ -72,6 +75,8 @@ export class LocationScene extends Phaser.Scene {
   private dialogue!: DialoguePresenter;
   private photos!: PhotoPresenter;
   private hud!: ChapterHud;
+  private pauseButton!: PauseButton;
+  private menuOpen = false;
   private notices!: Notices;
   private interactions!: InteractionSystem;
   private touch!: TouchControls;
@@ -93,6 +98,7 @@ export class LocationScene extends Phaser.Scene {
     this.map = map;
     this.cast = [];
     this.leaving = null;
+    this.menuOpen = false;
     this.lastInteraction = '';
     this.lastDebugStatus = '';
 
@@ -130,13 +136,15 @@ export class LocationScene extends Phaser.Scene {
     // A chapter with nothing (reachable) left to do is complete: never block the way.
     this.progress.completeIfDone(this.location, this.required);
 
-    // Interface, in stacking order: counter, dialogue, photos, notices.
+    // Interface, in stacking order: counter and menu button, dialogue, photos, notices.
     const ui = this.services.uiLayer.element;
+    const { preferences } = this.services;
     this.hud = new ChapterHud(ui);
+    this.pauseButton = new PauseButton(ui, () => this.openMenu());
     this.movementInput = new MovementInput(this);
     this.actions = new ActionInput(this, this.touch);
     this.inputLock = new InputLock();
-    this.dialogue = new DialogueBox(ui, { charactersPerSecond: GAME_CONFIG.textSpeed });
+    this.dialogue = new DialogueBox(ui, { charactersPerSecond: preferences.charactersPerSecond });
     this.photos = new PhotoViewer(ui, this.services.overlayRoot);
     this.notices = new Notices(ui);
     this.updateHud();
@@ -156,6 +164,11 @@ export class LocationScene extends Phaser.Scene {
       (to) => (to === 'next' ? nextChapter(this.location) : previousChapter(this.location)),
       (to) => to === 'previous' || this.progress.isCompleted(this.location),
     );
+    this.exits.setReducedMotion(preferences.reducedMotion);
+    const unsubscribePreferences = preferences.onChange(() => {
+      this.dialogue.setSpeed(preferences.charactersPerSecond);
+      this.exits.setReducedMotion(preferences.reducedMotion);
+    });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
       halfLifeMs: 90,
@@ -171,10 +184,12 @@ export class LocationScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics);
       document.removeEventListener('visibilitychange', this.onVisibilityChange);
       window.removeEventListener('pagehide', this.savePosition);
+      unsubscribePreferences();
       this.interactions.destroy();
       this.dialogue.destroy();
       this.photos.destroy();
       this.hud.destroy();
+      this.pauseButton.destroy();
       this.notices.destroy();
       this.actions.destroy();
       this.touch.setInteractHint(null);
@@ -200,6 +215,11 @@ export class LocationScene extends Phaser.Scene {
     // Open interfaces get first claim on button presses.
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
+    // Escape with nothing open pauses (open interfaces used their Escape above).
+    if (this.canOpenMenu() && this.actions.consume('cancel')) {
+      this.openMenu();
+      return;
+    }
 
     const direction = this.leaving
       ? this.leaving
@@ -216,6 +236,7 @@ export class LocationScene extends Phaser.Scene {
     this.interactions.update(time, delta);
     const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen;
     this.touch.setSuppressed(interfaceOpen || this.leaving !== null);
+    this.pauseButton.setVisible(!interfaceOpen && this.leaving === null);
     this.touch.setInteractHint(
       interfaceOpen ? null : (this.interactions.focused?.definition.icon ?? null),
     );
@@ -346,6 +367,61 @@ export class LocationScene extends Phaser.Scene {
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       void travelTo(this, gate.target, { via: gate.exit.to === 'next' ? 'previous' : 'next' });
     });
+  }
+
+  private canOpenMenu(): boolean {
+    return !this.menuOpen && this.leaving === null && !this.inputLock.isLocked;
+  }
+
+  /** Pauses the world and opens the pause menu over it. */
+  private openMenu(): void {
+    if (!this.canOpenMenu()) return;
+    this.menuOpen = true;
+    this.savePosition();
+    this.controlled.stop();
+    this.touch.setInteractHint(null);
+    const { chapter } = this.location;
+    const memories = buildMemories(this.content);
+    const found = memories.filter((memory) => this.progress.save.memories.includes(memory.key));
+    const data: MenuSceneData = {
+      mode: 'pause',
+      place:
+        chapter === undefined
+          ? this.content.displayName
+          : `${UI_TEXT.chapterLabel(chapter)} · ${this.content.displayName}`,
+      ...(chapter !== undefined && memories.length > 0
+        ? { status: UI_TEXT.memoriesFound(found.length, memories.length) }
+        : {}),
+      locationId: this.location.id,
+      onChoice: (choice) => this.onMenuChoice(choice),
+    };
+    this.scene.pause();
+    this.scene.launch(SceneKeys.Menu, data);
+  }
+
+  private onMenuChoice(choice: MenuChoice): void {
+    this.scene.stop(SceneKeys.Menu);
+    this.scene.resume();
+    this.menuOpen = false;
+    switch (choice.type) {
+      case 'travel':
+        this.leaveScene(() => void travelTo(this, choice.location, {}));
+        break;
+      case 'main-menu':
+      case 'reset':
+        this.leaveScene(() => this.scene.start(SceneKeys.Title));
+        break;
+      default:
+        break;
+    }
+  }
+
+  /** Fades out, then moves on. Nothing is saved after this (the save may be fresh). */
+  private leaveScene(next: () => void): void {
+    this.inputLock.acquire('leaving');
+    this.leaving = STANDING_STILL;
+    this.cameras.main.fadeOut(450, ...FADE_COLOR);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, next);
   }
 
   /** Remembers where she is, so "continue" puts her back on the same spot. */

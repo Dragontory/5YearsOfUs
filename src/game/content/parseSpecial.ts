@@ -4,6 +4,7 @@ import { at, readList, readObject, readText, type JsonObject, type ReadContext }
 import {
   DEFAULT_GAME_CONFIG,
   type AnniversaryLetter,
+  type CreditSection,
   type GameConfig,
   type SecretContent,
 } from './types';
@@ -14,13 +15,27 @@ export function parseGameConfig(json: unknown, issues: IssueList): GameConfig {
   const root = { issues, path: '' };
   // undefined: the file could not be read, which has already been reported.
   if (json === undefined) return DEFAULT_GAME_CONFIG;
-  const object = readObject(json, root, ['title', 'anniversaryDate']);
+  const object = readObject(json, root, ['title', 'anniversaryDate', 'credits']);
   if (!object) return DEFAULT_GAME_CONFIG;
   return {
     title: readText(object, 'title', root) ?? DEFAULT_GAME_CONFIG.title,
     anniversaryDate:
       readText(object, 'anniversaryDate', root) ?? DEFAULT_GAME_CONFIG.anniversaryDate,
+    credits: readCredits(object, root) ?? DEFAULT_GAME_CONFIG.credits,
   };
+}
+
+/** `credits`: sections of a heading and its lines. Broken sections are skipped. */
+function readCredits(object: JsonObject, context: ReadContext): CreditSection[] | undefined {
+  const items = readList(object, 'credits', context, { required: false, allowEmpty: true });
+  if (!items) return undefined;
+  return items.flatMap((item) => {
+    const section = readObject(item.value, item.context, ['heading', 'lines'], 'a credits section');
+    if (!section) return [];
+    const heading = readText(section, 'heading', item.context);
+    const lines = readParagraphs(section, 'lines', item.context);
+    return heading !== undefined && lines ? [{ heading, lines }] : [];
+  });
 }
 
 const DEFAULT_LETTER: AnniversaryLetter = {

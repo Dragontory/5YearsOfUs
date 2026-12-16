@@ -17,6 +17,8 @@ export interface PhotoRequest {
   /** Date label, written however you like (e.g. "Summer 2021"). */
   readonly date?: string;
   readonly photos: readonly PhotoItem[];
+  /** Which photo to show first (default: the first). */
+  readonly start?: number;
 }
 
 export interface PhotoPresenter {

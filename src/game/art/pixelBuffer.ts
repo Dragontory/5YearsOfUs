@@ -101,7 +101,36 @@ export class PixelBuffer {
     }
   }
 
+  /**
+   * The pixels as RGBA bytes, for copying onto a fresh canvas in one go (much faster than
+   * draw() for large art). Colors are "#rgb", "#rrggbb" or "#rrggbbaa"; anything else
+   * becomes transparent, so use draw() for art with CSS color functions.
+   */
+  toRgba(): Uint8ClampedArray<ArrayBuffer> {
+    const bytes = new Uint8ClampedArray(new ArrayBuffer(this.width * this.height * 4));
+    const cache = new Map<string, readonly number[] | null>();
+    this.pixels.forEach((color, index) => {
+      if (color === null) return;
+      let rgba = cache.get(color);
+      if (rgba === undefined) {
+        rgba = parseHexColor(color);
+        cache.set(color, rgba);
+      }
+      if (rgba) bytes.set(rgba, index * 4);
+    });
+    return bytes;
+  }
+
   private inBounds(x: number, y: number): boolean {
     return x >= 0 && y >= 0 && x < this.width && y < this.height;
   }
+}
+
+/** "#rgb", "#rrggbb" or "#rrggbbaa" as [r, g, b, a]; null for anything else. */
+export function parseHexColor(color: string): readonly number[] | null {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(color)?.[1];
+  if (!hex) return null;
+  const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex;
+  const bytes = full.match(/../g)?.map((pair) => parseInt(pair, 16)) ?? [];
+  return bytes.length === 3 ? [...bytes, 255] : bytes;
 }

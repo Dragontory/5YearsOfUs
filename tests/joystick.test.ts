@@ -43,7 +43,8 @@ describe('touchControlsModeFromQuery', () => {
   it('reads the ?touch= override', () => {
     expect(touchControlsModeFromQuery('?touch=1')).toBe('on');
     expect(touchControlsModeFromQuery('?touch=off')).toBe('off');
-    expect(touchControlsModeFromQuery('')).toBe('auto');
-    expect(touchControlsModeFromQuery('?touch=maybe')).toBe('auto');
+    // No (valid) override: the settings decide.
+    expect(touchControlsModeFromQuery('')).toBeUndefined();
+    expect(touchControlsModeFromQuery('?touch=maybe')).toBeUndefined();
   });
 });

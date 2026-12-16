@@ -5,11 +5,14 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 6 of 22 (progression and saving). All 11 chapters are playable
-> in order, each on a temporary layout built from its content until its real environment
-> is made (Iterations 8–18). Finding a chapter's memories opens the way to the next, with
-> a title card between places; progress saves automatically in the browser and the game
-> continues where it was left. All personal content lives in JSON under
+> **Status:** Iteration 7 of 22 (menus and memory journal). The game opens on an
+> animated title screen with Start / Continue, Settings and Credits. All 11 chapters are
+> playable in order, each on a temporary layout built from its content until its real
+> environment is made (Iterations 8–18). Finding a chapter's memories opens the way to
+> the next. Escape pauses: a memory journal to reread memories and see their photos, an
+> illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
+> motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
+> save automatically in the browser. All personal content lives in JSON under
 > `public/content/`. See [PROGRESS.md](PROGRESS.md) for the plan, decisions and known
 > limitations.
 
@@ -52,6 +55,9 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | WASD or arrow keys  | Walk (diagonals are normalized)                              |
 | E, Space or Enter   | Interact; in dialogue, finish the page, then next page       |
 | Escape              | Close dialogue or photos (first leaves the enlarged photo)   |
+| Escape              | Otherwise: pause menu; in menus, go back one step            |
+| Menus               | Arrows/WASD to choose, E/Space/Enter to select, ← → change   |
+| Mouse / touch       | Menu button (top right) pauses; click or tap menu items      |
 | ← → or A D          | Photos: previous / next                                      |
 | E, Space or Enter   | Photos: next, closing after the last one                     |
 | Z                   | Photos: enlarge / shrink                                     |
@@ -64,16 +70,20 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | `` ` `` (backtick)  | Show/hide the dev overlay (development only)                 |
 | Shift+R             | Reset all progress, after a confirmation (development only)  |
 
+Progress can be reset from **Settings → Reset progress…** (pause menu or title screen).
+The erase button stays inactive for a moment, and "Keep my progress" is selected first.
+
 To interact, walk up to something and face it. A small bubble appears above it: faint
 when you're close, solid when pressing interact will use it. The touch controls appear
 automatically on touch screens. Add `?touch=1` to the URL to show them on a laptop
-(drag or click with the mouse), or `?touch=0` to hide them. The pause menu arrives
-with the menus in Iteration 7.
+(drag or click with the mouse), or `?touch=0` to hide them. Settings → Touch controls
+does the same permanently (the URL parameter wins while it's there).
 
-The game saves automatically and continues where it was left (see "Saved progress" in the
+The game saves automatically; **Continue Adventure** on the title screen picks up where
+it was left (see "Saved progress" in the
 [content guide](CONTENT_GUIDE.md#saved-progress)). In development, add
-`?location=<id>` to start anywhere without changing the save's progress, for example
-`?location=sandbox` for the test area or `?location=zoo`.
+`?location=<id>` to skip the title and start anywhere without changing the save's
+progress, for example `?location=sandbox` for the test area or `?location=zoo`.
 
 ## Personal content
 
@@ -117,7 +127,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 ├── docs/maps.md             Map file format
 ├── src/
 │   ├── main.ts              Entry point
-│   ├── styles/main.css      Page layout, touch controls, dialogue, photos, progress UI
+│   ├── styles/main.css      Page layout, touch controls, dialogue, photos, menus, journal
 │   ├── dev/                 Dev-only tools (character viewer script)
 │   └── game/
 │       ├── createGame.ts    Phaser game configuration
@@ -125,17 +135,21 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── config/          Code settings; fallback characters if the JSON is broken
 │       ├── content/         Content types, loading, checking (shared with validate)
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
-│       ├── scenes/          Phaser scenes (Boot, Location: plays any map + content,
-│       │                    exits, travel between places)
+│       ├── scenes/          Phaser scenes (Boot, Title, Location: plays any map +
+│       │                    content, exits, travel; Menu: title/pause menus over them)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
-│       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading
+│       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading,
+│       │                    preferences (applies the settings)
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map format, parser, temporary maps, tilesets, props
 │       ├── progress/        Progression rules (pure) and the Progress service
-│       ├── save/            Versioned save data, migrations, localStorage store
-│       ├── art/             Pixel art drawn in code (tiles, props, UI frames)
+│       ├── journal/         What the journal and map show (pure, from save + content)
+│       ├── save/            Versioned save data and settings, migrations, storage
+│       ├── art/             Pixel art drawn in code (tiles, props, UI frames, title
+│       │                    scene, journey map)
 │       ├── ui/              UI layer, dialogue box, photo viewer, title card, chapter
-│       │                    counter and notices, dev overlay
+│       │                    counter and notices, menus (title, pause, settings,
+│       │                    journal, map, credits), map layout, dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping)
 ├── tests/                   Vitest unit tests (also validate the real content)
 ├── CONTENT_GUIDE.md         How to edit the personal content
@@ -171,7 +185,8 @@ automated GitHub Actions deployment is set up in Iteration 22.
 ## Assets and licenses
 
 - All current visuals are original and drawn in code (`src/game/art/`,
-  `src/game/characters/`). No third-party art or audio is used yet.
+  `src/game/characters/`), including the title scene and the journey map. No
+  third-party art or audio is used yet. The in-game credits list the same.
 - The sample photos in `public/content/sandbox/photos/` are original images made for
   this project and labeled "SAMPLE PHOTO".
 - **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type

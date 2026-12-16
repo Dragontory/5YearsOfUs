@@ -13,7 +13,7 @@ import {
 } from '../src/game/content/paths';
 import { closest, parseJson, readObject } from '../src/game/content/read';
 import { toInteractionDefinition } from '../src/game/content/toInteraction';
-import type { InteractionContent } from '../src/game/content/types';
+import { DEFAULT_GAME_CONFIG, type InteractionContent } from '../src/game/content/types';
 
 function collect(file = 'test.json'): { issues: IssueList; list: ContentIssue[] } {
   const list: ContentIssue[] = [];
@@ -347,9 +347,36 @@ describe('game config, letter and secrets', () => {
     expect(parseGameConfig({ title: 'Ours', anniversaryDate: 'June' }, issues)).toEqual({
       title: 'Ours',
       anniversaryDate: 'June',
+      credits: DEFAULT_GAME_CONFIG.credits,
     });
     expect(parseGameConfig({}, issues).title).toBe('Our Little World');
     expect(list.map((issue) => issue.path)).toEqual(['title', 'anniversaryDate']);
+  });
+
+  it('reads the credits, skipping broken sections', () => {
+    const { issues, list } = collect();
+    const config = parseGameConfig(
+      {
+        title: 'T',
+        anniversaryDate: 'D',
+        credits: [
+          { heading: 'Made by', lines: ['Me'] },
+          { heading: 'Thanks', lines: 'everyone' },
+          { lines: ['No heading'] },
+          { heading: 'Also', lines: ['A', 'B'] },
+        ],
+      },
+      issues,
+    );
+    expect(config.credits).toEqual([
+      { heading: 'Made by', lines: ['Me'] },
+      { heading: 'Also', lines: ['A', 'B'] },
+    ]);
+    expect(list.map((issue) => issue.path)).toEqual(['credits[1].lines', 'credits[2].heading']);
+    // An empty list is allowed: no personal credits.
+    expect(
+      parseGameConfig({ title: 'T', anniversaryDate: 'D', credits: [] }, issues).credits,
+    ).toEqual([]);
   });
 
   it('reads the anniversary letter', () => {

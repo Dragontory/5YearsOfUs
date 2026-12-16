@@ -20,8 +20,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **3. Interaction engine** (completed 2026-12-15, committed)
 - [x] **4. Dialogue and photograph engine** (completed 2026-12-15, committed)
 - [x] **5. Content configuration and map architecture** (completed 2026-12-15, committed)
-- [x] **6. Progression and save system** (completed 2026-12-15, awaiting review)
-- [ ] 7. Main menu and memory journal
+- [x] **6. Progression and save system** (completed 2026-12-15, committed)
+- [x] **7. Main menu and memory journal** (completed 2026-12-15, awaiting review)
 - [ ] 8. Chapter 1: Mayfield Village Racquet Club
 - [ ] 9. Chapter 2: Ice skating rink
 - [ ] 10. Chapter 3: Beachwood Park
@@ -195,8 +195,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     continues across sessions);
   - collected memories, plus hidden stars and endings (both empty until Iterations 18 and
     19).
-- **Continue:** on load the game resumes in the saved chapter, on the saved spot. The
-  title screen's Start/Continue buttons come in Iteration 7.
+- **Continue:** the game resumes in the saved chapter, on the saved spot (from the
+  title screen's Continue Adventure since Iteration 7).
 - **Robust loading:**
   - An unreadable save is backed up (`5yearsofus:save-backup`) and replaced with a new
     one.
@@ -215,6 +215,72 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   a chapter with nothing required; and the required count in the summary.
 - 286 unit tests (up from 239) in 23 files, including temporary maps built from every
   real chapter.
+
+## Iteration 7: what was built
+
+- **Title screen.** The game now opens on a painted sunset meadow: a dithered sky with
+  the sun low over two ranges of hills, drifting clouds, twinkling stars, falling petals
+  and fireflies, and the two of them facing each other while a little heart rises between
+  them now and then. The title comes from `game-config.json`; nothing of the ending is
+  shown. The menu offers **Continue Adventure** (with the saved chapter, only when there
+  is progress), **Start Adventure**, **Settings** and **Credits**.
+- **Starting over is safe.** With a save, Start Adventure first asks "Start over?",
+  listing what would be erased. The same confirmation guards Reset progress:
+  - **Keep my progress** is selected first, and Escape cancels.
+  - The erase button is inactive for one second after the dialog opens: a line fills it,
+    and presses, Enter or clicks before that do nothing.
+  - Settings are kept on a reset.
+  - Reset is unavailable (and skipped by the arrows) when there is nothing to erase.
+- **Pause menu.** Escape (when no dialogue or photos are open) or the new menu button
+  in the top-right corner pauses the world and opens **Resume**, **Memory Journal**,
+  **Chapter Map**, **Settings** and **Main Menu**, with the place's name and how many of
+  its memories she has found. Her position is saved when the menu opens. Escape or the
+  close button resumes.
+- **Settings** (saved with the progress):
+  - **Music** and **sound effects** volume, 0–10 (stored now; heard from Iteration 20).
+  - **Mute**, applied to the game's sound at once.
+  - **Text speed** (slow, normal, fast, instant), applied to dialogue at once, even while
+    paused.
+  - **Reduced motion**: auto follows the device, or on/off. It stills the title scene,
+    the exit arrows and the interface animations.
+  - **Touch controls**: auto, on or off. The `?touch=` test parameter still overrides it.
+  - **Fullscreen**, on browsers that support it.
+  - **Reset progress…**
+
+  Each row shows a hint at the bottom. Left/right change values; Enter cycles them.
+
+- **Memory Journal**, a two-page scrapbook:
+  - **Left page:** every chapter with its found/total count (a gold heart when
+    complete). Places not yet visited show only "???" and a lock, or no lock once
+    unlocked.
+  - **Right page:** the selected chapter's memories as cards (thumbnail, title, date,
+    photo count). Missing ones are dashed "? ? ?" cards, so neither names nor titles of
+    undiscovered content are revealed.
+  - **Opening a memory** shows a spread: the photo taped to the left page with its
+    caption (left/right through several photos), and the title, date, chapter and the
+    memory's words to reread on the right. Enter or a click opens the full photo viewer
+    over the journal.
+- **Chapter Map**, "Our Journey": an illustrated map from Ohio (green, with Lake Erie)
+  across plains, desert and mountains to the California coast:
+  - each chapter is a numbered stop on a dotted route;
+  - stops are gold when complete, rose when visited, "?" when newly unlocked, and grey
+    when locked;
+  - a heart bobs over the current stop;
+  - visited and unlocked stops can be travelled to directly (**Travel here ▸**), with the
+    usual title card. Locked stops can't be selected.
+- **Credits:** an editable `credits` list in `game-config.json` (placeholders for your
+  name, hers and special thanks), followed by the technical credits and licenses (the
+  code-drawn art, the Jersey 10 font under the OFL, Phaser under MIT, TypeScript and
+  Vite). The list fades at the bottom while there is more to scroll.
+- **Main Menu** returns to the title screen, where Continue picks up again.
+- **Controls everywhere:** arrows/WASD move, Enter/Space/E choose, Escape goes back.
+  Mouse hover and clicks work on every item, and touch targets are enlarged on touch
+  screens. Menu keys never reach the paused game.
+- **Save version 2** adds the settings. Version 1 saves from Iteration 6 are upgraded
+  automatically (settings get their defaults) without warnings or a backup.
+- 304 unit tests (up from 286) in 25 files: settings repair, the real 1 → 2 migration,
+  settings persistence and reset, the journal model (no names for unvisited chapters),
+  the map layout, credits parsing, menu keys and color parsing.
 
 ## Architectural decisions
 
@@ -364,6 +430,34 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 48. **One `LocationScene`, restarted per place** with `{data, map, arrival}`. Travel
     loads the next place behind the title card and then restarts the scene, so every
     place starts from a clean scene, and HTML interface pieces are destroyed on shutdown.
+49. **Menus are HTML in the UI layer, run by a separate `MenuScene`** launched over the
+    title scene or over the paused `LocationScene`. Real text, focus and clicks come for
+    free, and pausing the world is just `scene.pause()`. The host scene receives the
+    player's choice through a callback and stops the menu itself, so exactly one scene
+    decides what happens next.
+50. **A small screen stack (`ui/menu/MenuStack.ts`)** handles the keyboard for all menus:
+    one capture-phase listener that maps keys to up/down/left/right/confirm/back and
+    `preventDefault`s them (and their key-up), so Phaser never sees menu keys. Escape at
+    a screen the screen doesn't handle goes back one level. The stack is suspended while
+    the photo viewer (driven by Phaser keys, as in the world) is open.
+51. **Dangerous choices are armed, not just confirmed.** The safe option is selected
+    first and the destructive one ignores every input for a second. A double Enter or a
+    stray tap can't erase five years of memories.
+52. **Settings live in the save (version 2), and reset keeps them.** A `Preferences`
+    service applies them (sound mute, `reduced-motion` class on `<html>`, touch-control
+    mode, text speed) and notifies scenes, so changes made while paused are already in
+    effect on resume.
+53. **Reduced motion is a class, not a media query.** The CSS that used
+    `prefers-reduced-motion` now keys off `.reduced-motion`, which the setting sets
+    ("auto" mirrors the device and follows it live). Phaser-side motion (title scene,
+    exit arrows) listens to the same service.
+54. **The journal and map derive everything from the save plus content** (`journal/
+journal.ts`, pure and tested). A chapter's name and memories are only included once
+    it has been visited, so undiscovered content can't leak into the page, even in
+    the HTML. All chapter content is loaded once and cached (`content/ChapterContent.ts`).
+55. **Map stop positions are layout, not content** (`ui/map/mapLayout.ts`): the map is a
+    drawing, and its stops have to fit the art. Moving a stop is one number pair;
+    content files never need it.
 
 ## Known issues and limitations
 
@@ -381,9 +475,22 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   (only his line). Its garden and the main ending arrive in Iteration 18.
 - **Every transition takes about 3 seconds** (fade out, title card at least 1.5 s, fade
   in). This is deliberate, but `TITLE_CARD_MS` in `scenes/location/travel.ts` tunes it.
-- **Resetting progress is development-only** (Shift+R) until the menus of Iteration 7.
-  On the published site, clearing the site data in the browser resets it. Settings are
-  not saved yet; Iteration 7 adds them through a save migration.
+- **Volume settings are stored but not heard yet**: the game has no audio until
+  Iteration 20. Mute already applies to the (silent) sound system.
+- **Map stop positions are approximate**, placed by hand to tell the story (Ohio in the
+  east, the California coast in the west) rather than to scale. The order of the Ohio
+  stops is a guess; move them in `src/game/ui/map/mapLayout.ts` if you like.
+- **Reduced motion keeps two tiny cues**: the 1-pixel bob of interaction indicators and
+  the 1-pixel shake of a prop when interacted with. They are small and show what can be
+  used. Fades (screens, the title card) also remain, as they don't move anything.
+- **The chapter map's "travel" skips the journey in between**: it goes straight to the
+  chosen place (arriving at its start), which is the point of a chapter-select screen.
+- **Fullscreen** is offered only where the browser supports it (not on iPhone Safari).
+  Leaving fullscreen with the browser's own Escape also updates the setting's label.
+- **The title screen's characters stand still**; they are idle sprites without
+  animation beyond the scene around them. Iteration 20 can add more life.
+- In development builds the dev overlay covers part of the title (press `` ` `` to hide
+  it). Release builds have no overlay.
 - The position is saved on arrival, after each interaction and when the tab is hidden or
   closed. If the browser is killed abruptly, she may continue a few steps from where she
   was; progress itself is saved immediately.
@@ -432,7 +539,6 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   directly below, because characters are taller than these props. Their indicator moves
   above the player's head so it stays visible. Chapter maps will place props with this in
   mind.
-- A setting to hide the touch controls comes with the menus (Iteration 7).
 - On portrait phones the game stays small, with a non-blocking "turn sideways" hint. A
   fuller mobile layout pass is part of Iteration 21. In development builds the hint can
   overlap the dev overlay.
@@ -584,3 +690,68 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     - walking into chapter 2, then reloading to continue there.
 
     No failed requests and no console errors or warnings occurred.
+
+- **Iteration 7**: `npm run check` (type check, lint, format, 304 tests in 25 files,
+  content validation) passes, and `npm run build` passes. `npm run validate` reports 96
+  placeholders (up from 93: the three new credits lines). Headless Chromium covered
+  several areas:
+  - **Menus walkthrough (dev server; 132 checks, run twice):**
+    - **Title:** the title text, no Continue without a save, the clouds drifting,
+      nothing saved before starting, and Escape on the title doing nothing.
+    - **Start and pause:** Start leads to chapter 1 with its intro. Escape first closes
+      the dialogue, then pauses (world paused, place and memory count shown, position
+      saved). She can't move while paused, Escape resumes, and she moves again. The
+      menu button, the close button, hover and clicking all work.
+    - **Main Menu and Continue:** Main Menu returns to a title with Continue
+      ("Chapter 1") selected, and Continue puts her back on the exact spot without the
+      intro.
+    - **Journal** (with a seeded save):
+      - chapter 1 complete (1/1), chapter 2 visited (0/1), later chapters "???" with
+        locks;
+      - no undiscovered place names anywhere in the page;
+      - missing memories shown as "? ? ?";
+      - the memory page shows the title, date and chapter, and the dialogue text;
+      - its photo opens the menu's own viewer on top of the journal, and keys don't
+        reach the journal meanwhile;
+      - Escape steps back photo → memory → journal → pause menu, and the selection is
+        remembered.
+    - **Map:** complete, current and locked stops, the heart, and no undiscovered
+      names. The arrows skip locked stops; "Travel here" goes to chapter 1, closes the
+      menu and updates the save.
+    - **Settings:** volumes stop at 0 and 10. Mute changes the game's sound mute. Text
+      speed (instant / normal) reaches the dialogue, including in the paused scene.
+      Reduced motion sets the class, stops the title's clouds and particles and stills
+      the exit arrows, then restores them. Touch controls on/off show and hide them in
+      the world. Everything survives a reload, and mute and reduced motion are re-applied
+      on boot.
+    - **Safety:** Start with a save asks first, explaining "1 memory and 1 finished
+      chapter", with Keep selected. An immediate Enter keeps the progress. Enter and a
+      click on the arming button are ignored, and Escape cancels. Once armed it starts
+      over: chapter 1, nothing collected, settings kept, the intro plays. Reset from the
+      pause menu's settings: Keep (mouse) cancels; confirming returns to a title without
+      Continue, with progress cleared, settings kept, no position re-saved and no world
+      scene left. Without progress the reset row is disabled and skipped.
+    - **Credits:** the placeholders, the font license and Phaser are listed, and Escape
+      closes them.
+    - **Touch** (phone emulation, 844×390): tapping Continue, the 36 px+ menu button,
+      ≥30 px menu items, a chapter, a memory and the book's close buttons, then Resume.
+      The touch controls hide under the menu and return after.
+    - No console errors or warnings in any part.
+  - **Reduced motion "auto"** follows an emulated device preference, also when it
+    changes while the game runs.
+  - **The Iteration 6 progression walkthrough**, now passing through the title screen,
+    passes in full (40 checks, save version 2).
+  - **Regressions** (`?location=sandbox`): dialogue (23), touch interface (18), edge
+    cases (9, temporary large photo deleted afterwards), interactions (29), rock and
+    tree (4), collision (6) and the JSON-editing check (21; files restored byte for byte,
+    confirmed by separate checksums).
+  - **Production** (`/5YearsOfUs/` subpath, no debug handle):
+    - title, Escape to pause, journal, map art, a setting saved and kept after a reload,
+      credits, Continue and the menu button (13 checks);
+    - the Iteration 6 keyboard run through the title.
+
+    No failed requests and no console errors occurred.
+
+  - Screenshots of each screen at 1440×810 and 844×390 were reviewed. They led to wider
+    title plates, pixel hearts instead of the text glyph, an untangled map route, wider
+    confirmation buttons, the credits fade and the removal of default button borders.

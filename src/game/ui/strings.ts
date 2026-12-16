@@ -19,4 +19,7 @@ export const UI_TEXT = {
     return `Not yet... there's still ${what} to find here.`;
   },
   hudLabel: (done: number, total: number): string => `${done} of ${total} found`,
+  /** The pause menu's line about this chapter's memories. */
+  memoriesFound: (found: number, total: number): string =>
+    `${found}/${total} ${total === 1 ? 'memory' : 'memories'} found`,
 } as const;
