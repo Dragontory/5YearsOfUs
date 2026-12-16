@@ -16,6 +16,13 @@ export interface DialoguePageDefinition {
 /** A small animation played on (or around) the object being interacted with. */
 export type InteractionEffect = 'shake' | 'sparkle';
 
+/** Short optional games an interaction can start. */
+export const MINIGAMES = ['tennis'] as const;
+export type MinigameId = (typeof MINIGAMES)[number];
+
+/** Tennis rally: how many balls he feeds (each can be returned or missed). */
+export const RALLY_BALLS = { default: 5, min: 1, max: 10 } as const;
+
 /**
  * One step of an interaction. Interactions are plain data, read from each location's
  * content.json (content/parseLocation.ts). A new step type is added here, in
@@ -44,7 +51,17 @@ export type InteractionAction =
       readonly date?: string;
       readonly photos: readonly PhotoItem[];
     }
-  | { readonly type: 'effect'; readonly effect: InteractionEffect };
+  | { readonly type: 'effect'; readonly effect: InteractionEffect }
+  | {
+      /**
+       * A short, forgiving game, such as returning a few tennis balls he feeds you. It
+       * can't be lost, and Escape stops it; the interaction carries on afterwards.
+       */
+      readonly type: 'minigame';
+      readonly game: MinigameId;
+      /** Tennis: how many balls (default 5). */
+      readonly balls?: number;
+    };
 
 export interface InteractionDefinition {
   /** Unique id; also used to remember how many times it has been used. */

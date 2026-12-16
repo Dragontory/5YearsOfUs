@@ -884,6 +884,88 @@ body {
   animation: none;
 }
 
+/* ── Tennis rally (minigame) ──────────────────────────────────────────────── */
+
+/* Covers the game so a tap anywhere swings. */
+.rally {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rally__panel {
+  position: absolute;
+  top: calc(5 * var(--px));
+  left: 50%;
+  width: max-content;
+  min-width: calc(180 * var(--px));
+  max-width: calc(300 * var(--px));
+  padding: 0 calc(8 * var(--px));
+  text-align: center;
+  translate: -50% 0;
+  animation: ui-rise 200ms ease-out;
+}
+
+.rally p {
+  margin: 0;
+}
+
+.rally__progress {
+  color: var(--ui-ink-soft);
+}
+
+.rally__message {
+  min-height: var(--ui-line);
+}
+
+.rally.is-done .rally__progress {
+  color: var(--ui-ink);
+}
+
+.rally.is-done .rally__message {
+  color: var(--ui-ink-soft);
+}
+
+.rally__hint,
+.rally__stop {
+  position: absolute;
+  bottom: calc(5 * var(--px));
+  padding: 0 calc(5 * var(--px));
+  color: var(--ui-ink);
+}
+
+.rally__hint {
+  left: calc(5 * var(--px));
+}
+
+.rally__stop {
+  right: calc(5 * var(--px));
+  cursor: pointer;
+}
+
+.rally__stop:active {
+  transform: translateY(var(--px));
+}
+
+.rally__touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .rally__keys {
+    display: none;
+  }
+
+  .rally__touch {
+    display: inline;
+  }
+}
+
+.reduced-motion .rally__panel {
+  animation: none;
+}
+
 /* ── Menus: title, pause, settings, credits, confirmation ─────────────────── */
 
 .menus {
@@ -900,7 +982,8 @@ body {
 
 /* Low specificity (:where), so every component's own rules win. */
 :where(.menus) button,
-:where(.pause-button) {
+:where(.pause-button),
+:where(.rally__stop) {
   margin: 0;
   padding: 0;
   border: 0;

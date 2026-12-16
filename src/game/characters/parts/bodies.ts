@@ -1,4 +1,4 @@
-import type { ArmPose, BodyType, LegPose, View } from '../types';
+import type { ArmPose, BodyType, Build, LegPose, View } from '../types';
 import { mirrorRows, repeatRow } from './gridTransforms';
 
 /**
@@ -276,4 +276,100 @@ const MALE: BodyArt = {
   skirt: { front: MALE_SKIRT_FRONT, back: MALE_SKIRT_FRONT, side: FEMALE_SKIRT_SIDE },
 };
 
+// ── Muscular male: same height, V-shaped, with arms and chest that show ──────
+
+const MUSCULAR_TORSO_FRONT = [
+  '.....oSSSSo.....',
+  '..oootTTTTtooo..',
+  '.oaaattttttaaao.',
+  'oaaATttttttTAaao',
+  'oaaAtTttttTtAaao',
+  '.ofFttttttttFfo.',
+  '.ofFttttttttFfo.',
+  '.osSttttttttSso.',
+  '..oo........oo..',
+];
+
+const MUSCULAR_TORSO_FRONT_SWING = [
+  '.....oSSSSo.....',
+  '..oootTTTTtooo..',
+  '.oaaattttttaaao.',
+  'oaaATttttttTAaao',
+  'oaaAtTttttTtAaao',
+  '.ofFttttttttFfo.',
+  '.osSttttttttFfo.',
+  '..oottttttttSso.',
+  '............oo..',
+];
+
+// Side view faces right: the back is on the left, the chest pushes forward.
+const MUSCULAR_TORSO_SIDE = [
+  '.....oSSSo......',
+  '....otttTTo.....',
+  '...oTtaaAttto...',
+  '...oTaaaAttto...',
+  '...oTaaaAtttto..',
+  '....oTtfFttto...',
+  '....oTtfFtto....',
+  '....oTtsStto....',
+  '.......oo.......',
+];
+
+const MUSCULAR_TORSO_SIDE_FORWARD = [
+  '.....oSSSo......',
+  '....otttTTo.....',
+  '...oTttaaAtto...',
+  '...oTtaaaAtto...',
+  '...oTttaaaAtto..',
+  '....oTtttfFtto..',
+  '....oTttttsSo...',
+  '....oTttttoo....',
+  '................',
+];
+
+const MUSCULAR_TORSO_SIDE_BACK = [
+  '.....oSSSo......',
+  '....otttTTo.....',
+  '...oTtaaAttto...',
+  '...oaaaAtttto...',
+  '..oaaAtttttto...',
+  '..ofFtttttto....',
+  '..osStttttto....',
+  '...ootttttto....',
+  '................',
+];
+
+const MUSCULAR: BodyArt = {
+  ...MALE,
+  torso: {
+    front: {
+      stand: MUSCULAR_TORSO_FRONT,
+      swingA: MUSCULAR_TORSO_FRONT_SWING,
+      swingB: mirrorRows(MUSCULAR_TORSO_FRONT_SWING),
+    },
+    back: {
+      stand: MUSCULAR_TORSO_FRONT,
+      swingA: MUSCULAR_TORSO_FRONT_SWING,
+      swingB: mirrorRows(MUSCULAR_TORSO_FRONT_SWING),
+    },
+    side: {
+      stand: MUSCULAR_TORSO_SIDE,
+      swingA: MUSCULAR_TORSO_SIDE_FORWARD,
+      swingB: MUSCULAR_TORSO_SIDE_BACK,
+    },
+  },
+};
+
 export const BODIES: Readonly<Record<BodyType, BodyArt>> = { female: FEMALE, male: MALE };
+
+/** Every drawn body, by name (for tests and the character viewer). */
+export const BODY_VARIANTS: Readonly<Record<string, BodyArt>> = {
+  female: FEMALE,
+  male: MALE,
+  'male-muscular': MUSCULAR,
+};
+
+/** The body art for a body type and build. The female body has one build. */
+export function bodyArt(body: BodyType, build: Build): BodyArt {
+  return body === 'male' && build === 'muscular' ? MUSCULAR : BODIES[body];
+}

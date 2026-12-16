@@ -1,6 +1,32 @@
 import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { DECAL_KINDS, decalTextureKey, type DecalKind } from '../maps/decals';
+import { propTextureKey, type PropKind } from '../maps/props';
 import { TILESET_IDS, TILESETS, tilesetTextureKey, type TilesetId } from '../maps/tilesets';
+import { paintCourtLines, paintLightPool, paintLightShaft, paintLooseBalls } from './clubDecals';
+import {
+  paintBallBasket,
+  paintBallMachine,
+  paintBanner,
+  paintBench,
+  paintBenchWithRacket,
+  paintChairs,
+  paintClock,
+  paintCourtSign,
+  paintDoorway,
+  paintNet,
+  paintNoticeBoard,
+  paintPhotoFrame,
+  paintPlant,
+  paintRacketBag,
+  paintReceptionDesk,
+  paintScoreboard,
+  paintTrophyCase,
+  paintVendingMachine,
+  paintWaterCooler,
+  paintWindow,
+} from './clubProps';
+import { paintClubTileset } from './clubTileset';
 import type { IndicatorIcon } from '../interactions/types';
 import { GLYPHS, paintExitArrow, paintIndicator, paintSparkle } from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
@@ -14,6 +40,7 @@ import {
   paintTree,
 } from './sandboxObjects';
 import { paintSandboxTileset } from './sandboxTileset';
+import { paintBallShadow, paintMote, paintRacket, paintTennisBall } from './tennisArt';
 import { TextureKeys } from './textureKeys';
 
 export function indicatorTextureKey(icon: IndicatorIcon): string {
@@ -25,6 +52,38 @@ const TILESET_PAINTERS: Readonly<
   Record<TilesetId, (ctx: CanvasRenderingContext2D, tileSize: number) => void>
 > = {
   sandbox: paintSandboxTileset,
+  club: (ctx, tileSize) => putArt(ctx, paintClubTileset(tileSize)),
+};
+
+/** Painted props of the chapter locations, by kind (sandbox props are listed below). */
+export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
+  net: paintNet,
+  bench: paintBench,
+  'bench-racket': paintBenchWithRacket,
+  'ball-basket': paintBallBasket,
+  'ball-machine': paintBallMachine,
+  'racket-bag': paintRacketBag,
+  'reception-desk': paintReceptionDesk,
+  'trophy-case': paintTrophyCase,
+  'vending-machine': paintVendingMachine,
+  'water-cooler': paintWaterCooler,
+  plant: () => paintPlant(),
+  chairs: paintChairs,
+  doorway: paintDoorway,
+  window: paintWindow,
+  banner: paintBanner,
+  scoreboard: paintScoreboard,
+  clock: paintClock,
+  'photo-frame': paintPhotoFrame,
+  'court-sign': paintCourtSign,
+  'notice-board': paintNoticeBoard,
+};
+
+export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
+  'court-lines': paintCourtLines,
+  'loose-balls': paintLooseBalls,
+  'light-pool': paintLightPool,
+  'light-shaft': paintLightShaft,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -56,11 +115,30 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.ShadowCharacter, () => paintShadow(12, 4)],
     [TextureKeys.ShadowSmall, () => paintShadow(14, 4)],
     [TextureKeys.ShadowLarge, () => paintShadow(24, 6)],
+    [TextureKeys.RacketHer, () => paintRacket('#d9577a', '#b04463')],
+    [TextureKeys.RacketHim, () => paintRacket('#3f6f9a', '#2d5275')],
+    [TextureKeys.TennisBall, () => paintTennisBall()],
+    [TextureKeys.BallShadow, () => paintBallShadow()],
+    [TextureKeys.Mote, () => paintMote()],
+    ...Object.entries(PROP_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
+      propTextureKey(kind as PropKind),
+      paint,
+    ]),
+    ...DECAL_KINDS.map((kind): [string, () => PixelBuffer] => [
+      decalTextureKey(kind),
+      DECAL_PAINTERS[kind],
+    ]),
   ];
   for (const [key, paint] of buffers) {
+    if (textures.exists(key)) continue;
     const buffer = paint();
     createCanvasTexture(textures, key, buffer.width, buffer.height, (ctx) => buffer.draw(ctx));
   }
+}
+
+/** Copies hex-colored art onto a canvas in one go (fast for large art such as tilesets). */
+function putArt(ctx: CanvasRenderingContext2D, art: PixelBuffer): void {
+  ctx.putImageData(new ImageData(art.toRgba(), art.width, art.height), 0, 0);
 }
 
 function createCanvasTexture(

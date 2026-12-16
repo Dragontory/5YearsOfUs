@@ -1,12 +1,46 @@
 /**
  * Tilesets that maps can use, with the names of their tiles in order. The art is
  * painted in code (see art/proceduralTextures.ts); map files refer to tiles by these
- * names through their legend.
+ * names through their legend. Solid tiles (walls, glass) can't be walked through.
  */
+export interface TilesetSpec {
+  readonly tiles: readonly string[];
+  readonly solid?: readonly string[];
+}
+
 export const TILESETS = {
   /** TEMPORARY placeholder meadow used by the development sandbox. */
   sandbox: { tiles: ['grass', 'grass-tuft', 'flowers', 'path'] },
-} as const satisfies Record<string, { readonly tiles: readonly string[] }>;
+  /** The indoor tennis club (chapter 1). See art/clubTileset.ts. */
+  club: {
+    tiles: [
+      'wall-top',
+      'backdrop',
+      'backdrop-base',
+      'court',
+      'runoff',
+      'divider',
+      'lobby-wall',
+      'lobby-wall-base',
+      'glass',
+      'glass-base',
+      'wood',
+      'carpet',
+      'mat',
+      'threshold',
+    ],
+    solid: [
+      'wall-top',
+      'backdrop',
+      'backdrop-base',
+      'divider',
+      'lobby-wall',
+      'lobby-wall-base',
+      'glass',
+      'glass-base',
+    ],
+  },
+} as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;
 
@@ -23,4 +57,10 @@ export function tilesetTextureKey(id: TilesetId): string {
 /** Index of a named tile in its tileset (−1 if unknown). */
 export function tileIndex(tileset: TilesetId, name: string): number {
   return (TILESETS[tileset].tiles as readonly string[]).indexOf(name);
+}
+
+/** Indices of the tiles nothing can walk through. */
+export function solidTileIndices(tileset: TilesetId): ReadonlySet<number> {
+  const spec: TilesetSpec = TILESETS[tileset];
+  return new Set((spec.solid ?? []).map((name) => tileIndex(tileset, name)));
 }

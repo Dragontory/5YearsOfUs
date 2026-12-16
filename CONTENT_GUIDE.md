@@ -144,28 +144,35 @@ any lowercase id.
   "name": "[HER NAME]",
   "appearance": {
     "body": "female",
+    "build": "regular",
     "skin": "#f3cfae",
     "eyes": "#2b1d2a",
     "hair": { "style": "long", "color": "#3b2c3e" },
-    "top": { "style": "sweater", "color": "#ee9fb3" },
-    "bottom": { "style": "skirt", "color": "#6f7fbf" },
-    "shoes": "#6b4a48"
+    "top": { "style": "jacket", "color": "#c9433f", "inner": "#f4ead8" },
+    "bottom": { "style": "jeans", "color": "#4f6fa6" },
+    "shoes": "#5e4144"
   }
 }
 ```
 
-| Field          | Options                                                         |
-| -------------- | --------------------------------------------------------------- |
-| `name`         | Shown in dialogue. Any text.                                    |
-| `body`         | `female` (26 px tall) or `male` (28 px tall)                    |
-| `hair.style`   | `long`, `bob`, `short`, `fluffy`                                |
-| `top.style`    | `sweater` (long sleeves) or `tee`                               |
-| `bottom.style` | `pants`, `skirt`, `shorts`                                      |
-| colors         | Hex colors like `"#e98ea4"`. Shading is generated automatically |
+| Field          | Options                                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `name`         | Shown in dialogue. Any text.                                                                               |
+| `body`         | `female` (26 px tall) or `male` (28 px tall)                                                               |
+| `build`        | Optional: `regular` (default) or `muscular` (broader shoulders and arms, same height; for the `male` body) |
+| `hair.style`   | `long`, `bob`, `short`, `fluffy`                                                                           |
+| `top.style`    | `sweater`, `tee`, `hoodie` (hood and drawstrings) or `jacket` (open, over a shirt)                         |
+| `top.inner`    | Optional, for a `jacket`: the color of the shirt underneath (default off-white)                            |
+| `bottom.style` | `pants`, `jeans` (faded at the knees), `joggers` (cuffed at the ankle), `skirt`, `shorts`                  |
+| colors         | Hex colors like `"#e98ea4"`. Shading is generated automatically                                            |
 
 **Preview:** run `npm run dev` and open <http://localhost:5173/dev/characters.html>. It
-shows both characters walking in every direction, a height comparison, every hairstyle
-and every portrait expression. Reload it after saving.
+shows both characters walking in every direction, a height comparison, every hairstyle,
+every top on both builds, every bottom and every portrait expression. Reload it after
+saving.
+
+Today she wears a red jacket over an off-white top with jeans, and he wears a pink
+hoodie with black joggers, with the muscular build.
 
 ### Portrait images (optional)
 
@@ -242,6 +249,26 @@ that do not have a place on the map yet.
 Memories become journal entries automatically: their title, date, photos and dialogue
 text (see [The journal and the chapter map](#the-journal-and-the-chapter-map)).
 
+### Chapter 1: what is where
+
+Chapter 1 has its real map: the tennis club, with a lobby and two indoor courts. Its
+interactions, and where to find them:
+
+| Id               | Type             | In the game                                                                |
+| ---------------- | ---------------- | -------------------------------------------------------------------------- |
+| `wall-photo`     | memory           | The framed photo on the lobby wall, left of the court door                 |
+| `tennis-racket`  | memory           | The racket left on the bench beside the left court                         |
+| `companion`      | object           | Him, waiting by the bench                                                  |
+| `tennis-balls`   | object, optional | The basket of practice balls on the left court; ends with the tennis rally |
+| `court-entrance` | object           | The court sign above the door from the lobby                               |
+| `reception-desk` | object           | The front desk in the lobby                                                |
+| `trophy-case`    | object           | The trophy case beside the court door                                      |
+
+The two memories are required; everything else is optional. You can change any of their
+words and photos, drop the mini-game step from `tennis-balls`, or mark more things
+`"required": true`. Moving something to another spot in the club is a map change
+(`public/maps/mvrc.json`, see [docs/maps.md](docs/maps.md)).
+
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
@@ -288,6 +315,15 @@ its own `"title"` and `"date"` instead. Several photos can be browsed one by one
 **Effects:** `{ "type": "effect", "effect": "shake" }` (shake the object) or
 `"sparkle"` (sparkles around it).
 
+**Mini-game:** `{ "type": "minigame", "game": "tennis", "balls": 5 }` starts a short,
+forgiving tennis rally: he feeds her balls across the net and she swings (E / Space, or
+a tap) as each ball meets the shrinking ring. `balls` is optional (1–10, default 5). The
+first balls come slowest, the timing window is generous, a miss just brings the next
+ball, and she can stop at any time with Escape or the Stop button. The mini-game is
+always optional: it doesn't count toward finishing the chapter, and nothing is lost by
+skipping it. Put it after a dialogue step, so she knows what's coming. Today `tennis`
+is the only game.
+
 ### Different text on repeat visits
 
 Use `visits` instead of `steps`: a list with what happens the 1st, 2nd, 3rd… time. The
@@ -319,8 +355,8 @@ The player always knows where she stands:
 - Each new memory shows a **Memory collected** note with the memory's title.
 - When the last required thing is found, **Chapter complete!** appears, and an arrow marks
   the way forward.
-- Walking to the way forward too early says what's left ("Not yet... there's still one
-  more memory to find here.") and the counter bounces to draw her eye.
+- Walking to the way forward too early says what's left ("Not yet... there's still 2
+  more memories to find here.") and the counter bounces to draw her eye.
 - The way back to the previous chapter is always open, so any chapter can be visited
   again. Its memories can be replayed; they are only collected once.
 

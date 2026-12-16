@@ -12,7 +12,12 @@ import {
 import { HAIR_STYLES } from '../game/characters/parts/hair';
 import { EXPRESSIONS } from '../game/characters/expressions';
 import { PORTRAIT_SIZE, composePortrait } from '../game/characters/portrait';
-import type { CharacterAppearance, HairStyle } from '../game/characters/types';
+import type {
+  BottomStyle,
+  CharacterAppearance,
+  HairStyle,
+  TopStyle,
+} from '../game/characters/types';
 import { ContentLog } from '../game/content/ContentLog';
 import { createFetchReader } from '../game/content/fetchContent';
 import type { ContentIssue } from '../game/content/issues';
@@ -169,6 +174,38 @@ function render(characters: CharacterRegistry): void {
     }
   }
   section('Portrait hairstyles', ...portraitGallery);
+
+  // Every top and bottom on each body and build, to help with customization.
+  const tops: readonly TopStyle[] = ['tee', 'sweater', 'hoodie', 'jacket'];
+  const bottoms: readonly BottomStyle[] = ['pants', 'joggers', 'jeans', 'shorts', 'skirt'];
+  const bodies: ReadonlyArray<[string, CharacterAppearance]> = [
+    ['female', { ...her, body: 'female', build: 'regular' }],
+    ['male', { ...him, body: 'male', build: 'regular' }],
+    ['male · muscular', { ...him, body: 'male', build: 'muscular' }],
+  ];
+  const outfitGallery: HTMLElement[] = [];
+  for (const [label, base] of bodies) {
+    for (const style of tops) {
+      const appearance: CharacterAppearance = { ...base, top: { ...base.top, style } };
+      outfitGallery.push(outfitFigure(appearance, `${label} · ${style}`));
+    }
+  }
+  section('Outfit gallery: tops (top.style) and builds', ...outfitGallery);
+  const bottomGallery = bottoms.map((style) =>
+    outfitFigure({ ...her, bottom: { ...her.bottom, style } }, `bottom · ${style}`),
+  );
+  section('Outfit gallery: bottoms (bottom.style)', ...bottomGallery);
+}
+
+/** Front, side, back, a stride and the portrait of one look. */
+function outfitFigure(appearance: CharacterAppearance, caption: string): HTMLElement {
+  const ctx = makeCanvas(FRAME_WIDTH * 4 + PORTRAIT_SIZE, PORTRAIT_SIZE, 4);
+  drawFrame(ctx, appearance, 'down', 0, 0);
+  drawFrame(ctx, appearance, 'right', 0, FRAME_WIDTH);
+  drawFrame(ctx, appearance, 'up', 0, FRAME_WIDTH * 2);
+  drawFrame(ctx, appearance, 'right', 3, FRAME_WIDTH * 3);
+  composePortrait(appearance, 'neutral').draw(ctx, FRAME_WIDTH * 4, 0);
+  return figure(ctx, caption);
 }
 
 let last = performance.now();

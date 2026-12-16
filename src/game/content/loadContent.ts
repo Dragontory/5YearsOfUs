@@ -1,3 +1,4 @@
+import { findUnreachable } from '../maps/collision';
 import { parseMap } from '../maps/parseMap';
 import type { MapDefinition } from '../maps/mapTypes';
 import { IssueList, type ContentIssue } from './issues';
@@ -79,6 +80,7 @@ export async function loadLocationData(
     if (mapJson !== undefined) mapIssues.error('', 'The map could not be built.');
     return { location, content };
   }
+  for (const problem of findUnreachable(map)) mapIssues.warning(problem.path, problem.message);
   // A content file that could not be read has no interactions; one error says enough.
   if (contentJson !== undefined) {
     checkMapReferences(map, content, mapIssues, contentIssues, location.chapter !== undefined);

@@ -81,6 +81,7 @@ export function buildTemporaryMap(
     width,
     height: HEIGHT,
     tiles: ground(id, width),
+    decals: [],
     props,
     areas: [],
     player: { x: 2, y: PATH_TOP + 1, facing: 'right' },
@@ -94,6 +95,7 @@ export function buildTemporaryMap(
       },
     ],
     exits,
+    spots: {},
   };
 }
 

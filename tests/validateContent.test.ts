@@ -174,8 +174,9 @@ describe('validation catches common mistakes', () => {
   it('a chapter with nothing required', async () => {
     const source = withChanges({
       [MVRC_FILE]: await editedJson(MVRC_FILE, (json) => {
-        const [memory] = json.interactions as Record<string, unknown>[];
-        memory!.required = false;
+        for (const interaction of json.interactions as Record<string, unknown>[]) {
+          if (interaction.type === 'memory') interaction.required = false;
+        }
       }),
     });
     expect(await issuesOf(source)).toEqual([

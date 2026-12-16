@@ -4,8 +4,17 @@ import { checkMapReferences } from '../src/game/content/loadContent';
 import { LOCATIONS, mapFile } from '../src/game/content/locations';
 import type { LocationContent } from '../src/game/content/types';
 import type { MapDefinition } from '../src/game/maps/mapTypes';
+import {
+  blockedTiles,
+  findUnreachable,
+  isSolidTile,
+  solidTileRects,
+} from '../src/game/maps/collision';
+import { DECAL_KINDS } from '../src/game/maps/decals';
 import { parseMap } from '../src/game/maps/parseMap';
-import { tileIndex } from '../src/game/maps/tilesets';
+import { PROP_KINDS, isSolidProp, propWidth } from '../src/game/maps/props';
+import { isUsablePosition } from '../src/game/maps/placement';
+import { TILESETS, solidTileIndices, tileIndex } from '../src/game/maps/tilesets';
 import { readPublicJson } from './support/publicContent';
 
 const characters = ['her', 'him'];
@@ -95,7 +104,7 @@ describe('parseMap', () => {
       'error legend.ab: Legend keys must be a single character, not "ab".',
       'error ground[1]: Every ground row must be 3 characters long.',
       'error ground: Symbols not in the legend (drawn as the first tile): "#", "?".',
-      'error props[0].kind: "statue" is not one of: tree, bush, rock, fence, sign, board.',
+      `error props[0].kind: "statue" is not one of: ${PROP_KINDS.join(', ')}.`,
       'error props[1]: Position (9, 0) is outside the map.',
       'error characters[0].character: There is no character "grandma".',
     ]);
@@ -168,38 +177,183 @@ describe.each(LOCATIONS.flatMap((location) => (location.map ? [location.map] : [
       return map!;
     };
 
-    it('never puts props on paths, on each other or on a character', async () => {
+    it('never puts props on each other, on walls or on a character', async () => {
       const map = await load();
-      const path = tileIndex(map.tileset, 'path');
       const taken = new Set<string>();
       for (const prop of map.props) {
-        expect(map.tiles[prop.y]?.[prop.x]).not.toBe(path);
-        const key = `${prop.x},${prop.y}`;
-        expect(taken.has(key)).toBe(false);
-        taken.add(key);
+        for (let dx = 0; dx < propWidth(prop.kind); dx++) {
+          const key = `${prop.x + dx},${prop.y}`;
+          expect(taken.has(key), `${prop.kind} at ${key}`).toBe(false);
+          taken.add(key);
+          // Standing props stand on the floor; only wall hangings go on walls.
+          if (isSolidProp(prop.kind)) {
+            expect(isSolidTile(map, prop.x + dx, prop.y), `${prop.kind} at ${key}`).toBe(false);
+          }
+        }
       }
       for (const character of [map.player, ...map.characters]) {
         expect(taken.has(`${character.x},${character.y}`)).toBe(false);
       }
     });
 
-    it('starts the characters on a path that reaches the map edges', async () => {
-      const map = await load();
-      const path = tileIndex(map.tileset, 'path');
-      const seen = new Set<string>();
-      const queue: [number, number][] = [[map.player.x, map.player.y]];
-      while (queue.length > 0) {
-        const [x, y] = queue.pop()!;
-        if (seen.has(`${x},${y}`) || map.tiles[y]?.[x] !== path) continue;
-        seen.add(`${x},${y}`);
-        queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-      }
-      const reached = [...seen].map((key) => key.split(',').map(Number) as [number, number]);
-      for (const character of map.characters) {
-        expect(seen.has(`${character.x},${character.y}`)).toBe(true);
-      }
-      expect(reached.some(([, y]) => y === 0)).toBe(true);
-      expect(reached.some(([, y]) => y === map.height - 1)).toBe(true);
+    it('lets the player reach everything from the start', async () => {
+      expect(findUnreachable(await load())).toEqual([]);
     });
   },
 );
+
+describe('map sandbox', () => {
+  it('starts the characters on a path that reaches the map edges', async () => {
+    const list: ContentIssue[] = [];
+    const map = parseMap(
+      await readPublicJson(mapFile('sandbox')),
+      new IssueList('sandbox', list),
+      'sandbox',
+      characters,
+    )!;
+    const path = tileIndex(map.tileset, 'path');
+    const seen = new Set<string>();
+    const queue: [number, number][] = [[map.player.x, map.player.y]];
+    while (queue.length > 0) {
+      const [x, y] = queue.pop()!;
+      if (seen.has(`${x},${y}`) || map.tiles[y]?.[x] !== path) continue;
+      seen.add(`${x},${y}`);
+      queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    const reached = [...seen].map((key) => key.split(',').map(Number) as [number, number]);
+    for (const character of map.characters) {
+      expect(seen.has(`${character.x},${character.y}`)).toBe(true);
+    }
+    expect(reached.some(([, y]) => y === 0)).toBe(true);
+    expect(reached.some(([, y]) => y === map.height - 1)).toBe(true);
+  });
+});
+
+describe('club maps: walls, wide props, decals and spots', () => {
+  const club = {
+    id: 'test',
+    tileset: 'club',
+    legend: { '#': 'wall-top', '.': 'runoff', W: 'lobby-wall' },
+    ground: ['#######', '#.....#', '#.....#', '#WWWWW#', '#.....#', '#######'],
+    player: { x: 1, y: 1, facing: 'down' },
+  };
+
+  it('merges solid tiles into a few rectangles covering exactly the walls', () => {
+    const { map, list } = parse(club);
+    expect(list).toEqual([]);
+    const rects = solidTileRects(map!);
+    const covered = new Map<string, number>();
+    for (const rect of rects) {
+      for (let y = rect.y; y < rect.y + rect.height; y++) {
+        for (let x = rect.x; x < rect.x + rect.width; x++) {
+          covered.set(`${x},${y}`, (covered.get(`${x},${y}`) ?? 0) + 1);
+        }
+      }
+    }
+    map!.tiles.forEach((row, y) =>
+      row.forEach((_, x) => {
+        expect(covered.get(`${x},${y}`) ?? 0, `${x},${y}`).toBe(isSolidTile(map!, x, y) ? 1 : 0);
+      }),
+    );
+    // Top, bottom, the lobby wall and two side columns between them.
+    expect(rects.length).toBeLessThanOrEqual(7);
+  });
+
+  it('reads wide props, wall hangings, decals and named spots', () => {
+    const { map, list } = parse({
+      ...club,
+      props: [
+        { kind: 'bench', x: 2, y: 2 },
+        { kind: 'photo-frame', x: 3, y: 3 },
+        { kind: 'net', x: 0, y: 1 },
+        { kind: 'reception-desk', x: 4, y: 1 },
+      ],
+      decals: [
+        { kind: 'court-lines', x: 1, y: 1 },
+        { kind: 'spotlight', x: 1, y: 1 },
+      ],
+      spots: { 'rally-her': { x: 2, y: 1, facing: 'up' }, nowhere: { x: 40, y: 1 } },
+    });
+    expect(map?.props.map((prop) => prop.kind)).toEqual(['bench', 'photo-frame']);
+    expect(map?.decals).toEqual([{ kind: 'court-lines', x: 1, y: 1 }]);
+    expect(map?.spots).toEqual({ 'rally-her': { x: 2, y: 1, facing: 'up' } });
+    expect(messages(list)).toEqual([
+      `error decals[1].kind: "spotlight" is not one of: ${DECAL_KINDS.join(', ')}.`,
+      'error props[2]: A net is 10 tiles wide, so at x = 0 it reaches outside the map.',
+      'error props[3]: A reception-desk is 4 tiles wide, so at x = 4 it reaches outside the map.',
+      'error spots.nowhere: Position (40, 1) is outside the map.',
+    ]);
+  });
+
+  it('blocks solid tiles and solid props, but not wall hangings', () => {
+    const { map } = parse({
+      ...club,
+      props: [
+        { kind: 'bench', x: 2, y: 2 },
+        { kind: 'photo-frame', x: 3, y: 3 },
+        { kind: 'doorway', x: 1, y: 4 },
+      ],
+      characters: [{ character: 'him', x: 5, y: 1 }],
+    });
+    const blocked = blockedTiles(map!);
+    expect(blocked[2]?.slice(1, 6)).toEqual([false, true, true, false, false]);
+    expect(blocked[4]?.slice(1, 3)).toEqual([false, false]);
+    expect(blocked[1]?.[5]).toBe(true);
+    expect(blocked[0]?.[3]).toBe(true);
+  });
+
+  it('finds what the player cannot get to', () => {
+    const { map } = parse({
+      ...club,
+      props: [
+        { kind: 'ball-basket', x: 3, y: 4, interaction: 'behind-the-wall' },
+        { kind: 'photo-frame', x: 3, y: 3, interaction: 'on-the-wall' },
+        { kind: 'bench', x: 2, y: 1, interaction: 'reachable' },
+      ],
+      exits: [{ to: 'next', x: 6, y: 4, width: 1, height: 1, arrive: { x: 5, y: 4 } }],
+      spots: { wall: { x: 3, y: 3 }, fine: { x: 1, y: 2 } },
+    });
+    // The basket is in the walled-off room; the photo hangs on that room's side of the
+    // wall, so it can't be read from the courts above either.
+    expect(findUnreachable(map!).map((problem) => problem.path)).toEqual([
+      'props[0]',
+      'props[1]',
+      'exits[0]',
+      'spots.wall',
+    ]);
+    const blockedStart = parse({ ...club, player: { x: 0, y: 0, facing: 'down' } }).map!;
+    expect(findUnreachable(blockedStart)).toEqual([
+      { path: 'player', message: 'The player starts on a wall or an object.' },
+    ]);
+  });
+
+  it('never restores a saved spot on a wall or a wide prop', () => {
+    const { map } = parse({ ...club, props: [{ kind: 'bench', x: 2, y: 2 }] });
+    const spot = (x: number, y: number) => ({
+      x: x * 16 + 8,
+      y: y * 16 + 13,
+      facing: 'down' as const,
+    });
+    expect(isUsablePosition(map!, spot(1, 1))).toBe(true);
+    expect(isUsablePosition(map!, spot(0, 1))).toBe(false);
+    expect(isUsablePosition(map!, spot(3, 2))).toBe(false);
+  });
+
+  it('counts every club wall tile as solid and every floor tile as walkable', () => {
+    const walls = [
+      'wall-top',
+      'backdrop',
+      'backdrop-base',
+      'divider',
+      'lobby-wall',
+      'lobby-wall-base',
+      'glass',
+      'glass-base',
+    ];
+    const solid = solidTileIndices('club');
+    for (const [index, name] of TILESETS.club.tiles.entries()) {
+      expect(solid.has(index), name).toBe(walls.includes(name));
+    }
+    expect(solidTileIndices('sandbox').size).toBe(0);
+  });
+});

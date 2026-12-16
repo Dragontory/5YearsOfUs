@@ -21,8 +21,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **4. Dialogue and photograph engine** (completed 2026-12-15, committed)
 - [x] **5. Content configuration and map architecture** (completed 2026-12-15, committed)
 - [x] **6. Progression and save system** (completed 2026-12-15, committed)
-- [x] **7. Main menu and memory journal** (completed 2026-12-15, awaiting review)
-- [ ] 8. Chapter 1: Mayfield Village Racquet Club
+- [x] **7. Main menu and memory journal** (completed 2026-12-15, committed)
+- [x] **8. Chapter 1: Mayfield Village Racquet Club** (completed 2026-12-15, awaiting review)
 - [ ] 9. Chapter 2: Ice skating rink
 - [ ] 10. Chapter 3: Beachwood Park
 - [ ] 11. Chapter 4: Cleveland, Beachwood and Solon
@@ -282,6 +282,79 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   settings persistence and reset, the journal model (no names for unvisited chapters),
   the map layout, credits parsing, menu keys and color parsing.
 
+## Iteration 8: what was built
+
+- **The tennis club** (`public/maps/mvrc.json`, 31 × 36 tiles), the first real
+  environment and the quality bar for the chapters to come:
+  - **Lobby:** front doors with a mat; a reception desk; a carpeted seating area with
+    chairs and a plant; a trophy case; a water cooler; a vending machine; a bench. A
+    viewing window looks onto the courts.
+  - **Courts:** two indoor hard courts side by side, separated by a curtain. Each has
+    full court lines, a net with posts, and loose balls.
+  - **Around the courts:** benches (one with a racket left on it), a basket of
+    practice balls, racket bags and a ball machine.
+  - **On the walls:** high windows, a club banner, a clock, a scoreboard, a notice
+    board, a court sign over the door and a framed photo.
+  - **Light and air:** pools of light under the ceiling lamps glow gently. Shafts of
+    daylight slant in from the windows, with dust drifting in them. Both hold still
+    with reduced motion.
+  - Everything is drawn in code for this project: a 14-tile club tileset, 20 new props
+    and 4 decal kinds. It is original placeholder pixel art, not professional artwork.
+- **Walls and solid objects.**
+  - Tilesets can mark tiles as solid. Walls block movement as merged collision boxes
+    (a handful per map, not one per tile).
+  - Props can be several tiles wide: the net spans a court, the desk is four tiles.
+  - **Hanging props** (pictures, signs, the clock) sit on walls without blocking
+    anyone. The doorway is drawn into the wall and can be walked through.
+- **Decals and spots** are new map fields. Decals are flat pictures on the floor or
+  in the air; spots are named places for scripted moments.
+- **Reachability check.** The validator walks every map from her start and warns
+  about anything she could never get to: an interaction, a character, an exit, an
+  arrival point or a spot. Saved positions are also never restored onto a wall or a
+  wide prop.
+- **Chapter 1 content** (all placeholders):
+  - two memories: the framed photo on the lobby wall and the racket on the bench;
+  - him by the bench;
+  - the basket of practice balls;
+  - the court sign, the reception desk and the trophy case.
+
+  The counter shows 0/2, and the front doors lead on to chapter 2 once both memories
+  are found.
+
+- **Tennis rally**, an optional mini-game (a new `minigame` content step), started from
+  the basket of balls:
+  - The screen fades; she and he take their places on either side of the net with
+    rackets, and the camera frames both.
+  - He feeds five balls (configurable, 1–10). Each ball flies over the net, bounces
+    once, and a dotted ring closes around it as it reaches her. She swings with E,
+    Space or a tap.
+  - Feedback per ball: "Great shot!" (with a sparkle), "Nice return!", "A little
+    early!" or "Missed... here comes another!". The panel shows the ball and the
+    returns so far.
+  - **Forgiving by design:**
+    - a 520 ms window per ball;
+    - the first balls come slowest, never faster than 1.15 s;
+    - a miss just brings the next ball;
+    - she can stop at any time (Escape, or the Stop button);
+    - nothing is required, so the chapter never depends on it.
+  - The result ("You returned 4 of 5! Great rally!") always ends warmly. Afterwards
+    everyone is back where they stood.
+- **New outfits** (`characters.json`):
+  - **Her:** a red jacket over an off-white top, with jeans.
+  - **Him:** a pink hoodie with black joggers, and a new **muscular build**: broader
+    shoulders, thicker arms and some chest shading, the same height, noticeable without
+    being cartoonish.
+
+  New styles anyone can use: `hoodie` (hood and drawstrings) and `jacket` (open, with
+  an `inner` shirt color) tops, `joggers` (cuffed) and `jeans` (faded) bottoms, and the
+  `build` field. The portraits, the title screen and the dev character viewer (with a
+  new outfit gallery) all follow.
+
+- 353 unit tests (up from 304) in 27 files. New: club tiles and walls, collision box
+  merging, wide and hanging props, decals, spots, reachability, saved positions on
+  walls, the rally's timing and ball flight, the minigame step, outfits and builds, and
+  the club art (every prop painted and sitting on its footprint, court line proportions).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -458,6 +531,36 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 55. **Map stop positions are layout, not content** (`ui/map/mapLayout.ts`): the map is a
     drawing, and its stops have to fit the art. Moving a stop is one number pair;
     content files never need it.
+56. **Walls are tiles; furniture is props.** Solidity is a property of the tileset
+    (`solid` tile names), so a map file stays a plain grid of characters and can't
+    forget a wall's collision. Solid tiles merge into a few rectangles per map
+    (`maps/collision.ts`), which keeps Arcade physics cheap.
+57. **One walkability model** (`blockedTiles`) serves the validator's reachability check,
+    the restoring of saved positions and the tests. "Can she get there?" has exactly one
+    answer everywhere.
+58. **Props declare their footprint** (`width`, `solid`, `lift`) instead of special cases
+    in the scene. A hanging picture is just a non-solid prop lifted up the wall, and a
+    doorway is a non-solid prop drawn into one. A hanging prop's interaction is used
+    from the floor in front of the wall.
+59. **Decals are pictures, not tiles.** Court lines, scattered balls and light don't fit a
+    16 px grid. Drawn as single images at fixed depths (floor or air, light additive),
+    they cost one sprite each and keep the tileset small. Ambience (glow, dust) lives in
+    one `Ambience` object that follows the reduced-motion setting.
+60. **Named spots instead of coordinates in code.** The rally asks the map for
+    `rally-her` and `rally-him`; moving them is a map edit, and future chapters can
+    script moments the same way.
+61. **Mini-games are a content step** (`{ "type": "minigame", "game": "tennis" }`) behind
+    a small presenter interface, like dialogue and photos. A chapter decides whether and
+    where to offer one, and the interaction runner holds the input lock while it plays.
+    The rules (timing windows, ball flight, the ring) are pure functions in
+    `minigames/tennis/rally.ts`, tested without Phaser.
+62. **Outfits are layers over the body grids** (`characters/parts/outfits.ts`): a hoodie
+    or jacket redraws a few pixels of the torso (hood, drawstrings, lapels) and joggers
+    or jeans a few of the legs, for every direction and walk frame. New styles never
+    need new sprite sheets, and every style works on every body and build.
+63. **A build changes the shape, not the height.** The muscular build is a torso variant of
+    the male body, so collision, depth sorting, portrait framing and every animation
+    stay the same.
 
 ## Known issues and limitations
 
@@ -465,11 +568,12 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   third-party assets). The characters are a solid, consistent base, but they are not
   professional final art. Their default colors and hairstyles are generic. Adjust them
   in `public/content/characters.json` to resemble you both (preview with the dev
-  character viewer). Real environments start in Iteration 8.
-- The sandbox map is still test terrain with hard grass/path edges, now stored as
-  `public/maps/sandbox.json`. Chapter maps start in Iteration 8.
-- **Chapters use temporary layouts** (a path with boards and signs) until their real
-  environments are built in Iterations 8–18. They are functional, not pretty. The letter
+  character viewer). The tennis club is the first real environment; it too is code-drawn
+  placeholder art, not professional artwork.
+- The sandbox map is still test terrain with hard grass/path edges, stored as
+  `public/maps/sandbox.json`.
+- **Chapters 2–11 use temporary layouts** (a path with boards and signs) until their real
+  environments are built in Iterations 9–18. They are functional, not pretty. The letter
   and secrets are used in Iterations 18 and 19.
 - **Chapter 11 is a dead end for now**: it has no way forward and nothing required
   (only his line). Its garden and the main ending arrive in Iteration 18.
@@ -501,7 +605,23 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - Content JSON changes need a page reload in development (no hot reload for content).
 - The `.gitkeep` files that keep empty `photos/` folders in Git are copied into the
   build. They are empty and harmless.
-- **He stands still** in the sandbox. Companion behavior is not part of this iteration.
+- **He stands still** (in the sandbox and by the club's bench); he only moves for the
+  tennis rally. Following her around is not planned so far.
+- **The tennis rally is deliberately simple**: one button, no aiming, no scoring beyond
+  "returned". Returned balls fly back to him and he doesn't hit them again; it is a
+  feeding drill, not a match. The rally's sounds come with audio in Iteration 20.
+- **The rally's ring is the timing cue.** The ball's shadow helps judge its height,
+  but players who find the ring hard to read can still return most balls by swinging
+  as the ball reaches her racket, thanks to the wide window. The accessibility pass in
+  Iteration 21 will review it.
+- **The club map is wider than the screen** (31 × 36 tiles); the camera follows her. Its
+  walls are drawn as a top-down cutaway, so the courts' back wall and the lobby walls
+  show their face while the side walls show only their top.
+- **The courts are a little short.** A court is 8 × 16 tiles (2:1, a real one is about
+  2.2:1) so that both ends fit the screen during the rally. The lines inside (alleys,
+  service boxes) follow real proportions.
+- The muscular build is drawn for the `male` body only. On the `female` body the
+  validator warns and the character is drawn as usual.
 - Arcade physics has no corner nudging: walking straight into the corner of an obstacle
   stops you, while moving diagonally slides along it. This can be revisited during polish
   (Iteration 20).
@@ -755,3 +875,43 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   - Screenshots of each screen at 1440×810 and 844×390 were reviewed. They led to wider
     title plates, pixel hearts instead of the text glyph, an untangled map route, wider
     confirmation buttons, the credits fade and the removal of default button borders.
+- **Iteration 8**: `npm run check` (type check, lint, format, 353 tests in 27 files,
+  content validation) passes, and `npm run build` passes.
+  - **Chapter 1 walkthrough (dev server, every check passing):**
+    - intro, then walls that hold:
+      - the back wall, both nets (from either side), the court divider and the glass;
+      - the lobby wall, the bottom wall and the reception desk;
+      - walking between the courts at both ends, through the court door and under the
+        hanging props.
+    - every interaction opens its placeholder text; the counter goes 0/2 → 1/2 → 2/2;
+    - the front doors refuse ("2 more memories", then "one more memory") until both are
+      found, then "Chapter complete!" and the open exit;
+    - the progress is saved; the front doors lead to chapter 2, and coming back arrives
+      inside the doors without the intro.
+  - **Tennis rally walkthrough:**
+    - the basket is in reach and the rally opens;
+    - both take their spots with rackets;
+    - in a five-ball rally the hits, an early swing and a miss are each judged right,
+      and the result reads "You returned 4 of 5! Great rally!";
+    - closing it puts everyone back, unlocks the controls and counts the basket;
+    - Escape ends a rally without opening the pause menu;
+    - a tap swings and the Stop button stops.
+  - **Reduced motion:** the club's light tweens are paused and no dust is emitted.
+  - **The Iteration 6 progression walkthrough**, ported to the new map, passes in full
+    (42 checks): not-yet, both memories, the banner, the save, the companion, travel to
+    chapter 2 and back, continue after reload, a damaged save, no storage, and the
+    sandbox.
+  - **Menus walkthrough** (132 checks, chapter 1 now 2 memories), and the sandbox
+    regressions: dialogue (23), touch interface (18), edge cases (9, temporary large
+    photo deleted afterwards), interactions (29), rock and tree (4) and collision.
+  - **Production** (`/5YearsOfUs/` subpath, no debug handle, keyboard only):
+    - the title card, the counter at 0/2 and the doors refusing;
+    - walking to the wall photo, collecting it and the save;
+    - onto the court, to the basket; the rally runs and Escape stops it.
+
+    No failed requests and no console errors occurred.
+
+  - **Screenshots** were reviewed: the lobby, both courts, the rally, the title screen
+    and the dev character viewer at 1920×1080. They led to dimmer light pools and shafts,
+    a hoodie that no longer reads as a face, the chest shading moved to the sides, a
+    compact rally panel that doesn't cover him, and the Stop button moved off the HUD.

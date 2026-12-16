@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import type { CharacterDefinition } from '../../characters/types';
-import { PLAYER_CHARACTER } from '../../config/characters';
+import { COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
 import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
@@ -22,6 +22,7 @@ import {
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
 import type { MapDefinition, MapPlacement } from '../../maps/mapTypes';
+import { TennisRally } from '../../minigames/tennis/TennisRally';
 import { exitDirection, feetOnTile, placedInteractions, startPosition } from '../../maps/placement';
 import type { Progress } from '../../progress/Progress';
 import { remainingRequired, requiredInteractions } from '../../progress/rules';
@@ -74,6 +75,7 @@ export class LocationScene extends Phaser.Scene {
   private inputLock!: InputLock;
   private dialogue!: DialoguePresenter;
   private photos!: PhotoPresenter;
+  private rally!: TennisRally;
   private hud!: ChapterHud;
   private pauseButton!: PauseButton;
   private menuOpen = false;
@@ -146,13 +148,28 @@ export class LocationScene extends Phaser.Scene {
     this.inputLock = new InputLock();
     this.dialogue = new DialogueBox(ui, { charactersPerSecond: preferences.charactersPerSecond });
     this.photos = new PhotoViewer(ui, this.services.overlayRoot);
+    this.rally = new TennisRally({
+      scene: this,
+      ui,
+      actions: this.actions,
+      players: () => ({
+        her: player,
+        ...this.companion(),
+      }),
+      spots: map.spots,
+      reducedMotion: () => preferences.reducedMotion,
+      focus: (target) => this.cameraFollow.follow(target ?? this.controlled.sprite, true),
+    });
     this.notices = new Notices(ui);
     this.updateHud();
 
     this.interactions = new InteractionSystem(this, this.controlled, {
       lock: this.inputLock,
       actions: this.actions,
-      handlers: createActionHandlers({ dialogue: this.dialogue, photos: this.photos }, characters),
+      handlers: createActionHandlers(
+        { dialogue: this.dialogue, photos: this.photos, minigame: this.rally },
+        characters,
+      ),
       log: new InteractionLog(this.progress.counts(this.location)),
     });
     this.addInteractables(map);
@@ -165,9 +182,11 @@ export class LocationScene extends Phaser.Scene {
       (to) => to === 'previous' || this.progress.isCompleted(this.location),
     );
     this.exits.setReducedMotion(preferences.reducedMotion);
+    this.world.ambience.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
+      this.world.ambience.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -188,6 +207,7 @@ export class LocationScene extends Phaser.Scene {
       this.interactions.destroy();
       this.dialogue.destroy();
       this.photos.destroy();
+      this.rally.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
       this.notices.destroy();
@@ -215,6 +235,7 @@ export class LocationScene extends Phaser.Scene {
     // Open interfaces get first claim on button presses.
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
+    this.rally.update(delta);
     // Escape with nothing open pauses (open interfaces used their Escape above).
     if (this.canOpenMenu() && this.actions.consume('cancel')) {
       this.openMenu();
@@ -234,7 +255,7 @@ export class LocationScene extends Phaser.Scene {
       character.syncVisuals();
     }
     this.interactions.update(time, delta);
-    const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen;
+    const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen || this.rally.isOpen;
     this.touch.setSuppressed(interfaceOpen || this.leaving !== null);
     this.pauseButton.setVisible(!interfaceOpen && this.leaving === null);
     this.touch.setInteractHint(
@@ -251,6 +272,12 @@ export class LocationScene extends Phaser.Scene {
       this.publishDebugStatus();
     }
   };
+
+  /** Him, if he is here. */
+  private companion(): { him?: Character } {
+    const him = this.cast.find((character) => character.definition.id === COMPANION_CHARACTER);
+    return him ? { him } : {};
+  }
 
   private addCharacter(
     definition: CharacterDefinition | undefined,

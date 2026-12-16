@@ -1,7 +1,10 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
+import { TextureKeys } from '../../art/textureKeys';
 import { GAME_CONFIG } from '../../config/gameConfig';
+import { solidTileRects } from '../../maps/collision';
+import { DECAL_SPECS, decalTextureKey } from '../../maps/decals';
 import type { MapDefinition, MapProp } from '../../maps/mapTypes';
-import { PROP_SPECS } from '../../maps/props';
+import { PROP_SPECS, propWidth } from '../../maps/props';
 import { tilesetTextureKey } from '../../maps/tilesets';
 import { Depth } from '../../systems/depth';
 import { OcclusionFader } from '../../systems/OcclusionFader';
@@ -18,11 +21,13 @@ export interface PlacedProp {
 export interface World {
   readonly width: number;
   readonly height: number;
-  /** Everything characters bump into. */
+  /** Everything characters bump into: solid tiles and solid props. */
   readonly obstacles: Phaser.Physics.Arcade.StaticGroup;
   /** Fades tall props while the player is behind them. */
   readonly occlusion: OcclusionFader;
   readonly props: readonly PlacedProp[];
+  /** Breathing lamp light and drifting dust; still when motion is reduced. */
+  readonly ambience: Ambience;
 }
 
 /** Tile rectangle → world-pixel rectangle. */
@@ -41,7 +46,7 @@ export function tileRect(area: {
   };
 }
 
-/** Builds a map's ground, props and collision. */
+/** Builds a map's ground, decals, props and collision. */
 export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
   const tile = GAME_CONFIG.tileSize;
 
@@ -57,23 +62,53 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
   }
   tilemap.createLayer(0, tileset, 0, 0)?.setDepth(Depth.Ground);
 
-  // Props stand on the bottom edge of their tile. Their art is purely visual; collision
-  // comes from an invisible box at the base, so characters can walk behind the canopy.
+  // Walls: one invisible body per run of solid tiles.
   const obstacles = scene.physics.add.staticGroup();
+  for (const rect of solidTileRects(map)) {
+    const area = tileRect(rect);
+    obstacles.add(
+      scene.add.zone(area.x + area.width / 2, area.y + area.height / 2, area.width, area.height),
+    );
+  }
+
+  const ambience = new Ambience(scene);
+  map.decals.forEach((decal, index) => {
+    const spec = DECAL_SPECS[decal.kind];
+    const image = scene.add
+      .image(
+        decal.x * tile + (spec.offset?.x ?? 0),
+        decal.y * tile + (spec.offset?.y ?? 0),
+        decalTextureKey(decal.kind),
+      )
+      .setOrigin(0, 0)
+      // Above the floor and its shadows, or above everything standing in the room.
+      .setDepth(spec.layer === 'ground' ? Depth.Shadows - 1 : Depth.Overhead - 10);
+    if (spec.additive) image.setBlendMode(Phaser.BlendModes.ADD);
+    if (spec.ambience) ambience.add(image, spec.ambience, index);
+  });
+
+  // Props stand on the bottom edge of their footprint. Their art is purely visual;
+  // collision comes from an invisible box at the base, so characters can walk behind
+  // the tall part. Wall hangings are lifted onto the wall's face and never collide.
   const occlusion = new OcclusionFader();
   const props: PlacedProp[] = [];
   for (const prop of map.props) {
     const spec = PROP_SPECS[prop.kind];
-    const x = (prop.x + 0.5) * tile;
+    const x = (prop.x + propWidth(prop.kind) / 2) * tile;
     const y = (prop.y + 1) * tile;
-    const image = scene.add.image(x, y, spec.texture).setOrigin(0.5, 1).setDepth(y);
+    const image = scene.add
+      .image(x, y - (spec.lift ?? 0), spec.texture)
+      .setOrigin(0.5, 1)
+      .setDepth(y);
     if (spec.tall) {
       occlusion.add(image);
     }
     if (spec.shadow) {
       scene.add.image(x, y - 2, spec.shadow).setDepth(Depth.Shadows);
     }
-    obstacles.add(scene.add.zone(x, y - spec.body.height / 2, spec.body.width, spec.body.height));
+    if (spec.solid !== false) {
+      obstacles.add(scene.add.zone(x, y - spec.body.height / 2, spec.body.width, spec.body.height));
+    }
     props.push({ prop, image, base: rectAboveBase({ x, y }, spec.body.width, spec.body.height) });
   }
 
@@ -84,5 +119,74 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     obstacles,
     occlusion,
     props,
+    ambience,
   };
+}
+
+/**
+ * Small signs of life in a place: lamp light that slowly breathes and dust drifting in
+ * daylight. Everything holds still while the player prefers reduced motion.
+ */
+export class Ambience {
+  private readonly scene: Phaser.Scene;
+  private readonly tweens: Phaser.Tweens.Tween[] = [];
+  private readonly emitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
+  private reduced = false;
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+  }
+
+  add(image: Phaser.GameObjects.Image, kind: 'glow' | 'daylight', index: number): void {
+    // Neighbouring lights drift out of step, so the room never pulses as one.
+    const phase = (index * 0.37) % 1;
+    const duration = kind === 'glow' ? 3400 + (index % 3) * 500 : 5200 + (index % 2) * 900;
+    this.tweens.push(
+      this.scene.tweens.add({
+        targets: image,
+        alpha: { from: 1, to: kind === 'glow' ? 0.78 : 0.6 },
+        duration,
+        ease: 'Sine.easeInOut',
+        yoyo: true,
+        repeat: -1,
+        delay: phase * duration,
+      }),
+    );
+    if (kind === 'daylight') {
+      const { x, y, width, height } = image.getBounds();
+      this.emitters.push(
+        this.scene.add
+          .particles(0, 0, TextureKeys.Mote, {
+            // Within the shaft's upper part: it slants right as it falls.
+            x: { min: x + width * 0.15, max: x + width * 0.6 },
+            y: { min: y + 4, max: y + height * 0.7 },
+            lifespan: { min: 3200, max: 5200 },
+            speedX: { min: 0.5, max: 3 },
+            speedY: { min: 0.5, max: 3.5 },
+            alpha: { values: [0, 0.9, 0.5, 0] },
+            frequency: 520,
+            quantity: 1,
+            blendMode: Phaser.BlendModes.ADD,
+          })
+          .setDepth(Depth.Overhead - 9),
+      );
+    }
+    if (this.reduced) this.setReducedMotion(true);
+  }
+
+  setReducedMotion(reduced: boolean): void {
+    this.reduced = reduced;
+    for (const tween of this.tweens) {
+      if (reduced) {
+        tween.pause();
+        for (const target of tween.targets as Phaser.GameObjects.Image[]) target.setAlpha(0.9);
+      } else {
+        tween.resume();
+      }
+    }
+    for (const emitter of this.emitters) {
+      emitter.emitting = !reduced;
+      if (reduced) emitter.killAll();
+    }
+  }
 }

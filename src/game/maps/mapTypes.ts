@@ -1,4 +1,5 @@
 import type { Facing } from '../utils/facing';
+import type { DecalKind } from './decals';
 import type { PropKind } from './props';
 import type { TilesetId } from './tilesets';
 
@@ -13,6 +14,8 @@ export interface MapDefinition {
   readonly height: number;
   /** Tile indices into the tileset, row by row: tiles[y][x]. */
   readonly tiles: readonly (readonly number[])[];
+  /** Court lines, light and other art laid over the ground. */
+  readonly decals: readonly MapDecal[];
   readonly props: readonly MapProp[];
   readonly areas: readonly MapArea[];
   /** Where the player starts (more entrances arrive with chapter travel). */
@@ -20,6 +23,15 @@ export interface MapDefinition {
   readonly characters: readonly MapCharacter[];
   /** Ways out to the neighbouring chapters. */
   readonly exits: readonly MapExit[];
+  /** Named places that scenes can use, such as where to stand for the tennis rally. */
+  readonly spots: Readonly<Record<string, MapPlacement>>;
+}
+
+export interface MapDecal {
+  readonly kind: DecalKind;
+  /** Top-left tile. */
+  readonly x: number;
+  readonly y: number;
 }
 
 export const EXIT_TARGETS = ['next', 'previous'] as const;

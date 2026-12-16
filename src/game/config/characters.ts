@@ -16,12 +16,13 @@ const HER: CharacterDefinition = {
   name: '[HER NAME]',
   appearance: {
     body: 'female',
+    build: 'regular',
     skin: '#f3cfae',
     eyes: '#2b1d2a',
     hair: { style: 'long', color: '#3b2c3e' },
-    top: { style: 'sweater', color: '#ee9fb3' },
-    bottom: { style: 'skirt', color: '#6f7fbf' },
-    shoes: '#6b4a48',
+    top: { style: 'jacket', color: '#c9433f', inner: '#f4ead8' },
+    bottom: { style: 'jeans', color: '#4f6fa6' },
+    shoes: '#5e4144',
   },
 };
 
@@ -30,11 +31,12 @@ const HIM: CharacterDefinition = {
   name: '[HIS NAME]',
   appearance: {
     body: 'male',
+    build: 'muscular',
     skin: '#eec7a2',
     eyes: '#2b1d2a',
     hair: { style: 'fluffy', color: '#352a36' },
-    top: { style: 'tee', color: '#86b3d9' },
-    bottom: { style: 'pants', color: '#4d5370' },
+    top: { style: 'hoodie', color: '#ee8fb1' },
+    bottom: { style: 'joggers', color: '#2c2a31' },
     shoes: '#e9e2d8',
   },
 };

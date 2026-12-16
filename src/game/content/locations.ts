@@ -26,10 +26,14 @@ const CHAPTER_IDS = [
   'anniversary',
 ] as const;
 
+/** Chapters whose real map has been built (`public/maps/<id>.json`); the rest use temporary maps. */
+const BUILT_MAPS: ReadonlySet<string> = new Set(['mvrc']);
+
 export const CHAPTERS: readonly LocationEntry[] = CHAPTER_IDS.map((id, index) => ({
   id,
   chapter: index + 1,
   folder: `content/locations/${String(index + 1).padStart(2, '0')}-${id}`,
+  ...(BUILT_MAPS.has(id) ? { map: id } : {}),
 }));
 
 /** Development test area. Not part of the story. */

@@ -12,4 +12,10 @@ export const TextureKeys = {
   ShadowCharacter: 'shadow-character',
   ShadowSmall: 'shadow-small',
   ShadowLarge: 'shadow-large',
+  /** Tennis rally (see tennisArt.ts). */
+  RacketHer: 'tennis-racket-her',
+  RacketHim: 'tennis-racket-him',
+  TennisBall: 'tennis-ball',
+  BallShadow: 'tennis-ball-shadow',
+  Mote: 'fx-mote',
 } as const;

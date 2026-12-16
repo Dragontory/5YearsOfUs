@@ -12,16 +12,18 @@ import {
   type ReadContext,
 } from '../content/read';
 import { FACINGS, type Facing } from '../utils/facing';
+import { DECAL_KINDS } from './decals';
 import {
   EXIT_TARGETS,
   type MapArea,
   type MapCharacter,
+  type MapDecal,
   type MapDefinition,
   type MapExit,
   type MapPlacement,
   type MapProp,
 } from './mapTypes';
-import { PROP_KINDS } from './props';
+import { PROP_KINDS, propWidth } from './props';
 import { TILESET_IDS, tileIndex, TILESETS, type TilesetId } from './tilesets';
 
 /**
@@ -42,11 +44,13 @@ export function parseMap(
     'tileset',
     'legend',
     'ground',
+    'decals',
     'props',
     'areas',
     'player',
     'characters',
     'exits',
+    'spots',
   ]);
   if (!object) return undefined;
 
@@ -64,6 +68,12 @@ export function parseMap(
   const width = tiles[0]?.length ?? 0;
   const inBounds = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < width && y < height;
 
+  const decals = (
+    readList(object, 'decals', root, { required: false, allowEmpty: true }) ?? []
+  ).flatMap((item) => {
+    const decal = parseDecal(item.value, item.context, inBounds);
+    return decal ? [decal] : [];
+  });
   const props = (
     readList(object, 'props', root, { required: false, allowEmpty: true }) ?? []
   ).flatMap((item) => {
@@ -102,7 +112,55 @@ export function parseMap(
     exits.push(exit);
   }
 
-  return { id: expectedId, tileset, width, height, tiles, props, areas, player, characters, exits };
+  const spots = parseSpots(object.spots, at(root, 'spots'), inBounds);
+
+  return {
+    id: expectedId,
+    tileset,
+    width,
+    height,
+    tiles,
+    decals,
+    props,
+    areas,
+    player,
+    characters,
+    exits,
+    spots,
+  };
+}
+
+function parseSpots(
+  value: unknown,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+): Record<string, MapPlacement> {
+  const spots: Record<string, MapPlacement> = {};
+  if (value === undefined) return spots;
+  if (!isObject(value)) {
+    context.issues.error(
+      context.path,
+      'Expected named spots like { "rally-her": { "x": 8, "y": 19 } }.',
+    );
+    return spots;
+  }
+  for (const [name, spot] of Object.entries(value)) {
+    const placement = parsePlacement(spot, at(context, name), inBounds, []);
+    if (placement) spots[name] = placement;
+  }
+  return spots;
+}
+
+function parseDecal(
+  value: unknown,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+): MapDecal | undefined {
+  const object = readObject(value, context, ['kind', 'x', 'y']);
+  if (!object) return undefined;
+  const kind = readChoice(object, 'kind', DECAL_KINDS, context, { required: true });
+  const position = readPosition(object, context, inBounds);
+  return kind && position ? { kind, ...position } : undefined;
 }
 
 function parseExit(
@@ -243,6 +301,14 @@ function parseProp(
   const kind = readChoice(object, 'kind', PROP_KINDS, context, { required: true });
   const position = readPosition(object, context, inBounds);
   if (!kind || !position) return undefined;
+  const width = propWidth(kind);
+  if (!inBounds(position.x + width - 1, position.y)) {
+    context.issues.error(
+      context.path,
+      `A ${kind} is ${width} tiles wide, so at x = ${position.x} it reaches outside the map.`,
+    );
+    return undefined;
+  }
   const interaction = readText(object, 'interaction', context, { required: false });
   const from = readFacings(object, context);
   return {

@@ -2,8 +2,9 @@ import { PixelBuffer } from '../art/pixelBuffer';
 import { parsePixelGrid } from '../art/pixelGrid';
 import { FACINGS, type Facing } from '../utils/facing';
 import { buildCharacterPalette } from './palette';
-import { BODIES } from './parts/bodies';
+import { bodyArt } from './parts/bodies';
 import { mirrorRows } from './parts/gridTransforms';
+import { dressLegs, dressTorso } from './parts/outfits';
 import { HAIR_STYLES } from './parts/hair';
 import { HEADS } from './parts/heads';
 import type { ArmPose, CharacterAppearance, LegPose, View } from './types';
@@ -65,19 +66,25 @@ export function composeCharacterFrame(
   pose: FramePose,
 ): PixelBuffer {
   const view = VIEW_FOR_FACING[facing];
-  const body = BODIES[appearance.body];
+  const body = bodyArt(appearance.body, appearance.build);
   const hair = HAIR_STYLES[appearance.hair.style][view];
   const palette = buildCharacterPalette(appearance, { blink: pose.blink });
   const hairTop = body.headTop - 1 + pose.bob;
 
   const layers: Readonly<Record<LayerName, Layer | null>> = {
     hairBehind: hair.behind ? { rows: hair.behind, top: hairTop } : null,
-    legs: { rows: body.legs[view][pose.legs], top: body.legsTop },
+    legs: {
+      rows: dressLegs(body.legs[view][pose.legs], appearance.bottom.style),
+      top: body.legsTop,
+    },
     skirt:
       appearance.bottom.style === 'skirt'
         ? { rows: body.skirt[view], top: body.legsTop + pose.bob }
         : null,
-    torso: { rows: body.torso[view][pose.arms], top: body.torsoTop + pose.bob },
+    torso: {
+      rows: dressTorso(body.torso[view][pose.arms], appearance.top.style, view),
+      top: body.torsoTop + pose.bob,
+    },
     head: { rows: HEADS[view], top: body.headTop + pose.bob },
     hairOver: { rows: hair.over, top: hairTop },
   };

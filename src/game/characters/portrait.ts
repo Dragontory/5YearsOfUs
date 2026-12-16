@@ -2,7 +2,7 @@ import { PixelBuffer } from '../art/pixelBuffer';
 import { parsePixelGrid, type Palette } from '../art/pixelGrid';
 import { mix, shade } from '../utils/color';
 import type { Expression } from './expressions';
-import { CHARACTER_OUTLINE } from './palette';
+import { CHARACTER_OUTLINE, DEFAULT_INNER_TOP } from './palette';
 import type { CharacterAppearance, HairStyle } from './types';
 
 /** Portraits are square, drawn at this size in game pixels. */
@@ -98,6 +98,9 @@ interface PortraitColors {
   readonly top: string;
   readonly topShade: string;
   readonly topLight: string;
+  readonly inner: string;
+  readonly innerShade: string;
+  readonly drawstring: string;
   readonly iris: string;
   readonly lash: string;
   readonly blush: string;
@@ -118,6 +121,9 @@ function portraitColors(appearance: CharacterAppearance): PortraitColors {
     top: top.color,
     topShade: shade(top.color, -0.12),
     topLight: shade(top.color, 0.08),
+    inner: top.inner ?? DEFAULT_INNER_TOP,
+    innerShade: shade(top.inner ?? DEFAULT_INNER_TOP, -0.1),
+    drawstring: mix(top.color, '#ffffff', 0.6),
     iris: eyes,
     lash: CHARACTER_OUTLINE,
     blush: mix(skin, '#f2788a', 0.45),
@@ -158,18 +164,67 @@ function drawShoulders(
   c: PortraitColors,
   male: boolean,
 ): void {
-  // Neck.
-  art.fillRect(17, 28, 6, 5, c.skinShade);
+  const muscular = male && a.build === 'muscular';
+  // Neck: thicker on a muscular build, sloping into big shoulders.
+  if (muscular) {
+    art.fillRect(16, 28, 8, 5, c.skinShade);
+  } else {
+    art.fillRect(17, 28, 6, 5, c.skinShade);
+  }
   // Shoulders and chest.
-  const rx = male ? 15.5 : 13.5;
-  art.fillEllipse(CENTER, 43, rx, 10.5, (x) =>
+  const rx = muscular ? 19 : male ? 15.5 : 13.5;
+  const cy = muscular ? 42 : 43;
+  art.fillEllipse(CENTER, cy, rx, muscular ? 11.5 : 10.5, (x) =>
     x < CENTER - rx * 0.45 ? c.topLight : x > CENTER + rx * 0.4 ? c.topShade : c.top,
   );
-  // Neckline: a round collar for sweaters, an open neck for tees.
-  if (a.top.style === 'sweater') {
-    art.fillEllipse(CENTER, 33, 5, 1.6, c.topShade);
-  } else {
-    art.fillEllipse(CENTER, 33, 3.5, 2.5, c.skinShade);
+  if (muscular) {
+    // The chest shows through the fabric: a soft line under each side and down the middle.
+    for (const [x, y] of [
+      [13, 38],
+      [14, 39],
+      [15, 39],
+      [16, 39],
+      [17, 38],
+      [23, 38],
+      [24, 39],
+      [25, 39],
+      [26, 39],
+      [27, 38],
+      [20, 37],
+      [20, 38],
+    ] as const) {
+      art.set(x, y, c.topShade);
+    }
+  }
+  switch (a.top.style) {
+    case 'sweater':
+      // A round collar.
+      art.fillEllipse(CENTER, 33, 5, 1.6, c.topShade);
+      break;
+    case 'tee':
+      // An open neck.
+      art.fillEllipse(CENTER, 33, 3.5, 2.5, c.skinShade);
+      break;
+    case 'hoodie':
+      // The hood, down, rings the neck; two drawstrings hang from it.
+      art.fillEllipse(CENTER, 33, muscular ? 8.5 : 7, 2.6, c.topShade);
+      art.fillEllipse(CENTER, 32.5, muscular ? 5 : 4, 1.2, c.skinShade);
+      for (let y = 34; y <= 38; y++) {
+        art.set(CENTER - 3, y, c.drawstring);
+        art.set(CENTER + 2, y, c.drawstring);
+      }
+      break;
+    case 'jacket':
+      // Worn open: a V of the top underneath, framed by darker lapels.
+      for (let y = 31; y < PORTRAIT_SIZE; y++) {
+        const half = Math.min(4, 1 + Math.floor((y - 31) / 2));
+        for (let x = CENTER - half; x < CENTER + half; x++) {
+          art.set(x, y, y < 33 ? c.innerShade : c.inner);
+        }
+        art.set(CENTER - half - 1, y, c.topShade);
+        art.set(CENTER + half, y, c.topShade);
+      }
+      break;
   }
 }
 

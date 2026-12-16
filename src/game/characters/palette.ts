@@ -1,6 +1,9 @@
 import type { Palette } from '../art/pixelGrid';
-import { mix, shade } from '../utils/color';
+import { lightness, mix, shade } from '../utils/color';
 import type { CharacterAppearance } from './types';
+
+/** What is worn under an open jacket when the character file doesn't say. */
+export const DEFAULT_INNER_TOP = '#f4ead8';
 
 /** Shared outline color for all characters, so they read as one cast. */
 export const CHARACTER_OUTLINE = '#22161f';
@@ -12,6 +15,8 @@ export const CHARACTER_OUTLINE = '#22161f';
  *   r blush          m mouth                  h/H/d hair (base/highlight/shade)
  *   t/T top          a/A sleeve (upper arm)   f/F forearm (sleeve or skin)
  *   p/P bottom       l/L lower leg            k/K skirt          x/X shoes
+ *   i/I inner top (under a jacket)            w drawstrings (hoodie)
+ *   u   cuff (joggers)                        n faded denim (jeans)
  */
 export function buildCharacterPalette(
   appearance: CharacterAppearance,
@@ -21,8 +26,9 @@ export function buildCharacterPalette(
   const skinShade = shade(skin, -0.1);
   const topShade = shade(top.color, -0.12);
   const bottomShade = shade(bottom.color, -0.12);
-  const longSleeves = top.style === 'sweater';
-  const coveredLegs = bottom.style === 'pants';
+  const longSleeves = top.style !== 'tee';
+  const coveredLegs = bottom.style !== 'skirt' && bottom.style !== 'shorts';
+  const inner = top.inner ?? DEFAULT_INNER_TOP;
 
   return {
     o: CHARACTER_OUTLINE,
@@ -50,5 +56,11 @@ export function buildCharacterPalette(
     K: bottomShade,
     x: shoes,
     X: shade(shoes, -0.12),
+    i: inner,
+    I: shade(inner, -0.1),
+    w: mix(top.color, '#ffffff', 0.6),
+    // Cuffs read as a band: lighter on dark fabric, darker on light fabric.
+    u: shade(bottom.color, lightness(bottom.color) < 0.25 ? 0.16 : -0.16),
+    n: mix(bottom.color, '#dfe8f2', 0.28),
   };
 }

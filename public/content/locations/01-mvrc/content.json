@@ -26,12 +26,70 @@
       ]
     },
     {
+      "id": "wall-photo",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT THE PHOTO ON THE WALL]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FOR THE WALL FRAME]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "companion",
       "steps": [
         {
           "type": "dialogue",
           "speaker": "him",
           "pages": ["[INSERT WHAT HE SAYS AT MVRC]"]
+        }
+      ]
+    },
+    {
+      "id": "tennis-balls",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE BASKET OF PRACTICE BALLS]"]
+        },
+        { "type": "minigame", "game": "tennis", "balls": 5 }
+      ]
+    },
+    {
+      "id": "court-entrance",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE COURTS]"]
+        }
+      ]
+    },
+    {
+      "id": "reception-desk",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE FRONT DESK]"]
+        }
+      ]
+    },
+    {
+      "id": "trophy-case",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE TROPHY CASE]"]
         }
       ]
     }

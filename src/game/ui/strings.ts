@@ -22,4 +22,27 @@ export const UI_TEXT = {
   /** The pause menu's line about this chapter's memories. */
   memoriesFound: (found: number, total: number): string =>
     `${found}/${total} ${total === 1 ? 'memory' : 'memories'} found`,
+  rally: {
+    title: 'Tennis rally',
+    hintKeys: 'E / Space: swing as the ball meets the ring',
+    hintTouch: 'Tap to swing as the ball meets the ring',
+    stop: 'Stop',
+    stopKey: ' (Esc)',
+    ready: 'Get ready...',
+    progress: (ball: number, total: number, returned: number): string =>
+      `Ball ${ball} of ${total} · Returned ${returned}`,
+    great: 'Great shot!',
+    good: 'Nice return!',
+    early: 'A little early!',
+    missed: 'Missed... here comes another!',
+    lastMissed: 'Missed!',
+    result: (returned: number, total: number): string =>
+      returned === total
+        ? `A perfect rally: all ${total} returned!`
+        : returned === 0
+          ? 'Just warming up! Try again any time.'
+          : `You returned ${returned} of ${total}!${returned * 2 >= total ? ' Great rally!' : ''}`,
+    continueKeys: 'Press E to continue',
+    continueTouch: 'Tap to continue',
+  },
 } as const;

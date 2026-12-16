@@ -146,6 +146,56 @@ describe('characters.json', () => {
     ]);
   });
 
+  it('reads builds, outfits and the top under a jacket', () => {
+    const { issues, list } = collect('content/characters.json');
+    const look = (extra: object) => ({ ...DEFAULT_CHARACTERS.him.appearance, ...extra });
+    const characters = parseCharacters(
+      {
+        her: {
+          name: 'A',
+          appearance: look({
+            body: 'female',
+            build: 'muscular',
+            top: { style: 'jacket', color: '#c9433f', inner: '#ffffff' },
+            bottom: { style: 'jeans', color: '#4f6fa6' },
+          }),
+        },
+        him: {
+          name: 'B',
+          appearance: look({
+            build: undefined,
+            top: { style: 'hoodie', color: '#ee8fb1' },
+            bottom: { style: 'joggers', color: '#2c2a31' },
+          }),
+        },
+        friend: {
+          name: 'C',
+          appearance: look({
+            build: 'huge',
+            top: { style: 'jacket', color: '#c9433f', inner: 'white' },
+          }),
+        },
+      },
+      issues,
+      'content',
+    );
+    expect(characters.her?.appearance.top).toEqual({
+      style: 'jacket',
+      color: '#c9433f',
+      inner: '#ffffff',
+    });
+    expect(characters.her?.appearance.bottom.style).toBe('jeans');
+    expect(characters.him?.appearance.build).toBe('regular');
+    expect(characters.him?.appearance.top).toEqual({ style: 'hoodie', color: '#ee8fb1' });
+    expect(characters.friend?.appearance.build).toBe('regular');
+    expect(characters.friend?.appearance.top).toEqual({ style: 'jacket', color: '#c9433f' });
+    expect(messages(list)).toEqual([
+      'warning her.appearance.build: The muscular build is drawn for the male body only; this character is drawn as usual.',
+      'error friend.appearance.build: "huge" is not one of: regular, muscular.',
+      'error friend.appearance.top.inner: "white" is not a color. Use a hex color like "#e98ea4".',
+    ]);
+  });
+
   it('uses the defaults silently when the file could not be read', () => {
     const { issues, list } = collect();
     expect(parseCharacters(undefined, issues, 'content')).toEqual(DEFAULT_CHARACTERS);
@@ -220,11 +270,40 @@ describe('location content.json', () => {
     expect(content.interactions.map((interaction) => interaction.id)).toEqual(['ok']);
     expect(content.interactions[0]?.visits[0]).toEqual([{ type: 'dialogue', pages: ['kept'] }]);
     expect(messages(list)).toEqual([
-      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect. Did you mean "dialogue"?',
+      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame. Did you mean "dialogue"?',
       'error interactions[1]: Duplicate interaction id "ok"; this one is skipped.',
       'error interactions[2].id: Id "Bad Id" should use lowercase letters, digits and dashes (like "tennis-racket").',
       'error interactions[3]: Interaction "empty" has no usable steps, so it is skipped.',
       'error interactions[4].id: Missing "id".',
+    ]);
+  });
+
+  it('reads minigame steps', () => {
+    const { issues, list } = collect();
+    const content = parseLocation(
+      location([
+        {
+          id: 'basket',
+          steps: [
+            { type: 'minigame', game: 'tennis' },
+            { type: 'minigame', game: 'tennis', balls: 3 },
+            { type: 'minigame', game: 'golf' },
+            { type: 'minigame', game: 'tennis', balls: 99 },
+          ],
+        },
+      ]),
+      issues,
+      scope,
+      expected,
+    );
+    expect(content.interactions[0]?.visits[0]).toEqual([
+      { type: 'minigame', game: 'tennis' },
+      { type: 'minigame', game: 'tennis', balls: 3 },
+      { type: 'minigame', game: 'tennis' },
+    ]);
+    expect(messages(list)).toEqual([
+      'error interactions[0].steps[2].game: "golf" is not one of: tennis.',
+      'error interactions[0].steps[3].balls: 99 is out of range (1 to 10).',
     ]);
   });
 

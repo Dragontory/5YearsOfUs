@@ -1,9 +1,11 @@
 import { EXPRESSIONS } from '../characters/expressions';
-import type {
-  DialoguePageDefinition,
-  IndicatorIcon,
-  InteractionAction,
-  InteractionEffect,
+import {
+  MINIGAMES,
+  RALLY_BALLS,
+  type DialoguePageDefinition,
+  type IndicatorIcon,
+  type InteractionAction,
+  type InteractionEffect,
 } from '../interactions/types';
 import type { PhotoItem } from '../ui/photos';
 import type { IssueList } from './issues';
@@ -24,7 +26,7 @@ import type { InteractionContent, LocationContent } from './types';
 
 const ICONS: readonly IndicatorIcon[] = ['talk', 'read', 'inspect', 'memory'];
 const EFFECTS: readonly InteractionEffect[] = ['shake', 'sparkle'];
-const STEP_TYPES = ['dialogue', 'photos', 'effect'] as const;
+const STEP_TYPES = ['dialogue', 'photos', 'effect', 'minigame'] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -250,6 +252,17 @@ function parseStep(
       if (!object) return undefined;
       const effect = readChoice(object, 'effect', EFFECTS, context, { required: true });
       return effect ? { type, effect } : undefined;
+    }
+    case 'minigame': {
+      const object = readObject(value, context, ['type', 'game', 'balls']);
+      if (!object) return undefined;
+      const game = readChoice(object, 'game', MINIGAMES, context, { required: true });
+      const balls = readInteger(object, 'balls', context, {
+        required: false,
+        min: RALLY_BALLS.min,
+        max: RALLY_BALLS.max,
+      });
+      return game ? { type, game, ...(balls !== undefined ? { balls } : {}) } : undefined;
     }
     default:
       return undefined;

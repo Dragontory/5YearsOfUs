@@ -3,13 +3,25 @@ import type { Expression } from './expressions';
 /** Body builds. They differ in height (2 px) and shoulder width. */
 export type BodyType = 'female' | 'male';
 
+/**
+ * `muscular` gives the male body broad shoulders, big arms and a chest you can see
+ * through the top. The female body is drawn the same either way.
+ */
+export type Build = 'regular' | 'muscular';
+
 export type HairStyle = 'long' | 'bob' | 'short' | 'fluffy';
 
-/** `sweater` has long sleeves; `tee` shows the forearms. */
-export type TopStyle = 'tee' | 'sweater';
+/**
+ * `tee` shows the forearms; the others have long sleeves. `hoodie` adds a hood around
+ * the neck, drawstrings and a front pocket; `jacket` is worn open over an inner top.
+ */
+export type TopStyle = 'tee' | 'sweater' | 'hoodie' | 'jacket';
 
-/** `pants` cover the legs; `skirt` and `shorts` show the lower legs. */
-export type BottomStyle = 'pants' | 'skirt' | 'shorts';
+/**
+ * `pants`, `joggers` (cuffed at the ankle) and `jeans` (faded denim) cover the legs;
+ * `skirt` and `shorts` show the lower legs.
+ */
+export type BottomStyle = 'pants' | 'skirt' | 'shorts' | 'joggers' | 'jeans';
 
 /**
  * Everything needed to draw a character. Only base colors are given; shading and
@@ -17,10 +29,12 @@ export type BottomStyle = 'pants' | 'skirt' | 'shorts';
  */
 export interface CharacterAppearance {
   readonly body: BodyType;
+  readonly build: Build;
   readonly skin: string;
   readonly eyes: string;
   readonly hair: { readonly style: HairStyle; readonly color: string };
-  readonly top: { readonly style: TopStyle; readonly color: string };
+  /** `inner` is the top worn under an open jacket. */
+  readonly top: { readonly style: TopStyle; readonly color: string; readonly inner?: string };
   readonly bottom: { readonly style: BottomStyle; readonly color: string };
   readonly shoes: string;
 }

@@ -2,6 +2,7 @@ import { EXPRESSIONS, type Expression } from '../characters/expressions';
 import type {
   BodyType,
   BottomStyle,
+  Build,
   CharacterAppearance,
   CharacterDefinition,
   HairStyle,
@@ -15,9 +16,10 @@ import { at, readChoice, readObject, readText, type JsonObject, type ReadContext
 import type { CharacterRegistry } from './types';
 
 const BODIES: readonly BodyType[] = ['female', 'male'];
+const BUILDS: readonly Build[] = ['regular', 'muscular'];
 const HAIR_STYLES: readonly HairStyle[] = ['long', 'bob', 'short', 'fluffy'];
-const TOPS: readonly TopStyle[] = ['tee', 'sweater'];
-const BOTTOMS: readonly BottomStyle[] = ['pants', 'skirt', 'shorts'];
+const TOPS: readonly TopStyle[] = ['tee', 'sweater', 'hoodie', 'jacket'];
+const BOTTOMS: readonly BottomStyle[] = ['pants', 'skirt', 'shorts', 'joggers', 'jeans'];
 const CHARACTER_ID = /^[a-z][a-z0-9-]*$/;
 
 /**
@@ -90,6 +92,7 @@ function parseAppearance(
   }
   const object = readObject(value, context, [
     'body',
+    'build',
     'skin',
     'eyes',
     'hair',
@@ -104,24 +107,45 @@ function parseAppearance(
     key: 'hair' | 'top' | 'bottom',
     styles: readonly S[],
     defaults: { readonly style: S; readonly color: string },
-  ): { style: S; color: string } => {
+    extraKeys: readonly string[] = [],
+  ): { part: JsonObject | undefined; style: S; color: string } => {
     const here = at(context, key);
-    const part = readObject(object[key] ?? {}, here, ['style', 'color']);
-    if (!part) return { ...defaults };
+    const part = readObject(object[key] ?? {}, here, ['style', 'color', ...extraKeys]);
+    if (!part) return { part, ...defaults };
     if (object[key] === undefined)
       here.issues.error(here.path, `Missing "${key}"; using the default.`);
     return {
+      part,
       style: readChoice(part, 'style', styles, here) ?? defaults.style,
       color: color('color', part, here, defaults.color),
     };
   };
+  const body = readChoice(object, 'body', BODIES, context, { required: true }) ?? fallback.body;
+  const build = readChoice(object, 'build', BUILDS, context) ?? 'regular';
+  if (build === 'muscular' && body !== 'male') {
+    context.issues.warning(
+      at(context, 'build').path,
+      'The muscular build is drawn for the male body only; this character is drawn as usual.',
+    );
+  }
+  // Read in file order, so problems are listed in the order they appear.
+  const skin = color('skin', object, context, fallback.skin);
+  const eyes = color('eyes', object, context, fallback.eyes);
+  const hair = styled('hair', HAIR_STYLES, fallback.hair);
+  const top = styled('top', TOPS, fallback.top, ['inner']);
+  const inner =
+    top.part?.inner !== undefined ? readColor(top.part, 'inner', at(context, 'top')) : undefined;
+  const bottom = styled('bottom', BOTTOMS, fallback.bottom);
   return {
-    body: readChoice(object, 'body', BODIES, context, { required: true }) ?? fallback.body,
-    skin: color('skin', object, context, fallback.skin),
-    eyes: color('eyes', object, context, fallback.eyes),
-    hair: styled('hair', HAIR_STYLES, fallback.hair),
-    top: styled('top', TOPS, fallback.top),
-    bottom: styled('bottom', BOTTOMS, fallback.bottom),
+    body,
+    build,
+    skin,
+    eyes,
+    hair: { style: hair.style, color: hair.color },
+    top: inner
+      ? { style: top.style, color: top.color, inner }
+      : { style: top.style, color: top.color },
+    bottom: { style: bottom.style, color: bottom.color },
     shoes: color('shoes', object, context, fallback.shoes),
   };
 }

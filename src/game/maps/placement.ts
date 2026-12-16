@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import type { SavedPosition } from '../save/saveData';
 import type { Facing } from '../utils/facing';
 import type { Point } from '../utils/geometry';
+import { blockedTiles } from './collision';
 import type { ExitTarget, MapDefinition, MapExit } from './mapTypes';
 
 /** How the player comes into a place. */
@@ -20,14 +21,14 @@ export function feetOnTile(x: number, y: number): Point {
 
 /**
  * A saved spot is used only if it is still a sensible place to stand: inside the map,
- * not on a prop and not in an exit (maps can change between visits).
+ * not on a wall, prop or character, and not in an exit (maps can change between visits).
  */
 export function isUsablePosition(map: MapDefinition, position: SavedPosition): boolean {
   const tile = GAME_CONFIG.tileSize;
   const x = Math.floor(position.x / tile);
   const y = Math.floor(position.y / tile);
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return false;
-  if (map.props.some((prop) => prop.x === x && prop.y === y)) return false;
+  if (blockedTiles(map)[y]?.[x] !== false) return false;
   const inExit = map.exits.some(
     (exit) => x >= exit.x && x < exit.x + exit.width && y >= exit.y && y < exit.y + exit.height,
   );

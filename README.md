@@ -5,11 +5,13 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 7 of 22 (menus and memory journal). The game opens on an
-> animated title screen with Start / Continue, Settings and Credits. All 11 chapters are
-> playable in order, each on a temporary layout built from its content until its real
-> environment is made (Iterations 8–18). Finding a chapter's memories opens the way to
-> the next. Escape pauses: a memory journal to reread memories and see their photos, an
+> **Status:** Iteration 8 of 22 (chapter 1: the tennis club). The game opens on an
+> animated title screen with Start / Continue, Settings and Credits. Chapter 1 is a full
+> environment: an indoor tennis club with a lobby and two lit courts, two memories to
+> find, things to look at and talk about, and an optional tennis rally mini-game with
+> him. The other chapters are playable in order on temporary layouts built from their
+> content until their real environments are made (Iterations 9–18). Finding a chapter's
+> memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
 > save automatically in the browser. All personal content lives in JSON under
@@ -50,25 +52,26 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 
 ## Controls (so far)
 
-| Input               | Action                                                       |
-| ------------------- | ------------------------------------------------------------ |
-| WASD or arrow keys  | Walk (diagonals are normalized)                              |
-| E, Space or Enter   | Interact; in dialogue, finish the page, then next page       |
-| Escape              | Close dialogue or photos (first leaves the enlarged photo)   |
-| Escape              | Otherwise: pause menu; in menus, go back one step            |
-| Menus               | Arrows/WASD to choose, E/Space/Enter to select, ← → change   |
-| Mouse / touch       | Menu button (top right) pauses; click or tap menu items      |
-| ← → or A D          | Photos: previous / next                                      |
-| E, Space or Enter   | Photos: next, closing after the last one                     |
-| Z                   | Photos: enlarge / shrink                                     |
-| Touch: lower left   | Drag: floating joystick                                      |
-| Touch: round button | Interact (lights up when something is nearby)                |
-| Touch: dialogue box | Finish the page, then next page                              |
-| Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close |
-| Walk into an exit   | Go to the next or previous chapter (arrow = open)            |
-| C                   | Swap which character you control (development only)          |
-| `` ` `` (backtick)  | Show/hide the dev overlay (development only)                 |
-| Shift+R             | Reset all progress, after a confirmation (development only)  |
+| Input               | Action                                                                      |
+| ------------------- | --------------------------------------------------------------------------- |
+| WASD or arrow keys  | Walk (diagonals are normalized)                                             |
+| E, Space or Enter   | Interact; in dialogue, finish the page, then next page                      |
+| Escape              | Close dialogue or photos (first leaves the enlarged photo)                  |
+| Escape              | Otherwise: pause menu; in menus, go back one step                           |
+| Menus               | Arrows/WASD to choose, E/Space/Enter to select, ← → change                  |
+| Mouse / touch       | Menu button (top right) pauses; click or tap menu items                     |
+| ← → or A D          | Photos: previous / next                                                     |
+| E, Space or Enter   | Photos: next, closing after the last one                                    |
+| Z                   | Photos: enlarge / shrink                                                    |
+| Touch: lower left   | Drag: floating joystick                                                     |
+| Touch: round button | Interact (lights up when something is nearby)                               |
+| Touch: dialogue box | Finish the page, then next page                                             |
+| Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close                |
+| Walk into an exit   | Go to the next or previous chapter (arrow = open)                           |
+| Tennis rally        | E / Space / tap to swing as the ball meets the ring; Escape or Stop ends it |
+| C                   | Swap which character you control (development only)                         |
+| `` ` `` (backtick)  | Show/hide the dev overlay (development only)                                |
+| Shift+R             | Reset all progress, after a confirmation (development only)                 |
 
 Progress can be reset from **Settings → Reset progress…** (pause menu or title screen).
 The erase button stays inactive for a moment, and "Keep my progress" is selected first.
@@ -119,7 +122,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │   ├── locations/       01-mvrc/ … 11-anniversary/ (content.json + photos/)
 │   │   ├── secrets/         Hidden stars and the secret ending
 │   │   └── sandbox/         Test area content and labeled sample photos
-│   ├── maps/                Map layouts (JSON)
+│   ├── maps/                Map layouts (JSON): sandbox, mvrc (chapter 1)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -141,12 +144,14 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading,
 │       │                    preferences (applies the settings)
 │       ├── entities/        Game objects (Character)
-│       ├── maps/            Map format, parser, temporary maps, tilesets, props
+│       ├── maps/            Map format, parser, temporary maps, tilesets, props,
+│       │                    decals, collision and reachability checks
+│       ├── minigames/       The tennis rally (rules are pure and tested)
 │       ├── progress/        Progression rules (pure) and the Progress service
 │       ├── journal/         What the journal and map show (pure, from save + content)
 │       ├── save/            Versioned save data and settings, migrations, storage
 │       ├── art/             Pixel art drawn in code (tiles, props, UI frames, title
-│       │                    scene, journey map)
+│       │                    scene, journey map, the tennis club and its equipment)
 │       ├── ui/              UI layer, dialogue box, photo viewer, title card, chapter
 │       │                    counter and notices, menus (title, pause, settings,
 │       │                    journal, map, credits), map layout, dev overlay
@@ -185,8 +190,10 @@ automated GitHub Actions deployment is set up in Iteration 22.
 ## Assets and licenses
 
 - All current visuals are original and drawn in code (`src/game/art/`,
-  `src/game/characters/`), including the title scene and the journey map. No
-  third-party art or audio is used yet. The in-game credits list the same.
+  `src/game/characters/`), including the title scene, the journey map, the tennis club
+  (floors, walls, nets, court lines, benches, equipment, lighting) and the characters'
+  outfits. They are placeholder-quality pixel art made for this project, not
+  professional artwork. No third-party art or audio is used yet. The in-game credits list the same.
 - The sample photos in `public/content/sandbox/photos/` are original images made for
   this project and labeled "SAMPLE PHOTO".
 - **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type
