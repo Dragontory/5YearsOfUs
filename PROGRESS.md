@@ -22,8 +22,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **5. Content configuration and map architecture** (completed 2026-12-15, committed)
 - [x] **6. Progression and save system** (completed 2026-12-15, committed)
 - [x] **7. Main menu and memory journal** (completed 2026-12-15, committed)
-- [x] **8. Chapter 1: Mayfield Village Racquet Club** (completed 2026-12-15, awaiting review)
-- [ ] 9. Chapter 2: Ice skating rink
+- [x] **8. Chapter 1: Mayfield Village Racquet Club** (completed 2026-12-15, committed)
+- [x] **9. Chapter 2: Ice skating rink** (completed 2026-12-20, awaiting review)
 - [ ] 10. Chapter 3: Beachwood Park
 - [ ] 11. Chapter 4: Cleveland, Beachwood and Solon
 - [ ] 12. Chapter 5: The zoo
@@ -355,6 +355,79 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   walls, the rally's timing and ball flight, the minigame step, outfits and builds, and
   the club art (every prop painted and sitting on its footprint, court line proportions).
 
+## Iteration 9: what was built
+
+- **The ice rink** (`public/maps/ice-skating.json`, 40 × 31 tiles):
+  - **The rink:** a 32 × 15-tile sheet of ice inside white boards with a blue rail, a
+    yellow kick plate and rounded corners. A gate in the near boards leads onto it.
+    The ice carries faded hockey markings (center line, blue lines, faceoff circles, a
+    snowflake at center ice), scuffs and the soft glare of the ceiling lamps.
+  - **Around it:** a rubber-floored walkway, bleachers and a parked ice resurfacer
+    behind the far boards, penguin skate aids by the gate, and benches (one with a pair
+    of skates and mittens on it).
+  - **Lobby:** a wooden floor; a skate rental counter with shelves of skates behind it;
+    lockers; a hot-cocoa stand with chairs; a photo spot (a snowy backdrop in a frame)
+    beside a decorated tree and a snowman; a water cooler and a vending machine.
+  - **Winter decorations:** string lights, snowflake bunting and wreaths on the walls,
+    and a clock.
+  - Everything is drawn in code for this project: a 20-tile rink tileset, 15 new props
+    and 2 decal kinds. It is original placeholder pixel art, not professional artwork.
+- **Ice movement** (`utils/skating.ts`), on ice tiles only:
+  - speed builds up over about half a second;
+  - letting go, she glides on for two or three tiles and comes to rest on her own;
+  - turning around takes about a quarter of a second, and the boards stop her dead;
+  - while an interaction holds her still on the ice, she brakes quickly.
+
+  Off the ice, walking is exactly as before. All the tuning is in one place
+  (`SKATING`), and it is deliberately mild: easy to steer, never slippery.
+
+- **Skating animations** for every character in every direction:
+  - standing in skates (with breathing and blinking);
+  - pushing off with either foot, leaning into it in side view;
+  - gliding.
+
+  On the ice, boots with a steel blade replace the shoes: white for her and blue for him
+  by default, or any `skates` color in `characters.json`. A jogger's cuff sits over the
+  boot.
+
+- **Skating together**, a new mini-game (`"game": "skate-together"`, 1–3 laps):
+  - After he asks, she skates however she likes, in either direction.
+  - He skates at her side (toward the middle of the rink, a little behind) and pushes
+    off when she does.
+  - Four hearts per lap fill as she goes around. After the lap, hearts float up, both
+    glide to a stop and face each other, and his next line follows.
+  - Escape, the Stop button or stepping off the ice ends it early. Nothing can fail.
+  - On touch screens the joystick steers; the panel sits top center and Stop sits top
+    right.
+- **Environmental details:**
+  - Everyone on the ice has a faint reflection (an upside-down copy clipped to the ice).
+  - Three people skate laps in the background (a new `skaters` map field, 0–6):
+    counterclockwise, each in their own lane and pace, pushing and gliding, and
+    swerving around her and him. They stand still with reduced motion.
+  - The ice glare glows gently, like the club's light pools.
+- **Chapter 2 content** (all placeholders):
+  - two memories: the skates on the bench and the photo spot;
+  - him on the ice by the gate, who asks to skate together and has a line afterwards;
+  - the rental counter;
+  - the rink sign by the gate.
+
+  The counter shows 0/2. The east door leads on to chapter 3 once both memories are
+  found, and the front doors lead back to chapter 1.
+
+- **Validation:**
+  - a skate-together step on a map without ice is reported;
+  - so are skaters on a map without ice;
+  - `laps` must be 1–3;
+  - `laps` on a tennis step, or `balls` on a skate-together step, is reported and
+    ignored.
+- 383 unit tests (up from 353) in 28 files. New:
+  - ice physics, the skaters' loop path, lap counting, his place beside her and the
+    skaters' swerving;
+  - ice tiles and bounds, and the chapter 2 layout (one sheet of ice, markings that fit
+    it, boards closed but for the gate);
+  - skates in every skating frame, boots and blades, and the lean;
+  - parsing of `skates`, `laps` and `skaters`, and the rink art.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -561,6 +634,36 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 63. **A build changes the shape, not the height.** The muscular build is a torso variant of
     the male body, so collision, depth sorting, portrait framing and every animation
     stay the same.
+64. **Ice is a tile property, like walls.** A tileset names its `ice` tiles, and
+    `isIceAt` looks at the tile under a character's feet. The scene switches each
+    character between walking and skating every frame, so a gate, a frozen pond or a
+    patch of ice in a later chapter needs no new code.
+65. **Momentum is smoothing toward the input.** Each frame, the velocity moves toward
+    "input × top speed" at a speed-up, coasting or braking rate, independent of frame
+    rate, and snaps to zero below a rest speed. Arcade collisions zero the velocity, so
+    walls absorb momentum with no special cases. The numbers are mild by design: a top
+    speed of 92 px/s against 80 walking, and a glide of about 40 px.
+66. **Skating is more animations, not new characters.** The skate poses are extra sheet
+    columns built from the same layered grids, with boots and a lean. `Character` picks
+    the walk or skate animations from whether it is on ice. The background skaters use
+    the same parts with generic looks defined in code (`config/skaters.ts`), since they
+    aren't personal content.
+67. **Skating together lets her drive.** Instead of an on-rails sequence, the interaction
+    keeps the input lock but lets the player move (`freeMovement`). He follows a place
+    beside her by matching her velocity plus a spring toward that place. Laps are the
+    angle swept around the rink's center (either direction counts; backing up undoes
+    progress), so any route works and nothing can fail.
+68. **The minigame step routes by game id** to one presenter per game. They share one
+    contract: stoppable at any time, never required, and the interaction carries on
+    afterwards. A game that needs something from the map (ice) is checked by the
+    validator rather than failing in play.
+69. **Reflections and background skaters are cheap.** A reflection is a mirrored sprite
+    under a geometry mask built from the ice tiles, updated after animation each frame,
+    with no render textures or shaders. The skaters follow rounded-rectangle loops and
+    have no physics bodies; they only swerve, so they can never block her.
+70. **Corner controls take turns.** While skating together the touch joystick and button
+    stay in use at the bottom, so Stop goes top right, and the pause button and chapter
+    counter step aside for it.
 
 ## Known issues and limitations
 
@@ -668,6 +771,14 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - A character's head can overlap the top map edge by a few pixels, because collision is
   measured at the feet. This is expected for top-down games and will be handled by map
   design.
+- Stopping skating together early (Escape, Stop, or stepping off the ice) still goes on
+  to his next line, as the tennis rally does. Write that line so it fits either way.
+- Skating together is skipped if she isn't on the ice when it starts, or if he isn't on
+  the map. The validator reports a map without ice, but not a missing companion.
+- Background skaters avoid her and him but not each other. Their lanes are 16 px apart,
+  so two of them can briefly overlap when one passes another.
+- Reflections are a simple vertical flip of the characters. Props and the boards are
+  not reflected, and a reflection is cut off at the edge of the ice.
 
 ## Verification log
 
@@ -915,3 +1026,56 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     and the dev character viewer at 1920×1080. They led to dimmer light pools and shafts,
     a hoodie that no longer reads as a face, the chest shading moved to the sides, a
     compact rally panel that doesn't cover him, and the Stop button moved off the HUD.
+- **Iteration 9**: `npm run check` (type check, lint, format, 383 tests in 28 files,
+  content validation) passes, and `npm run build` passes.
+  - **Skating walkthrough (dev server, 39 checks, run twice):**
+    - the rink loads with three skaters and five reflections; he starts on the ice and
+      she starts in the lobby;
+    - on the ice, speed builds up (34 px/s after 0.12 s, 89 after 1 s) with the
+      pushing animation, then a glide (about 43 px) to rest in skate-idle; turning
+      around is quick;
+    - the east and far boards stop her and her momentum;
+    - in the lobby she walks at 80 px/s and stops at once;
+    - through the gate onto the ice and back;
+    - the skaters move with skating animations and swerve around her (closest 20 px);
+    - her reflection matches her frame on the ice, and there is none on wood;
+    - skating together: he asks; the panel shows its title, four hearts and the hint;
+      the pause button hides. Over a lap he stays close (average under 30 px, never
+      over 60), the hearts fill, "A whole lap together!", then his line. Afterwards
+      they face each other, and collisions and stillness are restored;
+    - Escape ends it without opening the pause menu, and so does stepping off the ice;
+    - reduced motion: the skaters stand still;
+    - no console errors or warnings.
+  - **Phone (844×390, touch):** the joystick skates and she glides after letting go.
+    While skating together, the touch controls stay, the interact button does nothing,
+    the panel and Stop fit side by side, "(Esc)" is hidden, the chapter counter steps
+    aside, she steers and he follows, and a tap on Stop ends it.
+  - **Progression walkthrough** (46 checks), ported to the chapter 2 map: arrival inside
+    the rink's doors, the intro, continue after reload, a revisit of chapter 1 and back.
+    New: both chapter 2 memories complete it (2/2), and the east door leads to
+    chapter 3 with the save updated.
+  - **Regressions:**
+    - chapter 1 walkthrough and the tennis rally;
+    - menus (132 checks, chapter 2 now 2 memories);
+    - dialogue (23), touch interface (18), edge cases (9, temporary large photo deleted
+      afterwards), interactions (29), rock and tree (4) and collision;
+    - content editing (files restored, checksums matching).
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only):
+    - the chapter 1 run, rally included;
+    - continue into chapter 2: the title card, the intro and the counter at 0/2;
+    - onto the ice through the gate and back;
+    - both memories, "2/2" and the east door into chapter 3.
+
+    No failed requests and no console errors occurred.
+
+  - **Screenshots** of the rink, lobby, walls, skating together and the phone layout
+    were reviewed. They led to:
+    - fainter ice glare (it read as fog) and fainter reflections;
+    - the resurfacer moved behind the far boards (it overlapped the shelves);
+    - a clock instead of the tennis scoreboard;
+    - skaters that pass on whichever side has room;
+    - him dropping back a little on straight runs across the screen (he hid behind
+      her);
+    - the chapter counter stepping aside for Stop;
+    - faceoff dots centered in their circles;
+    - a photo spot whose snow stays inside its frame, and rounder bunting pennants.

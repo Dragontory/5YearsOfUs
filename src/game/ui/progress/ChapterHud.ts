@@ -19,6 +19,11 @@ export class ChapterHud {
     this.root.classList.toggle('is-complete', total > 0 && done >= total);
   }
 
+  /** Steps out of the way of a mini-game's own controls in the corner (or comes back). */
+  setTucked(tucked: boolean): void {
+    this.root.classList.toggle('is-tucked', tucked);
+  }
+
   /** Draws the eye to the counter (e.g. when the way forward is still closed). */
   pulse(): void {
     this.root.classList.remove('is-pulsing');

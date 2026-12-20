@@ -26,12 +26,57 @@
       ]
     },
     {
+      "id": "photograph",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT A PHOTO WE TOOK AT THE RINK]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT OUR PHOTO FROM THE RINK]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "companion",
       "steps": [
         {
           "type": "dialogue",
           "speaker": "him",
           "pages": ["[INSERT WHAT HE SAYS AT THE ICE RINK]"]
+        },
+        { "type": "minigame", "game": "skate-together", "laps": 1 },
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "pages": ["[INSERT WHAT HE SAYS AFTER SKATING TOGETHER]"]
+        }
+      ]
+    },
+    {
+      "id": "rental-counter",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT RENTING SKATES]"]
+        }
+      ]
+    },
+    {
+      "id": "rink-entrance",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT STEPPING ONTO THE ICE]"]
         }
       ]
     }

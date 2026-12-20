@@ -5,6 +5,15 @@ import type { CharacterAppearance } from './types';
 /** What is worn under an open jacket when the character file doesn't say. */
 export const DEFAULT_INNER_TOP = '#f4ead8';
 
+/** Skate boots when the character file doesn't say: figure skates, or hockey skates. */
+export const DEFAULT_SKATES: Readonly<Record<CharacterAppearance['body'], string>> = {
+  female: '#f2ede4',
+  male: '#4a5d82',
+};
+
+/** Steel skate blades, the same for everyone. */
+const BLADE = { light: '#b4bec9', dark: '#7d8896' } as const;
+
 /** Shared outline color for all characters, so they read as one cast. */
 export const CHARACTER_OUTLINE = '#22161f';
 
@@ -17,6 +26,7 @@ export const CHARACTER_OUTLINE = '#22161f';
  *   p/P bottom       l/L lower leg            k/K skirt          x/X shoes
  *   i/I inner top (under a jacket)            w drawstrings (hoodie)
  *   u   cuff (joggers)                        n faded denim (jeans)
+ *   v/V skate boot (+shade)                   b/B skate blade (+shade)
  */
 export function buildCharacterPalette(
   appearance: CharacterAppearance,
@@ -29,6 +39,7 @@ export function buildCharacterPalette(
   const longSleeves = top.style !== 'tee';
   const coveredLegs = bottom.style !== 'skirt' && bottom.style !== 'shorts';
   const inner = top.inner ?? DEFAULT_INNER_TOP;
+  const skates = appearance.skates ?? DEFAULT_SKATES[appearance.body];
 
   return {
     o: CHARACTER_OUTLINE,
@@ -62,5 +73,9 @@ export function buildCharacterPalette(
     // Cuffs read as a band: lighter on dark fabric, darker on light fabric.
     u: shade(bottom.color, lightness(bottom.color) < 0.25 ? 0.16 : -0.16),
     n: mix(bottom.color, '#dfe8f2', 0.28),
+    v: skates,
+    V: shade(skates, lightness(skates) > 0.8 ? -0.1 : -0.12),
+    b: BLADE.light,
+    B: BLADE.dark,
   };
 }

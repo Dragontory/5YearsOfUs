@@ -7,9 +7,9 @@ import {
   FRAME_WIDTH,
   composeCharacterFrame,
 } from '../src/game/characters/characterSheet';
-import { buildCharacterPalette } from '../src/game/characters/palette';
+import { DEFAULT_SKATES, buildCharacterPalette } from '../src/game/characters/palette';
 import { BODY_VARIANTS } from '../src/game/characters/parts/bodies';
-import { dressLegs, dressTorso } from '../src/game/characters/parts/outfits';
+import { dressLegs, dressTorso, wearSkates } from '../src/game/characters/parts/outfits';
 import { HAIR_STYLES } from '../src/game/characters/parts/hair';
 import { HEADS, HEAD_ROWS } from '../src/game/characters/parts/heads';
 import type {
@@ -331,5 +331,92 @@ describe('character animations', () => {
         expect(step.duration).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('skating', () => {
+  const SKATE_POSES = FRAME_POSES.filter((pose) => pose.skates);
+  const WALK_POSES = FRAME_POSES.filter((pose) => !pose.skates);
+
+  it('has skating frames: standing, gliding and both pushes', () => {
+    expect(SKATE_POSES.length).toBeGreaterThanOrEqual(5);
+    expect(SKATE_POSES.some((pose) => pose.lean)).toBe(true);
+    for (const name of ['skate-idle', 'skate', 'skate-glide'] as const) {
+      const steps = CHARACTER_ANIMATIONS[name];
+      for (const step of steps) expect(FRAME_POSES[step.column]?.skates).toBe(true);
+    }
+    for (const name of ['idle', 'walk'] as const) {
+      for (const step of CHARACTER_ANIMATIONS[name]) {
+        expect(FRAME_POSES[step.column]?.skates).toBeFalsy();
+      }
+    }
+  });
+
+  it('turns shoes into boots on a blade', () => {
+    const rows = ['.oLlo.', '.oxXo.', '.oooo.'];
+    expect(wearSkates(rows, 'front')).toEqual(['.oVvo.', '.ovVo.', '.obbo.']);
+    // Side view: the blade runs a pixel past the toe.
+    expect(wearSkates(['.llo.', '.xxo.', '.oo..'], 'side')).toEqual(['.vvo.', '.vvo.', '.bbB.']);
+    // A jogger's cuff stays, gathered over the boot.
+    expect(wearSkates(['.uu.', '.xx.', '.oo.'], 'front')).toEqual(['.uu.', '.vv.', '.bb.']);
+  });
+
+  it('wears skates, never shoes, on the ice, in every facing', () => {
+    for (const body of BODY_TYPES) {
+      const look = appearance({ body, shoes: '#123456', skates: '#ece3d4' });
+      const palette = buildCharacterPalette(look);
+      for (const facing of FACINGS) {
+        for (const pose of SKATE_POSES) {
+          const frame = composeCharacterFrame(look, facing, pose);
+          let boot = 0;
+          let blade = 0;
+          let shoe = 0;
+          for (let y = 0; y < FRAME_HEIGHT; y++)
+            for (let x = 0; x < FRAME_WIDTH; x++) {
+              const color = frame.get(x, y);
+              if (color === palette['v'] || color === palette['V']) boot++;
+              if (color === palette['b'] || color === palette['B']) blade++;
+              if (color === '#123456') shoe++;
+            }
+          expect(boot, `${body} ${facing}`).toBeGreaterThan(0);
+          expect(blade, `${body} ${facing}`).toBeGreaterThan(0);
+          expect(shoe, `${body} ${facing}`).toBe(0);
+          // The blade is what touches the ice: on the bottom row.
+          let bottomBlade = 0;
+          for (let x = 0; x < FRAME_WIDTH; x++) {
+            const color = frame.get(x, FRAME_HEIGHT - 1);
+            if (color === palette['b'] || color === palette['B']) bottomBlade++;
+          }
+          expect(bottomBlade, `${body} ${facing}`).toBeGreaterThan(0);
+        }
+        // Walking frames keep the shoes.
+        const walking = composeCharacterFrame(look, facing, WALK_POSES[0]!);
+        let shoes = 0;
+        for (let y = 0; y < FRAME_HEIGHT; y++)
+          for (let x = 0; x < FRAME_WIDTH; x++) if (walking.get(x, y) === '#123456') shoes++;
+        expect(shoes, `${body} ${facing}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('picks white skates for her body and blue for his by default', () => {
+    expect(buildCharacterPalette(appearance({ body: 'female' }))['v']).toBe(DEFAULT_SKATES.female);
+    expect(buildCharacterPalette(appearance({ body: 'male', skates: undefined }))['v']).toBe(
+      DEFAULT_SKATES.male,
+    );
+  });
+
+  it('leans forward when gliding and pushing in side view only', () => {
+    const glide = FRAME_POSES.find((pose) => pose.skates && pose.lean)!;
+    const stand = FRAME_POSES.find((pose) => pose.skates && !pose.lean)!;
+    const headColumn = (facing: 'down' | 'right' | 'left', pose: typeof glide): number => {
+      const frame = composeCharacterFrame(base, facing, pose);
+      const y = topRow(frame);
+      for (let x = 0; x < FRAME_WIDTH; x++) if (frame.isOpaque(x, y)) return x;
+      return -1;
+    };
+    expect(headColumn('right', glide)).toBe(headColumn('right', stand) + 1);
+    expect(headColumn('left', glide)).toBe(headColumn('left', stand) - 1);
+    expect(headColumn('down', glide)).toBe(headColumn('down', stand));
   });
 });

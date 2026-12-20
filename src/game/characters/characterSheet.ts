@@ -4,7 +4,7 @@ import { FACINGS, type Facing } from '../utils/facing';
 import { buildCharacterPalette } from './palette';
 import { bodyArt } from './parts/bodies';
 import { mirrorRows } from './parts/gridTransforms';
-import { dressLegs, dressTorso } from './parts/outfits';
+import { dressLegs, dressTorso, wearSkates } from './parts/outfits';
 import { HAIR_STYLES } from './parts/hair';
 import { HEADS } from './parts/heads';
 import type { ArmPose, CharacterAppearance, LegPose, View } from './types';
@@ -25,6 +25,10 @@ export interface FramePose {
   /** Moves the upper body down by this many pixels (breathing, weight shift). */
   readonly bob: 0 | 1;
   readonly blink: boolean;
+  /** Ice skates instead of shoes. */
+  readonly skates?: boolean;
+  /** Leans the upper body a pixel forward (side view), as when gliding on skates. */
+  readonly lean?: boolean;
 }
 
 /** Columns of the sheet. Animations reference these by index. */
@@ -34,6 +38,13 @@ export const FRAME_POSES: readonly FramePose[] = [
   { legs: 'stand', arms: 'stand', bob: 0, blink: true }, //  2 blink
   { legs: 'stepA', arms: 'swingB', bob: 1, blink: false }, // 3 stride (arms oppose legs)
   { legs: 'stepB', arms: 'swingA', bob: 1, blink: false }, // 4 other stride
+  // On the ice.
+  { legs: 'stand', arms: 'stand', bob: 0, blink: false, skates: true }, // 5 standing
+  { legs: 'stand', arms: 'stand', bob: 1, blink: false, skates: true }, // 6 breathing out
+  { legs: 'stand', arms: 'stand', bob: 0, blink: true, skates: true }, //  7 blink
+  { legs: 'stand', arms: 'stand', bob: 1, blink: false, skates: true, lean: true }, // 8 glide
+  { legs: 'stepA', arms: 'swingB', bob: 1, blink: false, skates: true, lean: true }, // 9 push
+  { legs: 'stepB', arms: 'swingA', bob: 1, blink: false, skates: true, lean: true }, // 10 push
 ];
 
 export const SHEET_WIDTH = FRAME_WIDTH * FRAME_POSES.length;
@@ -58,6 +69,8 @@ const LAYER_ORDER: Readonly<Record<View, readonly LayerName[]>> = {
 interface Layer {
   readonly rows: readonly string[];
   readonly top: number;
+  /** Leans with the upper body. */
+  readonly upper?: boolean;
 }
 
 export function composeCharacterFrame(
@@ -71,12 +84,10 @@ export function composeCharacterFrame(
   const palette = buildCharacterPalette(appearance, { blink: pose.blink });
   const hairTop = body.headTop - 1 + pose.bob;
 
+  const legs = dressLegs(body.legs[view][pose.legs], appearance.bottom.style);
   const layers: Readonly<Record<LayerName, Layer | null>> = {
-    hairBehind: hair.behind ? { rows: hair.behind, top: hairTop } : null,
-    legs: {
-      rows: dressLegs(body.legs[view][pose.legs], appearance.bottom.style),
-      top: body.legsTop,
-    },
+    hairBehind: hair.behind ? { rows: hair.behind, top: hairTop, upper: true } : null,
+    legs: { rows: pose.skates ? wearSkates(legs, view) : legs, top: body.legsTop },
     skirt:
       appearance.bottom.style === 'skirt'
         ? { rows: body.skirt[view], top: body.legsTop + pose.bob }
@@ -84,17 +95,20 @@ export function composeCharacterFrame(
     torso: {
       rows: dressTorso(body.torso[view][pose.arms], appearance.top.style, view),
       top: body.torsoTop + pose.bob,
+      upper: true,
     },
-    head: { rows: HEADS[view], top: body.headTop + pose.bob },
-    hairOver: { rows: hair.over, top: hairTop },
+    head: { rows: HEADS[view], top: body.headTop + pose.bob, upper: true },
+    hairOver: { rows: hair.over, top: hairTop, upper: true },
   };
+  // Leaning forward only shows from the side.
+  const lean = pose.lean && view === 'side' ? (facing === 'left' ? -1 : 1) : 0;
 
   const frame = new PixelBuffer(FRAME_WIDTH, FRAME_HEIGHT);
   for (const name of LAYER_ORDER[view]) {
     const layer = layers[name];
     if (layer) {
       const rows = facing === 'left' ? mirrorRows(layer.rows) : layer.rows;
-      frame.stamp(parsePixelGrid(rows, palette), 0, layer.top);
+      frame.stamp(parsePixelGrid(rows, palette), layer.upper ? lean : 0, layer.top);
     }
   }
   return frame;

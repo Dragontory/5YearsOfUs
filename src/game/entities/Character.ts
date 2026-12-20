@@ -17,6 +17,11 @@ import type { Vector2Like } from '../utils/movement';
 /** Collision box around the feet: top-down games collide at the feet, not the head. */
 const FEET_BODY = { width: 10, height: 6 } as const;
 
+/** Faster than this (pixels per second), someone coasting on ice glides rather than stands. */
+const GLIDE_SPEED = 14;
+
+type Motion = 'still' | 'stride' | 'glide';
+
 export interface CharacterOptions {
   readonly facing?: Facing;
   /** Immovable characters can't be pushed (e.g. a standing NPC). */
@@ -35,6 +40,9 @@ export class Character {
   private readonly shadow: Phaser.GameObjects.Image;
   private currentFacing: Facing;
   private walking = false;
+  private onIce = false;
+  /** What the legs are doing; picks the animation together with the ground underfoot. */
+  private motion: Motion = 'still';
 
   constructor(
     scene: Phaser.Scene,
@@ -74,6 +82,16 @@ export class Character {
     return this.walking;
   }
 
+  /** True while standing (or skating) on ice. */
+  get isOnIce(): boolean {
+    return this.onIce;
+  }
+
+  /** The current velocity, in pixels per second. */
+  get velocity(): Vector2Like {
+    return { x: this.sprite.body.velocity.x, y: this.sprite.body.velocity.y };
+  }
+
   get x(): number {
     return this.sprite.x;
   }
@@ -96,29 +114,49 @@ export class Character {
   move(direction: Vector2Like, speed: number): void {
     const moving = direction.x !== 0 || direction.y !== 0;
     this.sprite.setVelocity(direction.x * speed, direction.y * speed);
+    this.setMotion(moving ? 'stride' : 'still', direction);
+  }
 
-    if (moving) {
-      const facing = resolveFacing(direction, this.currentFacing);
-      if (!this.walking || facing !== this.currentFacing) {
-        const keepPhase = this.walking;
-        this.currentFacing = facing;
-        this.walking = true;
-        this.play('walk', { keepPhase });
-      }
-    } else if (this.walking) {
-      this.walking = false;
-      this.play('idle', { randomStart: false });
-    }
+  /**
+   * Skates with a velocity worked out by the ice physics (pixels per second).
+   * `pushing` is the direction she is pushing toward (the keys held), or zero while
+   * coasting: pushing strides, coasting glides, and slow coasting comes to rest.
+   */
+  skate(velocity: Vector2Like, pushing: Vector2Like): void {
+    this.sprite.setVelocity(velocity.x, velocity.y);
+    const pushes = pushing.x !== 0 || pushing.y !== 0;
+    const gliding = Math.hypot(velocity.x, velocity.y) > GLIDE_SPEED;
+    this.setMotion(pushes ? 'stride' : gliding ? 'glide' : 'still', pushes ? pushing : velocity);
   }
 
   stop(): void {
     this.move({ x: 0, y: 0 }, 0);
   }
 
+  /**
+   * Puts the character exactly on a point of a path it follows (a background skater),
+   * animated as if skating there with `velocity`, pushing or gliding.
+   */
+  followPath(x: number, y: number, velocity: Vector2Like, pushing: Vector2Like): void {
+    this.sprite.body.reset(x, y);
+    const pushes = pushing.x !== 0 || pushing.y !== 0;
+    const gliding = Math.hypot(velocity.x, velocity.y) > GLIDE_SPEED;
+    this.setMotion(pushes ? 'stride' : gliding ? 'glide' : 'still', pushes ? pushing : velocity);
+  }
+
+  /** Switches between walking and skating animations as the ground changes underfoot. */
+  setOnIce(onIce: boolean): void {
+    if (onIce === this.onIce) return;
+    this.onIce = onIce;
+    // Gliding only exists on the ice.
+    if (!onIce && this.motion === 'glide') this.motion = 'still';
+    this.play(this.animationName(), { keepPhase: true });
+  }
+
   face(facing: Facing): void {
     if (facing !== this.currentFacing) {
       this.currentFacing = facing;
-      this.play(this.walking ? 'walk' : 'idle', { keepPhase: true });
+      this.play(this.animationName(), { keepPhase: true });
     }
   }
 
@@ -147,6 +185,29 @@ export class Character {
   destroy(): void {
     this.shadow.destroy();
     this.sprite.destroy();
+  }
+
+  private setMotion(motion: Motion, direction: Vector2Like): void {
+    const moving = direction.x !== 0 || direction.y !== 0;
+    const facing = moving ? resolveFacing(direction, this.currentFacing) : this.currentFacing;
+    if (motion === this.motion && facing === this.currentFacing) return;
+    // Turning mid-stride keeps the stride's phase; starting or stopping restarts it.
+    const keepPhase = motion === this.motion;
+    this.motion = motion;
+    this.currentFacing = facing;
+    this.walking = motion !== 'still';
+    this.play(this.animationName(), { keepPhase, randomStart: false });
+  }
+
+  private animationName(): CharacterAnimationName {
+    if (this.onIce) {
+      return this.motion === 'stride'
+        ? 'skate'
+        : this.motion === 'glide'
+          ? 'skate-glide'
+          : 'skate-idle';
+    }
+    return this.motion === 'stride' ? 'walk' : 'idle';
   }
 
   private play(

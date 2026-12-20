@@ -67,8 +67,9 @@ the validator warns if a folder doesn't match.
   the game starts, so editing them in an already built `dist/` folder works too, without
   rebuilding.
 
-All eleven chapters are playable in order already. Until a chapter's real environment is
-built (Iterations 8–18), it uses a **temporary layout**: a grassy path with a board for
+All eleven chapters are playable in order already. Chapters 1 and 2 have their real
+environments. Until a chapter's real environment is built (Iterations 10–18), it uses a
+**temporary layout**: a grassy path with a board for
 each memory, a sign for each object, and him standing near the start. It's plain, but it
 shows exactly what your text and photos look like in the game. You can also try things
 out in `public/content/sandbox/content.json`, which is not part of the story.
@@ -150,7 +151,8 @@ any lowercase id.
     "hair": { "style": "long", "color": "#3b2c3e" },
     "top": { "style": "jacket", "color": "#c9433f", "inner": "#f4ead8" },
     "bottom": { "style": "jeans", "color": "#4f6fa6" },
-    "shoes": "#5e4144"
+    "shoes": "#5e4144",
+    "skates": "#f2ede4"
   }
 }
 ```
@@ -164,11 +166,12 @@ any lowercase id.
 | `top.style`    | `sweater`, `tee`, `hoodie` (hood and drawstrings) or `jacket` (open, over a shirt)                         |
 | `top.inner`    | Optional, for a `jacket`: the color of the shirt underneath (default off-white)                            |
 | `bottom.style` | `pants`, `jeans` (faded at the knees), `joggers` (cuffed at the ankle), `skirt`, `shorts`                  |
+| `skates`       | Optional: the color of the ice skates worn on the ice (default white for `female`, blue for `male`)        |
 | colors         | Hex colors like `"#e98ea4"`. Shading is generated automatically                                            |
 
 **Preview:** run `npm run dev` and open <http://localhost:5173/dev/characters.html>. It
-shows both characters walking in every direction, a height comparison, every hairstyle,
-every top on both builds, every bottom and every portrait expression. Reload it after
+shows both characters walking and skating in every direction, a height comparison, every
+hairstyle, every top on both builds, every bottom and every portrait expression. Reload it after
 saving.
 
 Today she wears a red jacket over an off-white top with jeans, and he wears a pink
@@ -269,6 +272,23 @@ words and photos, drop the mini-game step from `tennis-balls`, or mark more thin
 `"required": true`. Moving something to another spot in the club is a map change
 (`public/maps/mvrc.json`, see [docs/maps.md](docs/maps.md)).
 
+### Chapter 2: what is where
+
+Chapter 2 has its real map: an indoor ice rink with a lobby. On the ice she skates:
+speed builds up gently and she glides a little after letting go. Its interactions:
+
+| Id               | Type   | In the game                                                                      |
+| ---------------- | ------ | -------------------------------------------------------------------------------- |
+| `ice-skates`     | memory | The pair of skates on the bench beside the gate onto the ice                     |
+| `photograph`     | memory | The photo spot (a snowy backdrop in a frame) by the tree in the lobby            |
+| `companion`      | object | Him, on the ice by the gate; he asks, then you skate a lap together, then a line |
+| `rental-counter` | object | The skate rental counter in the lobby                                            |
+| `rink-entrance`  | object | The sign on the boards beside the gate                                           |
+
+The two memories are required. If you'd rather not skate together, remove the
+`skate-together` step from `companion` (and its line afterwards). Moving things is a map
+change (`public/maps/ice-skating.json`, see [docs/maps.md](docs/maps.md)).
+
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
@@ -319,10 +339,19 @@ its own `"title"` and `"date"` instead. Several photos can be browsed one by one
 forgiving tennis rally: he feeds her balls across the net and she swings (E / Space, or
 a tap) as each ball meets the shrinking ring. `balls` is optional (1–10, default 5). The
 first balls come slowest, the timing window is generous, a miss just brings the next
-ball, and she can stop at any time with Escape or the Stop button. The mini-game is
-always optional: it doesn't count toward finishing the chapter, and nothing is lost by
-skipping it. Put it after a dialogue step, so she knows what's coming. Today `tennis`
-is the only game.
+ball, and she can stop at any time with Escape or the Stop button.
+
+**Skating together:** `{ "type": "minigame", "game": "skate-together", "laps": 1 }` (on a
+map with ice, such as chapter 2). She skates around the rink any way she likes, in
+either direction, while he skates beside her. Hearts fill as she goes around; after the
+lap(s) they glide to a stop together and the next step follows. `laps` is optional (1–3,
+default 1). It only starts if she is on the ice with him; she can stop at any time with
+Escape, the Stop button, or by stepping off the ice.
+
+Mini-games are always optional: they don't count toward finishing the chapter, and
+nothing is lost by skipping them. Put one after a dialogue step, so she knows what's
+coming. After a mini-game, stopped early or not, the interaction carries on with its
+next step, so write a closing line that fits either way.
 
 ### Different text on repeat visits
 

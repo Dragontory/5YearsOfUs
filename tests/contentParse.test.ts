@@ -158,6 +158,7 @@ describe('characters.json', () => {
             build: 'muscular',
             top: { style: 'jacket', color: '#c9433f', inner: '#ffffff' },
             bottom: { style: 'jeans', color: '#4f6fa6' },
+            skates: '#ffffff',
           }),
         },
         him: {
@@ -173,6 +174,7 @@ describe('characters.json', () => {
           appearance: look({
             build: 'huge',
             top: { style: 'jacket', color: '#c9433f', inner: 'white' },
+            skates: 'silver',
           }),
         },
       },
@@ -189,10 +191,14 @@ describe('characters.json', () => {
     expect(characters.him?.appearance.top).toEqual({ style: 'hoodie', color: '#ee8fb1' });
     expect(characters.friend?.appearance.build).toBe('regular');
     expect(characters.friend?.appearance.top).toEqual({ style: 'jacket', color: '#c9433f' });
+    // Skates are optional: a color, or (without one) the default for the body.
+    expect(characters.her?.appearance.skates).toBe('#ffffff');
+    expect(characters.friend?.appearance.skates).toBeUndefined();
     expect(messages(list)).toEqual([
       'warning her.appearance.build: The muscular build is drawn for the male body only; this character is drawn as usual.',
       'error friend.appearance.build: "huge" is not one of: regular, muscular.',
       'error friend.appearance.top.inner: "white" is not a color. Use a hex color like "#e98ea4".',
+      'error friend.appearance.skates: "silver" is not a color. Use a hex color like "#e98ea4".',
     ]);
   });
 
@@ -289,6 +295,10 @@ describe('location content.json', () => {
             { type: 'minigame', game: 'tennis', balls: 3 },
             { type: 'minigame', game: 'golf' },
             { type: 'minigame', game: 'tennis', balls: 99 },
+            { type: 'minigame', game: 'skate-together' },
+            { type: 'minigame', game: 'skate-together', laps: 2 },
+            { type: 'minigame', game: 'skate-together', laps: 9 },
+            { type: 'minigame', game: 'tennis', laps: 2 },
           ],
         },
       ]),
@@ -300,10 +310,16 @@ describe('location content.json', () => {
       { type: 'minigame', game: 'tennis' },
       { type: 'minigame', game: 'tennis', balls: 3 },
       { type: 'minigame', game: 'tennis' },
+      { type: 'minigame', game: 'skate-together' },
+      { type: 'minigame', game: 'skate-together', laps: 2 },
+      { type: 'minigame', game: 'skate-together' },
+      { type: 'minigame', game: 'tennis' },
     ]);
     expect(messages(list)).toEqual([
-      'error interactions[0].steps[2].game: "golf" is not one of: tennis.',
+      'error interactions[0].steps[2].game: "golf" is not one of: tennis, skate-together.',
       'error interactions[0].steps[3].balls: 99 is out of range (1 to 10).',
+      'error interactions[0].steps[6].laps: 9 is out of range (1 to 3).',
+      'warning interactions[0].steps[7].laps: "laps" is not used by the "tennis" game, so it is ignored.',
     ]);
   });
 

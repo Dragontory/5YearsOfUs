@@ -1,6 +1,7 @@
 import { findUnreachable } from '../maps/collision';
 import { parseMap } from '../maps/parseMap';
 import type { MapDefinition } from '../maps/mapTypes';
+import { iceTileIndices } from '../maps/tilesets';
 import { IssueList, type ContentIssue } from './issues';
 import { ContentFiles, locationContentFile, mapFile, type LocationEntry } from './locations';
 import { parseCharacters } from './parseCharacters';
@@ -120,6 +121,19 @@ export function checkMapReferences(
       );
     }
   }
+  // Skating together needs a rink: elsewhere the step is skipped.
+  const hasIce = iceTileIndices(map.tileset).size > 0;
+  content.interactions.forEach((interaction) => {
+    const skates = interaction.visits.some((steps) =>
+      steps.some((step) => step.type === 'minigame' && step.game === 'skate-together'),
+    );
+    if (skates && !hasIce) {
+      contentIssues.warning(
+        `interactions › ${interaction.id}`,
+        `"${interaction.id}" skates together, but ${mapIssues.file} has no ice, so that step is skipped.`,
+      );
+    }
+  });
   content.interactions.forEach((interaction) => {
     if (placed.has(interaction.id)) return;
     if (progression && interaction.required) {

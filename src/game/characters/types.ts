@@ -37,6 +37,8 @@ export interface CharacterAppearance {
   readonly top: { readonly style: TopStyle; readonly color: string; readonly inner?: string };
   readonly bottom: { readonly style: BottomStyle; readonly color: string };
   readonly shoes: string;
+  /** Ice skate boots, worn on the ice. Default: white for the female body, blue for the male. */
+  readonly skates?: string;
 }
 
 export interface CharacterDefinition {

@@ -92,7 +92,7 @@ function render(characters: CharacterRegistry): void {
     });
 
     const animations: HTMLElement[] = [];
-    for (const name of ['idle', 'walk'] as const) {
+    for (const name of ['idle', 'walk', 'skate-idle', 'skate', 'skate-glide'] as const) {
       for (const facing of FACINGS) {
         const ctx = makeCanvas(FRAME_WIDTH, FRAME_HEIGHT);
         players.push({
@@ -108,7 +108,7 @@ function render(characters: CharacterRegistry): void {
     }
 
     section(
-      `${character.name} (${character.id}) — sheet: columns = stand, breathe, blink, stride A, stride B`,
+      `${character.name} (${character.id}) — sheet: columns = stand, breathe, blink, stride A, stride B; on skates: stand, breathe, blink, glide, push A, push B`,
       figure(sheet, 'rows: down, left, right, up'),
     );
     section(`${character.name} — animations`, ...animations);

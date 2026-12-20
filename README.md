@@ -5,12 +5,15 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 8 of 22 (chapter 1: the tennis club). The game opens on an
-> animated title screen with Start / Continue, Settings and Credits. Chapter 1 is a full
-> environment: an indoor tennis club with a lobby and two lit courts, two memories to
-> find, things to look at and talk about, and an optional tennis rally mini-game with
-> him. The other chapters are playable in order on temporary layouts built from their
-> content until their real environments are made (Iterations 9–18). Finding a chapter's
+> **Status:** Iteration 9 of 22 (chapter 2: the ice rink). The game opens on an
+> animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
+> indoor tennis club with a lobby and two lit courts, two memories to find, things to look
+> at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
+> indoor ice rink where she really skates (gentle momentum and gliding on the ice), with
+> reflections, people skating laps, winter decorations, two memories and an optional lap
+> skating together with him. The other chapters are playable in order on temporary
+> layouts built from their content until their real environments are made
+> (Iterations 10–18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -69,6 +72,8 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close                |
 | Walk into an exit   | Go to the next or previous chapter (arrow = open)                           |
 | Tennis rally        | E / Space / tap to swing as the ball meets the ring; Escape or Stop ends it |
+| On the ice          | Movement keys / joystick push off; let go to glide                          |
+| Skating together    | Skate a lap any way you like; Escape or Stop ends it                        |
 | C                   | Swap which character you control (development only)                         |
 | `` ` `` (backtick)  | Show/hide the dev overlay (development only)                                |
 | Shift+R             | Reset all progress, after a confirmation (development only)                 |
@@ -122,7 +127,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │   ├── locations/       01-mvrc/ … 11-anniversary/ (content.json + photos/)
 │   │   ├── secrets/         Hidden stars and the secret ending
 │   │   └── sandbox/         Test area content and labeled sample photos
-│   ├── maps/                Map layouts (JSON): sandbox, mvrc (chapter 1)
+│   ├── maps/                Map layouts (JSON): sandbox, mvrc (chapter 1),
+│   │                        ice-skating (chapter 2)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -146,16 +152,18 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map format, parser, temporary maps, tilesets, props,
 │       │                    decals, collision and reachability checks
-│       ├── minigames/       The tennis rally (rules are pure and tested)
+│       ├── minigames/       The tennis rally and skating together (rules are pure
+│       │                    and tested)
 │       ├── progress/        Progression rules (pure) and the Progress service
 │       ├── journal/         What the journal and map show (pure, from save + content)
 │       ├── save/            Versioned save data and settings, migrations, storage
 │       ├── art/             Pixel art drawn in code (tiles, props, UI frames, title
-│       │                    scene, journey map, the tennis club and its equipment)
+│       │                    scene, journey map, the tennis club, the ice rink)
 │       ├── ui/              UI layer, dialogue box, photo viewer, title card, chapter
 │       │                    counter and notices, menus (title, pause, settings,
 │       │                    journal, map, credits), map layout, dev overlay
-│       └── utils/           Pure, Phaser-free logic (math, color, input mapping)
+│       └── utils/           Pure, Phaser-free logic (math, color, input mapping,
+│                            ice physics)
 ├── tests/                   Vitest unit tests (also validate the real content)
 ├── CONTENT_GUIDE.md         How to edit the personal content
 ├── PROGRESS.md              Iteration tracker, decisions, known issues
@@ -191,8 +199,9 @@ automated GitHub Actions deployment is set up in Iteration 22.
 
 - All current visuals are original and drawn in code (`src/game/art/`,
   `src/game/characters/`), including the title scene, the journey map, the tennis club
-  (floors, walls, nets, court lines, benches, equipment, lighting) and the characters'
-  outfits. They are placeholder-quality pixel art made for this project, not
+  (floors, walls, nets, court lines, benches, equipment, lighting), the ice rink (boards,
+  ice and markings, rental counter, winter decorations, the background skaters) and the
+  characters' outfits and skates. They are placeholder-quality pixel art made for this project, not
   professional artwork. No third-party art or audio is used yet. The in-game credits list the same.
 - The sample photos in `public/content/sandbox/photos/` are original images made for
   this project and labeled "SAMPLE PHOTO".

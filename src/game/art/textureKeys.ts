@@ -18,4 +18,6 @@ export const TextureKeys = {
   TennisBall: 'tennis-ball',
   BallShadow: 'tennis-ball-shadow',
   Mote: 'fx-mote',
+  /** A little heart floating up (skating together). */
+  Heart: 'fx-heart',
 } as const;

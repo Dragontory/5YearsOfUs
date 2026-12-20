@@ -25,7 +25,12 @@ export interface MapDefinition {
   readonly exits: readonly MapExit[];
   /** Named places that scenes can use, such as where to stand for the tennis rally. */
   readonly spots: Readonly<Record<string, MapPlacement>>;
+  /** How many people skate around the ice in the background (0 without ice). */
+  readonly skaters: number;
 }
+
+/** At most this many background skaters, so the ice never feels crowded. */
+export const MAX_SKATERS = 6;
 
 export interface MapDecal {
   readonly kind: DecalKind;

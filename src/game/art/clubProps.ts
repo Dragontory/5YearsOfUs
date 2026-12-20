@@ -20,7 +20,12 @@ const LEAVES = { highlight: '#a9d67a', light: '#7fbd5c', base: '#5d9a49', dark: 
 const POT = { light: '#d98463', base: '#c46a4a', dark: '#a5553a' };
 
 /** Copies the opaque pixels of `source` onto `target` at an offset. */
-function composite(target: PixelBuffer, source: PixelBuffer, offsetX = 0, offsetY = 0): void {
+export function composite(
+  target: PixelBuffer,
+  source: PixelBuffer,
+  offsetX = 0,
+  offsetY = 0,
+): void {
   for (let y = 0; y < source.height; y++) {
     for (let x = 0; x < source.width; x++) {
       const color = source.get(x, y);
@@ -108,7 +113,8 @@ export function paintNet(): PixelBuffer {
   return art;
 }
 
-function benchBase(): PixelBuffer {
+/** A wooden bench, 2 tiles wide, without its outline (things can be put on it). */
+export function benchBase(): PixelBuffer {
   const art = new PixelBuffer(34, 18);
   const slats = [WOOD.light, WOOD.base, WOOD.dark, WOOD.light, WOOD.base, WOOD.dark];
   slats.forEach((color, index) => art.fillRect(1, 4 + index, 32, 1, color));

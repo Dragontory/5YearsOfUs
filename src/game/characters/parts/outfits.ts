@@ -119,6 +119,43 @@ function frontmostTorso(grid: Grid, y: number): number {
   return -1;
 }
 
+/**
+ * Swaps shoes for ice skates: the boot covers the shoe and the ankle above it (a
+ * jogger's cuff stays, gathered over the boot), and a steel blade replaces the sole's
+ * outline. In side view the blade reaches a pixel past the toe.
+ */
+export function wearSkates(rows: readonly string[], view: View): string[] {
+  const grid = toGrid(rows);
+  const width = grid[0]?.length ?? 0;
+  const isShoe = (symbol: string): boolean => symbol === 'x' || symbol === 'X';
+  const shaded = new Set(['X', 'L', 'S', 'P', 'K']);
+  const blades: [number, number][] = [];
+  for (let x = 0; x < width; x++) {
+    const shoeRows: number[] = [];
+    for (let y = 0; y < grid.length; y++) if (isShoe(get(grid, y, x))) shoeRows.push(y);
+    if (shoeRows.length === 0) continue;
+    for (const y of shoeRows) set(grid, y, x, shaded.has(get(grid, y, x)) ? 'V' : 'v');
+    // The ankle: the pixel above the top of the shoe, unless it is outline or a cuff.
+    const top = shoeRows[0]! - 1;
+    const ankle = get(grid, top, x);
+    if (top >= 0 && ankle !== 'o' && ankle !== '.' && ankle !== 'u')
+      set(grid, top, x, shaded.has(ankle) ? 'V' : 'v');
+    // The blade: the outline under the bottom of the shoe.
+    const bottom = shoeRows[shoeRows.length - 1]! + 1;
+    if (get(grid, bottom, x) === 'o') blades.push([bottom, x]);
+  }
+  for (const [y, x] of blades) set(grid, y, x, 'b');
+  if (view === 'side') {
+    // Facing right: the blade runs on past the toe, dark at its tip.
+    for (const [y, x] of blades) {
+      if (get(grid, y, x + 1) === '.' && !blades.some(([by, bx]) => by === y && bx === x + 1)) {
+        set(grid, y, x + 1, 'B');
+      }
+    }
+  }
+  return toRows(grid);
+}
+
 export function dressLegs(rows: readonly string[], style: BottomStyle): string[] {
   if (style !== 'joggers' && style !== 'jeans') return [...rows];
   const grid = toGrid(rows);

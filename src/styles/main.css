@@ -767,6 +767,10 @@ body {
   image-rendering: pixelated;
 }
 
+.chapter-hud.is-tucked {
+  visibility: hidden;
+}
+
 .chapter-hud {
   position: absolute;
   top: calc(5 * var(--px));
@@ -966,6 +970,88 @@ body {
   animation: none;
 }
 
+/* ── Skating together (minigame) ──────────────────────────────────────────── */
+
+/* She keeps steering (touch controls stay usable): only the Stop button takes taps. */
+.skate-together {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.skate-together__panel {
+  position: absolute;
+  top: calc(5 * var(--px));
+  left: 50%;
+  width: max-content;
+  min-width: calc(150 * var(--px));
+  padding: 0 calc(8 * var(--px)) calc(2 * var(--px));
+  text-align: center;
+  translate: -50% 0;
+  animation: ui-rise 200ms ease-out;
+}
+
+.skate-together p {
+  margin: 0;
+}
+
+.skate-together__title {
+  color: var(--ui-ink-soft);
+}
+
+.skate-together__hearts {
+  display: flex;
+  justify-content: center;
+  gap: calc(2 * var(--px));
+  margin: calc(1 * var(--px)) 0 !important;
+}
+
+.skate-together__heart {
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-heart-ink) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0.22;
+  transition: opacity 200ms ease;
+}
+
+.skate-together__heart.is-full {
+  background-image: var(--icon-heart-rose);
+  opacity: 1;
+}
+
+.skate-together.is-done .skate-together__heart {
+  background-image: var(--icon-heart-gold);
+}
+
+.skate-together__stop {
+  position: absolute;
+  top: calc(5 * var(--px));
+  right: calc(5 * var(--px));
+  padding: 0 calc(5 * var(--px));
+  color: var(--ui-ink);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.skate-together__stop:active {
+  transform: translateY(var(--px));
+}
+
+@media (pointer: coarse) {
+  .skate-together__keys {
+    display: none;
+  }
+}
+
+.reduced-motion .skate-together__panel {
+  animation: none;
+}
+
+.reduced-motion .skate-together__heart {
+  transition: none;
+}
+
 /* ── Menus: title, pause, settings, credits, confirmation ─────────────────── */
 
 .menus {
@@ -983,7 +1069,8 @@ body {
 /* Low specificity (:where), so every component's own rules win. */
 :where(.menus) button,
 :where(.pause-button),
-:where(.rally__stop) {
+:where(.rally__stop),
+:where(.skate-together__stop) {
   margin: 0;
   padding: 0;
   border: 0;

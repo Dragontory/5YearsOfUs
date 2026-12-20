@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COURT_LINES } from '../src/game/art/clubDecals';
 import { paintClubTileset } from '../src/game/art/clubTileset';
+import { RINK_ICE, paintRinkMarkings } from '../src/game/art/rinkDecals';
+import { paintRinkTileset } from '../src/game/art/rinkTileset';
 import { DECAL_PAINTERS, PROP_PAINTERS } from '../src/game/art/proceduralTextures';
 import { TextureKeys } from '../src/game/art/textureKeys';
 import { DECAL_KINDS } from '../src/game/maps/decals';
@@ -77,6 +79,36 @@ describe('tennis club art', () => {
     for (const kind of DECAL_KINDS) {
       const art = DECAL_PAINTERS[kind]();
       expect(art.width * art.height, kind).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('ice rink art', () => {
+  it('paints every rink tile, fully opaque, side by side', () => {
+    const sheet = paintRinkTileset(TILE);
+    expect(sheet.width).toBe(TILE * TILESETS.rink.tiles.length);
+    expect(sheet.height).toBe(TILE);
+    for (let y = 0; y < sheet.height; y++) {
+      for (let x = 0; x < sheet.width; x++) expect(sheet.isOpaque(x, y), `${x},${y}`).toBe(true);
+    }
+  });
+
+  it('paints the same rink every time (seeded)', () => {
+    const a = paintRinkTileset(TILE);
+    const b = paintRinkTileset(TILE);
+    for (let x = 0; x < a.width; x += 3) expect(a.get(x, 7)).toBe(b.get(x, 7));
+  });
+
+  it('paints markings the size of the ice, mirrored end to end', () => {
+    const markings = paintRinkMarkings();
+    expect({ width: markings.width, height: markings.height }).toEqual(RINK_ICE);
+    // The two ends match (the snowflake logo at center aside).
+    for (let y = 0; y < markings.height; y++) {
+      for (let x = 0; x < 150; x++) {
+        expect(markings.isOpaque(x, y), `${x},${y}`).toBe(
+          markings.isOpaque(markings.width - 1 - x, y),
+        );
+      }
     }
   });
 });

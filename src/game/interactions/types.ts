@@ -16,12 +16,18 @@ export interface DialoguePageDefinition {
 /** A small animation played on (or around) the object being interacted with. */
 export type InteractionEffect = 'shake' | 'sparkle';
 
-/** Short optional games an interaction can start. */
-export const MINIGAMES = ['tennis'] as const;
+/**
+ * Short optional games an interaction can start: a tennis rally, or skating around the
+ * rink together (on a map with ice).
+ */
+export const MINIGAMES = ['tennis', 'skate-together'] as const;
 export type MinigameId = (typeof MINIGAMES)[number];
 
 /** Tennis rally: how many balls he feeds (each can be returned or missed). */
 export const RALLY_BALLS = { default: 5, min: 1, max: 10 } as const;
+
+/** Skating together: how many laps of the rink. */
+export const SKATE_LAPS = { default: 1, min: 1, max: 3 } as const;
 
 /**
  * One step of an interaction. Interactions are plain data, read from each location's
@@ -61,6 +67,8 @@ export type InteractionAction =
       readonly game: MinigameId;
       /** Tennis: how many balls (default 5). */
       readonly balls?: number;
+      /** Skating together: how many laps (default 1). */
+      readonly laps?: number;
     };
 
 export interface InteractionDefinition {

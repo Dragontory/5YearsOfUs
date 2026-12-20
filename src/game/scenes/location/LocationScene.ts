@@ -22,7 +22,10 @@ import {
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
 import type { MapDefinition, MapPlacement } from '../../maps/mapTypes';
+import { iceBounds, isIceAt } from '../../maps/ice';
+import { SkateTogether } from '../../minigames/skating/SkateTogether';
 import { TennisRally } from '../../minigames/tennis/TennisRally';
+import type { MinigameAction } from '../../minigames/types';
 import { exitDirection, feetOnTile, placedInteractions, startPosition } from '../../maps/placement';
 import type { Progress } from '../../progress/Progress';
 import { remainingRequired, requiredInteractions } from '../../progress/rules';
@@ -41,11 +44,14 @@ import { ChapterHud } from '../../ui/progress/ChapterHud';
 import { Notices } from '../../ui/progress/Notices';
 import { UI_TEXT } from '../../ui/strings';
 import { FACING_VECTORS } from '../../utils/facing';
-import { getMovementVector } from '../../utils/movement';
+import { getMovementVector, type Vector2Like } from '../../utils/movement';
+import { skateVelocity } from '../../utils/skating';
 import type { MenuChoice, MenuSceneData } from '../MenuScene';
 import { SceneKeys } from '../sceneKeys';
 import { buildWorld, tileRect, type World } from './buildWorld';
 import { ExitGates, type ExitGate } from './ExitGates';
+import { IceReflections } from './IceReflections';
+import { Skaters } from './Skaters';
 import { travelTo, type LocationSceneData } from './travel';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
@@ -76,6 +82,15 @@ export class LocationScene extends Phaser.Scene {
   private dialogue!: DialoguePresenter;
   private photos!: PhotoPresenter;
   private rally!: TennisRally;
+  private skating!: SkateTogether;
+  private skaters!: Skaters;
+  private reflections!: IceReflections;
+  /** Lets the player move although an interaction is running (skating together). */
+  private freeMovement = false;
+  /** The direction the player is pushing toward this frame (zero when standing still). */
+  private pushing: Vector2Like = STANDING_STILL;
+  /** The collider between the player and him, switched off while they skate together. */
+  private companionCollider: Phaser.Physics.Arcade.Collider | null = null;
   private hud!: ChapterHud;
   private pauseButton!: PauseButton;
   private menuOpen = false;
@@ -100,6 +115,9 @@ export class LocationScene extends Phaser.Scene {
     this.map = map;
     this.cast = [];
     this.leaving = null;
+    this.freeMovement = false;
+    this.pushing = STANDING_STILL;
+    this.companionCollider = null;
     this.menuOpen = false;
     this.lastInteraction = '';
     this.lastDebugStatus = '';
@@ -125,11 +143,20 @@ export class LocationScene extends Phaser.Scene {
       );
     }
     this.controlled = player;
+    const him = this.companion().him;
     for (const [index, character] of this.cast.entries()) {
       this.physics.add.collider(character.sprite, this.world.obstacles);
       for (const other of this.cast.slice(index + 1)) {
-        this.physics.add.collider(character.sprite, other.sprite);
+        const collider = this.physics.add.collider(character.sprite, other.sprite);
+        if (character === player && other === him) this.companionCollider = collider;
       }
+    }
+    // On ice: mirror images, and people skating laps in the background.
+    this.reflections = new IceReflections(this, map);
+    this.skaters = new Skaters(this, map, () => this.cast);
+    for (const character of [...this.cast, ...this.skaters.characters]) {
+      character.setOnIce(isIceAt(map, character.x, character.y));
+      this.reflections.track(character);
     }
 
     // Progress: what this chapter needs, and recording the arrival.
@@ -160,14 +187,42 @@ export class LocationScene extends Phaser.Scene {
       reducedMotion: () => preferences.reducedMotion,
       focus: (target) => this.cameraFollow.follow(target ?? this.controlled.sprite, true),
     });
+    this.skating = new SkateTogether({
+      scene: this,
+      ui,
+      actions: this.actions,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      ice: iceBounds(map),
+      setFreeMovement: (free) => {
+        this.freeMovement = free;
+      },
+      setCompanionCollision: (on) => {
+        if (this.companionCollider) this.companionCollider.active = on;
+      },
+      pushing: () => this.pushing,
+      reducedMotion: () => preferences.reducedMotion,
+    });
     this.notices = new Notices(ui);
     this.updateHud();
 
+    // Mini-games: the tennis rally, or skating around the rink together.
+    const { rally, skating } = this;
+    const minigames = {
+      get isOpen(): boolean {
+        return rally.isOpen || skating.isOpen;
+      },
+      play: (action: MinigameAction): Promise<void> =>
+        action.game === 'tennis' ? rally.play(action) : skating.play(action),
+    };
     this.interactions = new InteractionSystem(this, this.controlled, {
       lock: this.inputLock,
       actions: this.actions,
       handlers: createActionHandlers(
-        { dialogue: this.dialogue, photos: this.photos, minigame: this.rally },
+        {
+          dialogue: this.dialogue,
+          photos: this.photos,
+          minigame: minigames,
+        },
         characters,
       ),
       log: new InteractionLog(this.progress.counts(this.location)),
@@ -183,10 +238,12 @@ export class LocationScene extends Phaser.Scene {
     );
     this.exits.setReducedMotion(preferences.reducedMotion);
     this.world.ambience.setReducedMotion(preferences.reducedMotion);
+    this.skaters.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
       this.world.ambience.setReducedMotion(preferences.reducedMotion);
+      this.skaters.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -208,6 +265,9 @@ export class LocationScene extends Phaser.Scene {
       this.dialogue.destroy();
       this.photos.destroy();
       this.rally.destroy();
+      this.skating.destroy();
+      this.skaters.destroy();
+      this.reflections.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
       this.notices.destroy();
@@ -236,31 +296,48 @@ export class LocationScene extends Phaser.Scene {
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
     this.rally.update(delta);
+    this.skating.update(delta);
     // Escape with nothing open pauses (open interfaces used their Escape above).
     if (this.canOpenMenu() && this.actions.consume('cancel')) {
       this.openMenu();
       return;
     }
 
-    const direction = this.leaving
-      ? this.leaving
-      : this.inputLock.isLocked
-        ? STANDING_STILL
-        : getMovementVector(this.movementInput.read());
-    this.controlled.move(direction, GAME_CONFIG.playerSpeed);
+    for (const character of this.cast) {
+      character.setOnIce(isIceAt(this.map, character.x, character.y));
+    }
+    const held = this.inputLock.isLocked && !this.freeMovement;
+    const keys =
+      this.leaving || held ? STANDING_STILL : getMovementVector(this.movementInput.read());
+    this.pushing = keys;
+    if (this.leaving) {
+      this.controlled.move(this.leaving, GAME_CONFIG.playerSpeed);
+    } else if (this.controlled.isOnIce) {
+      // Ice: speed builds up and glides; held still, she stops quickly.
+      const seconds = Math.min(delta, 50) / 1000;
+      const velocity = skateVelocity(this.controlled.velocity, keys, seconds, { braking: held });
+      this.controlled.skate(velocity, keys);
+    } else {
+      this.controlled.move(keys, GAME_CONFIG.playerSpeed);
+    }
+    this.skaters.update(delta);
   }
 
   private readonly afterPhysics = (time: number, delta: number): void => {
     for (const character of this.cast) {
       character.syncVisuals();
     }
+    this.skaters.syncVisuals();
+    this.reflections.update();
     this.interactions.update(time, delta);
     const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen || this.rally.isOpen;
+    // Skating together keeps the touch controls (she steers), but nothing else.
+    const busy = interfaceOpen || this.skating.isOpen;
     this.touch.setSuppressed(interfaceOpen || this.leaving !== null);
-    this.pauseButton.setVisible(!interfaceOpen && this.leaving === null);
-    this.touch.setInteractHint(
-      interfaceOpen ? null : (this.interactions.focused?.definition.icon ?? null),
-    );
+    this.pauseButton.setVisible(!busy && this.leaving === null);
+    // Skating together puts its Stop button in the corner.
+    this.hud.setTucked(this.skating.isOpen);
+    this.touch.setInteractHint(busy ? null : (this.interactions.focused?.definition.icon ?? null));
     this.world.occlusion.update(this.controlled.sprite, delta);
     this.cameraFollow.update(delta);
 

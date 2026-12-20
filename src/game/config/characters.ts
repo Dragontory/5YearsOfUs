@@ -23,6 +23,7 @@ const HER: CharacterDefinition = {
     top: { style: 'jacket', color: '#c9433f', inner: '#f4ead8' },
     bottom: { style: 'jeans', color: '#4f6fa6' },
     shoes: '#5e4144',
+    skates: '#f2ede4',
   },
 };
 
@@ -38,6 +39,7 @@ const HIM: CharacterDefinition = {
     top: { style: 'hoodie', color: '#ee8fb1' },
     bottom: { style: 'joggers', color: '#2c2a31' },
     shoes: '#e9e2d8',
+    skates: '#4a5d82',
   },
 };
 

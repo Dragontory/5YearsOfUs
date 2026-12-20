@@ -31,6 +31,23 @@ export const PROP_KINDS = [
   'photo-frame',
   'court-sign',
   'notice-board',
+  // Ice rink (chapter 2).
+  'rental-counter',
+  'skate-shelves',
+  'bench-skates',
+  'lockers',
+  'winter-tree',
+  'photo-spot',
+  'cocoa-stand',
+  'skate-aid',
+  'resurfacer',
+  'bleachers',
+  'snowman',
+  // Hung on the rink's walls (or, for the sign, on its boards).
+  'rink-sign',
+  'string-lights',
+  'snowflake-banner',
+  'wreath',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -124,6 +141,29 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   'photo-frame': hanging('photo-frame', 1, 8),
   'court-sign': hanging('court-sign', 1, 12),
   'notice-board': hanging('notice-board', 2, 6),
+  'rental-counter': club('rental-counter', { width: 4, body: { width: 64, height: 10 } }),
+  'skate-shelves': club('skate-shelves', { width: 3, body: { width: 48, height: 6 }, tall: true }),
+  'bench-skates': club('bench-skates', { width: 2, body: { width: 30, height: 6 } }),
+  lockers: club('lockers', { width: 2, body: { width: 32, height: 6 }, tall: true }),
+  'winter-tree': club('winter-tree', {
+    width: 2,
+    body: { width: 22, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  'photo-spot': club('photo-spot', { width: 2, body: { width: 30, height: 5 } }),
+  'cocoa-stand': club('cocoa-stand', { width: 3, body: { width: 48, height: 8 }, tall: true }),
+  'skate-aid': club('skate-aid', {
+    body: { width: 12, height: 5 },
+    shadow: TextureKeys.ShadowSmall,
+  }),
+  resurfacer: club('resurfacer', { width: 3, body: { width: 48, height: 8 } }),
+  bleachers: club('bleachers', { width: 4, body: { width: 64, height: 10 } }),
+  snowman: club('snowman', { body: { width: 12, height: 5 }, shadow: TextureKeys.ShadowSmall }),
+  'rink-sign': hanging('rink-sign', 1, 5),
+  'string-lights': hanging('string-lights', 3, 14),
+  'snowflake-banner': hanging('snowflake-banner', 3, 16),
+  wreath: hanging('wreath', 1, 14),
 };
 
 /** Footprint width in tiles. */

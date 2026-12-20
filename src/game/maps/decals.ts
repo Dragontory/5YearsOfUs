@@ -2,7 +2,14 @@
  * Decals: art laid over the ground (court lines, loose balls) or into the air (light),
  * placed by their top-left tile. They never collide.
  */
-export const DECAL_KINDS = ['court-lines', 'loose-balls', 'light-pool', 'light-shaft'] as const;
+export const DECAL_KINDS = [
+  'court-lines',
+  'loose-balls',
+  'light-pool',
+  'light-shaft',
+  'rink-markings',
+  'ice-glare',
+] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
 
@@ -22,6 +29,8 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
   'loose-balls': { layer: 'ground' },
   'light-pool': { layer: 'ground', additive: true, ambience: 'glow' },
   'light-shaft': { layer: 'air', additive: true, ambience: 'daylight' },
+  'rink-markings': { layer: 'ground' },
+  'ice-glare': { layer: 'ground', additive: true, ambience: 'glow' },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

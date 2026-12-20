@@ -45,4 +45,13 @@ export const UI_TEXT = {
     continueKeys: 'Press E to continue',
     continueTouch: 'Tap to continue',
   },
+  skating: {
+    title: 'Skating together',
+    hint: (laps: number): string =>
+      laps === 1 ? 'Skate a lap around the rink!' : `Skate ${laps} laps around the rink!`,
+    done: (laps: number): string =>
+      laps === 1 ? 'A whole lap together!' : `${laps} whole laps together!`,
+    stop: 'Stop',
+    stopKey: ' (Esc)',
+  },
 } as const;

@@ -23,8 +23,9 @@ import {
   type MapPlacement,
   type MapProp,
 } from './mapTypes';
+import { MAX_SKATERS } from './mapTypes';
 import { PROP_KINDS, propWidth } from './props';
-import { TILESET_IDS, tileIndex, TILESETS, type TilesetId } from './tilesets';
+import { TILESET_IDS, iceTileIndices, tileIndex, TILESETS, type TilesetId } from './tilesets';
 
 /**
  * Reads a map file. Returns undefined only if the map can't be drawn at all (no usable
@@ -51,6 +52,7 @@ export function parseMap(
     'characters',
     'exits',
     'spots',
+    'skaters',
   ]);
   if (!object) return undefined;
 
@@ -113,6 +115,11 @@ export function parseMap(
   }
 
   const spots = parseSpots(object.spots, at(root, 'spots'), inBounds);
+  const skaters =
+    readInteger(object, 'skaters', root, { required: false, min: 0, max: MAX_SKATERS }) ?? 0;
+  if (skaters > 0 && iceTileIndices(tileset).size === 0) {
+    issues.warning('skaters', `Skaters need ice, and the "${tileset}" tileset has none.`);
+  }
 
   return {
     id: expectedId,
@@ -127,6 +134,7 @@ export function parseMap(
     characters,
     exits,
     spots,
+    skaters,
   };
 }
 

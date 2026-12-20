@@ -96,6 +96,7 @@ export function buildTemporaryMap(
     ],
     exits,
     spots: {},
+    skaters: 0,
   };
 }
 

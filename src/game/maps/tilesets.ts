@@ -6,6 +6,8 @@
 export interface TilesetSpec {
   readonly tiles: readonly string[];
   readonly solid?: readonly string[];
+  /** Ice: characters skate here (speed builds up and glides). */
+  readonly ice?: readonly string[];
 }
 
 export const TILESETS = {
@@ -40,6 +42,46 @@ export const TILESETS = {
       'glass-base',
     ],
   },
+  /** The indoor ice rink (chapter 2). See art/rinkTileset.ts. */
+  rink: {
+    tiles: [
+      'wall-top',
+      'wall',
+      'wall-base',
+      'rubber',
+      'wood',
+      'mat',
+      'threshold',
+      'threshold-side',
+      'ice',
+      'ice-scuffed',
+      'boards',
+      'boards-w',
+      'boards-e',
+      'boards-nw',
+      'boards-ne',
+      'boards-sw',
+      'boards-se',
+      'boards-gate-w',
+      'boards-gate-e',
+      'gate',
+    ],
+    solid: [
+      'wall-top',
+      'wall',
+      'wall-base',
+      'boards',
+      'boards-w',
+      'boards-e',
+      'boards-nw',
+      'boards-ne',
+      'boards-sw',
+      'boards-se',
+      'boards-gate-w',
+      'boards-gate-e',
+    ],
+    ice: ['ice', 'ice-scuffed'],
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;
@@ -63,4 +105,10 @@ export function tileIndex(tileset: TilesetId, name: string): number {
 export function solidTileIndices(tileset: TilesetId): ReadonlySet<number> {
   const spec: TilesetSpec = TILESETS[tileset];
   return new Set((spec.solid ?? []).map((name) => tileIndex(tileset, name)));
+}
+
+/** Indices of the ice tiles. */
+export function iceTileIndices(tileset: TilesetId): ReadonlySet<number> {
+  const spec: TilesetSpec = TILESETS[tileset];
+  return new Set((spec.ice ?? []).map((name) => tileIndex(tileset, name)));
 }

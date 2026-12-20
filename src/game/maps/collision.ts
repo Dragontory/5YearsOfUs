@@ -20,7 +20,12 @@ export function isSolidTile(map: MapDefinition, x: number, y: number): boolean {
  * identical runs in the rows below. Walls become a handful of bodies, not hundreds.
  */
 export function solidTileRects(map: MapDefinition): TileRect[] {
-  const solid = solidTileIndices(map.tileset);
+  return tileRects(map, solidTileIndices(map.tileset));
+}
+
+/** The tiles of the given kinds (tile indices) as few rectangles, as for solidTileRects. */
+export function tileRects(map: MapDefinition, kinds: ReadonlySet<number>): TileRect[] {
+  const solid = kinds;
   if (solid.size === 0) return [];
   const done: TileRect[] = [];
   /** Rects still growing downward, keyed by "x,width". */

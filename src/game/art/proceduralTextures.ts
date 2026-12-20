@@ -27,6 +27,25 @@ import {
   paintWindow,
 } from './clubProps';
 import { paintClubTileset } from './clubTileset';
+import { paintIceGlare, paintRinkMarkings } from './rinkDecals';
+import {
+  paintBenchWithSkates,
+  paintBleachers,
+  paintCocoaStand,
+  paintLockers,
+  paintPhotoSpot,
+  paintRentalCounter,
+  paintResurfacer,
+  paintRinkSign,
+  paintSkateAid,
+  paintSkateShelves,
+  paintSnowflakeBanner,
+  paintSnowman,
+  paintStringLights,
+  paintWinterTree,
+  paintWreath,
+} from './rinkProps';
+import { paintRinkTileset } from './rinkTileset';
 import type { IndicatorIcon } from '../interactions/types';
 import { GLYPHS, paintExitArrow, paintIndicator, paintSparkle } from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
@@ -41,6 +60,7 @@ import {
 } from './sandboxObjects';
 import { paintSandboxTileset } from './sandboxTileset';
 import { paintBallShadow, paintMote, paintRacket, paintTennisBall } from './tennisArt';
+import { paintFloatingHeart } from './titleArt';
 import { TextureKeys } from './textureKeys';
 
 export function indicatorTextureKey(icon: IndicatorIcon): string {
@@ -53,6 +73,7 @@ const TILESET_PAINTERS: Readonly<
 > = {
   sandbox: paintSandboxTileset,
   club: (ctx, tileSize) => putArt(ctx, paintClubTileset(tileSize)),
+  rink: (ctx, tileSize) => putArt(ctx, paintRinkTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -77,6 +98,21 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'photo-frame': paintPhotoFrame,
   'court-sign': paintCourtSign,
   'notice-board': paintNoticeBoard,
+  'rental-counter': paintRentalCounter,
+  'skate-shelves': paintSkateShelves,
+  'bench-skates': paintBenchWithSkates,
+  lockers: paintLockers,
+  'winter-tree': paintWinterTree,
+  'photo-spot': paintPhotoSpot,
+  'cocoa-stand': paintCocoaStand,
+  'skate-aid': paintSkateAid,
+  resurfacer: paintResurfacer,
+  bleachers: paintBleachers,
+  snowman: paintSnowman,
+  'rink-sign': paintRinkSign,
+  'string-lights': paintStringLights,
+  'snowflake-banner': paintSnowflakeBanner,
+  wreath: paintWreath,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -84,6 +120,8 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   'loose-balls': paintLooseBalls,
   'light-pool': paintLightPool,
   'light-shaft': paintLightShaft,
+  'rink-markings': paintRinkMarkings,
+  'ice-glare': paintIceGlare,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -120,6 +158,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.TennisBall, () => paintTennisBall()],
     [TextureKeys.BallShadow, () => paintBallShadow()],
     [TextureKeys.Mote, () => paintMote()],
+    [TextureKeys.Heart, () => paintFloatingHeart()],
     ...Object.entries(PROP_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
       propTextureKey(kind as PropKind),
       paint,

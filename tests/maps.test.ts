@@ -15,6 +15,9 @@ import { parseMap } from '../src/game/maps/parseMap';
 import { PROP_KINDS, isSolidProp, propWidth } from '../src/game/maps/props';
 import { isUsablePosition } from '../src/game/maps/placement';
 import { TILESETS, solidTileIndices, tileIndex } from '../src/game/maps/tilesets';
+import { iceBounds, iceTileRects, isIceAt } from '../src/game/maps/ice';
+import { MAX_SKATERS } from '../src/game/maps/mapTypes';
+import { RINK_ICE } from '../src/game/art/rinkDecals';
 import { readPublicJson } from './support/publicContent';
 
 const characters = ['her', 'him'];
@@ -355,5 +358,92 @@ describe('club maps: walls, wide props, decals and spots', () => {
       expect(solid.has(index), name).toBe(walls.includes(name));
     }
     expect(solidTileIndices('sandbox').size).toBe(0);
+  });
+});
+
+describe('rink: ice, boards and skaters', () => {
+  const rink = {
+    id: 'test',
+    tileset: 'rink',
+    legend: { '.': 'rubber', i: 'ice', j: 'ice-scuffed', H: 'boards', g: 'gate' },
+    ground: ['HHHHH', 'HiijH', 'HijiH', 'HHgHH', '.....'],
+    player: { x: 2, y: 4, facing: 'up' },
+  };
+
+  it('knows where the ice is, by where the feet are', () => {
+    const { map, list } = parse(rink);
+    expect(list).toEqual([]);
+    expect(iceTileRects(map!).length).toBeGreaterThan(0);
+    expect(iceBounds(map!)).toEqual({ x: 16, y: 16, width: 48, height: 32 });
+    // Feet just inside the ice, on the gate, and on the rubber floor.
+    expect(isIceAt(map!, 24, 47)).toBe(true);
+    expect(isIceAt(map!, 40, 60)).toBe(false);
+    expect(isIceAt(map!, 40, 70)).toBe(false);
+    // The boards are solid; the gate is the way in.
+    expect(isSolidTile(map!, 0, 1)).toBe(true);
+    expect(isSolidTile(map!, 2, 3)).toBe(false);
+  });
+
+  it('reads how many skaters there are, within limits', () => {
+    expect(parse(rink).map?.skaters).toBe(0);
+    expect(parse({ ...rink, skaters: 2 }).map?.skaters).toBe(2);
+    const { map, list } = parse({ ...rink, skaters: 40 });
+    expect(map?.skaters).toBe(0);
+    expect(messages(list)).toEqual([`error skaters: 40 is out of range (0 to ${MAX_SKATERS}).`]);
+    // Skaters need ice.
+    const grass = parse({ ...small, skaters: 2 });
+    expect(messages(grass.list)).toEqual([
+      'warning skaters: Skaters need ice, and the "sandbox" tileset has none.',
+    ]);
+  });
+
+  it('warns when skating together is on a map without ice', () => {
+    const { map } = parse(small);
+    const content: LocationContent = {
+      id: 'test',
+      displayName: 'Test',
+      intro: [],
+      interactions: ['tree', 'him', 'bed'].map((id) => ({
+        id,
+        type: 'object',
+        required: false,
+        visits: [id === 'him' ? [{ type: 'minigame', game: 'skate-together' }] : []],
+      })),
+    };
+    const list: ContentIssue[] = [];
+    const issues = (file: string): IssueList => new IssueList(file, list);
+    checkMapReferences(map!, content, issues('maps/test.json'), issues('content.json'));
+    expect(messages(list)).toEqual([
+      'warning interactions › him: "him" skates together, but maps/test.json has no ice, so that step is skipped.',
+    ]);
+  });
+
+  it('chapter 2: the markings fit the ice, the boards close it in but for the gate', async () => {
+    const list: ContentIssue[] = [];
+    const map = parseMap(
+      await readPublicJson(mapFile('ice-skating')),
+      new IssueList('ice-skating', list),
+      'ice-skating',
+      characters,
+    )!;
+    expect(list).toEqual([]);
+    const ice = iceBounds(map)!;
+    // One rectangle of ice, the size the markings are painted for.
+    expect(iceTileRects(map)).toHaveLength(1);
+    expect({ width: ice.width, height: ice.height }).toEqual(RINK_ICE);
+    const markings = map.decals.find((decal) => decal.kind === 'rink-markings')!;
+    expect({ x: markings.x * 16, y: markings.y * 16 }).toEqual({ x: ice.x, y: ice.y });
+    // Every tile around the ice is solid boards, except the gate.
+    const gates: string[] = [];
+    const [left, top] = [ice.x / 16 - 1, ice.y / 16 - 1];
+    const [right, bottom] = [left + ice.width / 16 + 1, top + ice.height / 16 + 1];
+    for (let x = left; x <= right; x++) {
+      for (let y = top; y <= bottom; y++) {
+        if (x !== left && x !== right && y !== top && y !== bottom) continue;
+        if (!isSolidTile(map, x, y)) gates.push(`${x},${y}`);
+      }
+    }
+    expect(gates).toEqual(['10,20', '11,20']);
+    expect(map.skaters).toBeGreaterThan(0);
   });
 });

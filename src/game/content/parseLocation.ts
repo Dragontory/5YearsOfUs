@@ -2,6 +2,7 @@ import { EXPRESSIONS } from '../characters/expressions';
 import {
   MINIGAMES,
   RALLY_BALLS,
+  SKATE_LAPS,
   type DialoguePageDefinition,
   type IndicatorIcon,
   type InteractionAction,
@@ -254,15 +255,26 @@ function parseStep(
       return effect ? { type, effect } : undefined;
     }
     case 'minigame': {
-      const object = readObject(value, context, ['type', 'game', 'balls']);
+      const object = readObject(value, context, ['type', 'game', 'balls', 'laps']);
       if (!object) return undefined;
       const game = readChoice(object, 'game', MINIGAMES, context, { required: true });
-      const balls = readInteger(object, 'balls', context, {
+      if (!game) return undefined;
+      // Each game has its own setting; the other is ignored.
+      const setting = game === 'tennis' ? 'balls' : 'laps';
+      const unused = game === 'tennis' ? 'laps' : 'balls';
+      if (object[unused] !== undefined) {
+        context.issues.warning(
+          at(context, unused).path,
+          `"${unused}" is not used by the "${game}" game, so it is ignored.`,
+        );
+      }
+      const limits = game === 'tennis' ? RALLY_BALLS : SKATE_LAPS;
+      const count = readInteger(object, setting, context, {
         required: false,
-        min: RALLY_BALLS.min,
-        max: RALLY_BALLS.max,
+        min: limits.min,
+        max: limits.max,
       });
-      return game ? { type, game, ...(balls !== undefined ? { balls } : {}) } : undefined;
+      return { type, game, ...(count !== undefined ? { [setting]: count } : {}) };
     }
     default:
       return undefined;
