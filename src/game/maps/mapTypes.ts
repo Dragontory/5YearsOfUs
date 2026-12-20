@@ -32,7 +32,10 @@ export interface MapDefinition {
    * route is the line between the two of them: she walks on its right, he on its left.
    */
   readonly routes: Readonly<Record<string, readonly MapPoint[]>>;
-  /** The light over the whole place: "afternoon" is warm, low sunshine. None by default. */
+  /**
+   * The light over the whole place: "afternoon" is warm sunshine, "golden-hour" the
+   * low, glowing light of a summer evening. None by default.
+   */
   readonly light?: MapLight;
   /** Leaves drifting down on the breeze. */
   readonly leaves: boolean;
@@ -40,6 +43,22 @@ export interface MapDefinition {
   readonly birds: number;
   /** How many ducks paddle about on the water. */
   readonly ducks: number;
+  /** How many fireflies blink over the grass at dusk. */
+  readonly fireflies: number;
+  /**
+   * Named parts of a place, like the two towns of chapter 4. Walking into one shows its
+   * name. Where regions overlap, the first in the list wins.
+   */
+  readonly regions: readonly MapRegion[];
+}
+
+/** A named rectangle of tiles. */
+export interface MapRegion {
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 /** At most this many background skaters, so the ice never feels crowded. */
@@ -48,9 +67,11 @@ export const MAX_SKATERS = 6;
 /** At most this many birds and ducks. */
 export const MAX_BIRDS = 8;
 export const MAX_DUCKS = 5;
+/** At most this many fireflies. */
+export const MAX_FIREFLIES = 24;
 
 /** Kinds of light over a whole place. */
-export const MAP_LIGHTS = ['afternoon'] as const;
+export const MAP_LIGHTS = ['afternoon', 'golden-hour'] as const;
 export type MapLight = (typeof MAP_LIGHTS)[number];
 
 /** A tile, by its column and row. */
@@ -99,6 +120,10 @@ export interface MapProp {
   readonly interaction?: string;
   /** Which ways the player must face to use it (e.g. signs are read from the front). */
   readonly from?: readonly Facing[];
+  /** What a lettered prop says, one entry per line (see PropSpec.lettering). */
+  readonly text?: readonly string[];
+  /** Drawn mirrored, facing the other way (a car parked on the other side of a street). */
+  readonly flip?: boolean;
 }
 
 /** A rectangle of tiles with an interaction, such as a flower bed. */

@@ -42,6 +42,8 @@ import type { PhotoPresenter } from '../../ui/photos';
 import { PhotoViewer } from '../../ui/photos/PhotoViewer';
 import { ChapterHud } from '../../ui/progress/ChapterHud';
 import { Notices } from '../../ui/progress/Notices';
+import { PlaceName } from '../../ui/progress/PlaceName';
+import { RegionWatcher, regionAt } from '../../maps/regions';
 import { UI_TEXT } from '../../ui/strings';
 import { FACING_VECTORS } from '../../utils/facing';
 import { getMovementVector, type Vector2Like } from '../../utils/movement';
@@ -103,6 +105,9 @@ export class LocationScene extends Phaser.Scene {
   private pauseButton!: PauseButton;
   private menuOpen = false;
   private notices!: Notices;
+  /** The name of the town or area she walks into, when the map has regions. */
+  private placeName!: PlaceName;
+  private regions = new RegionWatcher();
   private interactions!: InteractionSystem;
   private touch!: TouchControls;
   private cameraFollow!: CameraFollow;
@@ -216,6 +221,8 @@ export class LocationScene extends Phaser.Scene {
       reducedMotion: () => preferences.reducedMotion,
     });
     this.notices = new Notices(ui);
+    this.placeName = new PlaceName(ui);
+    this.regions = new RegionWatcher();
     this.updateHud();
     this.together = new Companion({
       scene: this,
@@ -307,6 +314,7 @@ export class LocationScene extends Phaser.Scene {
       this.hud.destroy();
       this.pauseButton.destroy();
       this.notices.destroy();
+      this.placeName.destroy();
       this.actions.destroy();
       this.touch.setInteractHint(null);
       this.touch.setSuppressed(false);
@@ -363,6 +371,17 @@ export class LocationScene extends Phaser.Scene {
     this.skaters.update(delta);
     this.wildlife.update(delta);
     this.outdoors.update(delta);
+    // Walking into another part of the place shows its name (once she can move).
+    if (!this.leaving && !this.inputLock.isLocked) {
+      const tile = GAME_CONFIG.tileSize;
+      const here = regionAt(
+        this.map,
+        Math.floor(this.controlled.x / tile),
+        Math.floor(this.controlled.y / tile),
+      );
+      const name = this.regions.update(here?.name, delta);
+      if (name !== undefined) this.placeName.show(name);
+    }
   }
 
   private readonly afterPhysics = (time: number, delta: number): void => {

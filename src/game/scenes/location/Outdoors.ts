@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/textureKeys';
 import { LEAF_COLORS } from '../../art/wildlifeArt';
 import { GAME_CONFIG } from '../../config/gameConfig';
-import type { MapDefinition } from '../../maps/mapTypes';
+import type { MapDefinition, MapLight } from '../../maps/mapTypes';
 import { Depth } from '../../systems/depth';
 import { createRng, type Rng } from '../../utils/random';
 
@@ -39,7 +39,7 @@ export class Outdoors {
 
   constructor(scene: Phaser.Scene, map: MapDefinition) {
     this.scene = scene;
-    if (map.light === 'afternoon') this.addAfternoonLight();
+    if (map.light) this.addLight(map.light);
     if (map.leaves) {
       for (let i = 0; i < LEAF_COUNT; i++) {
         const image = scene.add.image(0, 0, TextureKeys.Leaf, 0).setVisible(false);
@@ -128,23 +128,20 @@ export class Outdoors {
       .setVisible(!this.reducedMotion);
   }
 
-  /**
-   * Warm, low afternoon sun: a golden glow from the upper left over everything, and the
-   * far corner a little cooler and dimmer. Fixed to the screen.
-   */
-  private addAfternoonLight(): void {
+  /** Screen-sized light overlays for the map's light, painted once and cached. */
+  private addLight(light: MapLight): void {
+    const preset = LIGHTS[light];
     const { width, height } = GAME_CONFIG;
-    const glowKey = 'light-afternoon-glow';
-    const toneKey = 'light-afternoon-tone';
+    const glowKey = `light-${light}-glow`;
+    const toneKey = `light-${light}-tone`;
     const textures = this.scene.textures;
     if (!textures.exists(glowKey)) {
       const glow = textures.createCanvas(glowKey, width, height);
       if (glow) {
         const ctx = glow.getContext();
-        const gradient = ctx.createRadialGradient(-40, -70, 20, -40, -70, width * 1.15);
-        gradient.addColorStop(0, 'rgba(255, 190, 105, 0.42)');
-        gradient.addColorStop(0.45, 'rgba(255, 170, 90, 0.15)');
-        gradient.addColorStop(1, 'rgba(255, 150, 80, 0)');
+        const { x, y, stops } = preset.glow;
+        const gradient = ctx.createRadialGradient(x, y, 20, x, y, width * 1.15);
+        for (const [offset, color] of stops) gradient.addColorStop(offset, color);
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, width, height);
         glow.refresh();
@@ -155,11 +152,26 @@ export class Outdoors {
       if (tone) {
         const ctx = tone.getContext();
         const gradient = ctx.createLinearGradient(0, 0, width, height);
-        gradient.addColorStop(0, 'rgb(255, 246, 230)');
-        gradient.addColorStop(0.6, 'rgb(250, 238, 228)');
-        gradient.addColorStop(1, 'rgb(222, 206, 222)');
+        for (const [offset, color] of preset.tone) gradient.addColorStop(offset, color);
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, width, height);
+        if (preset.vignette) {
+          // Softly darker toward the corners, like an old photograph.
+          const edge = ctx.createRadialGradient(
+            width / 2,
+            height / 2,
+            height * 0.45,
+            width / 2,
+            height / 2,
+            width * 0.62,
+          );
+          edge.addColorStop(0, 'rgb(255, 255, 255)');
+          edge.addColorStop(1, preset.vignette);
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.fillStyle = edge;
+          ctx.fillRect(0, 0, width, height);
+          ctx.globalCompositeOperation = 'source-over';
+        }
         tone.refresh();
       }
     }
@@ -178,3 +190,54 @@ export class Outdoors {
     }
   }
 }
+
+type ColorStops = ReadonlyArray<readonly [number, string]>;
+
+interface LightPreset {
+  /** A colored glow added over everything, from a point on (or off) the screen. */
+  readonly glow: { readonly x: number; readonly y: number; readonly stops: ColorStops };
+  /** A tint multiplied over everything, top left to bottom right. */
+  readonly tone: ColorStops;
+  /** The color the corners fade to, if they darken. */
+  readonly vignette?: string;
+}
+
+const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
+  // Warm, low afternoon sun: a golden glow from the upper left, the far corner a little
+  // cooler and dimmer.
+  afternoon: {
+    glow: {
+      x: -40,
+      y: -70,
+      stops: [
+        [0, 'rgba(255, 190, 105, 0.42)'],
+        [0.45, 'rgba(255, 170, 90, 0.15)'],
+        [1, 'rgba(255, 150, 80, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(255, 246, 230)'],
+      [0.6, 'rgb(250, 238, 228)'],
+      [1, 'rgb(222, 206, 222)'],
+    ],
+  },
+  // A summer evening: the sun low in the west, everything warm and a little rosy, the
+  // corners soft, like a remembered photograph.
+  'golden-hour': {
+    glow: {
+      x: -70,
+      y: 60,
+      stops: [
+        [0, 'rgba(255, 168, 82, 0.5)'],
+        [0.5, 'rgba(255, 140, 80, 0.16)'],
+        [1, 'rgba(255, 120, 90, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(255, 232, 200)'],
+      [0.55, 'rgb(246, 218, 204)'],
+      [1, 'rgb(214, 190, 214)'],
+    ],
+    vignette: 'rgb(196, 160, 176)',
+  },
+};

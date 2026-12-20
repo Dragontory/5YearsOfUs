@@ -23,7 +23,7 @@ export interface LocationSceneData {
 const TITLE_CARD_MS = 1500;
 
 /**
- * Loads a place and starts it behind the title card ("Chapter 2 · Ice Skating Rink").
+ * Loads a place and starts it behind the title card ("Chapter 2 · Thornton Park Ice Arena").
  * The calling scene should already have faded out. A place without a usable map gets a
  * temporary one built from its content, so no chapter is ever unplayable.
  */

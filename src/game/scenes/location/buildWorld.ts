@@ -6,6 +6,7 @@ import { paintMapTerrain } from '../../art/terrain';
 import { DECAL_SPECS, decalTextureKey } from '../../maps/decals';
 import type { MapDefinition, MapProp } from '../../maps/mapTypes';
 import { PROP_SPECS, propWidth } from '../../maps/props';
+import { propTexture } from '../../art/proceduralTextures';
 import { tilesetTextureKey } from '../../maps/tilesets';
 import { Depth } from '../../systems/depth';
 import { OcclusionFader } from '../../systems/OcclusionFader';
@@ -100,8 +101,9 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     const x = (prop.x + propWidth(prop.kind) / 2) * tile;
     const y = (prop.y + 1) * tile;
     const image = scene.add
-      .image(x, y - (spec.lift ?? 0), spec.texture)
+      .image(x, y - (spec.lift ?? 0), propTexture(scene.textures, prop))
       .setOrigin(0.5, 1)
+      .setFlipX(prop.flip === true)
       .setDepth(y);
     if (spec.tall) {
       occlusion.add(image);

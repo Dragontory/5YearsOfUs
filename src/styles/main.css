@@ -874,8 +874,49 @@ body {
   }
 }
 
+/* The name of the town or area she walks into (chapter 4: Beachwood, Solon). */
+.place-name {
+  position: absolute;
+  top: calc(30 * var(--px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--px));
+  width: max-content;
+  color: var(--ui-paper);
+  text-shadow:
+    calc(1 * var(--px)) calc(1 * var(--px)) 0 #2a1c2b,
+    0 0 calc(4 * var(--px)) rgb(42 28 43 / 60%);
+  translate: -50% 0;
+  pointer-events: none;
+  animation: place-in 700ms ease-out;
+  transition: opacity 400ms ease;
+}
+
+.place-name__text {
+  font-size: calc(2 * var(--ui-font-size));
+  line-height: calc(32 * var(--px));
+}
+
+.place-name::before,
+.place-name::after {
+  content: '';
+  width: calc(24 * var(--px));
+  height: calc(1 * var(--px));
+  background: var(--ui-paper);
+  box-shadow: calc(1 * var(--px)) calc(1 * var(--px)) 0 #2a1c2b;
+}
+
+@keyframes place-in {
+  from {
+    opacity: 0;
+    letter-spacing: calc(2 * var(--px));
+  }
+}
+
 .notice.is-leaving,
-.banner.is-leaving {
+.banner.is-leaving,
+.place-name.is-leaving {
   opacity: 0;
 }
 
@@ -883,6 +924,7 @@ body {
 .reduced-motion .title-card__title,
 .reduced-motion .notice,
 .reduced-motion .banner,
+.reduced-motion .place-name,
 .reduced-motion .chapter-hud.is-pulsing {
   transition: none;
   animation: none;

@@ -48,6 +48,11 @@ export const PROP_KINDS = [
   'string-lights',
   'snowflake-banner',
   'wreath',
+  'arena-sign',
+  'hockey-banner',
+  'skating-banner',
+  'hockey-scoreboard',
+  'skate-night-sign',
   // Park (chapter 3).
   'oak',
   'maple',
@@ -89,6 +94,21 @@ export interface PropSpec {
   readonly shadow?: string;
   /** Tall enough to hide a character standing behind it (fades when that happens). */
   readonly tall?: boolean;
+  /**
+   * Rows of tiles it stands on, counting up from its base row (a house is several tiles
+   * deep). Default 1. All of them are blocked when it is solid.
+   */
+  readonly depth?: number;
+  /** Lettering the map can choose with `"text"` (signs, shop fronts), and its limits. */
+  readonly lettering?: PropLettering;
+}
+
+/** What a lettered prop can say: up to `lines` lines, each at most `width` pixels. */
+export interface PropLettering {
+  readonly lines: number;
+  readonly width: number;
+  /** What it says when the map doesn't choose. */
+  readonly text: readonly string[];
 }
 
 /** Texture key of a painted chapter prop (see art/clubProps.ts, rinkProps.ts, parkProps.ts). */
@@ -185,6 +205,11 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   'string-lights': hanging('string-lights', 3, 14),
   'snowflake-banner': hanging('snowflake-banner', 3, 16),
   wreath: hanging('wreath', 1, 14),
+  'arena-sign': hanging('arena-sign', 4, 8),
+  'hockey-banner': hanging('hockey-banner', 2, 6),
+  'skating-banner': hanging('skating-banner', 2, 2),
+  'hockey-scoreboard': hanging('hockey-scoreboard', 3, 4),
+  'skate-night-sign': club('skate-night-sign', { width: 2, body: { width: 24, height: 4 } }),
   oak: club('oak', { body: { width: 10, height: 6 }, shadow: TextureKeys.ShadowLarge, tall: true }),
   maple: club('maple', {
     body: { width: 10, height: 6 },
@@ -225,6 +250,30 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
 /** Footprint width in tiles. */
 export function propWidth(kind: PropKind): number {
   return PROP_SPECS[kind].width ?? 1;
+}
+
+/** Footprint depth in tiles (rows, counting up from the base row). */
+export function propDepth(kind: PropKind): number {
+  return PROP_SPECS[kind].depth ?? 1;
+}
+
+/** Every tile a prop stands on: `width` tiles from x, `depth` rows up to y. */
+export function propTiles(prop: {
+  readonly kind: PropKind;
+  readonly x: number;
+  readonly y: number;
+}): Array<{ x: number; y: number }> {
+  const tiles: Array<{ x: number; y: number }> = [];
+  for (let dy = propDepth(prop.kind) - 1; dy >= 0; dy--) {
+    for (let dx = 0; dx < propWidth(prop.kind); dx++)
+      tiles.push({ x: prop.x + dx, y: prop.y - dy });
+  }
+  return tiles;
+}
+
+/** Texture key of a lettered prop saying something other than its default. */
+export function letteredTextureKey(kind: PropKind, lines: readonly string[]): string {
+  return `${propTextureKey(kind)}:${lines.join('|')}`;
 }
 
 export function isSolidProp(kind: PropKind): boolean {

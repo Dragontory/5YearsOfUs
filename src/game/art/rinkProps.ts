@@ -1,6 +1,7 @@
 import { createRng, randomInt } from '../utils/random';
 import { benchBase, composite } from './clubProps';
 import { PixelBuffer } from './pixelBuffer';
+import { drawTextCentered, textWidth } from './pixelFont';
 
 /**
  * Furniture, equipment and winter decorations for the indoor ice rink (chapter 2),
@@ -529,6 +530,106 @@ export function paintWreath(): PixelBuffer {
     art.set(x, y, RED.base);
   }
   grid(art, 5, 11, ['##.##', '.###.', '#.#.#'], { '#': RED.base });
+  art.outline(OUTLINE);
+  return art;
+}
+
+// ── The Thornton Park Ice Arena's signs and banners ────────────────────────────
+
+const NAVY = { light: '#3f5a8f', base: '#26375f', dark: '#1a2644' };
+const LED = { red: '#ff5a4a', amber: '#ffc04a', off: '#3a2a2a' };
+
+/** The arena's name over the ice, 4 tiles wide, hung on the far wall. */
+export function paintArenaSign(): PixelBuffer {
+  const art = new PixelBuffer(64, 20);
+  art.fillRect(1, 1, 62, 18, WHITE.light);
+  art.fillRect(2, 2, 60, 16, NAVY.base);
+  art.fillRect(2, 2, 60, 1, NAVY.light);
+  drawTextCentered(art, 'THORNTON PARK', 32, 4, WHITE.light);
+  // "ICE ARENA" between two red stripes, with a skate blade under it.
+  const words = 'ICE ARENA';
+  const half = Math.ceil(textWidth(words) / 2) + 3;
+  drawTextCentered(art, words, 32, 11, WHITE.light);
+  art.fillRect(5, 13, 32 - half - 5, 1, RED.base);
+  art.fillRect(32 + half, 13, 32 - half - 5, 1, RED.base);
+  art.outline(OUTLINE);
+  return art;
+}
+
+/** A hanging team banner, 2 tiles wide (its cloth a little wider), with a notched bottom. */
+function teamBanner(
+  lines: readonly string[],
+  cloth: string,
+  trim: string,
+  ink: string,
+): PixelBuffer {
+  const width = 36;
+  const middle = width / 2;
+  const height = 9 + lines.length * 6;
+  const art = new PixelBuffer(width, height + 4);
+  // The pole it hangs from.
+  art.fillRect(1, 0, width - 2, 2, METAL.dark);
+  art.fillRect(1, 0, width - 2, 1, METAL.light);
+  art.fillRect(2, 2, width - 4, height, cloth);
+  art.fillRect(2, 2, 1, height, trim);
+  art.fillRect(width - 3, 2, 1, height, trim);
+  // Notched (swallowtail) bottom edge.
+  for (let x = 2; x < width - 2; x++) {
+    const notch = Math.max(0, 3 - Math.abs(x + 0.5 - middle));
+    art.fillRect(x, height + 2, 1, Math.round(3 - notch), cloth);
+  }
+  lines.forEach((line, i) => drawTextCentered(art, line, middle, 4 + i * 6, ink));
+  art.fillRect(5, 4 + lines.length * 6, width - 10, 1, trim);
+  art.outline(OUTLINE);
+  return art;
+}
+
+/** The Shaker hockey banner, in red and white. */
+export function paintHockeyBanner(): PixelBuffer {
+  return teamBanner(['SHAKER', 'HOCKEY'], RED.base, WHITE.light, WHITE.light);
+}
+
+/** The Shaker figure skating banner, in navy and white. */
+export function paintSkatingBanner(): PixelBuffer {
+  return teamBanner(['SHAKER', 'FIGURE', 'SKATING'], NAVY.base, WHITE.shade, WHITE.light);
+}
+
+/** A hockey scoreboard (clock, home, guest, period), 3 tiles wide, hung on the far wall. */
+export function paintHockeyScoreboard(): PixelBuffer {
+  const art = new PixelBuffer(52, 32);
+  const panel = '#151116';
+  art.fillRect(1, 1, 50, 30, '#2b2530');
+  art.fillRect(1, 1, 50, 1, '#4a4250');
+  // The game clock across the top.
+  art.fillRect(16, 3, 20, 7, panel);
+  drawTextCentered(art, '20:00', 26, 4, LED.amber);
+  // Home on the left and guest on the right, each over its score; the period between.
+  drawTextCentered(art, 'HOME', 11, 12, WHITE.light);
+  drawTextCentered(art, 'GUEST', 41, 12, WHITE.light);
+  for (const middle of [11, 41]) {
+    art.fillRect(middle - 5, 18, 11, 10, panel);
+    drawTextCentered(art, '0', middle + 0.5, 20, LED.red);
+  }
+  drawTextCentered(art, 'PER', 26, 16, WHITE.shade);
+  art.fillRect(23, 22, 7, 7, panel);
+  drawTextCentered(art, '1', 26.5, 23, LED.amber);
+  art.fillRect(1, 30, 50, 1, RED.base);
+  art.outline(OUTLINE);
+  return art;
+}
+
+/** A sandwich board in the lobby announcing the Friday night skate, 2 tiles wide. */
+export function paintSkateNightSign(): PixelBuffer {
+  const art = new PixelBuffer(34, 30);
+  // Legs of the A-frame.
+  art.fillRect(4, 20, 2, 9, WOOD.dark);
+  art.fillRect(28, 20, 2, 9, WOOD.dark);
+  art.fillRect(2, 1, 30, 22, WOOD.base);
+  art.fillRect(2, 1, 30, 1, WOOD.light);
+  art.fillRect(4, 3, 26, 18, WHITE.light);
+  drawTextCentered(art, 'FRIDAY', 17, 4, RED.base);
+  drawTextCentered(art, 'NIGHT', 17, 10, NAVY.base);
+  drawTextCentered(art, 'SKATE', 17, 16, NAVY.base);
   art.outline(OUTLINE);
   return art;
 }

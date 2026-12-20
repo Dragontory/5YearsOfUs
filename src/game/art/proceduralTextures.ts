@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { DECAL_KINDS, decalTextureKey, type DecalKind } from '../maps/decals';
-import { propTextureKey, type PropKind } from '../maps/props';
+import { PROP_SPECS, letteredTextureKey, propTextureKey, type PropKind } from '../maps/props';
 import { TILESET_IDS, TILESETS, tilesetTextureKey, type TilesetId } from '../maps/tilesets';
 import { paintCourtLines, paintLightPool, paintLightShaft, paintLooseBalls } from './clubDecals';
 import {
@@ -37,6 +37,11 @@ import {
   paintRentalCounter,
   paintResurfacer,
   paintRinkSign,
+  paintArenaSign,
+  paintHockeyBanner,
+  paintSkatingBanner,
+  paintHockeyScoreboard,
+  paintSkateNightSign,
   paintSkateAid,
   paintSkateShelves,
   paintSnowflakeBanner,
@@ -151,6 +156,11 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'string-lights': paintStringLights,
   'snowflake-banner': paintSnowflakeBanner,
   wreath: paintWreath,
+  'arena-sign': paintArenaSign,
+  'hockey-banner': paintHockeyBanner,
+  'skating-banner': paintSkatingBanner,
+  'hockey-scoreboard': paintHockeyScoreboard,
+  'skate-night-sign': paintSkateNightSign,
   oak: paintOak,
   maple: paintMaple,
   birch: paintBirch,
@@ -188,6 +198,39 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
 
+/** Props with lettering, by kind: each paints whatever its lines say. */
+export const LETTERED_PAINTERS: Partial<
+  Record<PropKind, (lines: readonly string[]) => PixelBuffer>
+> = {};
+
+/** A lettered prop's default art (what it says when the map doesn't choose). */
+function defaultLettering(kind: PropKind): PixelBuffer {
+  const paint = LETTERED_PAINTERS[kind];
+  const lettering = PROP_SPECS[kind].lettering;
+  if (!paint || !lettering) throw new Error(`"${kind}" has no lettering.`);
+  return paint(lettering.text);
+}
+
+/**
+ * The texture for a placed prop: its kind's art, or for a lettered prop with its own
+ * text, that text painted on (made the first time it is needed).
+ */
+export function propTexture(
+  textures: Phaser.Textures.TextureManager,
+  prop: { readonly kind: PropKind; readonly text?: readonly string[] },
+): string {
+  const spec = PROP_SPECS[prop.kind];
+  const paint = LETTERED_PAINTERS[prop.kind];
+  if (!prop.text || !paint) return spec.texture;
+  const key = letteredTextureKey(prop.kind, prop.text);
+  const lines = prop.text;
+  const buffer = textures.exists(key) ? undefined : paint(lines);
+  if (buffer) {
+    createCanvasTexture(textures, key, buffer.width, buffer.height, (ctx) => buffer.draw(ctx));
+  }
+  return key;
+}
+
 /** Paints every procedurally drawn texture into Phaser's texture manager (idempotent). */
 export function createProceduralTextures(textures: Phaser.Textures.TextureManager): void {
   const tile = GAME_CONFIG.tileSize;
@@ -224,6 +267,10 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     ...Object.entries(PROP_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
       propTextureKey(kind as PropKind),
       paint,
+    ]),
+    ...Object.keys(LETTERED_PAINTERS).map((kind): [string, () => PixelBuffer] => [
+      propTextureKey(kind as PropKind),
+      () => defaultLettering(kind as PropKind),
     ]),
     ...DECAL_KINDS.map((kind): [string, () => PixelBuffer] => [
       decalTextureKey(kind),

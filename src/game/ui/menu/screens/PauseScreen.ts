@@ -5,7 +5,7 @@ import type { MenuScreen } from '../MenuStack';
 import { createPanel } from '../panel';
 
 export interface PauseScreenOptions {
-  /** Where she is, e.g. "Chapter 2 · Ice Skating Rink". */
+  /** Where she is, e.g. "Chapter 2 · Thornton Park Ice Arena". */
   readonly place: string;
   /** e.g. "1/2 memories found" (drawn with a heart); omitted outside the story. */
   readonly status?: string;

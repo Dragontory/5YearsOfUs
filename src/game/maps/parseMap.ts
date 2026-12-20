@@ -24,8 +24,17 @@ import {
   type MapPlacement,
   type MapProp,
 } from './mapTypes';
-import { MAP_LIGHTS, MAX_BIRDS, MAX_DUCKS, MAX_SKATERS, type MapPoint } from './mapTypes';
-import { PROP_KINDS, propWidth } from './props';
+import {
+  MAP_LIGHTS,
+  MAX_BIRDS,
+  MAX_DUCKS,
+  MAX_FIREFLIES,
+  MAX_SKATERS,
+  type MapPoint,
+  type MapRegion,
+} from './mapTypes';
+import { FONT_CHARACTERS, textWidth } from '../art/pixelFont';
+import { PROP_KINDS, PROP_SPECS, propDepth, propWidth, type PropKind } from './props';
 import {
   TILESET_IDS,
   iceTileIndices,
@@ -66,6 +75,8 @@ export function parseMap(
     'leaves',
     'birds',
     'ducks',
+    'fireflies',
+    'regions',
   ]);
   if (!object) return undefined;
 
@@ -143,6 +154,13 @@ export function parseMap(
   if (ducks > 0 && !terrainTileIndices(tileset).has('water')) {
     issues.warning('ducks', `Ducks need water, and the "${tileset}" tileset has none.`);
   }
+  const fireflies =
+    readInteger(object, 'fireflies', root, { required: false, min: 0, max: MAX_FIREFLIES }) ?? 0;
+  const regions =
+    readList(object, 'regions', root, { required: false })?.flatMap(({ value, context }) => {
+      const region = parseRegion(value, context, width, height);
+      return region ? [region] : [];
+    }) ?? [];
 
   return {
     id: expectedId,
@@ -163,7 +181,39 @@ export function parseMap(
     leaves,
     birds,
     ducks,
+    fireflies,
+    regions,
   };
+}
+
+function parseRegion(
+  value: unknown,
+  context: ReadContext,
+  width: number,
+  height: number,
+): MapRegion | undefined {
+  const object = readObject(value, context, ['name', 'x', 'y', 'width', 'height']);
+  if (!object) return undefined;
+  const name = readText(object, 'name', context);
+  const x = readInteger(object, 'x', context, { min: 0, max: width - 1 });
+  const y = readInteger(object, 'y', context, { min: 0, max: height - 1 });
+  const regionWidth = readInteger(object, 'width', context, { min: 1 });
+  const regionHeight = readInteger(object, 'height', context, { min: 1 });
+  if (
+    name === undefined ||
+    name.trim() === '' ||
+    x === undefined ||
+    y === undefined ||
+    regionWidth === undefined ||
+    regionHeight === undefined
+  ) {
+    return undefined;
+  }
+  if (x + regionWidth > width || y + regionHeight > height) {
+    context.issues.error(context.path, `The region "${name}" reaches outside the map.`);
+    return undefined;
+  }
+  return { name: name.trim(), x, y, width: regionWidth, height: regionHeight };
 }
 
 /**
@@ -378,7 +428,15 @@ function parseProp(
   context: ReadContext,
   inBounds: (x: number, y: number) => boolean,
 ): MapProp | undefined {
-  const object = readObject(value, context, ['kind', 'x', 'y', 'interaction', 'from']);
+  const object = readObject(value, context, [
+    'kind',
+    'x',
+    'y',
+    'interaction',
+    'from',
+    'text',
+    'flip',
+  ]);
   if (!object) return undefined;
   const kind = readChoice(object, 'kind', PROP_KINDS, context, { required: true });
   const position = readPosition(object, context, inBounds);
@@ -391,14 +449,86 @@ function parseProp(
     );
     return undefined;
   }
+  const depth = propDepth(kind);
+  if (!inBounds(position.x, position.y - depth + 1)) {
+    context.issues.error(
+      context.path,
+      `A ${kind} is ${depth} tiles deep (counting up from y), so at y = ${position.y} it reaches outside the map.`,
+    );
+    return undefined;
+  }
   const interaction = readText(object, 'interaction', context, { required: false });
   const from = readFacings(object, context);
+  const text = readLettering(object, kind, context);
+  let flip = readBoolean(object, 'flip', context);
+  if (flip && PROP_SPECS[kind].lettering) {
+    const here = at(context, 'flip');
+    here.issues.warning(
+      here.path,
+      `A ${kind} has lettering, which can't be mirrored, so "flip" is ignored.`,
+    );
+    flip = undefined;
+  }
   return {
     kind,
     ...position,
     ...(interaction !== undefined ? { interaction } : {}),
     ...(from ? { from } : {}),
+    ...(text ? { text } : {}),
+    ...(flip ? { flip } : {}),
   };
+}
+
+/** A lettered prop's "text": one line in quotes, or a list of lines. */
+function readLettering(
+  object: JsonObject,
+  kind: PropKind,
+  context: ReadContext,
+): string[] | undefined {
+  const value = object['text'];
+  if (value === undefined) return undefined;
+  const here = at(context, 'text');
+  const lettering = PROP_SPECS[kind].lettering;
+  if (!lettering) {
+    here.issues.warning(here.path, `A ${kind} has no lettering, so "text" is ignored.`);
+    return undefined;
+  }
+  const raw = typeof value === 'string' ? [value] : value;
+  if (!Array.isArray(raw) || raw.length === 0 || raw.some((line) => typeof line !== 'string')) {
+    here.issues.error(
+      here.path,
+      'Expected text in quotes, or a list of lines like ["WELCOME TO", "SOLON"].',
+    );
+    return undefined;
+  }
+  const lines = (raw as string[]).map((line) => line.trim().toUpperCase());
+  if (lines.length > lettering.lines) {
+    here.issues.error(
+      here.path,
+      `A ${kind} has room for ${lettering.lines} line${lettering.lines === 1 ? '' : 's'}, not ${lines.length}.`,
+    );
+    return undefined;
+  }
+  for (const [index, line] of lines.entries()) {
+    const width = textWidth(line);
+    if (width > lettering.width) {
+      here.issues.error(
+        lines.length === 1 ? here.path : at(here, index).path,
+        `"${line}" is too long for a ${kind} (${width} pixels wide; it has room for ${lettering.width}). Shorten it or split it over two lines.`,
+      );
+      return undefined;
+    }
+  }
+  const unknown = [...new Set(lines.join('').replace(/ /g, ''))].filter(
+    (character) => !FONT_CHARACTERS.includes(character),
+  );
+  if (unknown.length > 0) {
+    here.issues.warning(
+      here.path,
+      `The sign lettering has no ${unknown.map((c) => `"${c}"`).join(', ')}; ${unknown.length === 1 ? 'it shows' : 'they show'} as a gap. Use letters, digits and simple punctuation.`,
+    );
+  }
+  return lines;
 }
 
 function parseArea(

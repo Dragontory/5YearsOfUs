@@ -1,5 +1,5 @@
 import type { MapDefinition } from './mapTypes';
-import { isSolidProp, propWidth } from './props';
+import { isSolidProp, propTiles, propWidth } from './props';
 import { solidTileIndices } from './tilesets';
 
 /** A rectangle of whole tiles. */
@@ -65,7 +65,7 @@ export function blockedTiles(map: MapDefinition): boolean[][] {
   };
   for (const prop of map.props) {
     if (!isSolidProp(prop.kind)) continue;
-    for (let dx = 0; dx < propWidth(prop.kind); dx++) block(prop.x + dx, prop.y);
+    for (const tile of propTiles(prop)) block(tile.x, tile.y);
   }
   for (const character of map.characters) block(character.x, character.y);
   return blocked;

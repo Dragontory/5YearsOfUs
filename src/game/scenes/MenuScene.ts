@@ -30,7 +30,7 @@ export type MenuChoice =
 export interface MenuSceneData {
   readonly mode: 'title' | 'pause';
   readonly onChoice: (choice: MenuChoice) => void;
-  /** Pause menu: where she is ("Chapter 2 · Ice Skating Rink"). */
+  /** Pause menu: where she is ("Chapter 2 · Thornton Park Ice Arena"). */
   readonly place?: string;
   /** Pause menu: this chapter's memories ("1/2 memories found", shown with a heart). */
   readonly status?: string;
