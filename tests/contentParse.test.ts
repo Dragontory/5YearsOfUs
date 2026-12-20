@@ -276,7 +276,7 @@ describe('location content.json', () => {
     expect(content.interactions.map((interaction) => interaction.id)).toEqual(['ok']);
     expect(content.interactions[0]?.visits[0]).toEqual([{ type: 'dialogue', pages: ['kept'] }]);
     expect(messages(list)).toEqual([
-      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame. Did you mean "dialogue"?',
+      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame, companion, walk. Did you mean "dialogue"?',
       'error interactions[1]: Duplicate interaction id "ok"; this one is skipped.',
       'error interactions[2].id: Id "Bad Id" should use lowercase letters, digits and dashes (like "tennis-racket").',
       'error interactions[3]: Interaction "empty" has no usable steps, so it is skipped.',
@@ -320,6 +320,55 @@ describe('location content.json', () => {
       'error interactions[0].steps[3].balls: 99 is out of range (1 to 10).',
       'error interactions[0].steps[6].laps: 9 is out of range (1 to 3).',
       'warning interactions[0].steps[7].laps: "laps" is not used by the "tennis" game, so it is ignored.',
+    ]);
+  });
+
+  it('reads companion and walk steps', () => {
+    const { issues, list } = collect();
+    const content = parseLocation(
+      location([
+        {
+          id: 'him',
+          steps: [
+            { type: 'companion', action: 'follow' },
+            { type: 'companion', action: 'stay' },
+            { type: 'companion', action: 'dance' },
+            { type: 'companion' },
+            {
+              type: 'walk',
+              route: 'pond',
+              speaker: 'him',
+              expression: 'happy',
+              pages: ['One', { text: 'Two', speaker: 'her' }],
+            },
+            { type: 'walk', route: 'pond', pages: [] },
+            { type: 'walk', pages: ['No route'] },
+            { type: 'walk', route: 'pond', pages: ['x'], speed: 3 },
+          ],
+        },
+      ]),
+      issues,
+      scope,
+      expected,
+    );
+    expect(content.interactions[0]?.visits[0]).toEqual([
+      { type: 'companion', action: 'follow' },
+      { type: 'companion', action: 'stay' },
+      {
+        type: 'walk',
+        route: 'pond',
+        speaker: 'him',
+        expression: 'happy',
+        pages: ['One', { text: 'Two', speaker: 'her' }],
+      },
+      { type: 'walk', route: 'pond', pages: ['x'] },
+    ]);
+    expect(messages(list)).toEqual([
+      'error interactions[0].steps[2].action: "dance" is not one of: follow, stay.',
+      'error interactions[0].steps[3].action: Missing "action".',
+      'error interactions[0].steps[5]: This walk has no pages, so it is skipped.',
+      'error interactions[0].steps[6].route: Missing "route".',
+      'warning interactions[0].steps[7].speed: Unknown field "speed" is ignored.',
     ]);
   });
 

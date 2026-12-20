@@ -289,6 +289,27 @@ The two memories are required. If you'd rather not skate together, remove the
 `skate-together` step from `companion` (and its line afterwards). Moving things is a map
 change (`public/maps/ice-skating.json`, see [docs/maps.md](docs/maps.md)).
 
+### Chapter 3: what is where
+
+Chapter 3 has its real map: Beachwood Park on a sunny afternoon, with winding trails, a
+pond and a creek with a footbridge. Its interactions:
+
+| Id                 | Type   | In the game                                                                       |
+| ------------------ | ------ | --------------------------------------------------------------------------------- |
+| `park-bench`       | memory | The bench by the pond, north of the water (he waits beside it)                    |
+| `scenic-viewpoint` | memory | The viewer on the stone lookout, south of the pond                                |
+| `photograph`       | memory | The photo spot (a camera sign) by the path east of the pond, near the footbridge  |
+| `companion`        | object | Him, by the bench: he joins her, then offers the walk round the pond, then a line |
+| `trail-sign`       | object | The trail map by the path, just inside the entrance                               |
+| `flower`           | object | The wildflowers east of the trail sign (with a sparkle)                           |
+
+The three memories are required. **How the walk works:** the first time she talks to him,
+he joins her (a `companion` step with `follow`) and walks with her from then on. The next
+time, he suggests a walk: a `walk` step takes them both round the pond on the map's
+`lakeside` route while its pages turn by themselves. After that, his last visit repeats.
+If you'd rather skip the walk, remove the `walk` step from his second visit. Whether he
+follows is not saved: on a later visit to the park he waits by the bench again.
+
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
@@ -347,6 +368,31 @@ either direction, while he skates beside her. Hearts fill as she goes around; af
 lap(s) they glide to a stop together and the next step follows. `laps` is optional (1–3,
 default 1). It only starts if she is on the ice with him; she can stop at any time with
 Escape, the Stop button, or by stepping off the ice.
+
+**Walking with him:** `{ "type": "companion", "action": "follow" }` makes him walk with
+her from then on (a few steps behind, stopping when she stops); `"stay"` makes him wait
+where he is. "Walking together" appears briefly when he joins. It needs him on the
+chapter's map.
+
+**Walking side by side:**
+
+```json
+{
+  "type": "walk",
+  "route": "lakeside",
+  "speaker": "him",
+  "expression": "happy",
+  "pages": ["[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 1]", "…"]
+}
+```
+
+The screen fades, and they reappear at the start of the map's route (here `lakeside`, see
+[docs/maps.md](docs/maps.md)). They walk it together side by side while the pages turn by
+themselves: each page stays long enough to read it, and pressing interact (or a tap)
+turns it sooner. The last page waits to be closed. At the end of the route they stop and
+face each other, and he walks with her afterwards. `speaker` and `expression` work like a
+dialogue step, and pages can switch speaker the same way. Escape ends the walk early.
+Like mini-games, a walk is optional and nothing is lost by stopping it.
 
 Mini-games are always optional: they don't count toward finishing the chapter, and
 nothing is lost by skipping them. Put one after a dialogue step, so she knows what's

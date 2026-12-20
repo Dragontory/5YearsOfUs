@@ -1,4 +1,6 @@
+import { COMPANION_CHARACTER } from '../config/characters';
 import { findUnreachable } from '../maps/collision';
+import { findBlockedRoutes } from '../maps/routes';
 import { parseMap } from '../maps/parseMap';
 import type { MapDefinition } from '../maps/mapTypes';
 import { iceTileIndices } from '../maps/tilesets';
@@ -81,7 +83,9 @@ export async function loadLocationData(
     if (mapJson !== undefined) mapIssues.error('', 'The map could not be built.');
     return { location, content };
   }
-  for (const problem of findUnreachable(map)) mapIssues.warning(problem.path, problem.message);
+  for (const problem of [...findUnreachable(map), ...findBlockedRoutes(map)]) {
+    mapIssues.warning(problem.path, problem.message);
+  }
   // A content file that could not be read has no interactions; one error says enough.
   if (contentJson !== undefined) {
     checkMapReferences(map, content, mapIssues, contentIssues, location.chapter !== undefined);
@@ -131,6 +135,28 @@ export function checkMapReferences(
       contentIssues.warning(
         `interactions › ${interaction.id}`,
         `"${interaction.id}" skates together, but ${mapIssues.file} has no ice, so that step is skipped.`,
+      );
+    }
+  });
+  // Walking with him needs him here, and a walk needs its route on the map.
+  const himHere = map.characters.some((character) => character.character === COMPANION_CHARACTER);
+  content.interactions.forEach((interaction) => {
+    const steps = interaction.visits.flat();
+    const where = `interactions › ${interaction.id}`;
+    if (!himHere && steps.some((step) => step.type === 'companion' || step.type === 'walk')) {
+      contentIssues.warning(
+        where,
+        `"${interaction.id}" walks with him, but he is not on ${mapIssues.file}, so those steps are skipped.`,
+      );
+    }
+    const routes = new Set(steps.flatMap((step) => (step.type === 'walk' ? [step.route] : [])));
+    for (const route of routes) {
+      if (Object.hasOwn(map.routes, route)) continue;
+      const known = Object.keys(map.routes);
+      contentIssues.warning(
+        where,
+        `"${interaction.id}" walks the route "${route}", but ${mapIssues.file} has no such route ` +
+          `(${known.length > 0 ? `it has: ${known.join(', ')}` : 'it has none'}), so that walk is skipped.`,
       );
     }
   });

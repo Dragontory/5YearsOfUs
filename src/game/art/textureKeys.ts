@@ -20,4 +20,8 @@ export const TextureKeys = {
   Mote: 'fx-mote',
   /** A little heart floating up (skating together). */
   Heart: 'fx-heart',
+  /** The park's birds, ducks and falling leaves: sheets of frames (see wildlifeArt.ts). */
+  Birds: 'park-birds',
+  Ducks: 'park-ducks',
+  Leaf: 'fx-leaf',
 } as const;

@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { CharacterDefinition } from '../characters/types';
+import type { CompanionPresenter } from '../companion/types';
 import type { Character } from '../entities/Character';
 import type { MinigamePresenter } from '../minigames/types';
 import type { DialoguePresenter } from '../ui/dialogue';
@@ -23,15 +24,19 @@ export function createActionHandlers(
     readonly photos: PhotoPresenter;
     /** Plays minigame steps; without one (e.g. in a preview) they are skipped. */
     readonly minigame?: MinigamePresenter;
+    /** Him coming along and walking together; without it, those steps are skipped. */
+    readonly companion?: CompanionPresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
 ): ActionHandlers<InteractionAction, InteractionContext> {
-  const { dialogue, photos, minigame } = presenters;
+  const { dialogue, photos, minigame, companion } = presenters;
   return {
     dialogue: (action) => dialogue.show({ lines: toDialogueLines(action, characters) }),
     photos: (action) => photos.show(action),
     minigame: (action) => minigame?.play(action),
+    companion: (action) => companion?.setFollowing(action.action === 'follow'),
+    walk: (action) => companion?.walk(action),
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

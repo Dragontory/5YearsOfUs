@@ -26,12 +26,108 @@
       ]
     },
     {
-      "id": "companion",
+      "id": "scenic-viewpoint",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT BEACHWOOD PARK]"]
+          "pages": ["[INSERT MEMORY FROM THE SCENIC VIEWPOINT]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THE VIEW]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photograph",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT A PHOTO WE TOOK AT THE PARK]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT OUR PHOTO FROM BEACHWOOD PARK]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS WHEN YOU FIND HIM AT THE PARK]"]
+          },
+          { "type": "companion", "action": "follow" }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS BEFORE YOUR WALK]"]
+          },
+          {
+            "type": "walk",
+            "route": "lakeside",
+            "speaker": "him",
+            "pages": [
+              "[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 1]",
+              "[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 2]",
+              "[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 3]"
+            ]
+          },
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT THE END OF THE WALK]"]
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU WALK TOGETHER]"]
+          },
+          { "type": "companion", "action": "follow" }
+        ]
+      ]
+    },
+    {
+      "id": "trail-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT WHAT THE TRAIL SIGN SAYS]"]
+        }
+      ]
+    },
+    {
+      "id": "flower",
+      "steps": [
+        { "type": "effect", "effect": "sparkle" },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE FLOWERS]"]
         }
       ]
     }

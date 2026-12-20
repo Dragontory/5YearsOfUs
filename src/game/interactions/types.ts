@@ -29,6 +29,10 @@ export const RALLY_BALLS = { default: 5, min: 1, max: 10 } as const;
 /** Skating together: how many laps of the rink. */
 export const SKATE_LAPS = { default: 1, min: 1, max: 3 } as const;
 
+/** What a `companion` step tells him to do. */
+export const COMPANION_ACTIONS = ['follow', 'stay'] as const;
+export type CompanionAction = (typeof COMPANION_ACTIONS)[number];
+
 /**
  * One step of an interaction. Interactions are plain data, read from each location's
  * content.json (content/parseLocation.ts). A new step type is added here, in
@@ -69,6 +73,27 @@ export type InteractionAction =
       readonly balls?: number;
       /** Skating together: how many laps (default 1). */
       readonly laps?: number;
+    }
+  | {
+      /**
+       * He comes along (`follow`: he walks with her wherever she goes in this place) or
+       * waits where he is (`stay`).
+       */
+      readonly type: 'companion';
+      readonly action: CompanionAction;
+    }
+  | {
+      /**
+       * Walking side by side along one of the map's routes while the pages play: they
+       * turn by themselves as the two of them walk (the interact button turns them
+       * sooner, Escape ends the walk). Afterwards he keeps walking with her.
+       */
+      readonly type: 'walk';
+      /** A route in the map's "routes". */
+      readonly route: string;
+      readonly speaker?: string;
+      readonly expression?: Expression;
+      readonly pages: readonly (string | DialoguePageDefinition)[];
     };
 
 export interface InteractionDefinition {

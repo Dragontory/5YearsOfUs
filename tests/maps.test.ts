@@ -12,6 +12,7 @@ import {
 } from '../src/game/maps/collision';
 import { DECAL_KINDS } from '../src/game/maps/decals';
 import { parseMap } from '../src/game/maps/parseMap';
+import { findBlockedRoutes } from '../src/game/maps/routes';
 import { PROP_KINDS, isSolidProp, propWidth } from '../src/game/maps/props';
 import { isUsablePosition } from '../src/game/maps/placement';
 import { TILESETS, solidTileIndices, tileIndex } from '../src/game/maps/tilesets';
@@ -201,6 +202,10 @@ describe.each(LOCATIONS.flatMap((location) => (location.map ? [location.map] : [
 
     it('lets the player reach everything from the start', async () => {
       expect(findUnreachable(await load())).toEqual([]);
+    });
+
+    it('leaves room to walk every route side by side', async () => {
+      expect(findBlockedRoutes(await load())).toEqual([]);
     });
   },
 );
@@ -394,6 +399,34 @@ describe('rink: ice, boards and skaters', () => {
     const grass = parse({ ...small, skaters: 2 });
     expect(messages(grass.list)).toEqual([
       'warning skaters: Skaters need ice, and the "sandbox" tileset has none.',
+    ]);
+  });
+
+  it('warns when walking with him needs him, or a route, the map does not have', () => {
+    const { map } = parse(small);
+    const alone = { ...map!, characters: [], areas: [] };
+    const content: LocationContent = {
+      id: 'test',
+      displayName: 'Test',
+      intro: [],
+      interactions: [
+        {
+          id: 'tree',
+          type: 'object',
+          required: false,
+          visits: [
+            [{ type: 'companion', action: 'follow' }],
+            [{ type: 'walk', route: 'pond', pages: ['x'] }],
+          ],
+        },
+      ],
+    };
+    const list: ContentIssue[] = [];
+    const issues = (file: string): IssueList => new IssueList(file, list);
+    checkMapReferences(alone, content, issues('maps/test.json'), issues('content.json'));
+    expect(messages(list)).toEqual([
+      'warning interactions › tree: "tree" walks with him, but he is not on maps/test.json, so those steps are skipped.',
+      'warning interactions › tree: "tree" walks the route "pond", but maps/test.json has no such route (it has none), so that walk is skipped.',
     ]);
   });
 

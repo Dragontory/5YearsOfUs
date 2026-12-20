@@ -50,8 +50,11 @@ import type { MenuChoice, MenuSceneData } from '../MenuScene';
 import { SceneKeys } from '../sceneKeys';
 import { buildWorld, tileRect, type World } from './buildWorld';
 import { ExitGates, type ExitGate } from './ExitGates';
+import { Companion } from './Companion';
 import { IceReflections } from './IceReflections';
+import { Outdoors } from './Outdoors';
 import { Skaters } from './Skaters';
+import { Wildlife } from './Wildlife';
 import { travelTo, type LocationSceneData } from './travel';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
@@ -85,6 +88,11 @@ export class LocationScene extends Phaser.Scene {
   private skating!: SkateTogether;
   private skaters!: Skaters;
   private reflections!: IceReflections;
+  private outdoors!: Outdoors;
+  private wildlife!: Wildlife;
+  private together!: Companion;
+  /** Set while a walk together moves her instead of the controls. */
+  private scripted = false;
   /** Lets the player move although an interaction is running (skating together). */
   private freeMovement = false;
   /** The direction the player is pushing toward this frame (zero when standing still). */
@@ -116,6 +124,7 @@ export class LocationScene extends Phaser.Scene {
     this.cast = [];
     this.leaving = null;
     this.freeMovement = false;
+    this.scripted = false;
     this.pushing = STANDING_STILL;
     this.companionCollider = null;
     this.menuOpen = false;
@@ -158,6 +167,10 @@ export class LocationScene extends Phaser.Scene {
       character.setOnIce(isIceAt(map, character.x, character.y));
       this.reflections.track(character);
     }
+
+    // Outdoors: warm light, falling leaves, birds on the grass and ducks on the water.
+    this.outdoors = new Outdoors(this, map);
+    this.wildlife = new Wildlife(this, map, () => this.cast);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
@@ -204,6 +217,21 @@ export class LocationScene extends Phaser.Scene {
     });
     this.notices = new Notices(ui);
     this.updateHud();
+    this.together = new Companion({
+      scene: this,
+      actions: this.actions,
+      dialogue: this.dialogue,
+      characters,
+      map,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      setScripted: (scripted) => {
+        this.scripted = scripted;
+      },
+      setCompanionCollision: (on) => {
+        if (this.companionCollider) this.companionCollider.active = on;
+      },
+      joined: () => this.notices.walkingTogether(characters[COMPANION_CHARACTER]?.name ?? ''),
+    });
 
     // Mini-games: the tennis rally, or skating around the rink together.
     const { rally, skating } = this;
@@ -222,6 +250,7 @@ export class LocationScene extends Phaser.Scene {
           dialogue: this.dialogue,
           photos: this.photos,
           minigame: minigames,
+          companion: this.together,
         },
         characters,
       ),
@@ -239,11 +268,15 @@ export class LocationScene extends Phaser.Scene {
     this.exits.setReducedMotion(preferences.reducedMotion);
     this.world.ambience.setReducedMotion(preferences.reducedMotion);
     this.skaters.setReducedMotion(preferences.reducedMotion);
+    this.outdoors.setReducedMotion(preferences.reducedMotion);
+    this.wildlife.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
       this.world.ambience.setReducedMotion(preferences.reducedMotion);
       this.skaters.setReducedMotion(preferences.reducedMotion);
+      this.outdoors.setReducedMotion(preferences.reducedMotion);
+      this.wildlife.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -268,6 +301,9 @@ export class LocationScene extends Phaser.Scene {
       this.skating.destroy();
       this.skaters.destroy();
       this.reflections.destroy();
+      this.together.destroy();
+      this.wildlife.destroy();
+      this.outdoors.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
       this.notices.destroy();
@@ -292,6 +328,8 @@ export class LocationScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     this.actions.update();
+    // Walking together: Escape ends the walk (before the dialogue closes on it).
+    this.together.update(delta);
     // Open interfaces get first claim on button presses.
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
@@ -310,7 +348,9 @@ export class LocationScene extends Phaser.Scene {
     const keys =
       this.leaving || held ? STANDING_STILL : getMovementVector(this.movementInput.read());
     this.pushing = keys;
-    if (this.leaving) {
+    if (this.scripted) {
+      // A walk together moves her.
+    } else if (this.leaving) {
       this.controlled.move(this.leaving, GAME_CONFIG.playerSpeed);
     } else if (this.controlled.isOnIce) {
       // Ice: speed builds up and glides; held still, she stops quickly.
@@ -321,6 +361,8 @@ export class LocationScene extends Phaser.Scene {
       this.controlled.move(keys, GAME_CONFIG.playerSpeed);
     }
     this.skaters.update(delta);
+    this.wildlife.update(delta);
+    this.outdoors.update(delta);
   }
 
   private readonly afterPhysics = (time: number, delta: number): void => {
@@ -330,7 +372,8 @@ export class LocationScene extends Phaser.Scene {
     this.skaters.syncVisuals();
     this.reflections.update();
     this.interactions.update(time, delta);
-    const interfaceOpen = this.dialogue.isOpen || this.photos.isOpen || this.rally.isOpen;
+    const interfaceOpen =
+      this.dialogue.isOpen || this.photos.isOpen || this.rally.isOpen || this.together.isWalking;
     // Skating together keeps the touch controls (she steers), but nothing else.
     const busy = interfaceOpen || this.skating.isOpen;
     this.touch.setSuppressed(interfaceOpen || this.leaving !== null);

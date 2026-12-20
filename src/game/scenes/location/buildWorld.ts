@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/textureKeys';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { solidTileRects } from '../../maps/collision';
+import { paintMapTerrain } from '../../art/terrain';
 import { DECAL_SPECS, decalTextureKey } from '../../maps/decals';
 import type { MapDefinition, MapProp } from '../../maps/mapTypes';
 import { PROP_SPECS, propWidth } from '../../maps/props';
@@ -61,6 +62,8 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     throw new Error(`Tileset "${map.tileset}" is not available.`);
   }
   tilemap.createLayer(0, tileset, 0, 0)?.setDepth(Depth.Ground);
+  // Paths, water and woods: one picture with natural edges over their tiles.
+  addTerrain(scene, map);
 
   // Walls: one invisible body per run of solid tiles.
   const obstacles = scene.physics.add.staticGroup();
@@ -189,4 +192,30 @@ export class Ambience {
       if (reduced) emitter.killAll();
     }
   }
+}
+
+/**
+ * Paints the map's paths, water and woods (once per map; the texture is kept for later
+ * visits) and lays the picture over the tiles.
+ */
+function addTerrain(scene: Phaser.Scene, map: MapDefinition): void {
+  const key = `terrain-${map.id}`;
+  if (!scene.textures.exists(key)) {
+    const image = paintMapTerrain(map);
+    if (!image) return;
+    const texture = scene.textures.createCanvas(key, image.width, image.height);
+    if (!texture) return;
+    texture
+      .getContext()
+      .putImageData(
+        new ImageData(new Uint8ClampedArray(image.data), image.width, image.height),
+        0,
+        0,
+      );
+    texture.refresh();
+  }
+  scene.add
+    .image(0, 0, key)
+    .setOrigin(0, 0)
+    .setDepth(Depth.Ground + 1);
 }

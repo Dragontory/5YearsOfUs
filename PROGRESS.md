@@ -23,8 +23,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **6. Progression and save system** (completed 2026-12-15, committed)
 - [x] **7. Main menu and memory journal** (completed 2026-12-15, committed)
 - [x] **8. Chapter 1: Mayfield Village Racquet Club** (completed 2026-12-15, committed)
-- [x] **9. Chapter 2: Ice skating rink** (completed 2026-12-20, awaiting review)
-- [ ] 10. Chapter 3: Beachwood Park
+- [x] **9. Chapter 2: Ice skating rink** (completed 2026-12-20, committed)
+- [x] **10. Chapter 3: Beachwood Park** (completed 2026-12-20, awaiting review)
 - [ ] 11. Chapter 4: Cleveland, Beachwood and Solon
 - [ ] 12. Chapter 5: The zoo
 - [ ] 13. Chapter 6: Ohio State University
@@ -428,6 +428,81 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - skates in every skating frame, boots and blades, and the lean;
   - parsing of `skates`, `laps` and `skaters`, and the rink art.
 
+## Iteration 10: what was built
+
+- **Beachwood Park** (`public/maps/beachwood-park.json`, 56 × 40 tiles), a calm park on
+  a sunny afternoon:
+  - **Walking trails:** a winding dirt path, two tiles wide, from the south entrance up
+    past the trail sign, round the pond, over a wooden footbridge across the creek, and
+    on to the east exit.
+  - **Trees and foliage:** woods all round the edge and a copse in the north-west, drawn
+    as a canopy of treetops with trunks along its lower edge; single oaks, maples in
+    autumn orange, birches and pines; shrubs, a log, a stump and boulders.
+  - **Water:** a pond with lily pads and reeds, and a creek running east under the
+    bridge.
+  - **Scenic areas:** a bench overlooking the pond, a stone lookout with railings and a
+    viewer, a flower bed and wildflowers, a photo spot, a picnic table, lamp
+    posts and a birdhouse.
+  - Everything is drawn in code for this project: a 9-tile park tileset, 20 props and 4
+    decal kinds. Paths, water and the woods' canopy are painted once per map as one
+    picture over the tiles, so their edges are smooth curves rather than tile
+    corners. It is original placeholder pixel art, not professional artwork.
+- **Life in the park:**
+  - **Falling leaves** drift on a gentle, changing breeze, flutter, land, rest a moment
+    and fade.
+  - **Birds** (sparrows, cardinals, robins) hop and peck on the grass. They take off
+    when anyone comes near, fly away up and off-screen, and land again somewhere else a
+    few seconds later.
+  - **Ducks** paddle slowly about the pond and creek, stop and dabble, and never swim
+    under the bridge or onto the bank.
+  - **Soft afternoon light:** a warm, golden glow from the upper left over a gently
+    tinted scene.
+  - With reduced motion, there are no leaves, and birds and ducks stay still.
+- **He joins her on the walk** (a new `companion` step: `follow` or `stay`):
+  - Once he joins, he walks behind her along the way she went, keeping a few steps
+    back, speeding up when she gets ahead and stopping when she stops. After a moment
+    he turns to face her.
+  - He can't be pushed, and he catches up by himself if he gets stuck or left far
+    behind (for example, across the bridge).
+  - "Walking together" appears briefly when he joins. Talking to him still works while
+    he follows.
+- **Walking side by side** (a new `walk` step), optional:
+  - The screen fades, and they reappear at the start of a named route on the map. They
+    walk it together, side by side (she on the right of the way, he on the left, a
+    step behind), round the pond and over the bridge, while dialogue pages turn by
+    themselves.
+  - A page waits long enough to read it; pressing interact turns it sooner. The last
+    page waits until it is closed.
+  - At the end of the route they stop and face each other, then he follows her again.
+  - Escape ends the walk early without opening the pause menu.
+  - On touch screens, the joystick, buttons and pause button hide during the walk, and
+    a tap turns the page.
+- **Chapter 3 content** (all placeholders):
+  - three memories: the park bench, the scenic viewpoint and the photograph;
+  - him by the bench: he joins her, offers the walk round the pond (three pages), and
+    has a line while they walk together;
+  - the trail sign, and the wildflowers (with a sparkle).
+
+  The counter shows 0/3. The east exit leads on to chapter 4 once all three memories
+  are found, and the entrance leads back to chapter 2.
+
+- **Validation:**
+  - routes need at least two points, inside the map, in whole or half tiles;
+  - a route too narrow for both of them is reported, with the tile where one would
+    bump into something;
+  - companion or walk steps on a map without him, and a walk on a route the map doesn't
+    have, are reported (and skipped in play);
+  - `light`, `leaves`, `birds` (0–8) and `ducks` (0–5) are checked, and ducks on a
+    tileset without water are reported.
+- 419 unit tests (up from 383) in 29 files. New:
+  - route geometry (rounded turns, headings, sampling) and side-by-side placement;
+  - the follow trail and catch-up speed;
+  - terrain painting (smooth edges, nothing outside its tiles, map edges, a
+    deterministic canopy) on test maps and the park itself;
+  - birds' perches and fleeing, ducks' water and paddling;
+  - parsing of routes, light, leaves, birds, ducks, and the companion and walk steps;
+  - the new content warnings, the park art, and room to walk every route on every map.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -665,6 +740,43 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     stay in use at the bottom, so Stop goes top right, and the pause button and chapter
     counter step aside for it.
 
+71. **Paths, water and woods are painted, not tiled.** A tileset can name `terrains`
+    (`path`, `water`, `woods`). The tiles underneath stay simple (grass, forest floor),
+    and the terrain is painted once per map into one picture from the tile grid, with
+    rounded, slightly wobbly edges, rims and banks. It is cached per map and costs one
+    sprite. Collision still comes from the tiles, so the picture never changes where
+    she can walk. Painting is deterministic (seeded by the map id), so it looks the
+    same on every visit.
+72. **The woods are a canopy, not a row of tree props.** A wall of individual trees
+    would be hundreds of sprites. Instead the canopy is painted as overlapping treetops,
+    lit from the upper left, with trunks showing along its lower edge. Single trees
+    stay props so they can be walked behind.
+73. **Routes are map data, in half tiles.** A scripted walk follows a named route on
+    the map (`routes`), whose points may be on tile middles or between two tiles. The
+    route is straight legs with rounded turns, so its heading is always known and
+    both of them can be placed beside it. The validator walks every route with both
+    sets of feet, so a route that runs into a fence is caught before play.
+74. **Following uses her trail, not pathfinding.** He walks to the point a set distance
+    back along the way she went, so he follows round corners and over the bridge
+    without a navigation grid. He can't be pushed while following, and he catches up
+    by himself if stuck or left far behind. Simple and robust for a calm park.
+75. **The walk is a content step with its own pages.** `walk` names a route and its
+    dialogue; the dialogue box gained an `autoAdvance` mode (pages turn once read,
+    sooner on interact, never past the last page). The step resolves only after both
+    the walk and the dialogue finish, so the interaction runner continues as with any
+    other step.
+76. **Companion behaviour is a presenter**, like dialogue, photos and mini-games: the
+    content says `follow`, `stay` or `walk`, and the scene's `Companion` object does it.
+    Whether he follows is not saved: on a return visit he waits at his spot again,
+    which keeps saves simple and the chapter's start predictable.
+77. **Wildlife is decoration with simple rules.** Birds and ducks have no physics
+    bodies and never block anyone. Their choices (where to perch, which way to flee,
+    where a duck may paddle) are pure functions over the map, tested without Phaser.
+    They are placed from the tiles, so a new map gets them from two numbers.
+78. **Afternoon light is two screen-sized layers**, a multiplied tint and an additive
+    glow, drawn once into canvas textures. It costs two sprites, needs no shaders and
+    works on every renderer.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -779,6 +891,19 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   so two of them can briefly overlap when one passes another.
 - Reflections are a simple vertical flip of the characters. Props and the boards are
   not reflected, and a reflection is cut off at the edge of the ice.
+
+- **Chapter 3:** he isn't saved as following. Leaving the park and coming back (or
+  reloading) puts him back by the bench, and talking to him again offers the walk.
+- During the walk together, both of them pass through props and each other (collision
+  is off while it is scripted). Routes are checked so they stay clear of everything
+  solid; a route edited by hand that clips a fence is reported by `npm run validate`.
+- He follows her trail but does not plan a path. If she doubles back through a narrow
+  gap he may bump into it briefly. After about 1 second stuck, or more than about 7
+  tiles away, he simply appears a step behind her on her trail.
+- Birds and ducks don't avoid each other, and ducks ignore the reeds. Flying birds can
+  cross over trees.
+- The terrain picture is painted at load (about 150 ms on a desktop for the park, once
+  per visit and cached). Very large maps would take proportionally longer.
 
 ## Verification log
 
@@ -1079,3 +1204,48 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - the chapter counter stepping aside for Stop;
     - faceoff dots centered in their circles;
     - a photo spot whose snow stays inside its frame, and rounder bunting pennants.
+- **Iteration 10**: `npm run check` (type check, lint, format, 419 tests in 29 files,
+  content validation) passes, and `npm run build` passes. `npm run validate` reports
+  chapter 3 as 6 interactions, 3 required, with its map and no warnings.
+  - **Park walkthrough (dev server):**
+    - she starts at the entrance; the intro; the counter at 0/3;
+    - collisions: the lookout railing, the pond, the creek and the woods stop her, and
+      she crosses the footbridge;
+    - all five interactions; three memories take the counter to 3/3, leaving early is
+      refused until then, and the completion notice and save follow;
+    - birds flee when she comes near and land again later; ducks paddle and stay on
+      open water; leaves fall;
+    - reduced motion: no leaves, ducks and birds stay still; turning it back off
+      restores them;
+    - out east to chapter 4 and back (arriving on the east path, no intro, he is back
+      at the bench and not following); from the rink into the park entrance; and down
+      the entrance path back to the rink;
+    - no console errors or warnings.
+  - **Walking together (dev server):**
+    - he joins with "Walking together"; he follows steadily, round corners and when
+      she turns back, stops near her and turns to face her; she can't push him;
+    - talking to him while he follows;
+    - the walk: a fade, both at the route's start side by side (14–18 px apart all the
+      way), walking animations, pages turning by themselves, interact turning one
+      sooner, the last page waiting; at the end they face each other, then his last
+      line; afterwards following, collisions and controls are back;
+    - Escape ends a walk early without opening the pause menu.
+  - **Phone (844×390, touch):** the joystick walks her; the talk button for him; he
+    follows; during the walk the joystick, buttons and pause button hide and a tap
+    turns the page; afterwards everything is back.
+  - **Regressions:** progression (chapter 2 into chapter 3), menus, chapter 1
+    walkthrough and tennis rally, skating and skating together (dev and phone),
+    dialogue, touch interface, interactions, rock and tree, and collision.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): continue into chapter 3
+    (the title card, the intro, the counter at 0/3), walking up the path and reading
+    the trail sign; and the chapter 2 run into chapter 3. No failed requests and no
+    console errors occurred.
+  - **Screenshots** of the park, the walk, the light and the phone layout were
+    reviewed. They led to:
+    - the woods redrawn as treetops with trunks (the first version read as moss);
+    - dappled light under trees removed (it read as fog), and the afternoon light made
+      a little stronger;
+    - a flower bed and a clump of reeds moved (one sat on the woods' edge, the other on
+      land);
+    - him dropping back a little more when they walk across the screen, so he isn't
+      hidden behind her.

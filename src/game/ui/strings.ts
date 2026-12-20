@@ -7,6 +7,9 @@ export const UI_TEXT = {
   memoryCollected: 'Memory collected',
   chapterComplete: 'Chapter complete!',
   wayForward: 'The way forward is open.',
+  /** Notice when he starts walking with her. */
+  walkingTogether: 'Walking together',
+  walkingWith: (name: string): string => `${name} is walking with you.`,
   /** Said when walking into the exit before the chapter is complete. */
   notYet: (remaining: number, allMemories: boolean): string => {
     const what = allMemories

@@ -171,9 +171,23 @@ export class Character {
     if (facing) this.face(facing);
   }
 
+  /** Plays the steps faster or slower than usual (1), to match a slower or faster walk. */
+  setPace(rate: number): void {
+    this.sprite.anims.timeScale = rate;
+  }
+
   setImmovable(immovable: boolean): void {
     this.sprite.body.setImmovable(immovable);
     this.sprite.body.pushable = !immovable;
+  }
+
+  /**
+   * Walking with someone: bumps into walls like anyone walking, but nobody can push
+   * them out of the way (whoever walks into them stops instead).
+   */
+  setSteady(): void {
+    this.sprite.body.setImmovable(false);
+    this.sprite.body.pushable = false;
   }
 
   /** Call after physics has moved the sprite (scene POST_UPDATE). */

@@ -9,6 +9,10 @@ export const DECAL_KINDS = [
   'light-shaft',
   'rink-markings',
   'ice-glare',
+  'footbridge',
+  'fallen-leaves',
+  'lily-pads',
+  'wildflower-patch',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -31,6 +35,11 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
   'light-shaft': { layer: 'air', additive: true, ambience: 'daylight' },
   'rink-markings': { layer: 'ground' },
   'ice-glare': { layer: 'ground', additive: true, ambience: 'glow' },
+  // On the top-left tile of a 2 × 3 crossing: the deck reaches onto the banks.
+  footbridge: { layer: 'ground', offset: { x: -4, y: -6 } },
+  'fallen-leaves': { layer: 'ground' },
+  'lily-pads': { layer: 'ground' },
+  'wildflower-patch': { layer: 'ground' },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

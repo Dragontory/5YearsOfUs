@@ -34,8 +34,9 @@ describe('tennis club art', () => {
       expect(spec.texture).toBe(propTextureKey(kind));
       const art = paint();
       const footprint = propWidth(kind) * TILE;
-      // No wider than the footprint plus a little overhang (posts, outlines).
-      expect(art.width, kind).toBeLessThanOrEqual(footprint + 8);
+      // No wider than the footprint plus a little overhang (posts, outlines); a tree's
+      // crown may spread over a tile on each side.
+      expect(art.width, kind).toBeLessThanOrEqual(footprint + (spec.tall ? 2 * TILE + 2 : 8));
       expect(spec.body.width, kind).toBeLessThanOrEqual(footprint);
       // Something is drawn on the bottom rows, so it stands on its base.
       let bottom = -1;

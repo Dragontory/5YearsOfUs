@@ -1,5 +1,6 @@
 import { EXPRESSIONS } from '../characters/expressions';
 import {
+  COMPANION_ACTIONS,
   MINIGAMES,
   RALLY_BALLS,
   SKATE_LAPS,
@@ -27,7 +28,7 @@ import type { InteractionContent, LocationContent } from './types';
 
 const ICONS: readonly IndicatorIcon[] = ['talk', 'read', 'inspect', 'memory'];
 const EFFECTS: readonly InteractionEffect[] = ['shake', 'sparkle'];
-const STEP_TYPES = ['dialogue', 'photos', 'effect', 'minigame'] as const;
+const STEP_TYPES = ['dialogue', 'photos', 'effect', 'minigame', 'companion', 'walk'] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -275,6 +276,38 @@ function parseStep(
         max: limits.max,
       });
       return { type, game, ...(count !== undefined ? { [setting]: count } : {}) };
+    }
+    case 'companion': {
+      const object = readObject(value, context, ['type', 'action']);
+      if (!object) return undefined;
+      const action = readChoice(object, 'action', COMPANION_ACTIONS, context, { required: true });
+      return action ? { type, action } : undefined;
+    }
+    case 'walk': {
+      const object = readObject(value, context, [
+        'type',
+        'route',
+        'speaker',
+        'expression',
+        'pages',
+      ]);
+      if (!object) return undefined;
+      const route = readText(object, 'route', context);
+      const speaker = readSpeaker(object, context, scope);
+      const expression = readChoice(object, 'expression', EXPRESSIONS, context);
+      const pages = parsePages(object.pages, at(context, 'pages'), scope);
+      if (route === undefined) return undefined;
+      if (pages.length === 0) {
+        context.issues.error(context.path, 'This walk has no pages, so it is skipped.');
+        return undefined;
+      }
+      return {
+        type,
+        route,
+        ...(speaker !== undefined ? { speaker } : {}),
+        ...(expression ? { expression } : {}),
+        pages,
+      };
     }
     default:
       return undefined;

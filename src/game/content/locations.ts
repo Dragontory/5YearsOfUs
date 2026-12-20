@@ -27,7 +27,7 @@ const CHAPTER_IDS = [
 ] as const;
 
 /** Chapters whose real map has been built (`public/maps/<id>.json`); the rest use temporary maps. */
-const BUILT_MAPS: ReadonlySet<string> = new Set(['mvrc', 'ice-skating']);
+const BUILT_MAPS: ReadonlySet<string> = new Set(['mvrc', 'ice-skating', 'beachwood-park']);
 
 export const CHAPTERS: readonly LocationEntry[] = CHAPTER_IDS.map((id, index) => ({
   id,

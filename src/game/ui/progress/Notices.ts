@@ -25,6 +25,15 @@ export class Notices {
     this.push({ className: 'notice', lines: [UI_TEXT.memoryCollected, title], durationMs: 2600 });
   }
 
+  /** He has started walking with her. */
+  walkingTogether(name: string): void {
+    this.push({
+      className: 'notice',
+      lines: [UI_TEXT.walkingTogether, UI_TEXT.walkingWith(name)],
+      durationMs: 2600,
+    });
+  }
+
   chapterComplete(): void {
     this.push({
       className: 'banner',

@@ -46,6 +46,43 @@ import {
   paintWreath,
 } from './rinkProps';
 import { paintRinkTileset } from './rinkTileset';
+import {
+  paintFallenLeaves,
+  paintFootbridge,
+  paintLilyPads,
+  paintWildflowerPatch,
+} from './parkDecals';
+import {
+  paintBirch,
+  paintBirdhouse,
+  paintBoulder,
+  paintFlowerBed,
+  paintLampPost,
+  paintLog,
+  paintMaple,
+  paintOak,
+  paintParkBench,
+  paintPhotoPost,
+  paintPicnicTable,
+  paintPine,
+  paintRailFence,
+  paintReeds,
+  paintShrub,
+  paintStump,
+  paintTrailSign,
+  paintTrashBin,
+  paintViewer,
+  paintWildflowers,
+} from './parkProps';
+import { paintParkTileset } from './parkTileset';
+import {
+  BIRD_FRAME,
+  DUCK_FRAME,
+  LEAF_FRAME,
+  paintBirdSheet,
+  paintDuckSheet,
+  paintLeafSheet,
+} from './wildlifeArt';
 import type { IndicatorIcon } from '../interactions/types';
 import { GLYPHS, paintExitArrow, paintIndicator, paintSparkle } from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
@@ -74,6 +111,7 @@ const TILESET_PAINTERS: Readonly<
   sandbox: paintSandboxTileset,
   club: (ctx, tileSize) => putArt(ctx, paintClubTileset(tileSize)),
   rink: (ctx, tileSize) => putArt(ctx, paintRinkTileset(tileSize)),
+  park: (ctx, tileSize) => putArt(ctx, paintParkTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -113,6 +151,26 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'string-lights': paintStringLights,
   'snowflake-banner': paintSnowflakeBanner,
   wreath: paintWreath,
+  oak: paintOak,
+  maple: paintMaple,
+  birch: paintBirch,
+  pine: paintPine,
+  shrub: paintShrub,
+  'park-bench': paintParkBench,
+  'picnic-table': paintPicnicTable,
+  'lamp-post': paintLampPost,
+  'trash-bin': paintTrashBin,
+  'trail-sign': paintTrailSign,
+  viewer: paintViewer,
+  'rail-fence': paintRailFence,
+  'flower-bed': paintFlowerBed,
+  wildflowers: paintWildflowers,
+  log: paintLog,
+  stump: paintStump,
+  boulder: paintBoulder,
+  birdhouse: paintBirdhouse,
+  reeds: paintReeds,
+  'photo-post': paintPhotoPost,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -122,6 +180,10 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   'light-shaft': paintLightShaft,
   'rink-markings': paintRinkMarkings,
   'ice-glare': paintIceGlare,
+  footbridge: paintFootbridge,
+  'fallen-leaves': paintFallenLeaves,
+  'lily-pads': paintLilyPads,
+  'wildflower-patch': paintWildflowerPatch,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -172,6 +234,29 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     if (textures.exists(key)) continue;
     const buffer = paint();
     createCanvasTexture(textures, key, buffer.width, buffer.height, (ctx) => buffer.draw(ctx));
+  }
+  // Sheets of animation frames, numbered left to right, then row by row.
+  const sheets: ReadonlyArray<
+    [string, () => PixelBuffer, { readonly width: number; readonly height: number }]
+  > = [
+    [TextureKeys.Birds, paintBirdSheet, BIRD_FRAME],
+    [TextureKeys.Ducks, paintDuckSheet, DUCK_FRAME],
+    [TextureKeys.Leaf, paintLeafSheet, LEAF_FRAME],
+  ];
+  for (const [key, paint, frame] of sheets) {
+    if (textures.exists(key)) continue;
+    const buffer = paint();
+    createCanvasTexture(textures, key, buffer.width, buffer.height, (ctx) => buffer.draw(ctx));
+    const texture = textures.get(key);
+    const columns = buffer.width / frame.width;
+    const rows = buffer.height / frame.height;
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const x = column * frame.width;
+        const y = row * frame.height;
+        texture.add(row * columns + column, 0, x, y, frame.width, frame.height);
+      }
+    }
   }
 }
 

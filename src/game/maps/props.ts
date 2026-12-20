@@ -48,6 +48,27 @@ export const PROP_KINDS = [
   'string-lights',
   'snowflake-banner',
   'wreath',
+  // Park (chapter 3).
+  'oak',
+  'maple',
+  'birch',
+  'pine',
+  'shrub',
+  'park-bench',
+  'picnic-table',
+  'lamp-post',
+  'trash-bin',
+  'trail-sign',
+  'viewer',
+  'rail-fence',
+  'flower-bed',
+  'wildflowers',
+  'log',
+  'stump',
+  'boulder',
+  'birdhouse',
+  'reeds',
+  'photo-post',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -70,7 +91,7 @@ export interface PropSpec {
   readonly tall?: boolean;
 }
 
-/** Texture key of a painted club prop (see art/clubProps.ts). */
+/** Texture key of a painted chapter prop (see art/clubProps.ts, rinkProps.ts, parkProps.ts). */
 export function propTextureKey(kind: PropKind): string {
   return `prop-${kind}`;
 }
@@ -164,6 +185,41 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   'string-lights': hanging('string-lights', 3, 14),
   'snowflake-banner': hanging('snowflake-banner', 3, 16),
   wreath: hanging('wreath', 1, 14),
+  oak: club('oak', { body: { width: 10, height: 6 }, shadow: TextureKeys.ShadowLarge, tall: true }),
+  maple: club('maple', {
+    body: { width: 10, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  birch: club('birch', {
+    body: { width: 8, height: 5 },
+    shadow: TextureKeys.ShadowSmall,
+    tall: true,
+  }),
+  pine: club('pine', {
+    body: { width: 8, height: 5 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  shrub: club('shrub', { body: { width: 14, height: 6 }, shadow: TextureKeys.ShadowSmall }),
+  'park-bench': club('park-bench', { width: 2, body: { width: 30, height: 6 } }),
+  'picnic-table': club('picnic-table', { width: 3, body: { width: 46, height: 10 } }),
+  'lamp-post': club('lamp-post', { body: { width: 6, height: 4 } }),
+  'trash-bin': club('trash-bin', {
+    body: { width: 10, height: 5 },
+    shadow: TextureKeys.ShadowSmall,
+  }),
+  'trail-sign': club('trail-sign', { width: 2, body: { width: 26, height: 4 } }),
+  viewer: club('viewer', { body: { width: 8, height: 4 }, shadow: TextureKeys.ShadowSmall }),
+  'rail-fence': club('rail-fence', { body: { width: 16, height: 5 } }),
+  'flower-bed': club('flower-bed', { width: 3, body: { width: 44, height: 8 } }),
+  wildflowers: club('wildflowers', { body: { width: 10, height: 4 } }),
+  log: club('log', { width: 2, body: { width: 26, height: 6 } }),
+  stump: club('stump', { body: { width: 10, height: 5 }, shadow: TextureKeys.ShadowSmall }),
+  boulder: club('boulder', { body: { width: 14, height: 6 }, shadow: TextureKeys.ShadowSmall }),
+  birdhouse: club('birdhouse', { body: { width: 4, height: 3 } }),
+  reeds: club('reeds', { body: { width: 12, height: 4 }, solid: false }),
+  'photo-post': club('photo-post', { body: { width: 6, height: 4 } }),
 };
 
 /** Footprint width in tiles. */

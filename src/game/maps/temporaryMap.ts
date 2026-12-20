@@ -97,6 +97,10 @@ export function buildTemporaryMap(
     exits,
     spots: {},
     skaters: 0,
+    routes: {},
+    leaves: false,
+    birds: 0,
+    ducks: 0,
   };
 }
 

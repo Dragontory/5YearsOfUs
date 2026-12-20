@@ -8,7 +8,16 @@ export interface TilesetSpec {
   readonly solid?: readonly string[];
   /** Ice: characters skate here (speed builds up and glides). */
   readonly ice?: readonly string[];
+  /**
+   * Tiles painted over as one smooth picture with natural edges (see art/terrain.ts),
+   * by terrain: earth paths, water and the woods.
+   */
+  readonly terrains?: Readonly<Partial<Record<Terrain, readonly string[]>>>;
 }
+
+/** Ground painted as one picture over the tiles (see art/terrain.ts). */
+export const TERRAINS = ['path', 'water', 'woods'] as const;
+export type Terrain = (typeof TERRAINS)[number];
 
 export const TILESETS = {
   /** TEMPORARY placeholder meadow used by the development sandbox. */
@@ -82,6 +91,25 @@ export const TILESETS = {
     ],
     ice: ['ice', 'ice-scuffed'],
   },
+  /**
+   * The park (chapter 3). See art/parkTileset.ts. The footbridge crosses water: its tiles
+   * are walkable, and water and path both run beneath its deck.
+   */
+  park: {
+    tiles: [
+      'grass',
+      'grass-2',
+      'grass-flowers',
+      'clover',
+      'path',
+      'water',
+      'bridge',
+      'woods',
+      'stone',
+    ],
+    solid: ['water', 'woods'],
+    terrains: { path: ['path', 'bridge'], water: ['water', 'bridge'], woods: ['woods'] },
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;
@@ -111,4 +139,15 @@ export function solidTileIndices(tileset: TilesetId): ReadonlySet<number> {
 export function iceTileIndices(tileset: TilesetId): ReadonlySet<number> {
   const spec: TilesetSpec = TILESETS[tileset];
   return new Set((spec.ice ?? []).map((name) => tileIndex(tileset, name)));
+}
+
+/** Indices of the tiles of each terrain the tileset has. */
+export function terrainTileIndices(tileset: TilesetId): ReadonlyMap<Terrain, ReadonlySet<number>> {
+  const spec: TilesetSpec = TILESETS[tileset];
+  const terrains = new Map<Terrain, ReadonlySet<number>>();
+  for (const terrain of TERRAINS) {
+    const names = spec.terrains?.[terrain];
+    if (names) terrains.set(terrain, new Set(names.map((name) => tileIndex(tileset, name))));
+  }
+  return terrains;
 }

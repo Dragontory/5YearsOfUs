@@ -2,6 +2,7 @@ import type { IssueList } from '../content/issues';
 import {
   at,
   isObject,
+  readBoolean,
   readChoice,
   readInteger,
   readList,
@@ -23,9 +24,16 @@ import {
   type MapPlacement,
   type MapProp,
 } from './mapTypes';
-import { MAX_SKATERS } from './mapTypes';
+import { MAP_LIGHTS, MAX_BIRDS, MAX_DUCKS, MAX_SKATERS, type MapPoint } from './mapTypes';
 import { PROP_KINDS, propWidth } from './props';
-import { TILESET_IDS, iceTileIndices, tileIndex, TILESETS, type TilesetId } from './tilesets';
+import {
+  TILESET_IDS,
+  iceTileIndices,
+  terrainTileIndices,
+  tileIndex,
+  TILESETS,
+  type TilesetId,
+} from './tilesets';
 
 /**
  * Reads a map file. Returns undefined only if the map can't be drawn at all (no usable
@@ -53,6 +61,11 @@ export function parseMap(
     'exits',
     'spots',
     'skaters',
+    'routes',
+    'light',
+    'leaves',
+    'birds',
+    'ducks',
   ]);
   if (!object) return undefined;
 
@@ -120,6 +133,16 @@ export function parseMap(
   if (skaters > 0 && iceTileIndices(tileset).size === 0) {
     issues.warning('skaters', `Skaters need ice, and the "${tileset}" tileset has none.`);
   }
+  const routes = parseRoutes(object.routes, at(root, 'routes'), inBounds);
+  const light = readChoice(object, 'light', MAP_LIGHTS, root);
+  const leaves = readBoolean(object, 'leaves', root) ?? false;
+  const birds =
+    readInteger(object, 'birds', root, { required: false, min: 0, max: MAX_BIRDS }) ?? 0;
+  const ducks =
+    readInteger(object, 'ducks', root, { required: false, min: 0, max: MAX_DUCKS }) ?? 0;
+  if (ducks > 0 && !terrainTileIndices(tileset).has('water')) {
+    issues.warning('ducks', `Ducks need water, and the "${tileset}" tileset has none.`);
+  }
 
   return {
     id: expectedId,
@@ -135,7 +158,58 @@ export function parseMap(
     exits,
     spots,
     skaters,
+    routes,
+    ...(light ? { light } : {}),
+    leaves,
+    birds,
+    ducks,
   };
+}
+
+/**
+ * Routes: { "name": [{ "x": 3, "y": 4 }, …] }, each through at least two tiles. Halves
+ * (3.5) put a point on the line between two tiles: the middle of a path 2 tiles wide.
+ */
+function parseRoutes(
+  value: unknown,
+  context: ReadContext,
+  inBounds: (x: number, y: number) => boolean,
+): Record<string, MapPoint[]> {
+  const routes: Record<string, MapPoint[]> = {};
+  if (value === undefined) return routes;
+  if (!isObject(value)) {
+    context.issues.error(
+      context.path,
+      'Expected named routes like { "pond-walk": [{ "x": 8, "y": 19 }, { "x": 14, "y": 19 }] }.',
+    );
+    return routes;
+  }
+  for (const [name, points] of Object.entries(value)) {
+    const here = at(context, name);
+    if (!Array.isArray(points)) {
+      here.issues.error(here.path, 'Expected a list of tiles like [{ "x": 8, "y": 19 }, …].');
+      continue;
+    }
+    const tiles = points.flatMap((point: unknown, index): MapPoint[] => {
+      const context = at(here, index);
+      const object = readObject(point, context, ['x', 'y'], '{ "x": …, "y": … }');
+      if (!object) return [];
+      const x = readHalf(object, 'x', context);
+      const y = readHalf(object, 'y', context);
+      if (x === undefined || y === undefined) return [];
+      if (!inBounds(Math.floor(x), Math.floor(y))) {
+        context.issues.error(context.path, `Position (${x}, ${y}) is outside the map.`);
+        return [];
+      }
+      return [{ x, y }];
+    });
+    if (tiles.length < 2) {
+      here.issues.error(here.path, 'A route needs at least two tiles to walk between.');
+      continue;
+    }
+    routes[name] = tiles;
+  }
+  return routes;
 }
 
 function parseSpots(
@@ -386,4 +460,22 @@ function parseCharacter(
     return undefined;
   }
   return { ...placement, character };
+}
+
+/** A whole or half number of tiles, such as 3 or 3.5. */
+function readHalf(object: JsonObject, key: string, context: ReadContext): number | undefined {
+  const value = object[key];
+  const here = at(context, key);
+  if (value === undefined) {
+    here.issues.error(here.path, `Missing "${key}".`);
+    return undefined;
+  }
+  if (typeof value !== 'number' || !Number.isInteger(value * 2)) {
+    here.issues.error(
+      here.path,
+      `Expected a whole or half number of tiles (like 8 or 8.5), found ${show(value)}.`,
+    );
+    return undefined;
+  }
+  return value;
 }

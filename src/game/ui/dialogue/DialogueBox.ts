@@ -2,7 +2,12 @@ import { toDataUrl } from '../../art/toDataUrl';
 import { composePortrait } from '../../characters/portrait';
 import type { ActionInput } from '../../systems/ActionInput';
 import { resolveAssetUrl } from '../../utils/assetUrl';
-import type { DialogueLine, DialoguePresenter, DialogueRequest } from '../dialogue';
+import {
+  readingTime,
+  type DialogueLine,
+  type DialoguePresenter,
+  type DialogueRequest,
+} from '../dialogue';
 import { element } from '../dom';
 import { paginate } from './paginate';
 import { Typewriter } from './Typewriter';
@@ -43,6 +48,8 @@ export class DialogueBox implements DialoguePresenter {
   private pageIndex = 0;
   private resolveClosed: (() => void) | null = null;
   private renderedLength = -1;
+  /** How long the current page has been fully shown (for pages that turn by themselves). */
+  private readMs = 0;
 
   private mouthTimer = 0;
   private mouthOpen = false;
@@ -117,6 +124,7 @@ export class DialogueBox implements DialoguePresenter {
       if (!this.isOpen) return;
     }
     this.typewriter.update(deltaMs);
+    this.turnByItself(deltaMs);
     this.animatePortrait(deltaMs);
     this.render();
   }
@@ -142,12 +150,21 @@ export class DialogueBox implements DialoguePresenter {
     }
   }
 
-  private close(): void {
+  close(): void {
     this.request = null;
     this.root.hidden = true;
     const resolve = this.resolveClosed;
     this.resolveClosed = null;
     resolve?.();
+  }
+
+  /** Pages that turn by themselves: once read, on to the next (never past the last). */
+  private turnByItself(deltaMs: number): void {
+    if (!this.request?.autoAdvance?.() || !this.typewriter.done) return;
+    this.readMs += deltaMs;
+    const last =
+      this.pageIndex >= this.pages.length - 1 && this.lineIndex >= this.request.lines.length - 1;
+    if (!last && this.readMs >= readingTime(this.pages[this.pageIndex] ?? '')) this.advance();
   }
 
   private get line(): DialogueLine | undefined {
@@ -174,6 +191,7 @@ export class DialogueBox implements DialoguePresenter {
     const page = this.pages[this.pageIndex] ?? '';
     this.typewriter.start(page);
     this.renderedLength = -1;
+    this.readMs = 0;
     const speaker = this.line?.speaker;
     this.announcer.textContent = speaker ? `${speaker}: ${page}` : page;
     this.render();

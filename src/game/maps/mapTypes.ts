@@ -27,10 +27,37 @@ export interface MapDefinition {
   readonly spots: Readonly<Record<string, MapPlacement>>;
   /** How many people skate around the ice in the background (0 without ice). */
   readonly skaters: number;
+  /**
+   * Named walks for walking side by side, each through a few tiles (their middles). The
+   * route is the line between the two of them: she walks on its right, he on its left.
+   */
+  readonly routes: Readonly<Record<string, readonly MapPoint[]>>;
+  /** The light over the whole place: "afternoon" is warm, low sunshine. None by default. */
+  readonly light?: MapLight;
+  /** Leaves drifting down on the breeze. */
+  readonly leaves: boolean;
+  /** How many little birds peck about on the grass (they flutter off when she comes). */
+  readonly birds: number;
+  /** How many ducks paddle about on the water. */
+  readonly ducks: number;
 }
 
 /** At most this many background skaters, so the ice never feels crowded. */
 export const MAX_SKATERS = 6;
+
+/** At most this many birds and ducks. */
+export const MAX_BIRDS = 8;
+export const MAX_DUCKS = 5;
+
+/** Kinds of light over a whole place. */
+export const MAP_LIGHTS = ['afternoon'] as const;
+export type MapLight = (typeof MAP_LIGHTS)[number];
+
+/** A tile, by its column and row. */
+export interface MapPoint {
+  readonly x: number;
+  readonly y: number;
+}
 
 export interface MapDecal {
   readonly kind: DecalKind;
