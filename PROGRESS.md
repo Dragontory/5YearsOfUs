@@ -24,8 +24,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **7. Main menu and memory journal** (completed 2026-12-15, committed)
 - [x] **8. Chapter 1: Mayfield Village Racquet Club** (completed 2026-12-15, committed)
 - [x] **9. Chapter 2: Ice skating rink** (completed 2026-12-20, committed)
-- [x] **10. Chapter 3: Beachwood Park** (completed 2026-12-20, awaiting review)
-- [ ] 11. Chapter 4: Cleveland, Beachwood and Solon
+- [x] **10. Chapter 3: Beachwood Park** (completed 2026-12-20, committed)
+- [x] **11. Chapter 4: Cleveland, Beachwood and Solon** (completed 2026-12-20, awaiting
+      review; also renames chapter 2's rink as Thornton Park Ice Arena, as requested)
 - [ ] 12. Chapter 5: The zoo
 - [ ] 13. Chapter 6: Ohio State University
 - [ ] 14. Chapter 7: UCSD and San Diego
@@ -370,6 +371,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     beside a decorated tree and a snowman; a water cooler and a vending machine.
   - **Winter decorations:** string lights, snowflake bunting and wreaths on the walls,
     and a clock.
+  - Since Iteration 11 the rink is **Thornton Park Ice Arena** (see there): its own
+    signs, banners and scoreboard replace the clock and a wreath.
   - Everything is drawn in code for this project: a 20-tile rink tileset, 15 new props
     and 2 decal kinds. It is original placeholder pixel art, not professional artwork.
 - **Ice movement** (`utils/skating.ts`), on ice tiles only:
@@ -502,6 +505,80 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - birds' perches and fleeing, ducks' water and paddling;
   - parsing of routes, light, leaves, birds, ducks, and the companion and walk steps;
   - the new content warnings, the park art, and room to walk every route on every map.
+
+## Iteration 11: what was built
+
+- **Chapter 4: Beachwood and Solon** (`public/maps/cleveland.json`, 80 × 42 tiles), a
+  golden-hour evening in two Ohio suburbs joined by an avenue:
+  - **Two distinct areas:**
+    - **Beachwood** (west): brick colonials and ranch houses, a shopping row (cafe,
+      bakery, flowers, books, diner) on a brick plaza, a small parking lot, and backyards
+      with a picket fence and a hedge.
+    - **Solon** (east): sided capes, split-levels with garages, a row of shops (ice
+      cream, market, hardware), a quiet dead-end street, a neighborhood entrance sign, and a town green with a pond, ducks, a bench and a photo spot.
+    - A band of woods separates the towns north of the avenue; the avenue and its
+      sidewalks join them.
+  - **Neighborhood scenery:** front lawns in mown stripes, walks and driveways down to
+    the sidewalk, flower beds, mailboxes, a basketball hoop, garbage bins, chalk
+    hopscotch, trees in autumn colours, hydrants and benches.
+  - **Roads:** a three-row avenue with a dashed center line, side streets, crosswalks,
+    curbs and gutters painted where roads meet the sidewalk (none at driveways), and
+    manhole covers. Cars parked on both sides (those on the far side face the other way),
+    and more in the lot.
+  - **Local signs:** "Welcome to Beachwood" at the way in, "Welcome to Solon" at the
+    city line, a "Welcome Home" neighborhood sign, street signs and stop signs. The
+    wording of every sign and shop is a `text` field in the map, checked against the
+    room on the sign.
+  - **Arriving in a town:** its name appears at the top of the screen, between two
+    lines, as she walks in, and again whenever she crosses into the other (map
+    `regions`).
+  - **Nostalgic lighting and atmosphere:** a new `golden-hour` light (a low sun from the
+    left, a rosier tint, gently darkened corners), lit windows, porch lights and shop
+    windows, a warm pool of light under every lamp post, and **fireflies** blinking
+    softly over the grass. With reduced motion there are no fireflies.
+  - **Cleveland skyline** on the chapter 4 title card: a dusk silhouette of downtown
+    towers with lit windows over a treeline, drawn in code. It is a generic skyline, not
+    a traced photo.
+  - No real houses, addresses or identifying landmarks: the houses and shops are generic,
+    and the shop names are editable placeholders.
+- **Environmental interactions** (all placeholders): three memories (the neighborhood
+  sign, the ice cream shop, the photo spot on the green); him by his car at the way in,
+  who joins her and has a second line; the car; the street corner; and both welcome
+  signs. The counter shows 0/3. The west exit leads back to the park, and the east one
+  on to chapter 5 once the three memories are found.
+- **New map features**, reusable by later chapters:
+  - **Deep props:** a house or shop covers several rows (`depth`), all solid; she walks
+    behind it, and it fades.
+  - **Lettered props:** shops and signs draw their `text` in a new 3 × 5 pixel font
+    (`art/pixelFont.ts`); each wording gets its own texture.
+  - **Mirrored props** (`flip`), for cars facing the other way.
+  - **Regions** with names shown on entry, **fireflies**, the **golden-hour** light,
+    **roads with curbs**, and **title card art** per chapter.
+  - The suburb tileset (18 tiles), 20 prop kinds and 3 decals, all original placeholder
+    pixel art drawn in code, not professional artwork.
+- **Following him, improved:** she stops when she walks into him (so it is easy to talk
+  to him), but if she keeps pushing for a moment she slips past him. While he followed,
+  he could stand in her way, for example when he joined her from in front.
+- **Requested change: the rink is now Thornton Park Ice Arena** (Shaker Heights), as far
+  as public information allows:
+  - The chapter is called "Thornton Park Ice Arena".
+  - On the far wall: a "Thornton Park Ice Arena" sign, a hockey scoreboard (clock,
+    HOME / GUEST, period), and banners for Shaker hockey (red, for the Red Raiders) and
+    the Shaker figure skating club.
+  - In the lobby: a "Friday Night Skate" board, for the arena's public evening skates.
+  - Sources: the City of Shaker Heights' Thornton Park and ice arena schedule pages,
+    local news coverage, and the youth hockey association's and the high school team's
+    pages. They describe a city-run indoor arena at Thornton Park with public skating,
+    rentals, figure skating and hockey. No floor plan or interior photos were found, so
+    the rink's layout stays a generic community rink.
+- 450 unit tests (up from 419) in 31 files. New:
+  - the pixel font;
+  - sign text (lines, room, unknown characters, unlettered props), flipping, deep props
+    and their collision, regions and the name watcher, fireflies and golden-hour
+    parsing;
+  - curbs, the suburb tileset, houses, shops and cars, the skyline;
+  - slipping past him;
+  - every map's props checked over their whole footprint.
 
 ## Architectural decisions
 
@@ -777,6 +854,38 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     glow, drawn once into canvas textures. It costs two sprites, needs no shaders and
     works on every renderer.
 
+79. **Sign lettering is a pixel font in code** (`art/pixelFont.ts`, 3 × 5 capitals).
+    Words on signs are data, so they can change without redrawing art, and stay crisp
+    at every scale (unlike a web font drawn into a texture). The parser measures text
+    with the same font, so "too long" is caught by `npm run validate`.
+80. **A lettered prop gets one texture per wording**, keyed by kind and text and
+    created on first use. Default wordings are made at boot, like every other prop
+    texture.
+81. **Props can be deep.** `depth` adds footprint rows above the base row. Collision,
+    validation and the overlap tests all use the same `propTiles` list, so a house is
+    solid over its whole footprint while depth sorting stays at its base, as for any
+    other prop.
+82. **`flip` mirrors the sprite only**: the footprint and collision are symmetric, so
+    one car painting serves both directions. Lettered props refuse it (mirrored text).
+83. **Regions are rectangles in the map**, and their names are UI, not dialogue. A small
+    pure watcher shows a name only after she has been in a new region for 350 ms, and
+    not again until she enters another, so walking along a border doesn't flicker.
+84. **Roads are tiles, curbs are painted.** The road tiles stay simple (asphalt, lines,
+    crosswalks); curbs and gutters are painted into the terrain picture wherever a road
+    meets something else, except driveways. One picture per map, as for paths and water.
+85. **Lights are presets.** `afternoon` and `golden-hour` share one implementation (a
+    tint, a glow from one side, and optionally darkened corners), so a new mood is a few
+    numbers rather than new code.
+86. **Fireflies follow the camera, not the map.** A dozen or two images wander the
+    screen and come back in view when she walks on, so a large map costs the same as a
+    small one, with no physics.
+87. **Title card art is per chapter, drawn in code** (`TITLE_CARD_ART`) and turned into
+    an image once. A chapter without art shows the card as before.
+88. **She can slip past him while he follows.** Collisions between them stay on (she
+    stops at him, which makes talking easy) until she pushes into him for 400 ms; then
+    they are off until their feet are apart. The rule is a small pure class
+    (`SlipPast`), tested without Phaser.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -904,6 +1013,23 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   cross over trees.
 - The terrain picture is painted at load (about 150 ms on a desktop for the park, once
   per visit and cached). Very large maps would take proportionally longer.
+- **Chapter 4:** he isn't saved as following, as in chapter 3: on a later visit he
+  waits by his car again.
+- The roads are for walking on: there is no traffic, and the cars are parked props.
+- Fireflies are drawn over the whole screen, so one can drift in front of a roof or the
+  woods for a moment.
+- The town names come from the map's `regions`, not from `content.json`, because they
+  describe the layout. The banner can briefly cover a shop sign at the top of the
+  screen (it fades after about 2½ seconds).
+- Sign lettering is capitals only, in a 3 × 5 font: accented and non-Latin letters show
+  as a gap (with a validation warning).
+- She slips past him after pushing into him for 0.4 s; for that moment their sprites
+  overlap.
+- The skyline on the chapter 4 title card is an impression of a downtown at dusk, not an
+  accurate drawing of Cleveland.
+- **Thornton Park Ice Arena:** the arena's name, teams and Friday night skates come from
+  public sources, but its inside does not, so the layout (lobby, rental counter,
+  bleachers) is a generic community rink. It can be changed to match memories or photos.
 
 ## Verification log
 
@@ -1249,3 +1375,45 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
       land);
     - him dropping back a little more when they walk across the screen, so he isn't
       hidden behind her.
+- **Iteration 11**: `npm run check` (type check, lint, format, 450 tests in 31 files,
+  content validation) passes, and `npm run build` passes. `npm run validate` reports
+  chapter 4 as 8 interactions, 3 required, with its map and no warnings.
+  - **Chapter 4 walkthrough (dev server, 49 checks):**
+    - the title card's skyline; the intro; she starts on the sidewalk at the way in;
+      the counter at 0/3; "Beachwood" shows once she can move;
+    - collisions: a house's front and side (its whole footprint), a parked car, a shop
+      front and the woods between the towns stop her; walking behind a house fades it,
+      and it is solid again from the front;
+    - all eight interactions; him: his line, "Walking together", following her into
+      Solon, and his second line; she walks straight on past him after he joins her from
+      in front;
+    - crossing the city line shows "Solon", and crossing back shows "Beachwood";
+    - three memories take the counter to 3/3, and the way on stays closed until then;
+    - 16 fireflies blinking on and off; the golden-hour layers; reduced motion hides the
+      fireflies and turning it off brings them back;
+    - out east to chapter 5 and back (arriving at the east end of the avenue, no
+      intro, "Solon", him back by his car); west to the park's east path; and from the
+      park back in at the way in;
+    - no console errors or warnings.
+  - **Phone (844×390 and 390×844, touch):** the title card art fits, and the town name,
+    counter and menu button don't collide.
+  - **Regressions:** chapter 1 walkthrough and rally, chapter 2 walkthrough and skating
+    together, chapter 3 walkthrough and walking together, progression, menus and the
+    phone interface, with chapter 2's new name. Two scripts waited a fixed time for the
+    rink's title card, which now stays up a little longer for the longer name; they now
+    wait for the intro instead. No game changes were needed for that.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): continuing into chapter 2
+    shows "Thornton Park Ice Arena" with no picture; continuing into chapter 4 shows the
+    title card with the skyline, the intro, 0/3 and "Beachwood"; walking along the
+    sidewalk to him, his line, "Walking together", and walking on (past him) into
+    Solon. No failed requests and no console errors occurred.
+  - **Screenshots** of both towns, the green, the avenue, walking behind a house, the
+    title card and the phone layouts were reviewed. They led to:
+    - the cul-de-sac replaced by a plain dead end (it read as a square block);
+    - a lamp post moved (he stood hidden behind it at the start);
+    - the town sign's panel widened (long lines touched its frame), and the
+      neighborhood sign given only the room its board has;
+    - her slipping past him while he follows (he could block the sidewalk).
+  - **Thornton Park Ice Arena:** screenshots of the far wall and the lobby were
+    reviewed; the banners, scoreboard and lobby board were widened until every word
+    fit.

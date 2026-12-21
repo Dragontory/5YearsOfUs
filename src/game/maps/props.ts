@@ -74,6 +74,29 @@ export const PROP_KINDS = [
   'birdhouse',
   'reeds',
   'photo-post',
+  // The suburbs (chapter 4).
+  'house-colonial',
+  'house-ranch',
+  'house-cape',
+  'house-split',
+  'shop-red',
+  'shop-green',
+  'shop-blue',
+  'shop-gold',
+  'car-red',
+  'car-blue',
+  'car-silver',
+  'car-green',
+  'mailbox',
+  'hydrant',
+  'stop-sign',
+  'street-sign',
+  'picket-fence',
+  'hedge',
+  'basketball-hoop',
+  'garbage-bins',
+  'town-sign',
+  'neighborhood-sign',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -120,6 +143,24 @@ const club = (kind: PropKind, spec: Omit<PropSpec, 'texture'>): PropSpec => ({
   texture: propTextureKey(kind),
   ...spec,
 });
+
+/** A house: several tiles wide and three deep, tall enough to walk behind. */
+const house = (kind: PropKind, width: number): PropSpec =>
+  club(kind, { width, depth: 3, body: { width: width * 16 - 2, height: 44 }, tall: true });
+
+/** A shop front, 4 tiles wide and 2 deep, with its name on the sign. */
+const shop = (kind: PropKind): PropSpec =>
+  club(kind, {
+    width: 4,
+    depth: 2,
+    body: { width: 62, height: 28 },
+    tall: true,
+    lettering: { lines: 1, width: 54, text: ['SHOP'] },
+  });
+
+/** A parked car, side on, 2 tiles long. */
+const car = (kind: PropKind): PropSpec =>
+  club(kind, { width: 2, body: { width: 30, height: 8 }, shadow: TextureKeys.ShadowLarge });
 
 const hanging = (kind: PropKind, width: number, lift: number): PropSpec =>
   club(kind, { width, body: { width: width * 16 - 4, height: 4 }, solid: false, lift });
@@ -245,6 +286,36 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   birdhouse: club('birdhouse', { body: { width: 4, height: 3 } }),
   reeds: club('reeds', { body: { width: 12, height: 4 }, solid: false }),
   'photo-post': club('photo-post', { body: { width: 6, height: 4 } }),
+  'house-colonial': house('house-colonial', 5),
+  'house-ranch': house('house-ranch', 6),
+  'house-cape': house('house-cape', 5),
+  'house-split': house('house-split', 6),
+  'shop-red': shop('shop-red'),
+  'shop-green': shop('shop-green'),
+  'shop-blue': shop('shop-blue'),
+  'shop-gold': shop('shop-gold'),
+  'car-red': car('car-red'),
+  'car-blue': car('car-blue'),
+  'car-silver': car('car-silver'),
+  'car-green': car('car-green'),
+  mailbox: club('mailbox', { body: { width: 6, height: 4 } }),
+  hydrant: club('hydrant', { body: { width: 10, height: 5 }, shadow: TextureKeys.ShadowSmall }),
+  'stop-sign': club('stop-sign', { body: { width: 4, height: 4 } }),
+  'street-sign': club('street-sign', { body: { width: 4, height: 4 } }),
+  'picket-fence': club('picket-fence', { body: { width: 16, height: 5 } }),
+  hedge: club('hedge', { body: { width: 16, height: 8 } }),
+  'basketball-hoop': club('basketball-hoop', { body: { width: 4, height: 4 }, tall: true }),
+  'garbage-bins': club('garbage-bins', { body: { width: 14, height: 5 } }),
+  'town-sign': club('town-sign', {
+    width: 3,
+    body: { width: 46, height: 6 },
+    lettering: { lines: 2, width: 42, text: ['WELCOME'] },
+  }),
+  'neighborhood-sign': club('neighborhood-sign', {
+    width: 3,
+    body: { width: 46, height: 6 },
+    lettering: { lines: 2, width: 32, text: ['WELCOME', 'HOME'] },
+  }),
 };
 
 /** Footprint width in tiles. */

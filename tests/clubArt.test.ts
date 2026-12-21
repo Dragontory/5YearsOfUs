@@ -3,7 +3,11 @@ import { COURT_LINES } from '../src/game/art/clubDecals';
 import { paintClubTileset } from '../src/game/art/clubTileset';
 import { RINK_ICE, paintRinkMarkings } from '../src/game/art/rinkDecals';
 import { paintRinkTileset } from '../src/game/art/rinkTileset';
-import { DECAL_PAINTERS, PROP_PAINTERS } from '../src/game/art/proceduralTextures';
+import {
+  DECAL_PAINTERS,
+  LETTERED_PAINTERS,
+  PROP_PAINTERS,
+} from '../src/game/art/proceduralTextures';
 import { TextureKeys } from '../src/game/art/textureKeys';
 import { DECAL_KINDS } from '../src/game/maps/decals';
 import { PROP_KINDS, PROP_SPECS, propTextureKey, propWidth } from '../src/game/maps/props';
@@ -25,7 +29,9 @@ describe('tennis club art', () => {
   it('paints every prop kind, and the art sits on its footprint', () => {
     for (const kind of PROP_KINDS) {
       const spec = PROP_SPECS[kind];
-      const paint = PROP_PAINTERS[kind];
+      const lettered = LETTERED_PAINTERS[kind];
+      const lettering = spec.lettering;
+      const paint = lettered && lettering ? () => lettered(lettering.text) : PROP_PAINTERS[kind];
       if (!paint) {
         // The sandbox props have their own textures.
         expect(sandboxTextures, kind).toContain(spec.texture);

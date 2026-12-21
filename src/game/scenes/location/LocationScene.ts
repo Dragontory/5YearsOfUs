@@ -237,6 +237,7 @@ export class LocationScene extends Phaser.Scene {
       setCompanionCollision: (on) => {
         if (this.companionCollider) this.companionCollider.active = on;
       },
+      pushing: () => this.pushing,
       joined: () => this.notices.walkingTogether(characters[COMPANION_CHARACTER]?.name ?? ''),
     });
 

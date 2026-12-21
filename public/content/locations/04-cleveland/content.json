@@ -26,12 +26,102 @@
       ]
     },
     {
-      "id": "companion",
+      "id": "storefront",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT CLEVELAND]"]
+          "pages": ["[INSERT MEMORY ABOUT A PLACE YOU WENT TOGETHER]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THAT PLACE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photograph",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT A PHOTO FROM HOME]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM HOME]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT CLEVELAND]"]
+          },
+          { "type": "companion", "action": "follow" }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU EXPLORE]"]
+          },
+          { "type": "companion", "action": "follow" }
+        ]
+      ]
+    },
+    {
+      "id": "car",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE CAR]"]
+        }
+      ]
+    },
+    {
+      "id": "street-corner",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THIS STREET CORNER]"]
+        }
+      ]
+    },
+    {
+      "id": "beachwood-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT BEACHWOOD]"]
+        }
+      ]
+    },
+    {
+      "id": "solon-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT SOLON]"]
         }
       ]
     }

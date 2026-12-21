@@ -13,7 +13,7 @@ import {
 import { DECAL_KINDS } from '../src/game/maps/decals';
 import { parseMap } from '../src/game/maps/parseMap';
 import { findBlockedRoutes } from '../src/game/maps/routes';
-import { PROP_KINDS, isSolidProp, propWidth } from '../src/game/maps/props';
+import { PROP_KINDS, isSolidProp, propTiles } from '../src/game/maps/props';
 import { isUsablePosition } from '../src/game/maps/placement';
 import { TILESETS, solidTileIndices, tileIndex } from '../src/game/maps/tilesets';
 import { iceBounds, iceTileRects, isIceAt } from '../src/game/maps/ice';
@@ -185,13 +185,14 @@ describe.each(LOCATIONS.flatMap((location) => (location.map ? [location.map] : [
       const map = await load();
       const taken = new Set<string>();
       for (const prop of map.props) {
-        for (let dx = 0; dx < propWidth(prop.kind); dx++) {
-          const key = `${prop.x + dx},${prop.y}`;
+        // Every tile of the footprint (houses are several rows deep).
+        for (const tile of propTiles(prop)) {
+          const key = `${tile.x},${tile.y}`;
           expect(taken.has(key), `${prop.kind} at ${key}`).toBe(false);
           taken.add(key);
           // Standing props stand on the floor; only wall hangings go on walls.
           if (isSolidProp(prop.kind)) {
-            expect(isSolidTile(map, prop.x + dx, prop.y), `${prop.kind} at ${key}`).toBe(false);
+            expect(isSolidTile(map, tile.x, tile.y), `${prop.kind} at ${key}`).toBe(false);
           }
         }
       }

@@ -7,9 +7,10 @@ lives in the location's `content.json` (see [CONTENT_GUIDE.md](../CONTENT_GUIDE.
 linked by interaction id.
 
 Which map a location uses is set in `src/game/content/locations.ts` (`BUILT_MAPS`).
-Today the development sandbox and chapters 1–3 (`mvrc.json`, the tennis club;
-`ice-skating.json`, the rink; `beachwood-park.json`, the park) have one; the other
-chapter maps arrive with their chapters (Iterations 11–18). Until then, and
+Today the development sandbox and chapters 1–4 (`mvrc.json`, the tennis club;
+`ice-skating.json`, the rink; `beachwood-park.json`, the park; `cleveland.json`,
+Beachwood and Solon) have one; the other chapter maps arrive with their chapters
+(Iterations 12–18). Until then, and
 whenever a chapter's map fails to load, the game builds a **temporary map** from the chapter's content (`src/game/maps/temporaryMap.ts`): a path from the way
 back to the way forward, a board beside it for each memory, a sign for each object, and
 him near the start (holding the `companion` interaction, if there is one).
@@ -51,12 +52,16 @@ him near the start (holding the `companion` interaction, if there is one).
 | `player`     | Where she starts. Its `interaction` is used only when someone else is controlled (development `C` key).                                       |
 | `characters` | Other characters by id from `characters.json`, with an optional `interaction` for talking to them.                                            |
 | `from`       | Optional, on props: the directions the player must face to use it (a sign is read from the front, so `["up"]`). Default: any, when facing it. |
+| `text`       | Optional, on lettered props (shops and signs): what they say, one line in quotes or a list of lines. See "Lettering" below.                   |
+| `flip`       | Optional, on props: `true` draws it mirrored, like a car parked facing the other way. Not for props with lettering.                           |
 | `exits`      | Optional. Rectangles of tiles that lead to the `next` or `previous` chapter, at most one of each. See below.                                  |
 | `decals`     | Optional. Flat pictures laid over the ground or the air: court lines, scattered balls, pools and shafts of light. See below.                  |
 | `spots`      | Optional. Named places for scripted moments, like `{ "rally-her": { "x": 8, "y": 19, "facing": "up" } }`. See below.                          |
 | `skaters`    | Optional, on a map with ice: how many people skate laps around it in the background (0–6, default 0). See below.                              |
 | `routes`     | Optional. Named routes for walking side by side, like `{ "lakeside": [{ "x": 30.5, "y": 12.5 }, …] }`. See below.                             |
-| `light`      | Optional. `"afternoon"`: a warm, golden afternoon light over the whole scene.                                                                 |
+| `light`      | Optional. `"afternoon"` (warm, sunny) or `"golden-hour"` (a low evening sun, rosier, with darker corners) over the whole scene.               |
+| `fireflies`  | Optional. How many fireflies blink over the grass (0–24, default 0). See below.                                                               |
+| `regions`    | Optional. Named parts of the map, like `{ "name": "Solon", "x": 40, "y": 0, "width": 40, "height": 42 }`, whose name shows as she walks in.   |
 | `leaves`     | Optional. `true` for leaves falling on the breeze.                                                                                            |
 | `birds`      | Optional. How many birds hop about on open ground (0–8, default 0). See below.                                                                |
 | `ducks`      | Optional, on a map with water: how many ducks paddle about (0–5, default 0). See below.                                                       |
@@ -79,12 +84,13 @@ A tileset lists its tile names and, optionally, which of them are **solid**. Sol
 are walls: nobody walks through them. Neighbouring solid tiles are merged into a few
 large collision boxes when the map loads.
 
-| Tileset   | Tiles                                                                                                                                                                                                                  |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sandbox` | `grass`, `grass-tuft`, `flowers`, `path` (nothing solid)                                                                                                                                                               |
-| `club`    | Floors: `court` (blue hard court), `runoff` (green surround), `wood`, `carpet`, `mat`, `threshold`. Solid: `wall-top`, `backdrop`, `backdrop-base`, `divider`, `lobby-wall`, `lobby-wall-base`, `glass`, `glass-base`. |
-| `rink`    | Floors: `rubber`, `wood`, `mat`, `threshold`, `threshold-side` (a door in a side wall), `gate`. Ice: `ice`, `ice-scuffed`. Solid: `wall-top`, `wall`, `wall-base`, and the boards (see below).                         |
-| `park`    | `grass`, `grass-2`, `grass-flowers`, `clover`, `stone` (paving). Terrain (see below): `path`, `bridge`. Solid: `water`, `woods`.                                                                                       |
+| Tileset   | Tiles                                                                                                                                                                                                                                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sandbox` | `grass`, `grass-tuft`, `flowers`, `path` (nothing solid)                                                                                                                                                                                                                                                  |
+| `club`    | Floors: `court` (blue hard court), `runoff` (green surround), `wood`, `carpet`, `mat`, `threshold`. Solid: `wall-top`, `backdrop`, `backdrop-base`, `divider`, `lobby-wall`, `lobby-wall-base`, `glass`, `glass-base`.                                                                                    |
+| `rink`    | Floors: `rubber`, `wood`, `mat`, `threshold`, `threshold-side` (a door in a side wall), `gate`. Ice: `ice`, `ice-scuffed`. Solid: `wall-top`, `wall`, `wall-base`, and the boards (see below).                                                                                                            |
+| `park`    | `grass`, `grass-2`, `grass-flowers`, `clover`, `stone` (paving). Terrain (see below): `path`, `bridge`. Solid: `water`, `woods`.                                                                                                                                                                          |
+| `suburb`  | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers`, `mulch`, `sidewalk`, `brick` (plaza paving). Roads (see below): `road`, `road-line-h` / `road-line-v` (dashed center line), `crosswalk-h` / `crosswalk-v`, `parking-line`; and `driveway`. Terrain: `path`. Solid: `water`, `woods`. |
 
 A wall is drawn as a top row (`wall-top`, seen from above) over a face (`backdrop` /
 `lobby-wall`, with a `-base` skirting row at the floor). `glass` is the viewing window
@@ -105,6 +111,13 @@ and water (the creek runs under it) but is not solid; put a `footbridge` decal o
 Collision still comes from the tiles alone: `water` and `woods` are solid, `path` and
 `bridge` are not.
 
+**Roads** (suburb) are tiles, but the game paints **curbs** where a road meets anything
+else: a pale curb top, its face where it is seen from the front, and a dark gutter on
+the asphalt. A `driveway` (or another road tile) meets the road with no curb. A
+horizontal road is three rows with `road-line-h` in the middle; `crosswalk-h` bars run
+across a horizontal road and `crosswalk-v` across a vertical one. Roads are walkable:
+the map is calm and nothing drives on them.
+
 **Boards** ring the rink: `boards` along the top and bottom, `boards-w` / `boards-e`
 down the sides, rounded corners `boards-nw`, `boards-ne`, `boards-sw`, `boards-se`, and
 a way through, `gate`, between two posts (`boards-gate-w` on its left, `boards-gate-e`
@@ -120,33 +133,61 @@ LiiiiiiiiijiiR
 
 ### Props
 
-| Kind                                                                                           | Size (tiles)                                                               |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `tree`, `bush`, `rock`, `fence`, `sign`, `board` (sandbox)                                     | 1                                                                          |
-| `ball-basket`, `ball-machine`, `vending-machine`, `water-cooler`, `plant`                      | 1                                                                          |
-| `bench`, `bench-racket` (a racket lying on it), `racket-bag`, `trophy-case`                    | 2                                                                          |
-| `chairs`                                                                                       | 3                                                                          |
-| `reception-desk`                                                                               | 4                                                                          |
-| `net`                                                                                          | 10 (a full court width, posts included)                                    |
-| `doorway`                                                                                      | 2, **not solid**: an open door frame drawn into a wall, to walk through    |
-| `window`, `banner`, `scoreboard`, `notice-board` (2); `clock`, `photo-frame`, `court-sign` (1) | **Hanging**: not solid, and lifted up the wall. Place them on a wall tile. |
-| `skate-aid` (a penguin to hold on to), `snowman` (ice rink)                                    | 1                                                                          |
-| `bench-skates` (skates and mittens on it), `lockers`, `winter-tree`, `photo-spot`              | 2                                                                          |
-| `skate-shelves`, `cocoa-stand`, `resurfacer`                                                   | 3                                                                          |
-| `rental-counter`, `bleachers`                                                                  | 4                                                                          |
-| `string-lights`, `snowflake-banner` (3); `rink-sign`, `wreath` (1)                             | **Hanging** (ice rink). `rink-sign` also hangs on boards.                  |
-
-| `oak`, `maple` (autumn), `birch`, `pine` (park) | 1, **tall**: the crown reaches up and out over the tiles around it |
-| `shrub`, `lamp-post`, `trash-bin`, `viewer`, `rail-fence`, `wildflowers`, `stump`, `boulder` | 1 |
-| `birdhouse` (on a post), `photo-post` (a camera sign for a photo spot) | 1 |
-| `reeds` | 1, **not solid**: place them at the water's edge or in the water |
-| `park-bench`, `trail-sign` (a carved trail map), `log` | 2 |
-| `picnic-table`, `flower-bed` | 3 |
+| Kind                                                                                                | Size (tiles)                                                               |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `tree`, `bush`, `rock`, `fence`, `sign`, `board` (sandbox)                                          | 1                                                                          |
+| `ball-basket`, `ball-machine`, `vending-machine`, `water-cooler`, `plant`                           | 1                                                                          |
+| `bench`, `bench-racket` (a racket lying on it), `racket-bag`, `trophy-case`                         | 2                                                                          |
+| `chairs`                                                                                            | 3                                                                          |
+| `reception-desk`                                                                                    | 4                                                                          |
+| `net`                                                                                               | 10 (a full court width, posts included)                                    |
+| `doorway`                                                                                           | 2, **not solid**: an open door frame drawn into a wall, to walk through    |
+| `window`, `banner`, `scoreboard`, `notice-board` (2); `clock`, `photo-frame`, `court-sign` (1)      | **Hanging**: not solid, and lifted up the wall. Place them on a wall tile. |
+| `skate-aid` (a penguin to hold on to), `snowman` (ice rink)                                         | 1                                                                          |
+| `bench-skates` (skates and mittens on it), `lockers`, `winter-tree`, `photo-spot`                   | 2                                                                          |
+| `skate-shelves`, `cocoa-stand`, `resurfacer`                                                        | 3                                                                          |
+| `rental-counter`, `bleachers`                                                                       | 4                                                                          |
+| `string-lights`, `snowflake-banner` (3); `rink-sign`, `wreath` (1)                                  | **Hanging** (ice rink). `rink-sign` also hangs on boards.                  |
+| `arena-sign` (4), `hockey-banner`, `skating-banner`, `hockey-scoreboard` (2, 2, 3)                  | **Hanging** (Thornton Park Ice Arena's signs, banners and scoreboard).     |
+| `skate-night-sign` (a "Friday Night Skate" board)                                                   | 2                                                                          |
+| `oak`, `maple` (autumn), `birch`, `pine` (park)                                                     | 1, **tall**: the crown reaches up and out over the tiles around it         |
+| `shrub`, `lamp-post`, `trash-bin`, `viewer`, `rail-fence`, `wildflowers`, `stump`, `boulder`        | 1                                                                          |
+| `birdhouse` (on a post), `photo-post` (a camera sign for a photo spot)                              | 1                                                                          |
+| `reeds`                                                                                             | 1, **not solid**: place them at the water's edge or in the water           |
+| `park-bench`, `trail-sign` (a carved trail map), `log`                                              | 2                                                                          |
+| `picnic-table`, `flower-bed`                                                                        | 3                                                                          |
+| `house-colonial`, `house-cape` (suburb)                                                             | 5 wide × 3 deep, **tall**                                                  |
+| `house-ranch`, `house-split` (with a garage)                                                        | 6 wide × 3 deep, **tall**                                                  |
+| `shop-red`, `shop-green`, `shop-blue`, `shop-gold` (lettered: one line)                             | 4 wide × 2 deep, **tall**                                                  |
+| `car-red`, `car-blue`, `car-silver`, `car-green` (nose to the right; `flip` for left)               | 2                                                                          |
+| `mailbox`, `hydrant`, `stop-sign`, `street-sign`, `picket-fence`, `hedge`, `garbage-bins`           | 1                                                                          |
+| `basketball-hoop`                                                                                   | 1, **tall**                                                                |
+| `town-sign` (lettered: two lines), `neighborhood-sign` (lettered: two lines, between stone pillars) | 3                                                                          |
 
 A **wide prop**'s `x` is its leftmost tile. Its art is centered on its whole footprint.
+A **deep prop** (a house, a shop) also covers rows above `y`: a house at `y` 11 stands on
+rows 9–11, all solid, and she can walk behind it on row 8, where it fades so she stays
+visible. Its `x`, `y` are still its front-left tile, and it must fit inside the map.
 **Hanging props** go on the wall's face (a `backdrop` or `lobby-wall` tile); they are
 drawn a few pixels up the wall and nobody bumps into them. One with an interaction is
 used from the floor tile right in front of it, so give it `"from": ["up"]`.
+
+### Lettering
+
+Shops and signs say what their `text` says, in small pixel capitals (lowercase is
+written as capitals): `"text": "ICE CREAM"` or `"text": ["WELCOME TO", "SOLON"]`.
+Without `text` they show a default (`SHOP`, `WELCOME`, `WELCOME HOME`). Each has room
+for a set number of lines and pixels per line:
+
+| Kind                | Lines | Room per line            |
+| ------------------- | ----- | ------------------------ |
+| `shop-…`            | 1     | 54 px (about 13 letters) |
+| `town-sign`         | 2     | 42 px (about 10 letters) |
+| `neighborhood-sign` | 2     | 32 px (about 8 letters)  |
+
+A letter is 3 px wide plus a 1 px gap (`M`, `N` and `W` are 5 px, a space 2 px).
+`npm run validate` reports text that is too long, says by how much, and warns about
+characters the font doesn't have (letters, digits and `: . , ! ' - & / ? +` are fine).
 
 ### Decals
 
@@ -154,18 +195,21 @@ Decals are flat pictures, drawn by the game, laid at (`x`, `y`) in tiles: the to
 corner of the picture. Ground decals lie on the floor, under everything that stands;
 air decals float over everything as light.
 
-| Kind               | Layer  | What                                                                                                   |
-| ------------------ | ------ | ------------------------------------------------------------------------------------------------------ |
-| `court-lines`      | ground | The white lines of a whole court, 8 × 16 tiles, with 1 px to spare around the edge.                    |
-| `loose-balls`      | ground | A few tennis balls left lying around.                                                                  |
-| `light-pool`       | air    | The soft pool under a ceiling light (about 5 × 3 tiles); it glows gently.                              |
-| `light-shaft`      | air    | Daylight slanting in from a high window (about 4 × 8 tiles), with dust floating in it.                 |
-| `rink-markings`    | ground | Faded hockey markings for a sheet of ice exactly 32 × 15 tiles; place it on the ice's top-left tile.   |
-| `ice-glare`        | ground | A ceiling lamp's soft reflection in the ice (5 × 2 tiles); it glows gently.                            |
-| `footbridge`       | ground | A wooden footbridge with rails, for a crossing 2 tiles wide and 3 long; place it on its top-left tile. |
-| `fallen-leaves`    | ground | A few autumn leaves on the grass.                                                                      |
-| `lily-pads`        | ground | Lily pads (one in flower), on water.                                                                   |
-| `wildflower-patch` | ground | Little wildflowers in the grass.                                                                       |
+| Kind               | Layer  | What                                                                                                            |
+| ------------------ | ------ | --------------------------------------------------------------------------------------------------------------- |
+| `court-lines`      | ground | The white lines of a whole court, 8 × 16 tiles, with 1 px to spare around the edge.                             |
+| `loose-balls`      | ground | A few tennis balls left lying around.                                                                           |
+| `light-pool`       | air    | The soft pool under a ceiling light (about 5 × 3 tiles); it glows gently.                                       |
+| `light-shaft`      | air    | Daylight slanting in from a high window (about 4 × 8 tiles), with dust floating in it.                          |
+| `rink-markings`    | ground | Faded hockey markings for a sheet of ice exactly 32 × 15 tiles; place it on the ice's top-left tile.            |
+| `ice-glare`        | ground | A ceiling lamp's soft reflection in the ice (5 × 2 tiles); it glows gently.                                     |
+| `footbridge`       | ground | A wooden footbridge with rails, for a crossing 2 tiles wide and 3 long; place it on its top-left tile.          |
+| `fallen-leaves`    | ground | A few autumn leaves on the grass.                                                                               |
+| `lily-pads`        | ground | Lily pads (one in flower), on water.                                                                            |
+| `wildflower-patch` | ground | Little wildflowers in the grass.                                                                                |
+| `street-glow`      | ground | A lamp post's warm pool of light on the ground (4 × 2½ tiles): place it 2 tiles left of the post and 1 tile up. |
+| `hopscotch`        | ground | A chalk hopscotch grid, 1 × 3 tiles, for a sidewalk or driveway.                                                |
+| `manhole`          | ground | A manhole cover, for a road.                                                                                    |
 
 The glow and the dust stand still when reduced motion is on.
 
@@ -200,7 +244,7 @@ middle of a path, with room on both sides. `npm run validate` walks every route 
 both of them and reports where one would bump into something. While they walk, collision
 is off, so a route can't get them stuck, but it can make them walk through a fence.
 
-### Birds, ducks, leaves and light
+### Birds, ducks, fireflies, leaves and light
 
 - **Birds** (`"birds": 6`) hop and peck on open ground: tiles with nothing solid around
   them, away from the exits. When anyone comes close they fly off, up and away, and land
@@ -208,11 +252,30 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
 - **Ducks** (`"ducks": 3`) paddle slowly about water tiles with water all round,
   keeping two tiles away from a `bridge`. They need water in the tileset.
 - **Leaves** (`"leaves": true`) fall on a gentle, changing breeze, land and fade.
-- **Light** (`"light": "afternoon"`) tints the scene warmly with a golden glow from the
-  upper left.
+- **Fireflies** (`"fireflies": 16`) drift slowly about the screen, each blinking softly
+  every few seconds. They come back in view when she walks on.
+- **Light**: `"afternoon"` tints the scene warmly with a golden glow from the upper
+  left; `"golden-hour"` is an evening sun low on the left, rosier, with gently darkened
+  corners.
 
-None of them block anyone. With reduced motion there are no falling leaves, and birds
-and ducks stay still.
+None of them block anyone. With reduced motion there are no falling leaves or
+fireflies, and birds and ducks stay still.
+
+### Regions
+
+`regions` name parts of a map, such as the two towns in chapter 4. When she walks into
+one, its name appears for a couple of seconds at the top of the screen, with a line
+either side. It shows when she has been in the new region for a moment, so stepping
+back and forth over a border doesn't flash names, and not again until she has been in
+another one. Where regions overlap, the first one listed wins. Outside every region,
+nothing shows.
+
+```json
+"regions": [
+  { "name": "Beachwood", "x": 0, "y": 0, "width": 40, "height": 42 },
+  { "name": "Solon", "x": 40, "y": 0, "width": 40, "height": 42 }
+]
+```
 
 ### Spots
 
@@ -240,12 +303,16 @@ steps her back to `arrive`.
 Adding a **tileset** means listing its tile names (and solid, ice and terrain ones) in
 `maps/tilesets.ts` and a painter in `art/proceduralTextures.ts` (the club's is in
 `art/clubTileset.ts`, the rink's in `art/rinkTileset.ts`, the park's in
-`art/parkTileset.ts`; painted terrain is in `art/terrain.ts`). Adding a **prop kind** means
-its art (`art/clubProps.ts`, `art/rinkProps.ts`, `art/parkProps.ts`), a collision box, a
-shadow and optionally a width, `solid: false`, `tall` or a `lift` in `maps/props.ts`. A
-**decal kind** needs a painter (`art/clubDecals.ts`, `art/rinkDecals.ts`,
-`art/parkDecals.ts`) and an entry in `maps/decals.ts`.
+`art/parkTileset.ts`, the suburb's in `art/suburbTileset.ts`; painted terrain and curbs
+are in `art/terrain.ts`). Adding a **prop kind** means its art (`art/clubProps.ts`,
+`art/rinkProps.ts`, `art/parkProps.ts`, `art/suburbProps.ts`), a collision box, a shadow
+and optionally a width, a `depth`, `solid: false`, `tall`, a `lift` or `lettering` in
+`maps/props.ts`. A lettered prop's painter takes its lines and goes in
+`LETTERED_PAINTERS`. A **decal kind** needs a painter (`art/clubDecals.ts`,
+`art/rinkDecals.ts`, `art/parkDecals.ts`, `art/suburbProps.ts`) and an entry in
+`maps/decals.ts`.
 
-`public/maps/mvrc.json`, `ice-skating.json` and `beachwood-park.json` keep their long
+`public/maps/mvrc.json`, `ice-skating.json`, `beachwood-park.json` and `cleveland.json`
+keep their long
 arrays one entry per line, so they stay readable and diff well. Prettier formats map
 files like any other JSON.

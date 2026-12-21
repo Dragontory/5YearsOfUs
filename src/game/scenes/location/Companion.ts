@@ -8,7 +8,8 @@ import type { MapDefinition } from '../../maps/mapTypes';
 import { mapRoute, sideBySide } from '../../maps/routes';
 import type { ActionInput } from '../../systems/ActionInput';
 import type { DialoguePresenter } from '../../ui/dialogue';
-import { FollowTrail, followSpeed } from '../../utils/followTrail';
+import { FollowTrail, SlipPast, followSpeed } from '../../utils/followTrail';
+import type { Point } from '../../utils/geometry';
 import type { Route } from '../../utils/route';
 
 /** Following: how far behind her he walks (along her path), and his top speed. */
@@ -34,6 +35,8 @@ export interface CompanionStage {
   /** True: the scene stops moving her by the controls (the walk moves her). */
   readonly setScripted: (scripted: boolean) => void;
   readonly setCompanionCollision: (on: boolean) => void;
+  /** The way the controls push her this frame (zero when they don't). */
+  readonly pushing: () => Point;
   /** He has started walking with her. */
   readonly joined: () => void;
 }
@@ -53,6 +56,7 @@ interface Stroll {
 export class Companion implements CompanionPresenter {
   private readonly stage: CompanionStage;
   private readonly trail = new FollowTrail(FOLLOW.gap);
+  private readonly slip = new SlipPast();
   private following = false;
   private stroll: Stroll | null = null;
   private stuckMs = 0;
@@ -80,6 +84,8 @@ export class Companion implements CompanionPresenter {
       this.stage.joined();
     } else {
       this.following = false;
+      this.slip.reset();
+      this.stage.setCompanionCollision(true);
       him.setImmovable(true);
       him.stop();
     }
@@ -124,8 +130,7 @@ export class Companion implements CompanionPresenter {
       this.stroll = null;
       this.arrive();
       this.stage.setScripted(false);
-      this.stage.setCompanionCollision(true);
-      // Having walked together, he stays with her.
+      // Having walked together, he stays with her (which keeps them from colliding).
       this.startFollowing();
       if (!wasFollowing) this.stage.joined();
     }
@@ -156,7 +161,10 @@ export class Companion implements CompanionPresenter {
     const { her, him } = this.stage.players();
     if (!him) return;
     this.following = true;
-    // Walking with her, he bumps into things; she bumps into him rather than shoving him.
+    // Walking with her, he bumps into things but isn't shoved about. She stops when she
+    // walks into him, but pushing on she slips past (see SlipPast).
+    this.slip.reset();
+    this.stage.setCompanionCollision(true);
     him.setSteady();
     him.setPace(1);
     this.trail.reset(him, her);
@@ -167,6 +175,7 @@ export class Companion implements CompanionPresenter {
   private updateFollowing(dt: number): void {
     const { her, him } = this.stage.players();
     if (!him) return;
+    this.stage.setCompanionCollision(this.slip.update(her, him, this.stage.pushing(), dt));
     this.trail.record(her);
     const target = this.trail.target(her);
     const toTarget = Math.hypot(target.x - him.x, target.y - him.y);

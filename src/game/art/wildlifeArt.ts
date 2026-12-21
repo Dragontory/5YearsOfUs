@@ -233,3 +233,26 @@ export function paintLeafSheet(): PixelBuffer {
   });
   return art;
 }
+
+/** A firefly's soft glow: a bright heart in a yellow-green halo (7 × 7, drawn additively). */
+export function paintFirefly(): PixelBuffer {
+  const art = new PixelBuffer(7, 7);
+  for (let y = 0; y < 7; y++) {
+    for (let x = 0; x < 7; x++) {
+      const d = Math.hypot(x - 3, y - 3);
+      if (d > 3.2) continue;
+      const alpha = Math.round(255 * Math.max(0, 1 - d / 3.3) ** 2 * 0.7);
+      art.set(x, y, `#b8f05a${alpha.toString(16).padStart(2, '0')}`);
+    }
+  }
+  art.set(3, 3, '#fffbd0');
+  for (const [x, y] of [
+    [2, 3],
+    [4, 3],
+    [3, 2],
+    [3, 4],
+  ] as const) {
+    art.set(x, y, '#e8ff8a');
+  }
+  return art;
+}

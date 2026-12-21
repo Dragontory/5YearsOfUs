@@ -24,4 +24,6 @@ export const TextureKeys = {
   Birds: 'park-birds',
   Ducks: 'park-ducks',
   Leaf: 'fx-leaf',
+  /** A firefly's glow (chapter 4's summer evening). */
+  Firefly: 'fx-firefly',
 } as const;

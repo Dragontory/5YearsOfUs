@@ -15,8 +15,11 @@ export interface TilesetSpec {
   readonly terrains?: Readonly<Partial<Record<Terrain, readonly string[]>>>;
 }
 
-/** Ground painted as one picture over the tiles (see art/terrain.ts). */
-export const TERRAINS = ['path', 'water', 'woods'] as const;
+/**
+ * Terrain painted over the tiles as one picture (see art/terrain.ts): paths, water and
+ * woods with natural edges, and curbs along roads (except at driveways).
+ */
+export const TERRAINS = ['path', 'water', 'woods', 'road', 'driveway'] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
 export const TILESETS = {
@@ -109,6 +112,40 @@ export const TILESETS = {
     ],
     solid: ['water', 'woods'],
     terrains: { path: ['path', 'bridge'], water: ['water', 'bridge'], woods: ['woods'] },
+  },
+  /**
+   * The suburbs (chapter 4). See art/suburbTileset.ts. Roads are walkable (there is no
+   * traffic); curbs are painted wherever a road meets anything but a driveway.
+   */
+  suburb: {
+    tiles: [
+      'grass',
+      'grass-2',
+      'lawn',
+      'lawn-alt',
+      'flowers',
+      'mulch',
+      'sidewalk',
+      'driveway',
+      'road',
+      'road-line-h',
+      'road-line-v',
+      'crosswalk-h',
+      'crosswalk-v',
+      'parking-line',
+      'brick',
+      'path',
+      'water',
+      'woods',
+    ],
+    solid: ['water', 'woods'],
+    terrains: {
+      path: ['path'],
+      water: ['water'],
+      woods: ['woods'],
+      road: ['road', 'road-line-h', 'road-line-v', 'crosswalk-h', 'crosswalk-v', 'parking-line'],
+      driveway: ['driveway'],
+    },
   },
 } as const satisfies Record<string, TilesetSpec>;
 

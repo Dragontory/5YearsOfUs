@@ -5,18 +5,20 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 10 of 22 (chapter 3: Beachwood Park). The game opens on an
+> **Status:** Iteration 11 of 22 (chapter 4: Cleveland, Beachwood and Solon). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
-> indoor ice rink where she really skates (gentle momentum and gliding on the ice), with
+> indoor ice rink, Thornton Park Ice Arena, where she really skates (gentle momentum and gliding on the ice), with
 > reflections, people skating laps, winter decorations, two memories and an optional lap
 > skating together with him. Chapter 3 is a park on a sunny afternoon: winding trails,
 > woods, a pond with ducks, birds, falling leaves, three memories, and him joining her
-> for the walk, with an optional stroll side by side round the pond while they talk. The
-> other chapters are playable in order on temporary layouts built from their content
-> until their real environments are made
-> (Iterations 11–18). Finding a chapter's
+> for the walk, with an optional stroll side by side round the pond while they talk.
+> Chapter 4 is a golden-hour evening in Beachwood and Solon: houses and lawns, shops,
+> sidewalks, parked cars, welcome signs and fireflies, with each town's name shown as
+> she walks in, three memories, and him walking with her. The other chapters are
+> playable in order on temporary layouts built from their content until their real
+> environments are made (Iterations 12–18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -132,7 +134,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │   ├── secrets/         Hidden stars and the secret ending
 │   │   └── sandbox/         Test area content and labeled sample photos
 │   ├── maps/                Map layouts (JSON): sandbox, mvrc (chapter 1),
-│   │                        ice-skating (chapter 2), beachwood-park (chapter 3)
+│   │                        ice-skating (chapter 2), beachwood-park (chapter 3),
+│   │                        cleveland (chapter 4)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -166,7 +169,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── save/            Versioned save data and settings, migrations, storage
 │       ├── art/             Pixel art drawn in code (tiles, props, UI frames, title
 │       │                    scene, journey map, the tennis club, the ice rink, the
-│       │                    park, painted paths/water/woods, birds, ducks, leaves)
+│       │                    park, the suburb, painted paths/water/woods/curbs, birds,
+│       │                    ducks, leaves, fireflies, a pixel font, the skyline)
 │       ├── ui/              UI layer, dialogue box, photo viewer, title card, chapter
 │       │                    counter and notices, menus (title, pause, settings,
 │       │                    journal, map, credits), map layout, dev overlay
@@ -210,7 +214,10 @@ automated GitHub Actions deployment is set up in Iteration 22.
   (floors, walls, nets, court lines, benches, equipment, lighting), the ice rink (boards,
   ice and markings, rental counter, winter decorations, the background skaters), the
   park (painted paths, water and woods, trees, benches, flowers, the footbridge, birds,
-  ducks and falling leaves) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not
+  ducks and falling leaves), the suburb (houses, shops, cars, roads and curbs, street
+  furniture, welcome signs, fireflies), the small capital letters on signs (a 3 × 5
+  pixel font made for this project), the Cleveland skyline on the chapter 4 title card
+  (a generic silhouette, not traced from a photo) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not
   professional artwork. No third-party art or audio is used yet. The in-game credits list the same.
 - The sample photos in `public/content/sandbox/photos/` are original images made for
   this project and labeled "SAMPLE PHOTO".

@@ -83,3 +83,52 @@ export function followSpeed(distance: number, leaderSpeed: number, top: number):
   if (distance < 1.5) return 0;
   return Math.min(top, leaderSpeed + distance * 3);
 }
+
+/**
+ * Pushing past a follower: walking into him she stops beside him (to talk, say), but
+ * pushing on into him for a moment she slips past, so he never stands in her way.
+ * Collisions come back once their feet are apart again.
+ */
+export const SLIP = {
+  /** Pushing into him this long (ms) lets her through: longer than a bump to talk. */
+  ms: 400,
+  /** Feet this close (pixels each way) are touching, or overlapping. */
+  touchX: 11,
+  touchY: 7,
+} as const;
+
+export class SlipPast {
+  private pushedMs = 0;
+  private slipping = false;
+
+  /** True while she may walk through him. */
+  get isSlipping(): boolean {
+    return this.slipping;
+  }
+
+  reset(): void {
+    this.pushedMs = 0;
+    this.slipping = false;
+  }
+
+  /**
+   * Feed where she is, where he is and the way the controls push her; returns whether
+   * the two of them collide now.
+   */
+  update(her: Point, him: Point, pushing: Point, deltaMs: number): boolean {
+    const dx = him.x - her.x;
+    const dy = him.y - her.y;
+    const touching = Math.abs(dx) <= SLIP.touchX && Math.abs(dy) <= SLIP.touchY;
+    if (this.slipping) {
+      if (!touching) this.reset();
+      return !this.slipping;
+    }
+    const into = touching && pushing.x * dx + pushing.y * dy > 0;
+    this.pushedMs = into ? this.pushedMs + deltaMs : 0;
+    if (this.pushedMs >= SLIP.ms) {
+      this.slipping = true;
+      this.pushedMs = 0;
+    }
+    return !this.slipping;
+  }
+}

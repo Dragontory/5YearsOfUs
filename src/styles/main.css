@@ -744,6 +744,18 @@ body {
   color: #e6a2b4;
 }
 
+/* A chapter's picture above its title (the Cleveland skyline). */
+.title-card__art {
+  width: calc(200 * var(--px));
+  height: calc(64 * var(--px));
+  margin-bottom: calc(4 * var(--px));
+  image-rendering: pixelated;
+}
+
+.title-card__art[hidden] {
+  display: none;
+}
+
 .title-card__title {
   max-width: calc(440 * var(--px));
   color: var(--ui-paper);

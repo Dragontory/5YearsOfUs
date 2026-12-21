@@ -11,6 +11,22 @@ const LEAF_COUNT = 11;
 /** How long a fallen leaf lies on the ground before it fades away (ms). */
 const LEAF_REST_MS = 2600;
 
+/** A firefly drifts slowly and lights up now and then. */
+interface Firefly {
+  readonly image: Phaser.GameObjects.Image;
+  x: number;
+  y: number;
+  /** Where it is wandering, as an angle that turns slowly. */
+  heading: number;
+  turn: number;
+  /** Seconds between flashes, and how far through the cycle it is. */
+  period: number;
+  clock: number;
+}
+
+/** How long a firefly's flash lasts (seconds). */
+const FLASH_S = 0.9;
+
 interface Leaf {
   readonly image: Phaser.GameObjects.Image;
   x: number;
@@ -26,13 +42,15 @@ interface Leaf {
 }
 
 /**
- * The open air of an outdoor place: warm light over everything, and leaves drifting
- * down on a breeze that comes and goes. Leaves stay away when motion is reduced.
+ * The open air of an outdoor place: warm light over everything, leaves drifting down on
+ * a breeze that comes and goes, and fireflies at dusk. Leaves and fireflies stay away
+ * when motion is reduced.
  */
 export class Outdoors {
   private readonly scene: Phaser.Scene;
   private readonly overlays: Phaser.GameObjects.Image[] = [];
   private readonly leaves: Leaf[] = [];
+  private readonly fireflies: Firefly[] = [];
   private readonly rng: Rng = createRng(4021);
   private elapsed = 0;
   private reducedMotion = false;
@@ -59,16 +77,29 @@ export class Outdoors {
         this.leaves.push(leaf);
       }
     }
+    for (let i = 0; i < map.fireflies; i++) {
+      const image = scene.add
+        .image(0, 0, TextureKeys.Firefly)
+        .setAlpha(0)
+        .setDepth(Depth.Overhead - 25)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      const firefly: Firefly = { image, x: 0, y: 0, heading: 0, turn: 0, period: 3, clock: 0 };
+      this.placeFirefly(firefly);
+      this.fireflies.push(firefly);
+    }
   }
 
   setReducedMotion(reduced: boolean): void {
     this.reducedMotion = reduced;
     for (const leaf of this.leaves) leaf.image.setVisible(!reduced);
+    for (const firefly of this.fireflies) firefly.image.setVisible(!reduced);
   }
 
   update(deltaMs: number): void {
-    if (this.leaves.length === 0 || this.reducedMotion) return;
+    if (this.reducedMotion) return;
     const seconds = Math.min(deltaMs, 50) / 1000;
+    this.updateFireflies(seconds);
+    if (this.leaves.length === 0) return;
     this.elapsed += seconds;
     // The breeze: always a little, sometimes a gust.
     const wind = 9 + 7 * Math.sin(this.elapsed / 3.1) + 4 * Math.sin(this.elapsed / 1.3 + 1);
@@ -102,8 +133,46 @@ export class Outdoors {
   destroy(): void {
     for (const overlay of this.overlays) overlay.destroy();
     for (const leaf of this.leaves) leaf.image.destroy();
+    for (const firefly of this.fireflies) firefly.image.destroy();
     this.overlays.length = 0;
     this.leaves.length = 0;
+    this.fireflies.length = 0;
+  }
+
+  /** Fireflies wander about the view, each flashing on its own rhythm. */
+  private updateFireflies(seconds: number): void {
+    const view = this.scene.cameras.main.worldView;
+    for (const firefly of this.fireflies) {
+      firefly.turn += (this.rng() - 0.5) * seconds * 1.6;
+      firefly.turn = Math.max(-0.9, Math.min(0.9, firefly.turn));
+      firefly.heading += firefly.turn * seconds;
+      firefly.x += Math.cos(firefly.heading) * 7 * seconds;
+      firefly.y += Math.sin(firefly.heading) * 5 * seconds;
+      firefly.clock = (firefly.clock + seconds) % firefly.period;
+      const flash = firefly.clock < FLASH_S ? Math.sin((Math.PI * firefly.clock) / FLASH_S) : 0;
+      firefly.image
+        .setAlpha(flash * flash)
+        .setPosition(Math.round(firefly.x), Math.round(firefly.y));
+      const away =
+        firefly.x < view.x - 30 ||
+        firefly.x > view.right + 30 ||
+        firefly.y < view.y - 30 ||
+        firefly.y > view.bottom + 30;
+      if (away && flash === 0) this.placeFirefly(firefly);
+    }
+  }
+
+  /** Puts a firefly somewhere in view, partway through its rhythm. */
+  private placeFirefly(firefly: Firefly): void {
+    const view = this.scene.cameras.main.worldView;
+    const width = view.width || GAME_CONFIG.width;
+    const height = view.height || GAME_CONFIG.height;
+    firefly.x = view.x + 10 + this.rng() * (width - 20);
+    firefly.y = view.y + 20 + this.rng() * (height - 30);
+    firefly.heading = this.rng() * Math.PI * 2;
+    firefly.turn = 0;
+    firefly.period = 2.4 + this.rng() * 2.6;
+    firefly.clock = FLASH_S + this.rng() * (firefly.period - FLASH_S);
   }
 
   /** A new leaf above (or, at the start, anywhere in) the view, upwind. */

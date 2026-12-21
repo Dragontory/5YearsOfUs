@@ -50,7 +50,7 @@ export async function travelTo(
   }
 
   const kicker = location.chapter === undefined ? null : UI_TEXT.chapterLabel(location.chapter);
-  await titleCard.show(kicker, data.content.displayName);
+  await titleCard.show(kicker, data.content.displayName, location.id);
   await wait(TITLE_CARD_MS);
   scene.scene.start(SceneKeys.Location, {
     data,

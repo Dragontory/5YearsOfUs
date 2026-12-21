@@ -13,6 +13,9 @@ export const DECAL_KINDS = [
   'fallen-leaves',
   'lily-pads',
   'wildflower-patch',
+  'street-glow',
+  'hopscotch',
+  'manhole',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -40,6 +43,9 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
   'fallen-leaves': { layer: 'ground' },
   'lily-pads': { layer: 'ground' },
   'wildflower-patch': { layer: 'ground' },
+  'street-glow': { layer: 'ground', additive: true, ambience: 'glow' },
+  hopscotch: { layer: 'ground' },
+  manhole: { layer: 'ground' },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

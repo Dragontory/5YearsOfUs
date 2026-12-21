@@ -419,6 +419,66 @@ export function terrainSeed(id: string): number {
  * The whole picture laid over a map's tiles: its paths, then water, then the woods with
  * their shade. Null if the map's tileset has no such terrain.
  */
+const CURB = {
+  top: rgb('#dedad4'),
+  face: rgb('#a9a3a2'),
+  faceDark: rgb('#8b8586'),
+  gutter: rgb('#2c2a31'),
+} as const;
+
+/**
+ * Curbs where a road meets the ground beside it: a pale curb top, its face where it is
+ * seen from the front (the road's far side), and a dark gutter line on the asphalt.
+ * Tiles in `open` (driveways) meet the road without a curb. Only the edges are painted;
+ * the road itself is the tiles.
+ */
+export function paintCurbs(
+  image: RgbaImage,
+  road: TerrainGrid,
+  open: TerrainGrid,
+  tile: number,
+): void {
+  const width = road.width * tile;
+  const setAt = (x: number, y: number, color: Rgb): void => {
+    if (x >= 0 && y >= 0 && x < width && y < road.height * tile) put(image, y * width + x, color);
+  };
+  const curbed = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < road.width && y < road.height && !road.has(x, y) && !open.has(x, y);
+  for (let ty = 0; ty < road.height; ty++) {
+    for (let tx = 0; tx < road.width; tx++) {
+      if (!road.has(tx, ty)) continue;
+      const left = tx * tile;
+      const top = ty * tile;
+      for (let i = 0; i < tile; i++) {
+        // Ground above the road: the curb's face shows, and it shades the gutter.
+        if (curbed(tx, ty - 1)) {
+          setAt(left + i, top - 3, CURB.top);
+          setAt(left + i, top - 2, CURB.face);
+          setAt(left + i, top - 1, CURB.faceDark);
+          setAt(left + i, top, CURB.gutter);
+        }
+        // Ground below: only the curb's top edge, with the gutter beside it.
+        if (curbed(tx, ty + 1)) {
+          setAt(left + i, top + tile, CURB.top);
+          setAt(left + i, top + tile + 1, CURB.face);
+          setAt(left + i, top + tile - 1, CURB.gutter);
+        }
+        // Either side.
+        if (curbed(tx - 1, ty)) {
+          setAt(left - 2, top + i, CURB.face);
+          setAt(left - 1, top + i, CURB.top);
+          setAt(left, top + i, CURB.gutter);
+        }
+        if (curbed(tx + 1, ty)) {
+          setAt(left + tile, top + i, CURB.top);
+          setAt(left + tile + 1, top + i, CURB.face);
+          setAt(left + tile - 1, top + i, CURB.gutter);
+        }
+      }
+    }
+  }
+}
+
 export function paintMapTerrain(map: MapDefinition): RgbaImage | null {
   const terrains = terrainTileIndices(map.tileset);
   if (terrains.size === 0) return null;
@@ -433,6 +493,8 @@ export function paintMapTerrain(map: MapDefinition): RgbaImage | null {
   const paths = terrains.get('path');
   const water = terrains.get('water');
   const woods = terrains.get('woods');
+  const roads = terrains.get('road');
+  if (roads) paintCurbs(image, gridOf(roads), gridOf(terrains.get('driveway') ?? new Set()), tile);
   if (paths) paintPaths(image, gridOf(paths), tile, seed);
   if (water) paintWater(image, gridOf(water), tile, seed);
   if (woods) {

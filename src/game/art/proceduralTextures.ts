@@ -87,6 +87,7 @@ import {
   paintBirdSheet,
   paintDuckSheet,
   paintLeafSheet,
+  paintFirefly,
 } from './wildlifeArt';
 import type { IndicatorIcon } from '../interactions/types';
 import { GLYPHS, paintExitArrow, paintIndicator, paintSparkle } from './indicatorArt';
@@ -101,6 +102,25 @@ import {
   paintTree,
 } from './sandboxObjects';
 import { paintSandboxTileset } from './sandboxTileset';
+import {
+  paintBasketballHoop,
+  paintCar,
+  paintGarbageBins,
+  paintHedge,
+  paintHopscotch,
+  paintHouse,
+  paintHydrant,
+  paintMailbox,
+  paintManhole,
+  paintNeighborhoodSign,
+  paintPicketFence,
+  paintShop,
+  paintStopSign,
+  paintStreetGlow,
+  paintStreetSign,
+  paintTownSign,
+} from './suburbProps';
+import { paintSuburbTileset } from './suburbTileset';
 import { paintBallShadow, paintMote, paintRacket, paintTennisBall } from './tennisArt';
 import { paintFloatingHeart } from './titleArt';
 import { TextureKeys } from './textureKeys';
@@ -117,6 +137,7 @@ const TILESET_PAINTERS: Readonly<
   club: (ctx, tileSize) => putArt(ctx, paintClubTileset(tileSize)),
   rink: (ctx, tileSize) => putArt(ctx, paintRinkTileset(tileSize)),
   park: (ctx, tileSize) => putArt(ctx, paintParkTileset(tileSize)),
+  suburb: (ctx, tileSize) => putArt(ctx, paintSuburbTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -181,6 +202,22 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   birdhouse: paintBirdhouse,
   reeds: paintReeds,
   'photo-post': paintPhotoPost,
+  'house-colonial': () => paintHouse('colonial'),
+  'house-ranch': () => paintHouse('ranch'),
+  'house-cape': () => paintHouse('cape'),
+  'house-split': () => paintHouse('split'),
+  'car-red': () => paintCar('red'),
+  'car-blue': () => paintCar('blue'),
+  'car-silver': () => paintCar('silver'),
+  'car-green': () => paintCar('green'),
+  mailbox: paintMailbox,
+  hydrant: paintHydrant,
+  'stop-sign': paintStopSign,
+  'street-sign': paintStreetSign,
+  'picket-fence': paintPicketFence,
+  hedge: paintHedge,
+  'basketball-hoop': paintBasketballHoop,
+  'garbage-bins': paintGarbageBins,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -194,6 +231,9 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   'fallen-leaves': paintFallenLeaves,
   'lily-pads': paintLilyPads,
   'wildflower-patch': paintWildflowerPatch,
+  'street-glow': paintStreetGlow,
+  hopscotch: paintHopscotch,
+  manhole: paintManhole,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -201,7 +241,14 @@ const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
 /** Props with lettering, by kind: each paints whatever its lines say. */
 export const LETTERED_PAINTERS: Partial<
   Record<PropKind, (lines: readonly string[]) => PixelBuffer>
-> = {};
+> = {
+  'shop-red': (lines) => paintShop('red', lines[0] ?? ''),
+  'shop-green': (lines) => paintShop('green', lines[0] ?? ''),
+  'shop-blue': (lines) => paintShop('blue', lines[0] ?? ''),
+  'shop-gold': (lines) => paintShop('gold', lines[0] ?? ''),
+  'town-sign': paintTownSign,
+  'neighborhood-sign': paintNeighborhoodSign,
+};
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */
 function defaultLettering(kind: PropKind): PixelBuffer {
@@ -264,6 +311,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.BallShadow, () => paintBallShadow()],
     [TextureKeys.Mote, () => paintMote()],
     [TextureKeys.Heart, () => paintFloatingHeart()],
+    [TextureKeys.Firefly, () => paintFirefly()],
     ...Object.entries(PROP_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
       propTextureKey(kind as PropKind),
       paint,

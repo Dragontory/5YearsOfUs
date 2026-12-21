@@ -274,8 +274,14 @@ words and photos, drop the mini-game step from `tennis-balls`, or mark more thin
 
 ### Chapter 2: what is where
 
-Chapter 2 has its real map: an indoor ice rink with a lobby. On the ice she skates:
-speed builds up gently and she glides a little after letting go. Its interactions:
+Chapter 2 has its real map: an indoor ice rink with a lobby, modeled loosely on
+**Thornton Park Ice Arena** in Shaker Heights. Its signs say "Thornton Park Ice Arena",
+banners for Shaker hockey and figure skating hang on the far wall with a hockey
+scoreboard, and a "Friday Night Skate" board stands in the lobby. The inside of the
+real arena isn't published anywhere, so the layout is a generic community rink; tell me
+what you remember (or share photos) and it can be changed to match. The chapter's name
+is `displayName` in `02-ice-skating/content.json`. On the ice she skates: speed builds
+up gently and she glides a little after letting go. Its interactions:
 
 | Id               | Type   | In the game                                                                      |
 | ---------------- | ------ | -------------------------------------------------------------------------------- |
@@ -309,6 +315,38 @@ time, he suggests a walk: a `walk` step takes them both round the pond on the ma
 `lakeside` route while its pages turn by themselves. After that, his last visit repeats.
 If you'd rather skip the walk, remove the `walk` step from his second visit. Whether he
 follows is not saved: on a later visit to the park he waits by the bench again.
+
+### Chapter 4: what is where
+
+Chapter 4 has its real map: a golden-hour evening in two suburbs joined by an avenue.
+**Beachwood** is the west half and **Solon** the east. Each has a residential street of
+houses with lawns, driveways and mailboxes, a row of shops on the avenue, street
+corners, parked cars and lamp posts. Solon also has a small town green with a pond.
+Fireflies come out over the grass. When she crosses from one town into the other, its
+name appears at the top of the screen. Its interactions:
+
+| Id                  | Type   | In the game                                                                    |
+| ------------------- | ------ | ------------------------------------------------------------------------------ |
+| `neighborhood-sign` | memory | The "Welcome Home" sign between stone pillars, on Solon's corner by the avenue |
+| `storefront`        | memory | The ice cream shop, first in Solon's row of shops                              |
+| `photograph`        | memory | The photo spot (a camera sign) on Solon's green, west of the pond              |
+| `companion`         | object | Him, on the sidewalk by his red car at the way in: he joins her, then a line   |
+| `car`               | object | The red car parked at the curb by the way in                                   |
+| `street-corner`     | object | The street sign at Beachwood's corner, where the side street meets the avenue  |
+| `beachwood-sign`    | object | The "Welcome to Beachwood" sign just inside the way in                         |
+| `solon-sign`        | object | The "Welcome to Solon" sign at the city line                                   |
+
+The three memories are required. The houses, shops and streets are generic on purpose:
+none is a real address or a particular house.
+
+**Changing what the signs and shops say** is a map change, in
+`public/maps/cleveland.json`: each sign or shop has a `text`, for example
+`"text": ["WELCOME TO", "SOLON"]` or `"text": "ICE CREAM"`. The shop names (Cafe, Bakery,
+Flowers, Books, Diner, Ice Cream, Market, Hardware) are only placeholders, so rename them
+to places you went together if you like. Lettering is drawn in small capitals: a shop has
+room for about 13 letters, a town sign for two lines of about 10, and the neighborhood
+sign for two lines of about 8. `npm run validate` tells you if a name is too long. The
+town names that appear on screen are the map's `regions`. See [docs/maps.md](docs/maps.md).
 
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
