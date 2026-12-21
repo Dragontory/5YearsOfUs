@@ -8,6 +8,7 @@ import {
   blockedTiles,
   findUnreachable,
   isSolidTile,
+  isWallTile,
   solidTileRects,
 } from '../src/game/maps/collision';
 import { DECAL_KINDS } from '../src/game/maps/decals';
@@ -190,9 +191,10 @@ describe.each(LOCATIONS.flatMap((location) => (location.map ? [location.map] : [
           const key = `${tile.x},${tile.y}`;
           expect(taken.has(key), `${prop.kind} at ${key}`).toBe(false);
           taken.add(key);
-          // Standing props stand on the floor; only wall hangings go on walls.
+          // Standing props stand on the floor (or an exhibit's ground); only wall
+          // hangings go on walls.
           if (isSolidProp(prop.kind)) {
-            expect(isSolidTile(map, tile.x, tile.y), `${prop.kind} at ${key}`).toBe(false);
+            expect(isWallTile(map, tile.x, tile.y), `${prop.kind} at ${key}`).toBe(false);
           }
         }
       }

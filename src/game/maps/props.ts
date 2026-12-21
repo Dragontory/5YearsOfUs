@@ -1,3 +1,4 @@
+import { GLOW, type GlowSpot } from './glow';
 import { TextureKeys } from '../art/textureKeys';
 
 /** Kinds of props a map can place. Each has art, a footprint and (usually) collision. */
@@ -97,6 +98,24 @@ export const PROP_KINDS = [
   'garbage-bins',
   'town-sign',
   'neighborhood-sign',
+  'zoo-fence',
+  'zoo-sign',
+  'info-board',
+  'food-stall',
+  'gift-shop',
+  'zoo-arch',
+  'acacia',
+  'bamboo',
+  'climbing-frame',
+  'lantern-gate',
+  'lion-lantern',
+  'dragon-lantern',
+  'panda-lantern',
+  'lotus-lantern',
+  'lantern-post',
+  'lantern-tree',
+  'lantern-tunnel',
+  'festival-sign',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -124,6 +143,8 @@ export interface PropSpec {
   readonly depth?: number;
   /** Lettering the map can choose with `"text"` (signs, shop fronts), and its limits. */
   readonly lettering?: PropLettering;
+  /** Where it glows at night (lanterns). */
+  readonly glow?: readonly GlowSpot[];
 }
 
 /** What a lettered prop can say: up to `lines` lines, each at most `width` pixels. */
@@ -315,6 +336,133 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
     width: 3,
     body: { width: 46, height: 6 },
     lettering: { lines: 2, width: 32, text: ['WELCOME', 'HOME'] },
+  }),
+  // The zoo (chapter 5). An exhibit's fence stands on the front row of its ground, which
+  // is solid already, so the fence itself isn't.
+  'zoo-fence': club('zoo-fence', { body: { width: 16, height: 4 }, solid: false }),
+  'zoo-sign': club('zoo-sign', {
+    width: 3,
+    body: { width: 44, height: 5 },
+    lettering: { lines: 2, width: 44, text: ['EXHIBIT'] },
+  }),
+  'info-board': club('info-board', { body: { width: 8, height: 4 } }),
+  'food-stall': club('food-stall', {
+    width: 3,
+    body: { width: 46, height: 10 },
+    tall: true,
+    lettering: { lines: 1, width: 44, text: ['SNACKS'] },
+    glow: [{ x: 0, y: -20, rx: 28, ry: 14, color: GLOW.warm, strength: 0.6 }],
+  }),
+  'gift-shop': club('gift-shop', {
+    width: 5,
+    depth: 2,
+    body: { width: 76, height: 26 },
+    tall: true,
+    lettering: { lines: 1, width: 56, text: ['GIFT SHOP'] },
+  }),
+  // Walked under: the paths go through it.
+  'zoo-arch': club('zoo-arch', {
+    width: 6,
+    body: { width: 92, height: 4 },
+    solid: false,
+    tall: true,
+    lettering: { lines: 2, width: 84, text: ['WELCOME TO', 'THE ZOO'] },
+  }),
+  acacia: club('acacia', {
+    body: { width: 8, height: 5 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  bamboo: club('bamboo', { body: { width: 12, height: 5 }, tall: true }),
+  'climbing-frame': club('climbing-frame', {
+    width: 2,
+    body: { width: 28, height: 5 },
+    tall: true,
+  }),
+  // The lantern festival. Walked under, like the arch.
+  'lantern-gate': club('lantern-gate', {
+    width: 6,
+    body: { width: 92, height: 4 },
+    solid: false,
+    tall: true,
+    lettering: { lines: 2, width: 64, text: ['LANTERN', 'FESTIVAL'] },
+    glow: [
+      { x: 0, y: -45, rx: 40, ry: 14, color: GLOW.red, strength: 0.5 },
+      ...[-38, -26, -12, 12, 26, 38].map((x) => ({
+        x,
+        y: -28,
+        rx: 12,
+        ry: 12,
+        color: GLOW.red,
+      })),
+    ],
+  }),
+  'lion-lantern': club('lion-lantern', {
+    width: 2,
+    body: { width: 26, height: 7 },
+    tall: true,
+    glow: [{ x: 0, y: -18, rx: 24, ry: 22, color: GLOW.gold, strength: 0.75 }],
+  }),
+  'dragon-lantern': club('dragon-lantern', {
+    width: 8,
+    depth: 2,
+    body: { width: 120, height: 20 },
+    tall: true,
+    glow: [
+      { x: -44, y: -39, rx: 22, ry: 16, color: GLOW.green, strength: 0.6 },
+      { x: -19, y: -35, rx: 22, ry: 16, color: GLOW.green, strength: 0.6 },
+      { x: 6, y: -22, rx: 22, ry: 16, color: GLOW.green, strength: 0.6 },
+      { x: 31, y: -20, rx: 22, ry: 16, color: GLOW.green, strength: 0.6 },
+      { x: 51, y: -28, rx: 20, ry: 16, color: GLOW.gold, strength: 0.8 },
+    ],
+  }),
+  'panda-lantern': club('panda-lantern', {
+    width: 2,
+    body: { width: 22, height: 7 },
+    glow: [{ x: 0, y: -14, rx: 20, ry: 18, color: GLOW.blue, strength: 0.55 }],
+  }),
+  // Floats on the water.
+  'lotus-lantern': club('lotus-lantern', {
+    body: { width: 14, height: 4 },
+    solid: false,
+    glow: [{ x: 0, y: -6, rx: 13, ry: 9, color: GLOW.pink, strength: 0.8 }],
+  }),
+  'lantern-post': club('lantern-post', {
+    body: { width: 4, height: 3 },
+    tall: true,
+    glow: [{ x: 3, y: -29, rx: 15, ry: 15, color: GLOW.red, strength: 0.85 }],
+  }),
+  'lantern-tree': club('lantern-tree', {
+    width: 3,
+    body: { width: 12, height: 6 },
+    tall: true,
+    glow: [
+      { x: -12, y: -42, rx: 18, ry: 16, color: GLOW.blue, strength: 0.6 },
+      { x: 12, y: -42, rx: 18, ry: 16, color: GLOW.pink, strength: 0.6 },
+      { x: 0, y: -54, rx: 18, ry: 14, color: GLOW.pink, strength: 0.5 },
+    ],
+  }),
+  // Walked through.
+  'lantern-tunnel': club('lantern-tunnel', {
+    width: 3,
+    body: { width: 44, height: 4 },
+    solid: false,
+    tall: true,
+    glow: [
+      { x: -18, y: -20, rx: 14, ry: 16, color: GLOW.pink, strength: 0.6 },
+      { x: 0, y: -38, rx: 18, ry: 12, color: GLOW.gold, strength: 0.6 },
+      { x: 18, y: -20, rx: 14, ry: 16, color: GLOW.blue, strength: 0.6 },
+    ],
+  }),
+  'festival-sign': club('festival-sign', {
+    width: 3,
+    body: { width: 44, height: 5 },
+    lettering: { lines: 2, width: 44, text: ['LANTERNS'] },
+    glow: [
+      { x: 0, y: -26, rx: 28, ry: 12, color: GLOW.red, strength: 0.45 },
+      { x: -25, y: -9, rx: 10, ry: 10, color: GLOW.red },
+      { x: 24, y: -9, rx: 10, ry: 10, color: GLOW.red },
+    ],
   }),
 };
 

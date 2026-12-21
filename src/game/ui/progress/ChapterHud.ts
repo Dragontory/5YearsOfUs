@@ -1,22 +1,53 @@
 import { element } from '../dom';
 import { UI_TEXT } from '../strings';
 
-/** A small heart counter in the corner: how many of the chapter's memories are found. */
+/**
+ * A small heart counter in the corner: how many of the chapter's memories are found.
+ * Where there are animals to spot (the zoo), a paw counter sits beside it.
+ */
 export class ChapterHud {
   private readonly root = element('div', 'chapter-hud pixel-plate');
+  private readonly memories = element('span', 'chapter-hud__group');
   private readonly count = element('span', 'chapter-hud__count');
+  private readonly spotting = element('span', 'chapter-hud__group chapter-hud__spotting');
+  private readonly spottedCount = element('span', 'chapter-hud__count');
+  private memoryLabel = '';
+  private spottingLabel = '';
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true;
-    this.root.append(element('span', 'chapter-hud__heart'), this.count);
+    this.memories.append(element('span', 'chapter-hud__heart'), this.count);
+    this.spotting.append(element('span', 'chapter-hud__paw'), this.spottedCount);
+    this.spotting.hidden = true;
+    this.root.append(this.memories, this.spotting);
     parent.append(this.root);
   }
 
   update(done: number, total: number): void {
-    this.root.hidden = total === 0;
+    this.memories.hidden = total === 0;
     this.count.textContent = `${done}/${total}`;
-    this.root.setAttribute('aria-label', UI_TEXT.hudLabel(done, total));
+    this.memoryLabel = total > 0 ? UI_TEXT.hudLabel(done, total) : '';
+    // The plate itself says whether the chapter's memories are all found.
+    this.memories.classList.toggle('is-complete', total > 0 && done >= total);
     this.root.classList.toggle('is-complete', total > 0 && done >= total);
+    this.refresh();
+  }
+
+  /** The spotting counter (hidden when there is nothing to spot). */
+  updateSpotting(done: number, total: number): void {
+    this.spotting.hidden = total === 0;
+    this.spottedCount.textContent = `${done}/${total}`;
+    this.spottingLabel = total > 0 ? UI_TEXT.spottingLabel(done, total) : '';
+    this.spotting.classList.toggle('is-complete', total > 0 && done >= total);
+    this.refresh();
+  }
+
+  private refresh(): void {
+    this.root.hidden = this.memories.hidden && this.spotting.hidden;
+    this.root.setAttribute(
+      'aria-label',
+      [this.memoryLabel, this.spottingLabel].filter((label) => label !== '').join(', '),
+    );
   }
 
   /** Steps out of the way of a mini-game's own controls in the corner (or comes back). */

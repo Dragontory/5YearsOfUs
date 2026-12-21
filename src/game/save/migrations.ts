@@ -10,6 +10,8 @@ export type Migration = (save: Record<string, unknown>) => Record<string, unknow
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // Version 2 adds the player's settings. Missing values become the defaults.
   1: (save) => ({ ...save, version: 2, settings: {} }),
+  // Version 3 adds the animals spotted at the zoo. None yet.
+  2: (save) => ({ ...save, version: 3, spotted: [] }),
 };
 
 export type MigrationResult =

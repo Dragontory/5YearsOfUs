@@ -1,6 +1,6 @@
 import type { MapDefinition } from './mapTypes';
 import { isSolidProp, propTiles, propWidth } from './props';
-import { solidTileIndices } from './tilesets';
+import { groundTileIndices, solidTileIndices } from './tilesets';
 
 /** A rectangle of whole tiles. */
 export interface TileRect {
@@ -13,6 +13,17 @@ export interface TileRect {
 export function isSolidTile(map: MapDefinition, x: number, y: number): boolean {
   const index = map.tiles[y]?.[x];
   return index !== undefined && solidTileIndices(map.tileset).has(index);
+}
+
+/**
+ * True for a solid tile nothing can stand on (a wall, the woods, water); false for
+ * floors and for the ground of an exhibit, where props stand though nobody walks.
+ */
+export function isWallTile(map: MapDefinition, x: number, y: number): boolean {
+  const index = map.tiles[y]?.[x];
+  return (
+    isSolidTile(map, x, y) && index !== undefined && !groundTileIndices(map.tileset).has(index)
+  );
 }
 
 /**

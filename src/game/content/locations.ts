@@ -32,6 +32,7 @@ const BUILT_MAPS: ReadonlySet<string> = new Set([
   'ice-skating',
   'beachwood-park',
   'cleveland',
+  'zoo',
 ]);
 
 export const CHAPTERS: readonly LocationEntry[] = CHAPTER_IDS.map((id, index) => ({

@@ -30,9 +30,11 @@ import {
   MAX_DUCKS,
   MAX_FIREFLIES,
   MAX_SKATERS,
+  type MapAnimalGroup,
   type MapPoint,
   type MapRegion,
 } from './mapTypes';
+import { ANIMAL_KINDS, ANIMAL_SPECS, MAX_GROUP } from './animals';
 import { FONT_CHARACTERS, textWidth } from '../art/pixelFont';
 import { PROP_KINDS, PROP_SPECS, propDepth, propWidth, type PropKind } from './props';
 import {
@@ -77,6 +79,7 @@ export function parseMap(
     'ducks',
     'fireflies',
     'regions',
+    'animals',
   ]);
   if (!object) return undefined;
 
@@ -161,6 +164,11 @@ export function parseMap(
       const region = parseRegion(value, context, width, height);
       return region ? [region] : [];
     }) ?? [];
+  const animals =
+    readList(object, 'animals', root, { required: false })?.flatMap(({ value, context }) => {
+      const group = parseAnimalGroup(value, context, width, height);
+      return group ? [group] : [];
+    }) ?? [];
 
   return {
     id: expectedId,
@@ -183,7 +191,41 @@ export function parseMap(
     ducks,
     fireflies,
     regions,
+    animals,
   };
+}
+
+function parseAnimalGroup(
+  value: unknown,
+  context: ReadContext,
+  width: number,
+  height: number,
+): MapAnimalGroup | undefined {
+  const object = readObject(value, context, ['kind', 'count', 'x', 'y', 'width', 'height']);
+  if (!object) return undefined;
+  const kind = readChoice(object, 'kind', ANIMAL_KINDS, context, { required: true });
+  const count = readInteger(object, 'count', context, { required: false, min: 1, max: MAX_GROUP });
+  const x = readInteger(object, 'x', context, { min: 0, max: width - 1 });
+  const y = readInteger(object, 'y', context, { min: 0, max: height - 1 });
+  const groupWidth = readInteger(object, 'width', context, { min: 1 });
+  const groupHeight = readInteger(object, 'height', context, { min: 1 });
+  if (
+    !kind ||
+    x === undefined ||
+    y === undefined ||
+    groupWidth === undefined ||
+    groupHeight === undefined
+  ) {
+    return undefined;
+  }
+  if (x + groupWidth > width || y + groupHeight > height) {
+    context.issues.error(
+      context.path,
+      `The ${ANIMAL_SPECS[kind].plural.toLowerCase()}' exhibit reaches outside the map.`,
+    );
+    return undefined;
+  }
+  return { kind, count: count ?? 1, x, y, width: groupWidth, height: groupHeight };
 }
 
 function parseRegion(
@@ -192,9 +234,10 @@ function parseRegion(
   width: number,
   height: number,
 ): MapRegion | undefined {
-  const object = readObject(value, context, ['name', 'x', 'y', 'width', 'height']);
+  const object = readObject(value, context, ['name', 'x', 'y', 'width', 'height', 'light']);
   if (!object) return undefined;
   const name = readText(object, 'name', context);
+  const light = readChoice(object, 'light', MAP_LIGHTS, context);
   const x = readInteger(object, 'x', context, { min: 0, max: width - 1 });
   const y = readInteger(object, 'y', context, { min: 0, max: height - 1 });
   const regionWidth = readInteger(object, 'width', context, { min: 1 });
@@ -213,7 +256,14 @@ function parseRegion(
     context.issues.error(context.path, `The region "${name}" reaches outside the map.`);
     return undefined;
   }
-  return { name: name.trim(), x, y, width: regionWidth, height: regionHeight };
+  return {
+    name: name.trim(),
+    x,
+    y,
+    width: regionWidth,
+    height: regionHeight,
+    ...(light ? { light } : {}),
+  };
 }
 
 /**

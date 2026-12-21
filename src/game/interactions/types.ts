@@ -1,4 +1,5 @@
 import type { Expression } from '../characters/expressions';
+import type { AnimalKind } from '../maps/animals';
 import type { PhotoItem } from '../ui/photos';
 import type { Facing } from '../utils/facing';
 
@@ -94,6 +95,16 @@ export type InteractionAction =
       readonly speaker?: string;
       readonly expression?: Expression;
       readonly pages: readonly (string | DialoguePageDefinition)[];
+    }
+  | {
+      /**
+       * Animal spotting: ticks this animal off the chapter's spotting card (optional; the
+       * card lists every animal the chapter's spot steps name).
+       */
+      readonly type: 'spot';
+      readonly animal: AnimalKind;
+      /** What the card calls it (default: the animal's name, like "Giraffes"). */
+      readonly name: string;
     };
 
 export interface InteractionDefinition {

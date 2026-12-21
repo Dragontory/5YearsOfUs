@@ -25,9 +25,10 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **8. Chapter 1: Mayfield Village Racquet Club** (completed 2026-12-15, committed)
 - [x] **9. Chapter 2: Ice skating rink** (completed 2026-12-20, committed)
 - [x] **10. Chapter 3: Beachwood Park** (completed 2026-12-20, committed)
-- [x] **11. Chapter 4: Cleveland, Beachwood and Solon** (completed 2026-12-20, awaiting
-      review; also renames chapter 2's rink as Thornton Park Ice Arena, as requested)
-- [ ] 12. Chapter 5: The zoo
+- [x] **11. Chapter 4: Cleveland, Beachwood and Solon** (completed 2026-12-20, committed;
+      also renames chapter 2's rink as Thornton Park Ice Arena, as requested)
+- [x] **12. Chapter 5: Cleveland Metroparks Zoo** (completed 2026-12-20, awaiting
+      review; with its lantern festival at night, as requested)
 - [ ] 13. Chapter 6: Ohio State University
 - [ ] 14. Chapter 7: UCSD and San Diego
 - [ ] 15. Chapter 8: Disneyland
@@ -542,7 +543,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - No real houses, addresses or identifying landmarks: the houses and shops are generic,
     and the shop names are editable placeholders.
 - **Environmental interactions** (all placeholders): three memories (the neighborhood
-  sign, the ice cream shop, the photo spot on the green); him by his car at the way in,
+  sign, the photo spot on the green, and the cafe in Beachwood, moved there after review
+  so each town has a memory); him by his car at the way in,
   who joins her and has a second line; the car; the street corner; and both welcome
   signs. The counter shows 0/3. The west exit leads back to the park, and the east one
   on to chapter 5 once the three memories are found.
@@ -579,6 +581,87 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - curbs, the suburb tileset, houses, shops and cars, the skyline;
   - slipping past him;
   - every map's props checked over their whole footprint.
+
+## Iteration 12: what was built
+
+- **Chapter 5: Cleveland Metroparks Zoo** (`public/maps/zoo.json`, 64 × 56 tiles), as
+  requested: the zoo by day, and its evening **Asian Lantern Festival** at night behind a
+  lantern gate.
+  - **Areas named after the real zoo**, each named on screen as she walks in: Welcome
+    Plaza, African Savanna, Waterfowl Lake, African Elephant Crossing, Asian Highlands,
+    Wilderness Trek, Primate Forest, Australian Adventure and the Asian Lantern Festival.
+  - **Animal exhibits:** fenced enclosures on their own ground (meadow, dry savanna,
+    packed earth, bark chips, red outback earth), each with a wooden name sign and an
+    information board, and furnished to suit: acacias, bamboo, climbing frames, oaks,
+    pines, birches, rocks and pools. Waterfowl Lake has Lemur island and the flamingos'
+    shallows, with ducks on the water.
+  - **Walking paths:** two promenades across the zoo, a path from the entrance up to the
+    lantern gate, and a path along the savanna from the Welcome Plaza.
+  - **Trees, food stalls and a gift shop:** the Welcome Plaza's entrance arch (lettered
+    "Cleveland Metroparks Zoo"), flower beds, benches and lamps; a gift shop with toys in
+    its windows, a snack stand and an ice cream stand on the lawn beside it.
+  - **33 animated animals of ten kinds:** giraffes, zebras, elephants, kangaroos,
+    lemurs, gorillas, red pandas, tigers and flamingos, plus two lion dancers on the
+    festival stage. Each wanders its exhibit, pauses, and sometimes does its thing:
+    giraffes browse, zebras and kangaroos graze, elephants raise their trunks, lemurs
+    sit up to sunbathe, gorillas sit, red pandas stand up, tigers lie down, and
+    flamingos rest on one leg. Kangaroos hop, and elephants and flamingos wade. A
+    penguin is drawn too, ready to use, but not placed (this zoo has none).
+  - **The lantern festival:** through the red lantern gate, flanked by guardian lion
+    lanterns, night falls over about a second and a half and the lanterns light up in
+    color: Dragons Landing with two great dragon lanterns, a lion dance on a stage, a
+    food market, a tree of glowing flowers with butterflies (the photo spot), lotus
+    lanterns floating on a pond, panda lanterns, lantern posts and garlands, and three
+    tunnels of light on the way out to chapter 6. Walking back through the gate, it is
+    day again.
+- **Interactions** (personal ones are placeholders): four memories (the giraffes, the
+  red pandas, the dragon lantern and the photo at the festival); him in the Welcome
+  Plaza, who joins her and has a second line; the other seven animals (a placeholder
+  line each); nine information boards with short, general, true facts about each animal;
+  a sign about the lanterns; the lion dance; the food market; the gift shop, snacks and
+  ice cream. The counter shows 0/4. The entrance leads back to chapter 4, and the
+  festival's east path on to chapter 6 once the four memories are found.
+- **Animal spotting (optional):** looking at an animal ticks it off. A card shows its
+  name and a row of all nine (spotted ones in color, the rest as dark shapes), a paw
+  counter sits beside the hearts in the corner, and "Every animal spotted!" celebrates
+  the ninth. It is a content step (`spot`), saved with the progress (save version 3;
+  older saves are upgraded with nothing spotted), and never needed to finish the
+  chapter.
+- **New features**, reusable by later chapters:
+  - map `animals` (groups wandering a rectangle);
+  - a `night` light, and a `light` per region, faded between as she walks;
+  - glows on props and decals at night;
+  - the `spot` step and its card;
+  - tileset `grounds` (solid tiles that props may stand on);
+  - the zoo tileset (16 tiles), 18 prop kinds and a garland decal, all original
+    placeholder pixel art drawn in code, not professional artwork.
+- **Area names make way for notices:** a notice (a spotting card, a memory, "Chapter
+  complete!") sends a showing area name away early, and a name that comes during a
+  notice waits until it has gone. They share the top of the screen, and testing showed
+  the card covering the name. This applies in every chapter.
+- **Requested change in chapter 4:** the storefront memory moved from Solon's ice cream
+  shop to Beachwood's cafe, so each town has a memory.
+- **About the real zoo** (from its own attractions pages, Wikipedia, and local news on
+  the festival):
+  - The area names are the zoo's own. The savanna is by the entrance, as there; the
+    rest is arranged to fit.
+  - Its night event is the **Asian Lantern Festival**, held on summer evenings since
+    2018, with hand-made lanterns, Dragons Landing, a tree of glowing flowers,
+    walk-through tunnels, acrobats and a food market. No zoo event called a Lunar New
+    Year festival was found. The festival here uses the imagery it shares with Lunar New
+    Year (red lanterns, dragons, guardian lions, a lion dance), and every sign's wording
+    is editable.
+  - The zoo has no penguins, so none are placed.
+  - The layout is an interpretation, not a map: much smaller, with only some of the
+    exhibits.
+- 479 unit tests (up from 450) in 32 files. New:
+  - animal groups (reading, mistakes), where animals may stand, walk and start, their
+    pauses and strides;
+  - the night light and region lights, lantern glows on their lanterns;
+  - spot steps, the spotting card, spotting rules, the map check for animals that
+    aren't there, and save version 3;
+  - the zoo art (animal frames and icons, tiles, room for lettering), exhibit ground;
+  - the zoo map (room for every group, night behind the gate, every animal spottable).
 
 ## Architectural decisions
 
@@ -886,6 +969,36 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     they are off until their feet are apart. The rule is a small pure class
     (`SlipPast`), tested without Phaser.
 
+89. **Animals are decoration with rules, like birds.** They have no physics bodies; the
+    exhibit's solid ground keeps her out, and their own choices (where they may stand,
+    where to walk, how long to pause, how a hop arcs) are pure functions over the map
+    (`maps/animals.ts`), tested without Phaser.
+90. **Each animal kind is one sheet of three frames** (standing, mid-step, doing its
+    thing), drawn from shapes in code and mirrored to face left. Few frames, but the
+    poses differ enough to read as alive.
+91. **Lights can belong to regions.** The scene makes every light a map uses up front and
+    fades between them as she moves, using a second region watcher, so the light changes
+    even during a scripted walk. The light she arrives in has no fade.
+92. **Lantern glows are tinted copies of one soft texture**, drawn additively and as
+    bright as it is dark, with a slow, gentle breathing. Glow spots are declared with the
+    prop or decal kind, so a lantern placed on a map glows with no further setup. No
+    shaders, every renderer.
+93. **Spotting is content, not a list.** The card is every animal named by a `spot` step
+    of an interaction on the map, so adding or removing an animal is one edit. Spotted
+    animals are stored by animal (`zoo/giraffe`), apart from interaction counts, so
+    reorganizing interactions keeps them. Spotting is never required.
+94. **Exhibit ground is solid but furnishable** (tileset `grounds`). The check that keeps
+    props off walls now tells walls from grounds, so exhibits can hold trees, rocks and
+    fences while visitors stay on the paths.
+95. **Exhibits face a path to their south**, because signs and boards are read from
+    below (a prop's interaction box is at its base). The savanna was turned to face a
+    path of its own after testing showed its signs couldn't be read from the north.
+96. **A newer spotting card replaces one still waiting** in the notice queue, so the card
+    never shows an out-of-date count.
+97. **Notices and area names take turns at the top of the screen.** The notice queue
+    reports when it starts and finishes showing (`onBusy`), and the area name holds back
+    meanwhile, so neither component needs to know the other's layout.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -1030,6 +1143,24 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - **Thornton Park Ice Arena:** the arena's name, teams and Friday night skates come from
   public sources, but its inside does not, so the layout (lobby, rental counter,
   bleachers) is a generic community rink. It can be changed to match memories or photos.
+
+- **Chapter 5:** the zoo's layout is an interpretation of Cleveland Metroparks Zoo, not
+  a map: distances are much shorter, and many exhibits (the RainForest, the carousel,
+  the train, among others) aren't there. Area names, the festival and the exhibit signs
+  can be renamed in the map.
+- The festival is drawn as a summer lantern festival with Lunar New Year imagery; the
+  real zoo's event is in summer (see Iteration 12).
+- The light follows the region she is in, over the whole screen: just inside the gate,
+  the day zoo at the bottom of the screen is dark too, and just outside, the festival
+  at the top is in daylight.
+- Animals walk through each other and don't react to her or him. Lemurs stay on their
+  island and flamingos in their shallows.
+- Birds can land at the festival at night, and the ducks may paddle on the lantern
+  pond.
+- He isn't saved as following, as in chapters 3 and 4: on a later visit he waits in the
+  Welcome Plaza again.
+- The spotting card shows small pictures at half size; on very small screens (where the
+  game draws at 1 px per pixel) they lose some detail.
 
 ## Verification log
 
@@ -1417,3 +1548,48 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   - **Thornton Park Ice Arena:** screenshots of the far wall and the lobby were
     reviewed; the banners, scoreboard and lobby board were widened until every word
     fit.
+- **Iteration 12**: `npm run check` (type check, lint, format, 479 tests in 32 files,
+  content validation) passes, and `npm run build` passes. `npm run validate` reports
+  chapter 5 as 27 interactions, 4 required, with its map and no warnings.
+  - **Chapter 5 walkthrough (dev server, 81 checks, run three times):**
+    - the title card and intro; she starts at the entrance; the counter at 0/4 and the
+      paw at 0/9; "Welcome Plaza";
+    - 33 animals of all ten kinds, wandering and always staying in their exhibits; the
+      fences, exhibit ground and the lake stop her;
+    - the giraffe board's facts; the spotting card ("Spotted: Giraffes", 1 of 9, nine
+      pictures), and no second card on looking again; every animal, then "Every animal
+      spotted!" and the gold paw;
+    - the gift shop and ice cream; him joining her and following her through the gate;
+    - through the gate, night fades in (partway, then fully) and 96 lantern glows light;
+      back through it, day again;
+    - the festival's interactions; all four memories take the chapter to complete
+      (4/4, 9/9);
+    - reduced motion: animals stand still and the glows stop breathing;
+    - the save at version 3 with nine animals;
+    - east to chapter 6 and back (arriving at the festival, at night); south to
+      chapter 4 (no paw counter there) and back in at the entrance, by day;
+    - no console errors or warnings.
+  - **Area names and notices (9 checks):** the spotting card sends "African Savanna"
+    away; "Welcome Plaza" waits while a card shows, then shows and leaves as usual.
+  - **Phone (844×390 and 390×844, touch):** looking at the giraffes with the touch
+    button; the card, its pictures and the counters are on screen and don't collide.
+  - **Regressions:** chapter 4 (with the storefront memory now in Beachwood, and
+    travel to the zoo), chapter 3 walkthrough and walking together, chapter 1
+    walkthrough and rally, skating, progression, menus and the touch interface. Three
+    scripts needed updating for intended changes (the light layers, save version 3, and
+    an area name waiting for the "Chapter complete" notices); no game changes were
+    needed for them.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a version 2 save from chapter
+    4 continues into chapter 5 (title card, intro, 0/4 and 0/9, "Welcome Plaza");
+    walking along the savanna and looking at the giraffes shows the card and the memory
+    (1/4, 1/9, the save upgraded to version 3); walking up the main path through the
+    gate shows "Asian Lantern Festival" and the screen darkens to night (brightness
+    153 → 56), and back outside it is day again (135). No failed requests and no
+    console errors occurred.
+  - **Screenshots** of every area by day, the festival at night, the spotting card and
+    the phone layouts were reviewed. They led to:
+    - autumn maples replaced with summer trees;
+    - a `pool` tile, so ponds in exhibits don't show green corners;
+    - the lantern tree's flowers redrawn as clusters (they read as stripes);
+    - the savanna turned to face a path of its own (its signs couldn't be read);
+    - area names making way for notices (the card covered the name).

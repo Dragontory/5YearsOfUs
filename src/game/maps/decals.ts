@@ -1,3 +1,5 @@
+import { GLOW, type GlowSpot } from './glow';
+
 /**
  * Decals: art laid over the ground (court lines, loose balls) or into the air (light),
  * placed by their top-left tile. They never collide.
@@ -16,6 +18,7 @@ export const DECAL_KINDS = [
   'street-glow',
   'hopscotch',
   'manhole',
+  'lantern-garland',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -29,6 +32,8 @@ export interface DecalSpec {
   readonly additive?: boolean;
   /** Gentle ambient motion: a lamp's glow breathing, or daylight with dust drifting in it. */
   readonly ambience?: 'glow' | 'daylight';
+  /** Where it glows at night (strings of lanterns). */
+  readonly glow?: readonly GlowSpot[];
 }
 
 export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
@@ -46,6 +51,19 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
   'street-glow': { layer: 'ground', additive: true, ambience: 'glow' },
   hopscotch: { layer: 'ground' },
   manhole: { layer: 'ground' },
+  // Strung overhead at the lantern festival.
+  'lantern-garland': {
+    layer: 'air',
+    offset: { x: 0, y: -6 },
+    glow: [6.5, 15.5, 24.5, 33.5, 42.5].map((x, i) => ({
+      x,
+      y: [7, 8.5, 9, 8.5, 7][i]!,
+      rx: 9,
+      ry: 8,
+      color: i % 2 === 0 ? GLOW.red : GLOW.gold,
+      strength: 0.7,
+    })),
+  },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

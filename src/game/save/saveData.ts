@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from './settings';
  * When the shape changes, bump SAVE_VERSION and add a migration (see migrations.ts), so
  * existing saves carry over.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SavedPosition {
   /** Feet position in world pixels. */
@@ -33,6 +33,8 @@ export interface SaveData {
   readonly memories: readonly string[];
   /** Hidden stars found (Iteration 19). */
   readonly stars: readonly string[];
+  /** Animals spotted ("location/animal", e.g. "zoo/giraffe"), version 3 and later. */
+  readonly spotted: readonly string[];
   /** Endings seen (Iterations 18 and 19). */
   readonly endings: { readonly main: boolean; readonly secret: boolean };
   /** Player preferences (version 2 and later). */
@@ -50,6 +52,7 @@ export function emptySave(firstLocation: string, settings: Settings = DEFAULT_SE
     interactions: {},
     memories: [],
     stars: [],
+    spotted: [],
     endings: { main: false, secret: false },
     settings,
     savedAt: new Date(0).toISOString(),
@@ -120,6 +123,7 @@ export function sanitizeSave(raw: unknown, firstLocation: string): Sanitized {
     interactions,
     memories: strings('memories'),
     stars: strings('stars'),
+    spotted: strings('spotted'),
     endings: { main: endings?.main === true, secret: endings?.secret === true },
     settings: settings.settings,
     savedAt: typeof value.savedAt === 'string' ? value.savedAt : empty.savedAt,

@@ -102,19 +102,19 @@
     { "kind": "house-split", "x": 52, "y": 11 },
     { "kind": "house-cape", "x": 60, "y": 11 },
     { "kind": "house-split", "x": 66, "y": 11 },
-    { "kind": "shop-red", "x": 4, "y": 24, "text": "CAFE" },
+    {
+      "kind": "shop-red",
+      "x": 4,
+      "y": 24,
+      "text": "CAFE",
+      "interaction": "storefront",
+      "from": ["up"]
+    },
     { "kind": "shop-gold", "x": 9, "y": 24, "text": "BAKERY" },
     { "kind": "shop-green", "x": 14, "y": 24, "text": "FLOWERS" },
     { "kind": "shop-blue", "x": 25, "y": 24, "text": "BOOKS" },
     { "kind": "shop-red", "x": 30, "y": 24, "text": "DINER" },
-    {
-      "kind": "shop-gold",
-      "x": 45,
-      "y": 24,
-      "text": "ICE CREAM",
-      "interaction": "storefront",
-      "from": ["up"]
-    },
+    { "kind": "shop-gold", "x": 45, "y": 24, "text": "ICE CREAM" },
     { "kind": "shop-green", "x": 50, "y": 24, "text": "MARKET" },
     { "kind": "shop-blue", "x": 55, "y": 24, "text": "HARDWARE" },
     {

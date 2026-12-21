@@ -22,6 +22,12 @@ export const UI_TEXT = {
     return `Not yet... there's still ${what} to find here.`;
   },
   hudLabel: (done: number, total: number): string => `${done} of ${total} found`,
+  /** Animal spotting (the zoo). */
+  spottingLabel: (done: number, total: number): string => `${done} of ${total} animals spotted`,
+  spotted: (name: string): string => `Spotted: ${name}`,
+  spottedCount: (done: number, total: number): string => `${done} of ${total} animals`,
+  allSpotted: 'Every animal spotted!',
+  allSpottedDetail: (total: number): string => `You found all ${total}.`,
   /** The pause menu's line about this chapter's memories. */
   memoriesFound: (found: number, total: number): string =>
     `${found}/${total} ${total === 1 ? 'memory' : 'memories'} found`,

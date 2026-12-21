@@ -1,4 +1,5 @@
 import { COMPANION_CHARACTER } from '../config/characters';
+import { ANIMAL_SPECS } from '../maps/animals';
 import { findUnreachable } from '../maps/collision';
 import { findBlockedRoutes } from '../maps/routes';
 import { parseMap } from '../maps/parseMap';
@@ -135,6 +136,20 @@ export function checkMapReferences(
       contentIssues.warning(
         `interactions › ${interaction.id}`,
         `"${interaction.id}" skates together, but ${mapIssues.file} has no ice, so that step is skipped.`,
+      );
+    }
+  });
+  // Spotting an animal the map doesn't show is probably a typo (or a swapped exhibit).
+  const shown = new Set(map.animals.map((group) => group.kind));
+  content.interactions.forEach((interaction) => {
+    const animals = new Set(
+      interaction.visits.flat().flatMap((step) => (step.type === 'spot' ? [step.animal] : [])),
+    );
+    for (const animal of animals) {
+      if (shown.has(animal)) continue;
+      contentIssues.warning(
+        `interactions › ${interaction.id}`,
+        `"${interaction.id}" spots the ${ANIMAL_SPECS[animal].name.toLowerCase()}, but ${mapIssues.file} has no ${ANIMAL_SPECS[animal].name.toLowerCase()} in its "animals". Add them there, or spot an animal it has.`,
       );
     }
   });

@@ -1,4 +1,5 @@
 import type { Facing } from '../utils/facing';
+import type { AnimalKind } from './animals';
 import type { DecalKind } from './decals';
 import type { PropKind } from './props';
 import type { TilesetId } from './tilesets';
@@ -34,7 +35,8 @@ export interface MapDefinition {
   readonly routes: Readonly<Record<string, readonly MapPoint[]>>;
   /**
    * The light over the whole place: "afternoon" is warm sunshine, "golden-hour" the
-   * low, glowing light of a summer evening. None by default.
+   * low, glowing light of a summer evening, "night" a dark blue evening where lanterns
+   * glow. None by default. A region can have its own (see MapRegion).
    */
   readonly light?: MapLight;
   /** Leaves drifting down on the breeze. */
@@ -50,11 +52,31 @@ export interface MapDefinition {
    * name. Where regions overlap, the first in the list wins.
    */
   readonly regions: readonly MapRegion[];
+  /** Animals wandering about their exhibits (or dancers on a stage). */
+  readonly animals: readonly MapAnimalGroup[];
 }
 
 /** A named rectangle of tiles. */
 export interface MapRegion {
   readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  /**
+   * Its own light, instead of the map's: walking in, the light changes to it (the
+   * lantern festival is at night while the rest of the zoo is in daylight).
+   */
+  readonly light?: MapLight;
+}
+
+/**
+ * Some animals of one kind, wandering within a rectangle of tiles (their exhibit). They
+ * have no bodies: the exhibit's own walls or fences keep her out.
+ */
+export interface MapAnimalGroup {
+  readonly kind: AnimalKind;
+  readonly count: number;
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -71,7 +93,7 @@ export const MAX_DUCKS = 5;
 export const MAX_FIREFLIES = 24;
 
 /** Kinds of light over a whole place. */
-export const MAP_LIGHTS = ['afternoon', 'golden-hour'] as const;
+export const MAP_LIGHTS = ['afternoon', 'golden-hour', 'night'] as const;
 export type MapLight = (typeof MAP_LIGHTS)[number];
 
 /** A tile, by its column and row. */

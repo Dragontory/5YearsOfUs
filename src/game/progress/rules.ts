@@ -162,3 +162,28 @@ export function resolveStart(
   if (!furthest) throw new Error('There are no chapters.');
   return { location: furthest };
 }
+
+/** The save key of an animal spotted in a place. */
+export function spottedKey(locationId: string, animal: string): string {
+  return `${locationId}/${animal}`;
+}
+
+/** Records spotting an animal (once). `isNew` is false if it was spotted before. */
+export function spotAnimal(
+  save: SaveData,
+  location: LocationEntry,
+  animal: string,
+): { save: SaveData; isNew: boolean } {
+  const key = spottedKey(location.id, animal);
+  if (location.chapter === undefined || save.spotted.includes(key)) return { save, isNew: false };
+  return { save: { ...save, spotted: [...save.spotted, key] }, isNew: true };
+}
+
+/** The animals of `list` spotted so far in a place. */
+export function spottedIn(
+  save: SaveData,
+  locationId: string,
+  list: readonly string[],
+): readonly string[] {
+  return list.filter((animal) => save.spotted.includes(spottedKey(locationId, animal)));
+}

@@ -5,6 +5,7 @@ import { GAME_CONFIG } from '../../config/gameConfig';
 import type { MapDefinition, MapLight } from '../../maps/mapTypes';
 import { Depth } from '../../systems/depth';
 import { createRng, type Rng } from '../../utils/random';
+import type { GlowLight } from './buildWorld';
 
 /** How many leaves are in the air at once. */
 const LEAF_COUNT = 11;
@@ -27,6 +28,22 @@ interface Firefly {
 /** How long a firefly's flash lasts (seconds). */
 const FLASH_S = 0.9;
 
+/** How long one light takes to give way to another (ms). */
+export const LIGHT_FADE_MS = 1400;
+
+/** One kind of light over the scene: its two screen-sized layers and how strong it is. */
+interface Light {
+  readonly layers: readonly Phaser.GameObjects.Image[];
+  alpha: number;
+}
+
+/** A lantern's glow: colored light added over the dark, breathing a little. */
+interface Glow {
+  readonly image: Phaser.GameObjects.Image;
+  readonly strength: number;
+  readonly phase: number;
+}
+
 interface Leaf {
   readonly image: Phaser.GameObjects.Image;
   x: number;
@@ -48,16 +65,44 @@ interface Leaf {
  */
 export class Outdoors {
   private readonly scene: Phaser.Scene;
-  private readonly overlays: Phaser.GameObjects.Image[] = [];
+  private readonly lights = new Map<MapLight, Light>();
+  private current: MapLight | undefined;
+  private readonly glows: Glow[] = [];
   private readonly leaves: Leaf[] = [];
   private readonly fireflies: Firefly[] = [];
   private readonly rng: Rng = createRng(4021);
   private elapsed = 0;
   private reducedMotion = false;
 
-  constructor(scene: Phaser.Scene, map: MapDefinition) {
+  /**
+   * `light` is the light to start in (the map's, or that of the region she arrives in).
+   * `glowing` are the lanterns that light up at night.
+   */
+  constructor(
+    scene: Phaser.Scene,
+    map: MapDefinition,
+    light: MapLight | undefined,
+    glowing: readonly GlowLight[] = [],
+  ) {
     this.scene = scene;
-    if (map.light) this.addLight(map.light);
+    // Every light the place can have is made up front; only one shows at a time.
+    const used = new Set([map.light, ...map.regions.map((region) => region.light)]);
+    for (const name of used) if (name) this.addLight(name);
+    this.current = light;
+    for (const [name, entry] of this.lights) this.setAlpha(entry, name === light ? 1 : 0);
+    if (this.lights.has('night')) {
+      glowing.forEach((glow, index) => {
+        const image = scene.add
+          .image(glow.x, glow.y, TextureKeys.LightGlow)
+          .setScale(glow.rx / 32, glow.ry / 32)
+          .setTint(glow.color)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(Depth.Overhead + 52)
+          .setAlpha(0);
+        this.glows.push({ image, strength: glow.strength, phase: index * 1.7 });
+      });
+      this.updateGlows();
+    }
     if (map.leaves) {
       for (let i = 0; i < LEAF_COUNT; i++) {
         const image = scene.add.image(0, 0, TextureKeys.Leaf, 0).setVisible(false);
@@ -93,9 +138,30 @@ export class Outdoors {
     this.reducedMotion = reduced;
     for (const leaf of this.leaves) leaf.image.setVisible(!reduced);
     for (const firefly of this.fireflies) firefly.image.setVisible(!reduced);
+    this.updateGlows();
+  }
+
+  /** The light now (undefined: none). */
+  get light(): MapLight | undefined {
+    return this.current;
+  }
+
+  /** How dark it is, from 0 (day) to 1 (night): how brightly the lanterns glow. */
+  get nightness(): number {
+    return this.lights.get('night')?.alpha ?? 0;
+  }
+
+  /** Changes to another light (none: daylight as drawn), fading over `fadeMs`. */
+  setLight(light: MapLight | undefined, fadeMs = LIGHT_FADE_MS): void {
+    this.current = light;
+    if (fadeMs <= 0) {
+      for (const [name, entry] of this.lights) this.setAlpha(entry, name === light ? 1 : 0);
+      this.updateGlows();
+    }
   }
 
   update(deltaMs: number): void {
+    this.updateLights(deltaMs);
     if (this.reducedMotion) return;
     const seconds = Math.min(deltaMs, 50) / 1000;
     this.updateFireflies(seconds);
@@ -131,12 +197,48 @@ export class Outdoors {
   }
 
   destroy(): void {
-    for (const overlay of this.overlays) overlay.destroy();
+    for (const light of this.lights.values()) for (const layer of light.layers) layer.destroy();
+    for (const glow of this.glows) glow.image.destroy();
+    this.lights.clear();
+    this.glows.length = 0;
     for (const leaf of this.leaves) leaf.image.destroy();
     for (const firefly of this.fireflies) firefly.image.destroy();
-    this.overlays.length = 0;
     this.leaves.length = 0;
     this.fireflies.length = 0;
+  }
+
+  /** Lights fade toward the current one; the lanterns follow the dark. */
+  private updateLights(deltaMs: number): void {
+    const step = Math.min(deltaMs, 50) / LIGHT_FADE_MS;
+    let changed = false;
+    for (const [name, entry] of this.lights) {
+      const target = name === this.current ? 1 : 0;
+      if (entry.alpha === target) continue;
+      const alpha =
+        entry.alpha < target
+          ? Math.min(target, entry.alpha + step)
+          : Math.max(target, entry.alpha - step);
+      this.setAlpha(entry, alpha);
+      changed = true;
+    }
+    if (changed || (!this.reducedMotion && this.nightness > 0)) this.updateGlows();
+  }
+
+  private setAlpha(light: Light, alpha: number): void {
+    light.alpha = alpha;
+    for (const layer of light.layers) layer.setAlpha(alpha).setVisible(alpha > 0);
+  }
+
+  /** Each lantern glows as dark as it is, breathing gently (steady with reduced motion). */
+  private updateGlows(): void {
+    const night = this.nightness;
+    const time = this.scene.time.now / 1000;
+    for (const glow of this.glows) {
+      const breath = this.reducedMotion
+        ? 1
+        : 0.9 + 0.06 * Math.sin(time * 1.9 + glow.phase) + 0.04 * Math.sin(time * 5.3 + glow.phase);
+      glow.image.setAlpha(glow.strength * night * breath).setVisible(night > 0);
+    }
   }
 
   /** Fireflies wander about the view, each flashing on its own rhythm. */
@@ -244,19 +346,20 @@ export class Outdoors {
         tone.refresh();
       }
     }
-    for (const [key, blend] of [
-      [toneKey, Phaser.BlendModes.MULTIPLY],
-      [glowKey, Phaser.BlendModes.ADD],
-    ] as const) {
-      this.overlays.push(
-        this.scene.add
-          .image(0, 0, key)
-          .setOrigin(0, 0)
-          .setScrollFactor(0)
-          .setDepth(Depth.Overhead + 50)
-          .setBlendMode(blend),
-      );
-    }
+    const layers = (
+      [
+        [toneKey, Phaser.BlendModes.MULTIPLY],
+        [glowKey, Phaser.BlendModes.ADD],
+      ] as const
+    ).map(([key, blend]) =>
+      this.scene.add
+        .image(0, 0, key)
+        .setOrigin(0, 0)
+        .setScrollFactor(0)
+        .setDepth(Depth.Overhead + 50)
+        .setBlendMode(blend),
+    );
+    this.lights.set(light, { layers, alpha: 1 });
   }
 }
 
@@ -308,5 +411,24 @@ const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
       [1, 'rgb(214, 190, 214)'],
     ],
     vignette: 'rgb(196, 160, 176)',
+  },
+  // A summer night: deep blue, a faint moonlight from the upper right, the corners
+  // darker still. Lanterns (their glows) bring back warm light where they hang.
+  night: {
+    glow: {
+      x: GAME_CONFIG.width + 40,
+      y: -60,
+      stops: [
+        [0, 'rgba(120, 150, 255, 0.16)'],
+        [0.5, 'rgba(90, 110, 220, 0.05)'],
+        [1, 'rgba(60, 80, 200, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(98, 104, 168)'],
+      [0.55, 'rgb(86, 90, 156)'],
+      [1, 'rgb(70, 72, 138)'],
+    ],
+    vignette: 'rgb(120, 110, 170)',
   },
 };

@@ -4,6 +4,7 @@ import { GAME_CONFIG } from '../../config/gameConfig';
 import { solidTileRects } from '../../maps/collision';
 import { paintMapTerrain } from '../../art/terrain';
 import { DECAL_SPECS, decalTextureKey } from '../../maps/decals';
+import type { GlowSpot } from '../../maps/glow';
 import type { MapDefinition, MapProp } from '../../maps/mapTypes';
 import { PROP_SPECS, propWidth } from '../../maps/props';
 import { propTexture } from '../../art/proceduralTextures';
@@ -20,6 +21,16 @@ export interface PlacedProp {
   readonly base: Rect;
 }
 
+/** A lantern's glow in the world: where, how big, what color (see maps/glow.ts). */
+export interface GlowLight {
+  readonly x: number;
+  readonly y: number;
+  readonly rx: number;
+  readonly ry: number;
+  readonly color: number;
+  readonly strength: number;
+}
+
 export interface World {
   readonly width: number;
   readonly height: number;
@@ -30,6 +41,8 @@ export interface World {
   readonly props: readonly PlacedProp[];
   /** Breathing lamp light and drifting dust; still when motion is reduced. */
   readonly ambience: Ambience;
+  /** Lanterns that glow at night. */
+  readonly glows: readonly GlowLight[];
 }
 
 /** Tile rectangle → world-pixel rectangle. */
@@ -76,8 +89,31 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
   }
 
   const ambience = new Ambience(scene);
+  const glows: GlowLight[] = [];
+  const glowAt = (
+    spots: readonly GlowSpot[] | undefined,
+    x: number,
+    y: number,
+    flip = false,
+  ): void => {
+    for (const spot of spots ?? []) {
+      glows.push({
+        x: x + (flip ? -spot.x : spot.x),
+        y: y + spot.y,
+        rx: spot.rx,
+        ry: spot.ry,
+        color: spot.color,
+        strength: spot.strength ?? 0.8,
+      });
+    }
+  };
   map.decals.forEach((decal, index) => {
     const spec = DECAL_SPECS[decal.kind];
+    glowAt(
+      spec.glow,
+      decal.x * tile + (spec.offset?.x ?? 0),
+      decal.y * tile + (spec.offset?.y ?? 0),
+    );
     const image = scene.add
       .image(
         decal.x * tile + (spec.offset?.x ?? 0),
@@ -108,6 +144,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     if (spec.tall) {
       occlusion.add(image);
     }
+    glowAt(spec.glow, x, y - (spec.lift ?? 0), prop.flip === true);
     if (spec.shadow) {
       scene.add.image(x, y - 2, spec.shadow).setDepth(Depth.Shadows);
     }
@@ -125,6 +162,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     occlusion,
     props,
     ambience,
+    glows,
   };
 }
 

@@ -11,6 +11,8 @@ import {
   isUnlocked,
   recordInteraction,
   resolveStart,
+  spotAnimal,
+  spottedIn,
   storePosition,
   type RecordResult,
 } from './rules';
@@ -124,6 +126,18 @@ export class Progress {
     );
     this.commit(save);
     return result;
+  }
+
+  /** Records spotting an animal; true the first time. */
+  spot(location: LocationEntry, animal: string): boolean {
+    const { save, isNew } = spotAnimal(this.current, location, animal);
+    if (isNew) this.commit(save);
+    return isNew;
+  }
+
+  /** Which of `animals` have been spotted in a place. */
+  spotted(location: LocationEntry, animals: readonly string[]): readonly string[] {
+    return spottedIn(this.current, location.id, animals);
   }
 
   storePosition(location: LocationEntry, position: SavedPosition): void {

@@ -117,6 +117,8 @@ export const UI_ICONS = {
   /** The pause menu button. */
   menu: ['ooooooo', '.......', 'ooooooo', '.......', 'ooooooo'],
   lock: ['.ooo.', 'o...o', 'o...o', 'ooooo', 'oo.oo', 'ooooo'],
+  /** Animal spotting: a paw print. */
+  paw: ['.o.o.o.', '.o.o.o.', '.......', '..ooo..', '.ooooo.', '.oo.oo.'],
 } as const;
 
 export type UiIcon = keyof typeof UI_ICONS;

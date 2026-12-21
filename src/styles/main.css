@@ -803,13 +803,36 @@ body {
   image-rendering: pixelated;
 }
 
-/* Complete: a gold heart, also when visiting the chapter again later. */
-.chapter-hud.is-complete {
+.chapter-hud__group {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--px));
+}
+
+/* The animal-spotting counter (the zoo), after the hearts. */
+.chapter-hud__group:not([hidden]) + .chapter-hud__spotting {
+  padding-left: calc(4 * var(--px));
+  border-left: calc(1 * var(--px)) solid rgb(255 255 255 / 25%);
+}
+
+.chapter-hud__paw {
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-paw) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* Complete: a gold heart (or paw), also when visiting the chapter again later. */
+.chapter-hud__group.is-complete {
   color: var(--ui-gold);
 }
 
-.chapter-hud.is-complete .chapter-hud__heart {
+.chapter-hud__group.is-complete .chapter-hud__heart {
   background-image: var(--icon-heart-gold);
+}
+
+.chapter-hud__group.is-complete .chapter-hud__paw {
+  background-image: var(--icon-paw-gold);
 }
 
 .chapter-hud.is-pulsing {
@@ -858,6 +881,44 @@ body {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Every animal spotted: a gold heading with paws. */
+.notice--gold .notice__heading {
+  color: var(--ui-gold);
+}
+
+.notice--gold .notice__heading::before,
+.notice--gold .notice__heading::after {
+  background-image: var(--icon-paw-gold);
+}
+
+/* The spotting card: one row of every animal to spot. */
+.spotting-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(3 * var(--px));
+  padding: calc(2 * var(--px)) 0 calc(3 * var(--px));
+}
+
+.spotting-row__animal {
+  image-rendering: pixelated;
+  opacity: 0.55;
+}
+
+.spotting-row__animal.is-spotted {
+  opacity: 1;
+}
+
+.spotting-row__animal.is-fresh {
+  animation: spotted-hop 500ms ease-out 2;
+}
+
+@keyframes spotted-hop {
+  40% {
+    transform: translateY(calc(-3 * var(--px)));
+  }
 }
 
 .banner {
@@ -935,6 +996,7 @@ body {
 .reduced-motion .title-card,
 .reduced-motion .title-card__title,
 .reduced-motion .notice,
+.reduced-motion .spotting-row__animal.is-fresh,
 .reduced-motion .banner,
 .reduced-motion .place-name,
 .reduced-motion .chapter-hud.is-pulsing {

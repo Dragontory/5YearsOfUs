@@ -7,10 +7,10 @@ lives in the location's `content.json` (see [CONTENT_GUIDE.md](../CONTENT_GUIDE.
 linked by interaction id.
 
 Which map a location uses is set in `src/game/content/locations.ts` (`BUILT_MAPS`).
-Today the development sandbox and chapters 1–4 (`mvrc.json`, the tennis club;
+Today the development sandbox and chapters 1–5 (`mvrc.json`, the tennis club;
 `ice-skating.json`, the rink; `beachwood-park.json`, the park; `cleveland.json`,
-Beachwood and Solon) have one; the other chapter maps arrive with their chapters
-(Iterations 12–18). Until then, and
+Beachwood and Solon; `zoo.json`, the zoo and its lantern festival) have one; the other
+chapter maps arrive with their chapters (Iterations 13–18). Until then, and
 whenever a chapter's map fails to load, the game builds a **temporary map** from the chapter's content (`src/game/maps/temporaryMap.ts`): a path from the way
 back to the way forward, a board beside it for each memory, a sign for each object, and
 him near the start (holding the `companion` interaction, if there is one).
@@ -59,9 +59,10 @@ him near the start (holding the `companion` interaction, if there is one).
 | `spots`      | Optional. Named places for scripted moments, like `{ "rally-her": { "x": 8, "y": 19, "facing": "up" } }`. See below.                          |
 | `skaters`    | Optional, on a map with ice: how many people skate laps around it in the background (0–6, default 0). See below.                              |
 | `routes`     | Optional. Named routes for walking side by side, like `{ "lakeside": [{ "x": 30.5, "y": 12.5 }, …] }`. See below.                             |
-| `light`      | Optional. `"afternoon"` (warm, sunny) or `"golden-hour"` (a low evening sun, rosier, with darker corners) over the whole scene.               |
+| `light`      | Optional. `"afternoon"` (warm, sunny), `"golden-hour"` (a low evening sun, rosier, with darker corners) or `"night"` over the whole scene.    |
 | `fireflies`  | Optional. How many fireflies blink over the grass (0–24, default 0). See below.                                                               |
 | `regions`    | Optional. Named parts of the map, like `{ "name": "Solon", "x": 40, "y": 0, "width": 40, "height": 42 }`, whose name shows as she walks in.   |
+| `animals`    | Optional. Animals wandering their exhibits, like `{ "kind": "giraffe", "count": 3, "x": 4, "y": 41, "width": 11, "height": 7 }`. See below.   |
 | `leaves`     | Optional. `true` for leaves falling on the breeze.                                                                                            |
 | `birds`      | Optional. How many birds hop about on open ground (0–8, default 0). See below.                                                                |
 | `ducks`      | Optional, on a map with water: how many ducks paddle about (0–5, default 0). See below.                                                       |
@@ -76,7 +77,8 @@ to: a prop or area with an interaction, a character, an exit (and where it puts 
 arrival) or a spot that is walled off, or a start on a wall or an object. Walls, solid
 props and characters block the way; hanging props and doorways don't.
 `tests/maps.test.ts` repeats these checks for every map the game uses, along with: no
-props on each other or on a character, and standing props never on a wall.
+props on each other or on a character, and standing props never on a wall (an exhibit's
+ground is not a wall: see below).
 
 ### Walls and tilesets
 
@@ -91,6 +93,7 @@ large collision boxes when the map loads.
 | `rink`    | Floors: `rubber`, `wood`, `mat`, `threshold`, `threshold-side` (a door in a side wall), `gate`. Ice: `ice`, `ice-scuffed`. Solid: `wall-top`, `wall`, `wall-base`, and the boards (see below).                                                                                                            |
 | `park`    | `grass`, `grass-2`, `grass-flowers`, `clover`, `stone` (paving). Terrain (see below): `path`, `bridge`. Solid: `water`, `woods`.                                                                                                                                                                          |
 | `suburb`  | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers`, `mulch`, `sidewalk`, `brick` (plaza paving). Roads (see below): `road`, `road-line-h` / `road-line-v` (dashed center line), `crosswalk-h` / `crosswalk-v`, `parking-line`; and `driveway`. Terrain: `path`. Solid: `water`, `woods`. |
+| `zoo`     | `grass`, `grass-2`, `flowers`, `plaza` (paving). Terrain: `path`. Solid: `water`, `pool` (water in an exhibit's earth), `woods`. Exhibit ground, solid but props stand on it: `meadow`, `savanna`, `dirt`, `bark`, `outback`, `rockwork`, and the festival's `stage` with its red `stage-front`.          |
 
 A wall is drawn as a top row (`wall-top`, seen from above) over a face (`backdrop` /
 `lobby-wall`, with a `-base` skirting row at the floor). `glass` is the viewing window
@@ -110,6 +113,14 @@ themselves. A path two tiles wide looks best. In the park, `bridge` counts as bo
 and water (the creek runs under it) but is not solid; put a `footbridge` decal on it.
 Collision still comes from the tiles alone: `water` and `woods` are solid, `path` and
 `bridge` are not.
+
+**Exhibit ground** (zoo) is solid, so visitors stay on the paths, but unlike a wall,
+props may stand on it: trees, rocks and climbing frames inside an exhibit, and its fence
+and sign along the front row. A tileset lists these tiles as `grounds`. An exhibit is
+looked at from a path along its **south** side (signs and boards are read from below):
+put its sign, an information board (`from: ["up"]`) and the fence on its bottom row, and
+an `area` with the animal's interaction over its bottom two rows. Water in an exhibit is
+`pool`, so its rounded corners show earth rather than grass.
 
 **Roads** (suburb) are tiles, but the game paints **curbs** where a road meets anything
 else: a pale curb top, its face where it is seen from the front, and a dark gutter on
@@ -163,6 +174,18 @@ LiiiiiiiiijiiR
 | `mailbox`, `hydrant`, `stop-sign`, `street-sign`, `picket-fence`, `hedge`, `garbage-bins`           | 1                                                                          |
 | `basketball-hoop`                                                                                   | 1, **tall**                                                                |
 | `town-sign` (lettered: two lines), `neighborhood-sign` (lettered: two lines, between stone pillars) | 3                                                                          |
+| `zoo-fence` (an exhibit's front fence, on its ground; joins up tile to tile)                        | 1, **not solid** (the ground behind it is)                                 |
+| `info-board` (an information board), `bamboo`                                                       | 1 (`bamboo` **tall**)                                                      |
+| `acacia` (a savanna tree)                                                                           | 1, **tall**                                                                |
+| `climbing-frame` (logs and ropes)                                                                   | 2, **tall**                                                                |
+| `zoo-sign` (lettered: two lines), `food-stall` (lettered: one line, **tall**, glows at night)       | 3                                                                          |
+| `gift-shop` (lettered: one line)                                                                    | 5 wide × 2 deep, **tall**                                                  |
+| `zoo-arch` (lettered: two lines), `lantern-gate` (lettered: two lines, glows)                       | 6, **not solid** and **tall**: walked under                                |
+| `lion-lantern`, `panda-lantern` (glow)                                                              | 2 (`lion-lantern` **tall**)                                                |
+| `lantern-post` (glows), `lotus-lantern` (glows; **not solid**, place it on water)                   | 1 (`lantern-post` **tall**)                                                |
+| `lantern-tree` (a tree of glowing flowers), `festival-sign` (lettered: two lines, glows)            | 3 (`lantern-tree` **tall**)                                                |
+| `lantern-tunnel` (an arch of lights to walk through)                                                | 3, **not solid**, **tall**                                                 |
+| `dragon-lantern` (glows)                                                                            | 8 wide × 2 deep, **tall**                                                  |
 
 A **wide prop**'s `x` is its leftmost tile. Its art is centered on its whole footprint.
 A **deep prop** (a house, a shop) also covers rows above `y`: a house at `y` 11 stands on
@@ -176,7 +199,8 @@ used from the floor tile right in front of it, so give it `"from": ["up"]`.
 
 Shops and signs say what their `text` says, in small pixel capitals (lowercase is
 written as capitals): `"text": "ICE CREAM"` or `"text": ["WELCOME TO", "SOLON"]`.
-Without `text` they show a default (`SHOP`, `WELCOME`, `WELCOME HOME`). Each has room
+Without `text` they show a default (`SHOP`, `WELCOME`, `WELCOME HOME`, `EXHIBIT`,
+`SNACKS`, …). Each has room
 for a set number of lines and pixels per line:
 
 | Kind                | Lines | Room per line            |
@@ -184,6 +208,12 @@ for a set number of lines and pixels per line:
 | `shop-…`            | 1     | 54 px (about 13 letters) |
 | `town-sign`         | 2     | 42 px (about 10 letters) |
 | `neighborhood-sign` | 2     | 32 px (about 8 letters)  |
+| `zoo-sign`          | 2     | 44 px (about 11 letters) |
+| `food-stall`        | 1     | 44 px (about 11 letters) |
+| `gift-shop`         | 1     | 56 px (about 14 letters) |
+| `zoo-arch`          | 2     | 84 px (about 21 letters) |
+| `lantern-gate`      | 2     | 64 px (about 16 letters) |
+| `festival-sign`     | 2     | 44 px (about 11 letters) |
 
 A letter is 3 px wide plus a 1 px gap (`M`, `N` and `W` are 5 px, a space 2 px).
 `npm run validate` reports text that is too long, says by how much, and warns about
@@ -210,6 +240,7 @@ air decals float over everything as light.
 | `street-glow`      | ground | A lamp post's warm pool of light on the ground (4 × 2½ tiles): place it 2 tiles left of the post and 1 tile up. |
 | `hopscotch`        | ground | A chalk hopscotch grid, 1 × 3 tiles, for a sidewalk or driveway.                                                |
 | `manhole`          | ground | A manhole cover, for a road.                                                                                    |
+| `lantern-garland`  | air    | A string of little red and gold lanterns across a path, 3 tiles wide; they glow at night.                       |
 
 The glow and the dust stand still when reduced motion is on.
 
@@ -256,7 +287,15 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
   every few seconds. They come back in view when she walks on.
 - **Light**: `"afternoon"` tints the scene warmly with a golden glow from the upper
   left; `"golden-hour"` is an evening sun low on the left, rosier, with gently darkened
-  corners.
+  corners; `"night"` is a deep blue evening with a faint moonlight from the upper right
+  and darker corners. At night, **lanterns glow**: every prop or decal that glows (the
+  lantern kinds above, food stalls, the garland) adds a soft colored light around
+  itself, breathing gently (steady with reduced motion). By day the glows are off.
+- A **region can have its own light** (`"light": "night"` on the region): when she has
+  been in it a moment, the light fades to it over about a second and a half, and back
+  when she leaves. Where she arrives, its light is there from the start. Chapter 5's
+  lantern festival works this way: night behind the lantern gate, day in the rest of the
+  zoo.
 
 None of them block anyone. With reduced motion there are no falling leaves or
 fireflies, and birds and ducks stay still.
@@ -276,6 +315,30 @@ nothing shows.
   { "name": "Solon", "x": 40, "y": 0, "width": 40, "height": 42 }
 ]
 ```
+
+### Animals
+
+`animals` are the zoo's animals (and the festival's lion dancers). Each entry is a group
+of one kind wandering a rectangle of tiles, its exhibit:
+
+```json
+"animals": [
+  { "kind": "giraffe", "count": 3, "x": 4, "y": 41, "width": 11, "height": 7 },
+  { "kind": "flamingo", "count": 5, "x": 20, "y": 32, "width": 8, "height": 5 }
+]
+```
+
+Kinds: `giraffe`, `zebra`, `elephant`, `kangaroo`, `lemur`, `gorilla`, `red-panda`,
+`tiger`, `flamingo`, `penguin` and `lion-dancers`. `count` is 1–6 (default 1). Each
+animal walks a little way, pauses, sometimes does its thing (grazes, raises its trunk,
+sits up, sunbathes, rests on one leg, lies down), and walks on, always inside its
+rectangle. Kangaroos hop, and the lion dance prances about its stage. They stand only on
+tiles with no solid prop, and keep out of water, except elephants and flamingos, which
+wade. Animals have no collision of their own: make the exhibit's ground solid (see
+"Exhibit ground") so she stays out. With reduced motion they stand still.
+
+To show different animals, change a group's `kind`, and the matching `spot` step and
+lines in the chapter's `content.json`.
 
 ### Spots
 

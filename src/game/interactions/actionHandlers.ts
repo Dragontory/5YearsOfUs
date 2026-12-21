@@ -11,6 +11,11 @@ import type { Interactable } from './Interactable';
 import type { ActionHandlers } from './runActions';
 import type { InteractionAction } from './types';
 
+/** Animal spotting: records the animal and shows the card. */
+export interface SpottingPresenter {
+  spot(action: Extract<InteractionAction, { type: 'spot' }>): void;
+}
+
 export interface InteractionContext {
   readonly scene: Phaser.Scene;
   readonly interactable: Interactable;
@@ -26,17 +31,20 @@ export function createActionHandlers(
     readonly minigame?: MinigamePresenter;
     /** Him coming along and walking together; without it, those steps are skipped. */
     readonly companion?: CompanionPresenter;
+    /** Ticks animals off the spotting card; without it, spot steps are skipped. */
+    readonly spotting?: SpottingPresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
 ): ActionHandlers<InteractionAction, InteractionContext> {
-  const { dialogue, photos, minigame, companion } = presenters;
+  const { dialogue, photos, minigame, companion, spotting } = presenters;
   return {
     dialogue: (action) => dialogue.show({ lines: toDialogueLines(action, characters) }),
     photos: (action) => photos.show(action),
     minigame: (action) => minigame?.play(action),
     companion: (action) => companion?.setFollowing(action.action === 'follow'),
     walk: (action) => companion?.walk(action),
+    spot: (action) => spotting?.spot(action),
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

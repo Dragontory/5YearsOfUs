@@ -328,7 +328,7 @@ name appears at the top of the screen. Its interactions:
 | Id                  | Type   | In the game                                                                    |
 | ------------------- | ------ | ------------------------------------------------------------------------------ |
 | `neighborhood-sign` | memory | The "Welcome Home" sign between stone pillars, on Solon's corner by the avenue |
-| `storefront`        | memory | The ice cream shop, first in Solon's row of shops                              |
+| `storefront`        | memory | The cafe, first in Beachwood's row of shops, just across from the way in       |
 | `photograph`        | memory | The photo spot (a camera sign) on Solon's green, west of the pond              |
 | `companion`         | object | Him, on the sidewalk by his red car at the way in: he joins her, then a line   |
 | `car`               | object | The red car parked at the curb by the way in                                   |
@@ -347,6 +347,70 @@ to places you went together if you like. Lettering is drawn in small capitals: a
 room for about 13 letters, a town sign for two lines of about 10, and the neighborhood
 sign for two lines of about 8. `npm run validate` tells you if a name is too long. The
 town names that appear on screen are the map's `regions`. See [docs/maps.md](docs/maps.md).
+
+### Chapter 5: what is where
+
+Chapter 5 has its real map: **Cleveland Metroparks Zoo** by day, with its **Asian Lantern
+Festival** at night behind a lantern gate at the far end. She comes in through the
+entrance arch at the bottom; the areas are named after the real zoo's, and each name
+appears as she walks in: Welcome Plaza, African Savanna, Waterfowl Lake, African
+Elephant Crossing, Asian Highlands, Wilderness Trek, Primate Forest, Australian Adventure
+and the Asian Lantern Festival. Walking through the lantern gate, night falls and the
+lanterns light up; walking back out, it is day again. The way on to chapter 6 is the
+festival's east path, through the tunnels of light. Its interactions:
+
+| Id               | Type   | In the game                                                                  |
+| ---------------- | ------ | ---------------------------------------------------------------------------- |
+| `giraffes`       | memory | Looking in at the giraffes, from the path along the savanna's south fence    |
+| `red-pandas`     | memory | Looking in at the red pandas (Asian Highlands, top left)                     |
+| `dragon-lantern` | memory | The green dragon lantern north of the path at Dragons Landing (the festival) |
+| `photograph`     | memory | The photo spot (a camera sign) by the flower-lantern tree (the festival)     |
+| `companion`      | object | Him, in the Welcome Plaza: he joins her, then a line                         |
+| `zebras`         | object | Looking in at the zebras (the savanna's east half)                           |
+| `elephants`      | object | Looking in at the elephants, from the path south of them                     |
+| `kangaroos`      | object | Looking in at the kangaroos (Australian Adventure, top right)                |
+| `lemurs`         | object | Looking across the lake at Lemur island, from its south bank                 |
+| `gorillas`       | object | Looking in at the gorillas (Primate Forest)                                  |
+| `tigers`         | object | Looking in at the tigers (Wilderness Trek)                                   |
+| `flamingos`      | object | Looking at the flamingos in the lake's shallows, from its south bank         |
+| `giraffe-info`   | object | The information board beside the savanna's sign: a short fact about giraffes |
+| `lantern-info`   | object | The "Dragons Landing" sign at the festival                                   |
+| `lion-dance`     | object | The lion dance on the festival stage                                         |
+| `food-market`    | object | The "Food Market" stall by the festival gate                                 |
+| `gift-shop`      | object | The gift shop on the lawn east of the Welcome Plaza                          |
+| `snack-stand`    | object | The "Snacks" stall beside the gift shop                                      |
+| `ice-cream`      | object | The "Ice Cream" stall beside it                                              |
+
+The four memories are required. Every exhibit has an information board beside its sign
+(`giraffe-info`, `zebra-info`, `elephant-info`, `kangaroo-info`, `lemur-info`,
+`gorilla-info`, `red-panda-info`, `tiger-info`, `flamingo-info`). They already have short,
+general facts about each animal (true of the species, nothing personal); change them
+freely. Every animal's own interaction starts with a `spot` step (see
+[Animal spotting](#animal-spotting) below).
+
+**Changing the animals and exhibits** is a map change, in `public/maps/zoo.json`:
+
+- **Which animals are where:** each entry in `animals` is one exhibit's animals:
+  `{ "kind": "giraffe", "count": 3, "x": 4, "y": 41, "width": 11, "height": 7 }`. The
+  kinds are `giraffe`, `zebra`, `elephant`, `kangaroo`, `lemur`, `gorilla`, `red-panda`,
+  `tiger`, `flamingo`, `penguin` and `lion-dancers`. To show the animals you actually
+  saw, change a `kind` (for example `"tiger"` to `"penguin"`), and change the matching
+  interaction's `spot` step and lines in `content.json` to match. Up to 6 animals per
+  exhibit.
+- **Exhibit names** on the wooden signs are their `text`, for example
+  `"text": ["AFRICAN", "SAVANNA"]` (two lines of about 11 letters). The names that
+  appear on screen are the map's `regions`. The arch says
+  `["CLEVELAND METROPARKS", "ZOO"]` and the gate `["ASIAN LANTERN", "FESTIVAL"]`; the
+  food stalls and the festival signs are lettered the same way.
+- `npm run validate` warns if a `spot` step names an animal the map doesn't show.
+
+**About the real zoo:** the area names are the real zoo's, and so is the evening
+lantern festival, which the zoo holds on summer nights (no zoo event called a Lunar New
+Year festival was found). The festival here uses the imagery the two share: red
+lanterns, dragons, guardian lions, a lion dance. The layout is an interpretation, not a
+map of the zoo: it is much smaller, and only some exhibits are there. There are no
+penguins at this zoo, so the penguin is drawn but not placed; use it if you saw penguins
+somewhere else.
 
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
@@ -431,6 +495,23 @@ turns it sooner. The last page waits to be closed. At the end of the route they 
 face each other, and he walks with her afterwards. `speaker` and `expression` work like a
 dialogue step, and pages can switch speaker the same way. Escape ends the walk early.
 Like mini-games, a walk is optional and nothing is lost by stopping it.
+
+### Animal spotting
+
+**Spotting:** `{ "type": "spot", "animal": "giraffe" }` ticks an animal off the chapter's
+spotting card the first time it runs. A card with a picture of every animal to spot
+appears at the top of the screen ("Spotted: Giraffes, 1 of 9 animals"): spotted animals
+in color, the rest as dark shapes. A paw counter appears beside the hearts in the corner
+of any chapter with spot steps. Once every animal is spotted, "Every animal spotted!"
+shows and the paw turns gold.
+
+- `name` is optional: what the card calls it (default: the animal's name, like
+  `"Giraffes"` or `"Red pandas"`).
+- The card lists every animal named by a `spot` step, once each, in the order they
+  appear in `content.json`. To leave an animal out, remove its `spot` step.
+- Spotting is optional: it never counts toward finishing the chapter. Spotted animals are
+  saved, like collected memories.
+- Put the `spot` step first in an interaction, so the card shows while she looks.
 
 Mini-games are always optional: they don't count toward finishing the chapter, and
 nothing is lost by skipping them. Put one after a dialogue step, so she knows what's
@@ -592,8 +673,9 @@ chapter, on the same spot.
   until the tab closes.
 - **A damaged save** (rare) is backed up under `5yearsofus:save-backup` and the game
   starts again from chapter 1, rather than failing to start.
-- **Settings are saved too** (volumes, mute, text speed, reduced motion, touch controls).
-  Saves from before settings existed are upgraded automatically.
+- **Settings are saved too** (volumes, mute, text speed, reduced motion, touch controls),
+  and so are the animals spotted at the zoo. Saves from before either existed are
+  upgraded automatically.
 - **Starting over:** _Settings → Reset progress…_ (from the pause menu or the title
   screen), or _Start Adventure_ when a save exists. Both ask first, with "Keep my
   progress" selected and the erase button inactive for a moment, so a stray key or tap

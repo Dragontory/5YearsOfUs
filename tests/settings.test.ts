@@ -41,7 +41,7 @@ describe('settings', () => {
   });
 });
 
-describe('save version 2', () => {
+describe('save versions 2 and 3', () => {
   const version1 = {
     version: 1,
     location: 'zoo',
@@ -54,12 +54,35 @@ describe('save version 2', () => {
     savedAt: '2026-12-15T00:00:00.000Z',
   };
 
-  it('upgrades version 1 saves with default settings', () => {
+  it('upgrades version 1 saves with default settings and nothing spotted', () => {
     const migrated = migrateSave(version1);
     expect(migrated).toMatchObject({ ok: true, from: 1 });
     const { save, problems } = sanitizeSave(migrated.save, 'mvrc');
     expect(problems).toEqual([]);
-    expect(save).toEqual({ ...version1, version: SAVE_VERSION, settings: DEFAULT_SETTINGS });
+    expect(save).toEqual({
+      ...version1,
+      version: SAVE_VERSION,
+      settings: DEFAULT_SETTINGS,
+      spotted: [],
+    });
+  });
+
+  it('upgrades version 2 saves, keeping their settings, with nothing spotted', () => {
+    const version2 = { ...version1, version: 2, settings: { textSpeed: 'fast' } };
+    const migrated = migrateSave(version2);
+    expect(migrated).toMatchObject({ ok: true, from: 2 });
+    const { save, problems } = sanitizeSave(migrated.save, 'mvrc');
+    expect(problems).toEqual([]);
+    expect(save.version).toBe(3);
+    expect(save.spotted).toEqual([]);
+    expect(save.settings.textSpeed).toBe('fast');
+    expect(save.memories).toEqual(['mvrc/a']);
+  });
+
+  it('keeps the animals spotted (and drops anything that is not a name)', () => {
+    const version3 = { ...version1, version: 3, settings: {}, spotted: ['zoo/giraffe', 7] };
+    const { save } = sanitizeSave(migrateSave(version3).save, 'mvrc');
+    expect(save.spotted).toEqual(['zoo/giraffe']);
   });
 
   it('loads a stored version 1 save without notes or a backup', () => {

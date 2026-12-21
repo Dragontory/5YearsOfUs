@@ -6,6 +6,11 @@
 export interface TilesetSpec {
   readonly tiles: readonly string[];
   readonly solid?: readonly string[];
+  /**
+   * Solid ground that things stand on: an exhibit's floor, a stage. Nobody walks on it,
+   * but props may stand there (on any other solid tile, such as a wall, they can't).
+   */
+  readonly grounds?: readonly string[];
   /** Ice: characters skate here (speed builds up and glides). */
   readonly ice?: readonly string[];
   /**
@@ -147,6 +152,50 @@ export const TILESETS = {
       driveway: ['driveway'],
     },
   },
+  /**
+   * The zoo (chapter 5). See art/zooTileset.ts. The ground of the exhibits (meadow,
+   * savanna, dirt, bark, outback, rockwork) and the festival stage are solid: visitors
+   * look in from the paths, and the animals stay inside.
+   */
+  zoo: {
+    tiles: [
+      'grass',
+      'grass-2',
+      'flowers',
+      'plaza',
+      'path',
+      'water',
+      'woods',
+      'meadow',
+      'savanna',
+      'dirt',
+      'bark',
+      'outback',
+      'rockwork',
+      'stage',
+      'stage-front',
+      'pool',
+    ],
+    solid: [
+      'water',
+      'pool',
+      'woods',
+      'meadow',
+      'savanna',
+      'dirt',
+      'bark',
+      'outback',
+      'rockwork',
+      'stage',
+      'stage-front',
+    ],
+    grounds: ['meadow', 'savanna', 'dirt', 'bark', 'outback', 'rockwork', 'stage', 'stage-front'],
+    terrains: {
+      path: ['path'],
+      water: ['water', 'pool'],
+      woods: ['woods'],
+    },
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;
@@ -176,6 +225,12 @@ export function solidTileIndices(tileset: TilesetId): ReadonlySet<number> {
 export function iceTileIndices(tileset: TilesetId): ReadonlySet<number> {
   const spec: TilesetSpec = TILESETS[tileset];
   return new Set((spec.ice ?? []).map((name) => tileIndex(tileset, name)));
+}
+
+/** Indices of the solid tiles that things may stand on (an exhibit's floor). */
+export function groundTileIndices(tileset: TilesetId): ReadonlySet<number> {
+  const spec: TilesetSpec = TILESETS[tileset];
+  return new Set((spec.grounds ?? []).map((name) => tileIndex(tileset, name)));
 }
 
 /** Indices of the tiles of each terrain the tileset has. */

@@ -26,4 +26,6 @@ export const TextureKeys = {
   Leaf: 'fx-leaf',
   /** A firefly's glow (chapter 4's summer evening). */
   Firefly: 'fx-firefly',
+  /** A soft round light, tinted and stretched for each lantern's glow. */
+  LightGlow: 'fx-light-glow',
 } as const;

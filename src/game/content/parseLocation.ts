@@ -9,6 +9,7 @@ import {
   type InteractionAction,
   type InteractionEffect,
 } from '../interactions/types';
+import { ANIMAL_KINDS, ANIMAL_SPECS } from '../maps/animals';
 import type { PhotoItem } from '../ui/photos';
 import type { IssueList } from './issues';
 import { resolveContentPath } from './paths';
@@ -28,7 +29,15 @@ import type { InteractionContent, LocationContent } from './types';
 
 const ICONS: readonly IndicatorIcon[] = ['talk', 'read', 'inspect', 'memory'];
 const EFFECTS: readonly InteractionEffect[] = ['shake', 'sparkle'];
-const STEP_TYPES = ['dialogue', 'photos', 'effect', 'minigame', 'companion', 'walk'] as const;
+const STEP_TYPES = [
+  'dialogue',
+  'photos',
+  'effect',
+  'minigame',
+  'companion',
+  'walk',
+  'spot',
+] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -308,6 +317,14 @@ function parseStep(
         ...(expression ? { expression } : {}),
         pages,
       };
+    }
+    case 'spot': {
+      const object = readObject(value, context, ['type', 'animal', 'name']);
+      if (!object) return undefined;
+      const animal = readChoice(object, 'animal', ANIMAL_KINDS, context, { required: true });
+      const name = readText(object, 'name', context, { required: false });
+      if (!animal) return undefined;
+      return { type, animal, name: name?.trim() || ANIMAL_SPECS[animal].plural };
     }
     default:
       return undefined;

@@ -121,8 +121,32 @@ import {
   paintTownSign,
 } from './suburbProps';
 import { paintSuburbTileset } from './suburbTileset';
+import { paintZooTileset } from './zooTileset';
+import {
+  paintAcacia,
+  paintBamboo,
+  paintClimbingFrame,
+  paintDragonLantern,
+  paintFestivalSign,
+  paintFoodStall,
+  paintGiftShop,
+  paintInfoBoard,
+  paintLanternGarland,
+  paintLanternGate,
+  paintLanternPost,
+  paintLanternTree,
+  paintLanternTunnel,
+  paintLionLantern,
+  paintLotusLantern,
+  paintPandaLantern,
+  paintZooArch,
+  paintZooFence,
+  paintZooSign,
+} from './zooProps';
 import { paintBallShadow, paintMote, paintRacket, paintTennisBall } from './tennisArt';
 import { paintFloatingHeart } from './titleArt';
+import { ANIMAL_KINDS } from '../maps/animals';
+import { ANIMAL_FRAMES, animalTextureKey, paintAnimalSheet } from './zooAnimals';
 import { TextureKeys } from './textureKeys';
 
 export function indicatorTextureKey(icon: IndicatorIcon): string {
@@ -138,6 +162,7 @@ const TILESET_PAINTERS: Readonly<
   rink: (ctx, tileSize) => putArt(ctx, paintRinkTileset(tileSize)),
   park: (ctx, tileSize) => putArt(ctx, paintParkTileset(tileSize)),
   suburb: (ctx, tileSize) => putArt(ctx, paintSuburbTileset(tileSize)),
+  zoo: (ctx, tileSize) => putArt(ctx, paintZooTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -218,6 +243,18 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   hedge: paintHedge,
   'basketball-hoop': paintBasketballHoop,
   'garbage-bins': paintGarbageBins,
+  'zoo-fence': paintZooFence,
+  'info-board': paintInfoBoard,
+  acacia: paintAcacia,
+  bamboo: paintBamboo,
+  'climbing-frame': paintClimbingFrame,
+  'lion-lantern': paintLionLantern,
+  'dragon-lantern': paintDragonLantern,
+  'panda-lantern': paintPandaLantern,
+  'lotus-lantern': paintLotusLantern,
+  'lantern-post': paintLanternPost,
+  'lantern-tree': paintLanternTree,
+  'lantern-tunnel': paintLanternTunnel,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -234,6 +271,7 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   'street-glow': paintStreetGlow,
   hopscotch: paintHopscotch,
   manhole: paintManhole,
+  'lantern-garland': paintLanternGarland,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -248,6 +286,12 @@ export const LETTERED_PAINTERS: Partial<
   'shop-gold': (lines) => paintShop('gold', lines[0] ?? ''),
   'town-sign': paintTownSign,
   'neighborhood-sign': paintNeighborhoodSign,
+  'zoo-sign': paintZooSign,
+  'food-stall': paintFoodStall,
+  'gift-shop': paintGiftShop,
+  'zoo-arch': paintZooArch,
+  'lantern-gate': paintLanternGate,
+  'festival-sign': paintFestivalSign,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */
@@ -330,6 +374,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     const buffer = paint();
     createCanvasTexture(textures, key, buffer.width, buffer.height, (ctx) => buffer.draw(ctx));
   }
+  createCanvasTexture(textures, TextureKeys.LightGlow, 64, 64, paintLightGlow);
   // Sheets of animation frames, numbered left to right, then row by row.
   const sheets: ReadonlyArray<
     [string, () => PixelBuffer, { readonly width: number; readonly height: number }]
@@ -337,6 +382,11 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Birds, paintBirdSheet, BIRD_FRAME],
     [TextureKeys.Ducks, paintDuckSheet, DUCK_FRAME],
     [TextureKeys.Leaf, paintLeafSheet, LEAF_FRAME],
+    ...ANIMAL_KINDS.map((kind): [string, () => PixelBuffer, { width: number; height: number }] => [
+      animalTextureKey(kind),
+      () => paintAnimalSheet(kind),
+      ANIMAL_FRAMES[kind],
+    ]),
   ];
   for (const [key, paint, frame] of sheets) {
     if (textures.exists(key)) continue;
@@ -353,6 +403,20 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
       }
     }
   }
+}
+
+/**
+ * A soft round light, white so it can be tinted: 64 px across, so a scale of r/32 gives
+ * radius r. Lanterns' glows at night.
+ */
+function paintLightGlow(ctx: CanvasRenderingContext2D): void {
+  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+  gradient.addColorStop(0.35, 'rgba(255, 255, 255, 0.45)');
+  gradient.addColorStop(0.7, 'rgba(255, 255, 255, 0.12)');
+  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
 }
 
 /** Copies hex-colored art onto a canvas in one go (fast for large art such as tilesets). */

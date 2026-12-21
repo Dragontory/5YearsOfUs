@@ -5,7 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 11 of 22 (chapter 4: Cleveland, Beachwood and Solon). The game opens on an
+> **Status:** Iteration 12 of 22 (chapter 5: Cleveland Metroparks Zoo). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -16,9 +16,14 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > for the walk, with an optional stroll side by side round the pond while they talk.
 > Chapter 4 is a golden-hour evening in Beachwood and Solon: houses and lawns, shops,
 > sidewalks, parked cars, welcome signs and fireflies, with each town's name shown as
-> she walks in, three memories, and him walking with her. The other chapters are
+> she walks in, three memories, and him walking with her. Chapter 5 is Cleveland
+> Metroparks Zoo: fenced exhibits with animated giraffes, zebras, elephants, kangaroos,
+> lemurs, gorillas, red pandas, tigers and flamingos, signs and information boards, a
+> gift shop and food stalls, and, through a lantern gate, the Asian Lantern Festival at
+> night with glowing dragons, lions and a lion dance. Four memories, and an optional
+> animal-spotting card. The other chapters are
 > playable in order on temporary layouts built from their content until their real
-> environments are made (Iterations 12–18). Finding a chapter's
+> environments are made (Iterations 13–18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -215,7 +220,9 @@ automated GitHub Actions deployment is set up in Iteration 22.
   ice and markings, rental counter, winter decorations, the background skaters), the
   park (painted paths, water and woods, trees, benches, flowers, the footbridge, birds,
   ducks and falling leaves), the suburb (houses, shops, cars, roads and curbs, street
-  furniture, welcome signs, fireflies), the small capital letters on signs (a 3 × 5
+  furniture, welcome signs, fireflies), the zoo (its animals, exhibits, fences, signs,
+  gift shop and food stalls, and the lantern festival's lanterns, dragons, lions and
+  lion dance), the small capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card
   (a generic silhouette, not traced from a photo) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not
   professional artwork. No third-party art or audio is used yet. The in-game credits list the same.

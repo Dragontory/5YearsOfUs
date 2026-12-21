@@ -5,6 +5,7 @@ import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
 import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
 import { buildMemories } from '../../content/memories';
+import { spottingCard, type SpottingEntry } from '../../content/spotting';
 import { toInteractionDefinition } from '../../content/toInteraction';
 import type { InteractionContent, LocationContent } from '../../content/types';
 import { Character } from '../../entities/Character';
@@ -21,6 +22,7 @@ import {
   InteractionSystem,
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
+import type { AnimalKind } from '../../maps/animals';
 import type { MapDefinition, MapPlacement } from '../../maps/mapTypes';
 import { iceBounds, isIceAt } from '../../maps/ice';
 import { SkateTogether } from '../../minigames/skating/SkateTogether';
@@ -43,6 +45,7 @@ import { PhotoViewer } from '../../ui/photos/PhotoViewer';
 import { ChapterHud } from '../../ui/progress/ChapterHud';
 import { Notices } from '../../ui/progress/Notices';
 import { PlaceName } from '../../ui/progress/PlaceName';
+import { spottingIcons } from '../../ui/progress/spottingIcons';
 import { RegionWatcher, regionAt } from '../../maps/regions';
 import { UI_TEXT } from '../../ui/strings';
 import { FACING_VECTORS } from '../../utils/facing';
@@ -57,6 +60,7 @@ import { IceReflections } from './IceReflections';
 import { Outdoors } from './Outdoors';
 import { Skaters } from './Skaters';
 import { Wildlife } from './Wildlife';
+import { Animals } from './Animals';
 import { travelTo, type LocationSceneData } from './travel';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
@@ -92,6 +96,7 @@ export class LocationScene extends Phaser.Scene {
   private reflections!: IceReflections;
   private outdoors!: Outdoors;
   private wildlife!: Wildlife;
+  private animals!: Animals;
   private together!: Companion;
   /** Set while a walk together moves her instead of the controls. */
   private scripted = false;
@@ -107,6 +112,10 @@ export class LocationScene extends Phaser.Scene {
   private notices!: Notices;
   /** The name of the town or area she walks into, when the map has regions. */
   private placeName!: PlaceName;
+  /** The animals to spot here (none outside the zoo). */
+  private spottingCard: readonly SpottingEntry[] = [];
+  /** The region whose light is showing (changes even while she can't move). */
+  private lightRegions = new RegionWatcher();
   private regions = new RegionWatcher();
   private interactions!: InteractionSystem;
   private touch!: TouchControls;
@@ -173,12 +182,17 @@ export class LocationScene extends Phaser.Scene {
       this.reflections.track(character);
     }
 
-    // Outdoors: warm light, falling leaves, birds on the grass and ducks on the water.
-    this.outdoors = new Outdoors(this, map);
+    // Outdoors: warm light (or night, by region), falling leaves, birds on the grass and
+    // ducks on the water.
+    const tile = GAME_CONFIG.tileSize;
+    const startRegion = regionAt(map, Math.floor(spot.x / tile), Math.floor(spot.y / tile));
+    this.outdoors = new Outdoors(this, map, startRegion?.light ?? map.light, this.world.glows);
     this.wildlife = new Wildlife(this, map, () => this.cast);
+    this.animals = new Animals(this, map);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
+    this.spottingCard = tracked ? spottingCard(this.content, placedInteractions(map)) : [];
     const firstVisit = this.progress.arrive(this.location, spot);
     // A chapter with nothing (reachable) left to do is complete: never block the way.
     this.progress.completeIfDone(this.location, this.required);
@@ -220,9 +234,10 @@ export class LocationScene extends Phaser.Scene {
       pushing: () => this.pushing,
       reducedMotion: () => preferences.reducedMotion,
     });
-    this.notices = new Notices(ui);
     this.placeName = new PlaceName(ui);
+    this.notices = new Notices(ui, (busy) => this.placeName.hold(busy));
     this.regions = new RegionWatcher();
+    this.lightRegions = new RegionWatcher();
     this.updateHud();
     this.together = new Companion({
       scene: this,
@@ -259,6 +274,7 @@ export class LocationScene extends Phaser.Scene {
           photos: this.photos,
           minigame: minigames,
           companion: this.together,
+          spotting: { spot: (action) => this.spot(action.animal, action.name) },
         },
         characters,
       ),
@@ -278,6 +294,7 @@ export class LocationScene extends Phaser.Scene {
     this.skaters.setReducedMotion(preferences.reducedMotion);
     this.outdoors.setReducedMotion(preferences.reducedMotion);
     this.wildlife.setReducedMotion(preferences.reducedMotion);
+    this.animals.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
@@ -285,6 +302,7 @@ export class LocationScene extends Phaser.Scene {
       this.skaters.setReducedMotion(preferences.reducedMotion);
       this.outdoors.setReducedMotion(preferences.reducedMotion);
       this.wildlife.setReducedMotion(preferences.reducedMotion);
+      this.animals.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -311,6 +329,7 @@ export class LocationScene extends Phaser.Scene {
       this.reflections.destroy();
       this.together.destroy();
       this.wildlife.destroy();
+      this.animals.destroy();
       this.outdoors.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
@@ -371,6 +390,7 @@ export class LocationScene extends Phaser.Scene {
     }
     this.skaters.update(delta);
     this.wildlife.update(delta);
+    this.animals.update(delta);
     this.outdoors.update(delta);
     // Walking into another part of the place shows its name (once she can move).
     if (!this.leaving && !this.inputLock.isLocked) {
@@ -382,6 +402,18 @@ export class LocationScene extends Phaser.Scene {
       );
       const name = this.regions.update(here?.name, delta);
       if (name !== undefined) this.placeName.show(name);
+    }
+    // Each region can have its own light (night at the lantern festival): it changes
+    // once she has been in the region a moment, even during a scripted walk.
+    const tile = GAME_CONFIG.tileSize;
+    const lightRegion = this.lightRegions.update(
+      regionAt(this.map, Math.floor(this.controlled.x / tile), Math.floor(this.controlled.y / tile))
+        ?.name,
+      delta,
+    );
+    if (lightRegion !== undefined) {
+      const region = this.map.regions.find((candidate) => candidate.name === lightRegion);
+      this.outdoors.setLight(region?.light ?? this.map.light);
     }
   }
 
@@ -485,6 +517,18 @@ export class LocationScene extends Phaser.Scene {
   private updateHud(): void {
     const left = remainingRequired(this.progress.save, this.location.id, this.required).length;
     this.hud.update(this.required.length - left, this.required.length);
+    const animals = this.spottingCard.map((entry) => entry.animal);
+    this.hud.updateSpotting(this.progress.spotted(this.location, animals).length, animals.length);
+  }
+
+  /** Animal spotting: the first time, ticks it off and shows the card. */
+  private spot(animal: AnimalKind, name: string): void {
+    if (!this.spottingCard.some((entry) => entry.animal === animal)) return;
+    if (!this.progress.spot(this.location, animal)) return;
+    const animals = this.spottingCard.map((entry) => entry.animal);
+    const spotted = this.progress.spotted(this.location, animals);
+    this.notices.spotted(name, spottingIcons(this.spottingCard, spotted, animal));
+    this.updateHud();
   }
 
   private async playIntro(): Promise<void> {

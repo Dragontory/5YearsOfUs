@@ -287,7 +287,7 @@ describe('park map fields', () => {
     expect(lively.map).toMatchObject({ light: 'afternoon', leaves: true, birds: 3, ducks: 2 });
     const wrong = parsePark({ ...park, light: 'noon', birds: 40, ducks: -1 });
     expect(messages(wrong.list)).toEqual([
-      'error light: "noon" is not one of: afternoon, golden-hour.',
+      'error light: "noon" is not one of: afternoon, golden-hour, night.',
       `error birds: 40 is out of range (0 to ${MAX_BIRDS}).`,
       `error ducks: -1 is out of range (0 to ${MAX_DUCKS}).`,
     ]);

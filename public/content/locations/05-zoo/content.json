@@ -1,24 +1,95 @@
 {
   "id": "zoo",
   "chapter": 5,
-  "displayName": "The Zoo",
-  "intro": ["[INSERT INTRODUCTION TO ZOO]"],
+  "displayName": "Cleveland Metroparks Zoo",
+  "intro": ["[INSERT INTRODUCTION TO THE ZOO]"],
   "interactions": [
     {
-      "id": "exhibit-sign",
+      "id": "giraffes",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "giraffe"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT THE GIRAFFES]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THE GIRAFFES]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-pandas",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "red-panda"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT THE RED PANDAS]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THE RED PANDAS]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-lantern",
       "type": "memory",
       "title": "[INSERT MEMORY TITLE]",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT MEMORY FROM THE ZOO]"]
+          "pages": ["[INSERT MEMORY ABOUT THE LANTERN FESTIVAL]"]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO FROM THE ZOO]",
+              "src": "[INSERT PHOTO OF THE LANTERNS]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photograph",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ABOUT A PHOTO AT THE LANTERN FESTIVAL]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THE TWO OF YOU AT THE FESTIVAL]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -27,11 +98,294 @@
     },
     {
       "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT THE ZOO]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU EXPLORE THE ZOO]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "zebras",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "zebra"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE ZEBRAS]"]
+        }
+      ]
+    },
+    {
+      "id": "elephants",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "elephant"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE ELEPHANTS]"]
+        }
+      ]
+    },
+    {
+      "id": "kangaroos",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "kangaroo"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE KANGAROOS]"]
+        }
+      ]
+    },
+    {
+      "id": "lemurs",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "lemur"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE LEMURS]"]
+        }
+      ]
+    },
+    {
+      "id": "gorillas",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "gorilla"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE GORILLAS]"]
+        }
+      ]
+    },
+    {
+      "id": "tigers",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "tiger"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE TIGERS]"]
+        }
+      ]
+    },
+    {
+      "id": "flamingos",
+      "steps": [
+        {
+          "type": "spot",
+          "animal": "flamingo"
+        },
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE FLAMINGOS]"]
+        }
+      ]
+    },
+    {
+      "id": "giraffe-info",
+      "icon": "read",
       "steps": [
         {
           "type": "dialogue",
-          "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT THE ZOO]"]
+          "pages": [
+            "Giraffes are the tallest animals on land.",
+            "Their tongues can be about half a meter long, just right for reaching leaves at the top of a tree."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zebra-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Every zebra's stripes are its own: no two zebras have exactly the same pattern."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elephant-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "African elephants are the largest animals on land.",
+            "Their trunks do everything: breathing, smelling, drinking, lifting, and saying hello."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kangaroo-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "A baby kangaroo is called a joey.",
+            "It lives in its mother's pouch for months before it hops out on its own."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lemur-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Ring-tailed lemurs come from Madagascar and nowhere else.",
+            "In the morning they sit up with their arms out and sunbathe."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorilla-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Gorillas are the largest primates.",
+            "A family group is led by a silverback, named for the silver hair on his back."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-panda-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Red pandas spend most of their lives up in the trees, and eat mostly bamboo.",
+            "When it's cold, they wrap their bushy tails around themselves like a blanket."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiger-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Amur tigers are among the biggest cats in the world.",
+            "Unlike most cats, tigers like water, and are good swimmers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flamingo-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Flamingos get their pink color from the food they eat.",
+            "They often rest standing on one leg."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lantern-info",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "On summer nights the zoo stays open late for the Asian Lantern Festival.",
+            "Every lantern is made by hand: fabric stretched over a wire frame, painted, and lit from inside."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lion-dance",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE LION DANCE]"]
+        }
+      ]
+    },
+    {
+      "id": "food-market",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE FOOD MARKET]"]
+        }
+      ]
+    },
+    {
+      "id": "gift-shop",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE GIFT SHOP]"]
+        }
+      ]
+    },
+    {
+      "id": "snack-stand",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE SNACKS]"]
+        }
+      ]
+    },
+    {
+      "id": "ice-cream",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE ICE CREAM]"]
         }
       ]
     }
