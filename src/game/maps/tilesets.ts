@@ -196,6 +196,35 @@ export const TILESETS = {
       woods: ['woods'],
     },
   },
+  /**
+   * The Ohio State campus (chapter 6). See art/campusTileset.ts. The Oval is a striped
+   * lawn; brick and stone pave the plazas, and walkways (drawn over the ground, see
+   * maps/walkways.ts) cross the lawns at any angle. High Street is a road with curbs.
+   */
+  campus: {
+    tiles: [
+      'grass',
+      'grass-2',
+      'lawn',
+      'lawn-alt',
+      'flowers',
+      'mulch',
+      'brick',
+      'stone',
+      'sidewalk',
+      'road',
+      'road-line-h',
+      'crosswalk-h',
+      'water',
+      'woods',
+    ],
+    solid: ['water', 'woods'],
+    terrains: {
+      water: ['water'],
+      woods: ['woods'],
+      road: ['road', 'road-line-h', 'crosswalk-h'],
+    },
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;

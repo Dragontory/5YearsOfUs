@@ -6,6 +6,8 @@ import type { MapDefinition } from '../../maps/mapTypes';
 import type { Arrival } from '../../maps/placement';
 import { buildTemporaryMap } from '../../maps/temporaryMap';
 import { getServices } from '../../services';
+import { MAP_STOPS } from '../../ui/map/mapLayout';
+import { journeyBetween, type JourneyVehicle } from '../../ui/map/journeyPath';
 import { wait } from '../../ui/progress/TitleCard';
 import { UI_TEXT } from '../../ui/strings';
 import { SceneKeys } from '../sceneKeys';
@@ -17,6 +19,14 @@ export interface LocationSceneData {
   /** True when the map was built from the content (no real map yet, or it failed). */
   readonly temporaryMap: boolean;
   readonly arrival: Arrival;
+}
+
+/** The chapter being left through an exit, for a journey between far-apart chapters. */
+export interface TravelOrigin {
+  readonly id: string;
+  readonly name: string;
+  /** How its way on to the next chapter is travelled (its content's `journeyOn`). */
+  readonly journeyOn?: JourneyVehicle;
 }
 
 /** How long the title card stays up at least, so it can be read. */
@@ -31,8 +41,9 @@ export async function travelTo(
   scene: Phaser.Scene,
   location: LocationEntry,
   arrival: Arrival,
+  origin?: TravelOrigin,
 ): Promise<void> {
-  const { content, titleCard } = getServices(scene);
+  const { content, titleCard, journey, preferences } = getServices(scene);
   const issues: ContentIssue[] = [];
   const data = await loadLocationData(content.read, location, content.characters, issues);
   content.log.report(location.id, issues);
@@ -49,8 +60,26 @@ export async function travelTo(
     );
   }
 
+  // Between far-apart chapters (Ohio and California), the trip plays on the chapter map.
+  const vehicle = origin
+    ? journeyBetween(arrival.via, origin.journeyOn, data.content.journeyOn)
+    : undefined;
+  const from = origin ? MAP_STOPS[origin.id] : undefined;
+  const to = MAP_STOPS[location.id];
+  if (vehicle && from && to) {
+    await journey.play({
+      from,
+      to,
+      vehicle,
+      fromName: origin?.name ?? '',
+      toName: data.content.displayName,
+      reducedMotion: preferences.reducedMotion,
+    });
+  }
+
   const kicker = location.chapter === undefined ? null : UI_TEXT.chapterLabel(location.chapter);
   await titleCard.show(kicker, data.content.displayName, location.id);
+  if (journey.isPlaying) journey.hide();
   await wait(TITLE_CARD_MS);
   scene.scene.start(SceneKeys.Location, {
     data,

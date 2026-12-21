@@ -1,8 +1,8 @@
-import { toCanvas } from '../../../art/canvasArt';
-import { paintJourneyMap, paintMapMarker, type MapMarkerState } from '../../../art/mapArt';
+import { paintMapMarker, type MapMarkerState } from '../../../art/mapArt';
 import { toDataUrl } from '../../../art/toDataUrl';
 import type { JournalChapter } from '../../../journal/journal';
 import { element } from '../../dom';
+import { journeyMapUrl } from '../../map/journeyMapUrl';
 import { dottedLine, MAP_LABELS, MAP_SIZE, MAP_STOPS, type MapPoint } from '../../map/mapLayout';
 import type { MenuKey } from '../menuKeys';
 import type { MenuScreen } from '../MenuStack';
@@ -16,7 +16,6 @@ export interface MapScreenOptions {
   readonly onClose: () => void;
 }
 
-let mapArtUrl: string | null = null;
 const markerUrls = new Map<MapMarkerState, string>();
 
 /**
@@ -44,9 +43,8 @@ export class MapScreen implements MenuScreen {
     this.element = screen;
 
     const view = element('div', 'chapter-map__view');
-    mapArtUrl ??= toCanvas(paintJourneyMap()).toDataURL();
     const art = element('img', 'chapter-map__art');
-    art.src = mapArtUrl;
+    art.src = journeyMapUrl();
     art.alt = '';
     art.draggable = false;
     view.append(art, this.drawRoute());

@@ -167,6 +167,7 @@ any lowercase id.
 | `top.inner`    | Optional, for a `jacket`: the color of the shirt underneath (default off-white)                            |
 | `bottom.style` | `pants`, `jeans` (faded at the knees), `joggers` (cuffed at the ankle), `skirt`, `shorts`                  |
 | `skates`       | Optional: the color of the ice skates worn on the ice (default white for `female`, blue for `male`)        |
+| `bag`          | Optional: a backpack in this color (the pack from behind, straps from the front); the students wear one    |
 | colors         | Hex colors like `"#e98ea4"`. Shading is generated automatically                                            |
 
 **Preview:** run `npm run dev` and open <http://localhost:5173/dev/characters.html>. It
@@ -232,6 +233,10 @@ Each chapter's `content.json` looks like this:
 - **`intro`**: narration shown the first time she arrives (not on later visits). Use
   `[]` for none.
 - **`interactions`**: everything the player can examine or talk to in this place.
+- **`journeyOn`** (optional): how she travels on to the next chapter, shown as a short
+  trip across the chapter map instead of going straight to the next title card:
+  `"plane"` or `"car"`. Chapter 6 has `"journeyOn": "plane"` (Ohio to California). See
+  [The journey to California](#the-journey-to-california).
 
 ### Interactions
 
@@ -412,6 +417,58 @@ map of the zoo: it is much smaller, and only some exhibits are there. There are 
 penguins at this zoo, so the penguin is drawn but not placed; use it if you saw penguins
 somewhere else.
 
+### Chapter 6: what is where
+
+Chapter 6 has its real map: the **Ohio State campus** around the Oval, on a fall
+afternoon. To keep the buildings facing the camera, the map is turned so that **up is
+west**: Thompson Library is at the top, the right side is the north side of the Oval and
+the left side the south side. She comes in from High Street at the bottom, through a
+brick and iron gateway, and walks up the Long Walk. Each area's name appears as she
+walks in: High Street, The Oval, Thompson Library, Ohio Stadium (top right), Orton Hall
+(top left), Hagerty Hall, Mirror Lake (with Pomerene Hall), University Hall and Hayes
+Hall. The way on to chapter 7 is the brick path at the top, between the library and the
+stadium, by the "West to California" sign. Its interactions:
+
+| Id                 | Type   | In the game                                                                             |
+| ------------------ | ------ | --------------------------------------------------------------------------------------- |
+| `thompson-library` | memory | The front of Thompson Library, at the top of the Long Walk                              |
+| `the-oval`         | memory | A bench on the Oval, right of the Long Walk, below the middle                           |
+| `mirror-lake`      | memory | Mirror Lake's right-hand shore, beside the walkway round it                             |
+| `ohio-stadium`     | memory | The stadium's rotunda gate (top right)                                                  |
+| `companion`        | object | Him, beside the Long Walk: he joins her, then a line                                    |
+| `orton-hall`       | object | Orton Hall's name sign: a short fact about the building                                 |
+| `university-hall`  | object | University Hall's name sign: a short fact                                               |
+| `hayes-hall`       | object | Hayes Hall's name sign: a short fact                                                    |
+| `campus-map`       | object | The campus map board beside the gateway                                                 |
+| `studying`         | object | Two students on a blanket on the Oval, left of the Long Walk                            |
+| `west-sign`        | object | The "West to California" sign by the way out: "WEST TO CALIFORNIA.", then a placeholder |
+
+The four memories are required. The building signs have short, general, true lines
+(nothing personal); change them freely.
+
+**Changing the campus** is a map change, in `public/maps/ohio-state.json`:
+
+- **Building names:** the library, stadium and the plain halls are lettered from their
+  `text` (`"THOMPSON LIBRARY"`, `"OHIO STADIUM"`, `"HAGERTY HALL"`…), and the name signs
+  from theirs (`["ORTON", "HALL"]`, two lines of about 10 letters). The gateway says
+  `["THE OHIO STATE", "UNIVERSITY"]` and the way out `["WEST TO", "CALIFORNIA"]`. The
+  names that appear on screen are the map's `regions`.
+- **Walkways** are drawn from the map's `walkways`: each is a list of points (in tiles,
+  halves allowed) and a width in tiles (1–4, default 2), for example
+  `{ "points": [{ "x": 38, "y": 12.5 }, { "x": 38, "y": 54 }], "width": 2 }`. Walkways that
+  share a point join there. Where a walkway ends without joining another, students go
+  in and out (put those ends at a building's door, or at the trees).
+- **How lively it is:** `"students": 8` (up to 10) and `"squirrels": 6` (up to 8).
+  Students need walkways; `npm run validate` warns if there are none. Their looks are in
+  `src/game/config/students.ts`, made from the same parts as her and him, each with a
+  backpack.
+
+**About the real campus:** the Oval, the Long Walk from the library to High Street, its
+diagonal walks, the halls' sides of the Oval, Mirror Lake by Pomerene Hall and the
+stadium by the river follow the real campus. The layout is an interpretation, not a
+map: it is much smaller, only some buildings are there, and the buildings are
+impressions drawn in code, with no university logos or marks.
+
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
@@ -560,6 +617,24 @@ with nothing required is complete as soon as she arrives. If you add a new requi
 to a chapter she has already finished, the chapter stays finished.
 
 Chapter 11 has no way forward: the main ending arrives with it in Iteration 18.
+
+### The journey to California
+
+Leaving chapter 6 by its way west plays a short trip across the chapter map before
+chapter 7's title card: a little plane flies from the Ohio stop to the San Diego stop,
+leaving a dotted trail, with "Ohio State University → UC San Diego & San Diego" below
+(the two chapters' `displayName`s). Walking back from chapter 7 plays it the other way.
+A key press or a tap skips to the end; with reduced motion the whole trip shows at once.
+
+It is set in the chapter you leave from, in its `content.json`:
+
+- `"journeyOn": "plane"`: the flight (chapter 6 has it).
+- `"journeyOn": "car"`: a road trip instead, a little car with suitcases on its roof,
+  on a lower path.
+- Remove `journeyOn` for no trip: just the title card, as between the other chapters.
+
+Any chapter can have one on to the next, as long as both are stops on the chapter map.
+Travelling from the chapter map in the pause menu goes straight to the title card.
 
 ## Photos
 

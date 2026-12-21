@@ -3,22 +3,86 @@
   "chapter": 6,
   "displayName": "Ohio State University",
   "intro": ["[INSERT INTRODUCTION TO OHIO STATE]"],
+  "journeyOn": "plane",
   "interactions": [
     {
-      "id": "campus-sign",
+      "id": "thompson-library",
       "type": "memory",
       "title": "[INSERT MEMORY TITLE]",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT MEMORY FROM OHIO STATE]"]
+          "pages": ["[INSERT MEMORY AT THOMPSON LIBRARY]"]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO FROM OHIO STATE]",
+              "src": "[INSERT PHOTO FROM THOMPSON LIBRARY]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-oval",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY ON THE OVAL]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE OVAL]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mirror-lake",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY AT MIRROR LAKE]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM MIRROR LAKE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ohio-stadium",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY AT OHIO STADIUM]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM OHIO STADIUM]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -27,11 +91,85 @@
     },
     {
       "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT OHIO STATE]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU WALK AROUND CAMPUS]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "campus-map",
       "steps": [
         {
           "type": "dialogue",
-          "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT OHIO STATE]"]
+          "pages": [
+            "A map of campus. YOU ARE HERE: the Oval, between Thompson Library and High Street."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orton-hall",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["ORTON HALL, 1893. It is built of forty kinds of Ohio stone."]
+        }
+      ]
+    },
+    {
+      "id": "university-hall",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["UNIVERSITY HALL. It stands on the highest point of the original campus."]
+        }
+      ]
+    },
+    {
+      "id": "hayes-hall",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["HAYES HALL, one of the two oldest buildings on campus."]
+        }
+      ]
+    },
+    {
+      "id": "studying",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Two students on a blanket, books open. One of them has fallen asleep."]
+        }
+      ]
+    },
+    {
+      "id": "west-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["WEST TO CALIFORNIA.", "[INSERT A LINE ABOUT LEAVING FOR CALIFORNIA]"]
         }
       ]
     }

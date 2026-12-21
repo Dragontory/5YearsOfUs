@@ -27,9 +27,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **10. Chapter 3: Beachwood Park** (completed 2026-12-20, committed)
 - [x] **11. Chapter 4: Cleveland, Beachwood and Solon** (completed 2026-12-20, committed;
       also renames chapter 2's rink as Thornton Park Ice Arena, as requested)
-- [x] **12. Chapter 5: Cleveland Metroparks Zoo** (completed 2026-12-20, awaiting
-      review; with its lantern festival at night, as requested)
-- [ ] 13. Chapter 6: Ohio State University
+- [x] **12. Chapter 5: Cleveland Metroparks Zoo** (completed 2026-12-20, committed; with
+      its lantern festival at night, as requested)
+- [x] **13. Chapter 6: Ohio State University** (completed 2026-12-21, awaiting review)
 - [ ] 14. Chapter 7: UCSD and San Diego
 - [ ] 15. Chapter 8: Disneyland
 - [ ] 16. Chapter 9: Newport Beach
@@ -663,6 +663,82 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - the zoo art (animal frames and icons, tiles, room for lettering), exhibit ground;
   - the zoo map (room for every group, night behind the gate, every animal spottable).
 
+## Iteration 13: what was built
+
+- **Chapter 6: Ohio State University** (`public/maps/ohio-state.json`, 76 × 62 tiles): a
+  pixel-art interpretation of the campus around the Oval, in original art (no university
+  logos or marks; the scarlet and gray are just colors).
+  - **Turned so the buildings face the camera:** up is real west, so real north is on
+    the right and real south on the left.
+  - **Thompson Library** at the top of the Oval, with its stack tower, columns, tall
+    arched windows, scarlet banners and a stone plaza with flower beds.
+  - **The Oval:** a big striped lawn in an oval of brick walkways. The **Long Walk** runs
+    from the library's steps across it to a brick and iron **gateway** on High Street,
+    and diagonal walks cross at the middle. Lamps with scarlet and gray banners, benches,
+    a trash bin, students on blankets, and buckeye, oak and maple trees in fall color.
+  - **Around it** (each named as she walks in):
+    - **Ohio Stadium** at the top right (north-west, by the river): its domed rotunda
+      with stained glass, arcades and flags.
+    - On the north side (right): **University Hall** with its clock tower, and **Hayes
+      Hall**.
+    - On the south side (left): **Orton Hall**, banded stone with a bell tower; **Hagerty
+      Hall**; and **Pomerene Hall** beside **Mirror Lake**, with its fountain.
+    - **High Street** at the bottom, with a crosswalk.
+  - **Signs:** each hall's name sign, a campus map ("You are here"), and "West to
+    California" by the way out.
+  - **Students** with backpacks (ten looks) walk the walkways: they keep right, step
+    aside for her, him and each other, stop for a moment at junctions, and go in and out
+    of the buildings (fading at the doors). They never block anyone. **Squirrels**
+    forage on the lawns, sit up, bound about, and dash off when anyone comes close.
+    Birds and falling leaves too, in afternoon light.
+- **Interactions** (personal ones are placeholders): four memories (Thompson Library,
+  a bench on the Oval, Mirror Lake's shore, Ohio Stadium's gate); him beside the Long
+  Walk, who joins her and has a second line; short, general, true lines on the Orton,
+  University and Hayes Hall signs; the campus map; the students on a blanket; and the
+  west sign (a placeholder line). The counter shows 0/4.
+- **The journey to California:** leaving by the way west, once the four memories are
+  found, the screen fades to the chapter map. A little plane flies from Ohio to San
+  Diego in an arc, with its shadow and a dotted trail, and the two names below: "Ohio
+  State University → UC San Diego & San Diego". Then chapter 7's title card.
+  - It takes about 3.4 s and is skipped with a key or a tap. With reduced motion, the
+    whole trip shows at once.
+  - Coming back from chapter 7, the same journey plays the other way.
+  - It's one setting in the chapter's content: `"journeyOn": "plane"` (or `"car"`, for
+    a road trip with suitcases on the roof). Leaving the other way (to the zoo) shows
+    the title card as usual.
+- **New features**, reusable by later chapters:
+  - map `walkways` (brick paths at any angle, with a pale curb and rounded ends, which
+    join brick plazas seamlessly), `students` and `squirrels`;
+  - backpacks on any character (`bag` in a character's appearance);
+  - the journey between chapters (`journeyOn`);
+  - the campus tileset (14 tiles) and 15 prop kinds, all original placeholder pixel art
+    drawn in code, not professional artwork.
+- **About the real campus** (from Ohio State's library and archives pages, Wikipedia
+  and Ohio State news; see the final report for links):
+  - The Oval is about 11 acres of lawn, with Thompson Library at its west end. The Long
+    Walk runs from the library east across it to the 15th Avenue and High Street
+    entrance. Its diagonal walks grew from students' own shortcuts.
+  - Orton Hall (1893, 155 South Oval Mall) is built of forty kinds of Ohio stone and
+    has a bell tower. Hagerty Hall is on the south side too, and University Hall
+    (North Oval Mall) stands on the original campus's highest point. Hayes Hall (North
+    Oval Mall) is one of the two oldest buildings on campus.
+  - Mirror Lake is south of the Oval, by Pomerene Hall.
+  - Ohio Stadium (1922) is a horseshoe on the Olentangy River, west and a little north
+    of the Oval. Its north rotunda is modeled on the Pantheon's dome, with stained glass.
+  - The layout is an interpretation, not a map: much smaller, with only some buildings,
+    and their places approximate.
+- 510 unit tests (up from 479) in 33 files. New (`tests/campus.test.ts`):
+  - walkways (reading, mistakes, the graph and its doors, the inside measure, the
+    bricks' joints);
+  - students (where they go next, keeping right and stepping aside, waiting, their
+    looks and backpacks);
+  - squirrels (bounding, being startled, dashing away);
+  - the campus art (tiles, props, lettering room, squirrel frames, the vehicles);
+  - the journey (reading `journeyOn`, which way it plays, the arc, the trail, the
+    easing);
+  - the real map (walkways all joined, every walkway ending at a door or the trees,
+    squirrels on the grass, the areas, the way west).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -999,6 +1075,43 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     reports when it starts and finishes showing (`onBusy`), and the area name holds back
     meanwhile, so neither component needs to know the other's layout.
 
+98. **A map can be turned so its buildings face the camera.** Buildings are drawn from
+    the front, so the campus puts real west at the top (the library's front faces the
+    Oval). The map says so in its generator notes, and the area names keep her
+    oriented.
+99. **Walkways are lines, not tiles.** A walkway is a list of points (in half tiles) and
+    a width. The terrain picture paints them as smooth brick strips at any angle, after
+    the curbs and before paths and water, so diagonals across a lawn look like
+    diagonals. They are only paint: she walks anywhere, as on grass. Over brick plaza
+    tiles they paint nothing, so a walkway joins a plaza without a seam (the bricks'
+    joints line up every tile).
+100. **Students walk the walkways as a graph.** Points shared by two walkways are
+     junctions; a walkway's loose end is a door, where students fade in and out of a
+     building (or the trees). Their rules (where next, keeping right, stepping aside,
+     waiting) are pure functions in `maps/students.ts`. They have no physics bodies, so
+     they can never block her or him; positions ease toward their lane, so turning a
+     corner never jumps.
+101. **Students are ordinary characters with a backpack.** Ten looks live in
+     `config/students.ts`, made from the same parts as her and him. A `bag` color adds a
+     pack (seen from behind), straps (from the front) or its edge (from the side) to the
+     torso grid, so any character can wear one.
+102. **Squirrels are decoration with rules, like birds.** They forage only on grass and
+     lawn tiles away from walkways (`squirrelSpots`), bound a little way, and dash away
+     from whoever comes close, to the spot that leads most directly away.
+103. **The journey is a DOM overlay, like the title card**, drawn on the chapter map's
+     own picture (painted once and shared with the map screen). It plays inside
+     `travelTo`, between leaving and the next title card, when she walks out through an
+     exit; continuing a saved game goes straight to the title card. The trail is a row
+     of small elements rather than a canvas, so the page keeps a single canvas.
+104. **Which journey plays is content.** The chapter being left on to the next decides
+     (`journeyOn`); walking back plays the same chapter's journey in reverse. Any pair
+     of neighboring chapters can have one by adding the field, as long as both are
+     stops on the chapter map.
+105. **Places on campus follow the real compass.** Testing the first layout against
+     public sources showed Orton and Hagerty Halls on the wrong side and the stadium in
+     the wrong corner; the map was rearranged so that north is right and south is left
+     throughout.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -1161,6 +1274,21 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   Welcome Plaza again.
 - The spotting card shows small pictures at half size; on very small screens (where the
   game draws at 1 px per pixel) they lose some detail.
+
+- **Chapter 6:** the campus is an interpretation, not a map: turned so up is west, much
+  smaller, with only some buildings, and their places approximate. The buildings are
+  impressions drawn in code, not likenesses. Building names, signs and the west sign
+  can be changed in the map and content.
+- Students walk through each other when two pass very close at a corner, and they can
+  briefly overlap him while he follows her. They don't react to the squirrels.
+- Squirrels can forage behind a building, where only the fading building shows them.
+- The journey's plane turns smoothly to follow its course, so its pixels are rotated
+  (not snapped to the pixel grid) while it flies.
+- The trip to California takes about 6 seconds from leaving to the title card (fade,
+  flight, a moment on arrival, then the title card) unless skipped.
+- In development mode, a first visit in a fresh browser takes about 10 seconds to show
+  the title card, while the dev server sends some 200 separate modules. The production
+  build is bundled and isn't affected.
 
 ## Verification log
 
@@ -1593,3 +1721,43 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - the lantern tree's flowers redrawn as clusters (they read as stripes);
     - the savanna turned to face a path of its own (its signs couldn't be read);
     - area names making way for notices (the card covered the name).
+- **Iteration 13**: `npm run check` (type check, lint, format, 510 tests in 33 files,
+  content validation) passes, and `npm run build` passes.
+  - **Chapter 6 walkthrough (dev server, 59 checks, run twice on the final layout):**
+    - the intro; she starts on High Street at the gateway; 0/4; "High Street", then "The
+      Oval" through the gateway (it doesn't stop her);
+    - the library and the stadium stop her at their steps and gate, and Mirror Lake at
+      its edge;
+    - the four memories, the hall signs, the campus map, the blanket and the west sign
+      each play their steps; him joining her; 4/4 and the chapter complete;
+    - eight students walk about, keeping to the walkways (never more than their lane and
+      a step aside), going in and out of buildings, and never stopping her on the Long
+      Walk; six squirrels, and one dashes off as she comes close;
+    - reduced motion: students and squirrels keep still, and move again after;
+    - leaving west plays the plane journey (caption, a trail that grows, arriving over
+      San Diego), then the title card and chapter 7, and the journey is put away;
+      coming back plays it the other way, a key press skips it, and she arrives at the
+      way west; with reduced motion the whole trip shows at once; leaving south to the
+      zoo shows only the title card;
+    - no console errors or warnings.
+  - **Phone (844×390 and 390×844, touch):** the library memory by the touch button; the
+    journey map and caption fit on screen; a tap skips on to California.
+  - **Regressions:** chapter 5 walkthrough and area names with notices, chapter 4
+    walkthrough, chapter 3 walkthrough and walking together, chapter 1 walkthrough and
+    rally, skating, progression, menus and the touch interface all pass. One wait in the
+    progression script (a fresh browser's first visit to the sandbox on the dev server)
+    was raised from 8 to 15 seconds; the game itself didn't change for it.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a save in chapter 6 with
+    three memories found continues to the title card, the intro, 3/4 and "High
+    Street"; walking up the Long Walk ("The Oval") to the library and reading its
+    memory completes the chapter (4/4); walking west past the stadium plays the journey
+    and arrives in chapter 7. No failed requests and no console errors occurred.
+  - **Screenshots** of every area, the journey, and the phone layouts were reviewed.
+    They led to:
+    - walkways joining brick plazas without a curb line across them;
+    - the Long Walk stopping at the gateway instead of on the sidewalk;
+    - squirrels kept to the grass (one foraged on High Street);
+    - flower beds redrawn with clear blooms (they read as specks);
+    - him, a bench and several trees moved out from behind lamps, signs and halls;
+    - the journey's trail drawn without a second canvas;
+    - the layout rearranged to the real compass (see decision 105).

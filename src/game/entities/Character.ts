@@ -190,6 +190,12 @@ export class Character {
     this.sprite.body.pushable = false;
   }
 
+  /** Fades the character and its shadow (a student going in at a door). */
+  setAlpha(alpha: number): void {
+    this.sprite.setAlpha(alpha);
+    this.shadow.setAlpha(alpha);
+  }
+
   /** Call after physics has moved the sprite (scene POST_UPDATE). */
   syncVisuals(): void {
     this.sprite.setDepth(this.sprite.y);

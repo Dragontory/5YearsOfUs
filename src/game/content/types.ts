@@ -1,3 +1,4 @@
+import type { JourneyVehicle } from '../ui/map/journeyPath';
 import type { CharacterDefinition } from '../characters/types';
 import type {
   DialoguePageDefinition,
@@ -57,6 +58,12 @@ export interface LocationContent {
   /** Shown when the chapter begins (from Iteration 6). */
   readonly intro: readonly (string | DialoguePageDefinition)[];
   readonly interactions: readonly InteractionContent[];
+  /**
+   * Leaving by the way on to the next chapter is a journey across the chapter map (from
+   * Ohio to California): by plane or by car. Without it, the next title card shows as
+   * usual. Coming back the other way plays the same journey in reverse.
+   */
+  readonly journeyOn?: JourneyVehicle;
 }
 
 /** `content/locations/11-anniversary/letter.json`: the anniversary card (Iteration 18). */

@@ -1,3 +1,4 @@
+import { JOURNEY_VEHICLES } from '../ui/map/journeyPath';
 import { EXPRESSIONS } from '../characters/expressions';
 import {
   COMPANION_ACTIONS,
@@ -69,7 +70,14 @@ export function parseLocation(
   };
   // undefined: the file could not be read, which has already been reported.
   if (json === undefined) return fallback;
-  const object = readObject(json, root, ['id', 'chapter', 'displayName', 'intro', 'interactions']);
+  const object = readObject(json, root, [
+    'id',
+    'chapter',
+    'displayName',
+    'intro',
+    'interactions',
+    'journeyOn',
+  ]);
   if (!object) return fallback;
 
   const id = readText(object, 'id', root);
@@ -103,11 +111,13 @@ export function parseLocation(
     interactions.push(interaction);
   }
 
+  const journeyOn = readChoice(object, 'journeyOn', JOURNEY_VEHICLES, root);
   return {
     ...fallback,
     displayName: readText(object, 'displayName', root) ?? fallback.displayName,
     intro,
     interactions,
+    ...(journeyOn ? { journeyOn } : {}),
   };
 }
 

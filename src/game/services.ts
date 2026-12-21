@@ -6,6 +6,7 @@ import type { CoreContent, TextReader } from './content/loadContent';
 import type { Progress } from './progress/Progress';
 import type { Preferences } from './systems/Preferences';
 import type { TouchControls } from './systems/TouchControls';
+import type { Journey } from './ui/progress/Journey';
 import type { TitleCard } from './ui/progress/TitleCard';
 import type { UiLayer } from './ui/UiLayer';
 
@@ -21,6 +22,8 @@ export interface GameServices {
   readonly progress: Progress;
   /** Covers the game while travelling between places. */
   readonly titleCard: TitleCard;
+  /** The trip across the chapter map between far-apart chapters (Ohio to California). */
+  readonly journey: Journey;
   /** The settings as they apply right now (text speed, reduced motion…). */
   readonly preferences: Preferences;
 }

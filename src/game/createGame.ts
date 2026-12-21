@@ -10,6 +10,7 @@ import { provideServices, type ContentServices } from './services';
 import { Preferences } from './systems/Preferences';
 import { TouchControls, touchControlsModeFromQuery } from './systems/TouchControls';
 import { ViewportScaler } from './systems/ViewportScaler';
+import { Journey } from './ui/progress/Journey';
 import { TitleCard } from './ui/progress/TitleCard';
 import { UiLayer } from './ui/UiLayer';
 
@@ -71,6 +72,8 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
     touchControlsModeFromQuery(location.search),
   );
   const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
+  // The journey goes under the title card, which fades in over it.
+  const journey = new Journey(uiLayer.element);
   const titleCard = new TitleCard(uiLayer.element);
   provideServices(game, {
     touchControls,
@@ -79,12 +82,14 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
     content,
     progress,
     titleCard,
+    journey,
     preferences,
   });
   game.events.once(Phaser.Core.Events.DESTROY, () => {
     preferences.destroy();
     touchControls.destroy();
     titleCard.destroy();
+    journey.destroy();
     uiLayer.destroy();
   });
 

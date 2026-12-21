@@ -30,11 +30,15 @@ import {
   MAX_DUCKS,
   MAX_FIREFLIES,
   MAX_SKATERS,
+  MAX_SQUIRRELS,
+  MAX_STUDENTS,
   type MapAnimalGroup,
+  type MapWalkway,
   type MapPoint,
   type MapRegion,
 } from './mapTypes';
 import { ANIMAL_KINDS, ANIMAL_SPECS, MAX_GROUP } from './animals';
+import { MAX_WALKWAY_WIDTH } from './walkways';
 import { FONT_CHARACTERS, textWidth } from '../art/pixelFont';
 import { PROP_KINDS, PROP_SPECS, propDepth, propWidth, type PropKind } from './props';
 import {
@@ -80,6 +84,9 @@ export function parseMap(
     'fireflies',
     'regions',
     'animals',
+    'walkways',
+    'students',
+    'squirrels',
   ]);
   if (!object) return undefined;
 
@@ -169,6 +176,18 @@ export function parseMap(
       const group = parseAnimalGroup(value, context, width, height);
       return group ? [group] : [];
     }) ?? [];
+  const walkways =
+    readList(object, 'walkways', root, { required: false })?.flatMap(({ value, context }) => {
+      const walkway = parseWalkway(value, context, width, height);
+      return walkway ? [walkway] : [];
+    }) ?? [];
+  const students =
+    readInteger(object, 'students', root, { required: false, min: 0, max: MAX_STUDENTS }) ?? 0;
+  if (students > 0 && walkways.length === 0) {
+    issues.warning('students', 'Students walk along walkways, and this map has none.');
+  }
+  const squirrels =
+    readInteger(object, 'squirrels', root, { required: false, min: 0, max: MAX_SQUIRRELS }) ?? 0;
 
   return {
     id: expectedId,
@@ -192,7 +211,42 @@ export function parseMap(
     fireflies,
     regions,
     animals,
+    walkways,
+    students,
+    squirrels,
   };
+}
+
+function parseWalkway(
+  value: unknown,
+  context: ReadContext,
+  mapWidth: number,
+  mapHeight: number,
+): MapWalkway | undefined {
+  const object = readObject(value, context, ['points', 'width']);
+  if (!object) return undefined;
+  const width =
+    readInteger(object, 'width', context, { required: false, min: 1, max: MAX_WALKWAY_WIDTH }) ?? 2;
+  const points = (readList(object, 'points', context) ?? []).flatMap(
+    ({ value: point, context: here }): MapPoint[] => {
+      const position = readObject(point, here, ['x', 'y'], '{ "x": …, "y": … }');
+      if (!position) return [];
+      const x = readHalf(position, 'x', here);
+      const y = readHalf(position, 'y', here);
+      if (x === undefined || y === undefined) return [];
+      // A walkway may run right up to the map's edge (x = its width).
+      if (x < 0 || y < 0 || x > mapWidth || y > mapHeight) {
+        here.issues.error(here.path, `Position (${x}, ${y}) is outside the map.`);
+        return [];
+      }
+      return [{ x, y }];
+    },
+  );
+  if (points.length < 2) {
+    context.issues.error(context.path, 'A walkway needs at least two points to run between.');
+    return undefined;
+  }
+  return { points, width };
 }
 
 function parseAnimalGroup(

@@ -30,6 +30,54 @@ function neck(grid: Grid): { left: number; right: number } {
   return { left: row.indexOf('o'), right: row.lastIndexOf('o') };
 }
 
+/**
+ * A backpack on the torso grid: its straps over the shoulders from the front, the pack
+ * itself from behind (the back view uses the front grid), and the pack's edge behind
+ * the shoulders from the side.
+ */
+export function wearBackpack(rows: readonly string[], view: View): string[] {
+  const grid = toGrid(rows);
+  const fabric = (y: number): number[] =>
+    (grid[y] ?? []).flatMap((symbol, x) => (isTorso(symbol) ? [x] : []));
+  const across = fabric(3);
+  if (across.length === 0) return [...rows];
+  const left = Math.min(...across);
+  const right = Math.max(...across);
+  const last = grid.length - 2;
+  if (view === 'front') {
+    for (let y = 1; y <= 4; y++) {
+      for (const x of [left + 1, right - 1]) if (isTorso(get(grid, y, x))) set(grid, y, x, 'G');
+    }
+    return toRows(grid);
+  }
+  if (view === 'back') {
+    for (let y = 1; y <= last; y++) {
+      for (let x = left + 1; x <= right - 1; x++) {
+        const edge = y === 1 || x === left + 1 || x === right - 1 || y === last - 1;
+        set(grid, y, x, edge ? 'G' : 'g');
+      }
+    }
+    return toRows(grid);
+  }
+  // Side (facing right): the pack sits behind the back, two pixels deep.
+  for (let y = 1; y <= last + 1; y++) {
+    const back = (grid[y] ?? []).indexOf('o');
+    if (back < 0) continue;
+    if (y === 1 || y === last + 1) {
+      set(grid, y, back - 1, 'o');
+      set(grid, y, back - 2, 'o');
+      continue;
+    }
+    set(grid, y, back - 1, 'g');
+    set(grid, y, back - 2, y === last ? 'G' : 'g');
+    set(grid, y, back - 3, 'o');
+  }
+  // The strap over the shoulder.
+  const shoulder = (grid[2] ?? []).indexOf('o');
+  if (shoulder >= 0 && isTorso(get(grid, 2, shoulder + 1))) set(grid, 2, shoulder + 1, 'G');
+  return toRows(grid);
+}
+
 export function dressTorso(rows: readonly string[], style: TopStyle, view: View): string[] {
   if (style === 'hoodie') return toRows(hoodie(toGrid(rows), view));
   if (style === 'jacket') return toRows(jacket(toGrid(rows), view));

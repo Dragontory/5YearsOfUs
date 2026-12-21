@@ -27,6 +27,7 @@ export const CHARACTER_OUTLINE = '#22161f';
  *   i/I inner top (under a jacket)            w drawstrings (hoodie)
  *   u   cuff (joggers)                        n faded denim (jeans)
  *   v/V skate boot (+shade)                   b/B skate blade (+shade)
+ *   g/G backpack (+shade)
  */
 export function buildCharacterPalette(
   appearance: CharacterAppearance,
@@ -77,5 +78,7 @@ export function buildCharacterPalette(
     V: shade(skates, lightness(skates) > 0.8 ? -0.1 : -0.12),
     b: BLADE.light,
     B: BLADE.dark,
+    g: appearance.bag ?? top.color,
+    G: shade(appearance.bag ?? top.color, -0.18),
   };
 }

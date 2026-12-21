@@ -22,6 +22,7 @@ export const TextureKeys = {
   Heart: 'fx-heart',
   /** The park's birds, ducks and falling leaves: sheets of frames (see wildlifeArt.ts). */
   Birds: 'park-birds',
+  Squirrel: 'campus-squirrel',
   Ducks: 'park-ducks',
   Leaf: 'fx-leaf',
   /** A firefly's glow (chapter 4's summer evening). */

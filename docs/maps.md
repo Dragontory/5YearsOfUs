@@ -66,6 +66,9 @@ him near the start (holding the `companion` interaction, if there is one).
 | `leaves`     | Optional. `true` for leaves falling on the breeze.                                                                                            |
 | `birds`      | Optional. How many birds hop about on open ground (0–8, default 0). See below.                                                                |
 | `ducks`      | Optional, on a map with water: how many ducks paddle about (0–5, default 0). See below.                                                       |
+| `walkways`   | Optional. Brick walkways at any angle, like `{ "points": [{ "x": 38, "y": 12.5 }, { "x": 38, "y": 54 }], "width": 2 }`. See below.            |
+| `students`   | Optional, on a map with walkways: how many students walk them (0–10, default 0). See below.                                                   |
+| `squirrels`  | Optional. How many squirrels forage on the lawns (0–8, default 0). See below.                                                                 |
 
 Positions are tile coordinates from the top-left corner. Every `interaction` must exist
 in the location's `content.json`, and every interaction in the content should be placed
@@ -93,6 +96,7 @@ large collision boxes when the map loads.
 | `rink`    | Floors: `rubber`, `wood`, `mat`, `threshold`, `threshold-side` (a door in a side wall), `gate`. Ice: `ice`, `ice-scuffed`. Solid: `wall-top`, `wall`, `wall-base`, and the boards (see below).                                                                                                            |
 | `park`    | `grass`, `grass-2`, `grass-flowers`, `clover`, `stone` (paving). Terrain (see below): `path`, `bridge`. Solid: `water`, `woods`.                                                                                                                                                                          |
 | `suburb`  | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers`, `mulch`, `sidewalk`, `brick` (plaza paving). Roads (see below): `road`, `road-line-h` / `road-line-v` (dashed center line), `crosswalk-h` / `crosswalk-v`, `parking-line`; and `driveway`. Terrain: `path`. Solid: `water`, `woods`. |
+| `campus`  | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers` (scarlet and white), `mulch`, `brick` (plaza paving that matches the walkways), `stone` (limestone slabs), `sidewalk`. Roads: `road`, `road-line-h`, `crosswalk-h`. Solid: `water`, `woods`.                                          |
 | `zoo`     | `grass`, `grass-2`, `flowers`, `plaza` (paving). Terrain: `path`. Solid: `water`, `pool` (water in an exhibit's earth), `woods`. Exhibit ground, solid but props stand on it: `meadow`, `savanna`, `dirt`, `bark`, `outback`, `rockwork`, and the festival's `stage` with its red `stage-front`.          |
 
 A wall is drawn as a top row (`wall-top`, seen from above) over a face (`backdrop` /
@@ -186,6 +190,15 @@ LiiiiiiiiijiiR
 | `lantern-tree` (a tree of glowing flowers), `festival-sign` (lettered: two lines, glows)            | 3 (`lantern-tree` **tall**)                                                |
 | `lantern-tunnel` (an arch of lights to walk through)                                                | 3, **not solid**, **tall**                                                 |
 | `dragon-lantern` (glows)                                                                            | 8 wide × 2 deep, **tall**                                                  |
+| `thompson-library` (lettered: one line)                                                             | 18 wide × 4 deep, **tall**                                                 |
+| `ohio-stadium` (the rotunda and stands; lettered: one line)                                         | 16 wide × 3 deep, **tall**                                                 |
+| `orton-hall` (with its bell tower), `campus-hall` (lettered: one line)                              | 8 wide × 3 deep, **tall**                                                  |
+| `university-hall` (with its clock tower)                                                            | 10 wide × 3 deep, **tall**                                                 |
+| `campus-gate` (brick piers and an iron arch; lettered: two lines)                                   | 6, **not solid** and **tall**: walked under                                |
+| `building-sign` (a hall's name; lettered: two lines), `direction-sign` (lettered: two lines)        | 3                                                                          |
+| `campus-bench`, `bike-rack`, `campus-map`, `lawn-blanket` (two students studying)                   | 2                                                                          |
+| `buckeye` (**tall**), `campus-lamp` (with scarlet and gray banners, **tall**)                       | 1                                                                          |
+| `lake-fountain`                                                                                     | 1, **not solid**: place it on water                                        |
 
 A **wide prop**'s `x` is its leftmost tile. Its art is centered on its whole footprint.
 A **deep prop** (a house, a shop) also covers rows above `y`: a house at `y` 11 stands on
@@ -203,17 +216,23 @@ Without `text` they show a default (`SHOP`, `WELCOME`, `WELCOME HOME`, `EXHIBIT`
 `SNACKS`, …). Each has room
 for a set number of lines and pixels per line:
 
-| Kind                | Lines | Room per line            |
-| ------------------- | ----- | ------------------------ |
-| `shop-…`            | 1     | 54 px (about 13 letters) |
-| `town-sign`         | 2     | 42 px (about 10 letters) |
-| `neighborhood-sign` | 2     | 32 px (about 8 letters)  |
-| `zoo-sign`          | 2     | 44 px (about 11 letters) |
-| `food-stall`        | 1     | 44 px (about 11 letters) |
-| `gift-shop`         | 1     | 56 px (about 14 letters) |
-| `zoo-arch`          | 2     | 84 px (about 21 letters) |
-| `lantern-gate`      | 2     | 64 px (about 16 letters) |
-| `festival-sign`     | 2     | 44 px (about 11 letters) |
+| Kind                | Lines | Room per line             |
+| ------------------- | ----- | ------------------------- |
+| `shop-…`            | 1     | 54 px (about 13 letters)  |
+| `town-sign`         | 2     | 42 px (about 10 letters)  |
+| `neighborhood-sign` | 2     | 32 px (about 8 letters)   |
+| `zoo-sign`          | 2     | 44 px (about 11 letters)  |
+| `food-stall`        | 1     | 44 px (about 11 letters)  |
+| `gift-shop`         | 1     | 56 px (about 14 letters)  |
+| `zoo-arch`          | 2     | 84 px (about 21 letters)  |
+| `lantern-gate`      | 2     | 64 px (about 16 letters)  |
+| `festival-sign`     | 2     | 44 px (about 11 letters)  |
+| `thompson-library`  | 1     | 120 px (about 30 letters) |
+| `ohio-stadium`      | 1     | 64 px (about 16 letters)  |
+| `campus-hall`       | 1     | 72 px (about 18 letters)  |
+| `building-sign`     | 2     | 40 px (about 10 letters)  |
+| `campus-gate`       | 2     | 72 px (about 18 letters)  |
+| `direction-sign`    | 2     | 40 px (about 10 letters)  |
 
 A letter is 3 px wide plus a 1 px gap (`M`, `N` and `W` are 5 px, a space 2 px).
 `npm run validate` reports text that is too long, says by how much, and warns about
@@ -299,6 +318,37 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
 
 None of them block anyone. With reduced motion there are no falling leaves or
 fireflies, and birds and ducks stay still.
+
+### Walkways, students and squirrels
+
+**Walkways** are brick paths drawn as lines, so they can run at any angle, like the
+diagonals across the Oval. Each is a list of at least two points in tiles (halves
+allowed, as for routes) and a `width` in tiles (1–4, default 2):
+
+```json
+"walkways": [
+  { "points": [{ "x": 38, "y": 12.5 }, { "x": 38, "y": 33 }, { "x": 38, "y": 54 }], "width": 2 },
+  { "points": [{ "x": 24, "y": 22.5 }, { "x": 38, "y": 33 }, { "x": 52, "y": 43.5 }] }
+]
+```
+
+The game paints them over the ground as smooth brick with a pale curb and rounded ends.
+Over `brick` tiles they paint nothing, so a walkway runs into a brick plaza without a
+seam. They are paint only: everyone can walk on and off them as on grass. A point may
+sit on the map's edge (`x` equal to its width), so a walkway can run off the map.
+
+**Students** (`"students": 8`) walk the walkways. Walkways that share a point exactly
+join there, and students choose a way at each junction, sometimes stopping for a moment.
+They keep to the right, step aside for her, him and each other, and wait if someone
+stands right in front of them; they never block anyone. Where a walkway ends without
+joining another, students fade out (going into a building) and later fade in at an end
+(coming out), so put those ends at a building's door (just under its front edge) or at
+the trees. A few start inside. They are generic looks with backpacks, defined in
+`src/game/config/students.ts`. With reduced motion they stand still.
+
+**Squirrels** (`"squirrels": 5`) forage on grass and lawn tiles away from walkways and
+roads, sit up now and then, bound a little way, and dash off across the grass when
+anyone comes close. With reduced motion they keep still.
 
 ### Regions
 

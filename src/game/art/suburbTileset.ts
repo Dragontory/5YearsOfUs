@@ -28,13 +28,13 @@ export const SUBURB = {
 /** Seed for the suburb tiles' grass blades and grain (same art on every load). */
 export const SUBURB_TILESET_SEED = 4041;
 
-type Painter = (tile: PixelBuffer, rng: Rng) => void;
+export type Painter = (tile: PixelBuffer, rng: Rng) => void;
 
-function speckle(tile: PixelBuffer, rng: Rng, color: string, count: number): void {
+export function speckle(tile: PixelBuffer, rng: Rng, color: string, count: number): void {
   for (let i = 0; i < count; i++) tile.set(randomInt(rng, 0, 16), randomInt(rng, 0, 16), color);
 }
 
-function grass(blades: number): Painter {
+export function grass(blades: number): Painter {
   return (tile, rng) => {
     const { base, dark, light, blade, sun } = SUBURB.grass;
     tile.fillRect(0, 0, 16, 16, base);
@@ -51,7 +51,7 @@ function grass(blades: number): Painter {
 }
 
 /** A mown lawn: even, fine grass in one shade of a striped pair. */
-function lawn(shade: 'light' | 'dark'): Painter {
+export function lawn(shade: 'light' | 'dark'): Painter {
   return (tile, rng) => {
     const { light, dark, blade } = SUBURB.lawn;
     tile.fillRect(0, 0, 16, 16, shade === 'light' ? light : dark);
@@ -71,7 +71,7 @@ function flowers(tile: PixelBuffer, rng: Rng): void {
 }
 
 /** A garden bed: dark mulch with little plants. */
-function mulch(tile: PixelBuffer, rng: Rng): void {
+export function mulch(tile: PixelBuffer, rng: Rng): void {
   const { base, dark, light } = SUBURB.mulch;
   tile.fillRect(0, 0, 16, 16, base);
   speckle(tile, rng, dark, 30);
@@ -86,7 +86,7 @@ function mulch(tile: PixelBuffer, rng: Rng): void {
 }
 
 /** Sidewalk: a square concrete slab per tile, seams along its right and bottom edges. */
-function sidewalk(tile: PixelBuffer, rng: Rng): void {
+export function sidewalk(tile: PixelBuffer, rng: Rng): void {
   const { base, light, seam, dark } = SUBURB.concrete;
   tile.fillRect(0, 0, 16, 16, base);
   speckle(tile, rng, dark, 10);
@@ -105,7 +105,7 @@ function driveway(tile: PixelBuffer, rng: Rng): void {
   tile.fillRect(0, 15, 16, 1, seam);
 }
 
-function asphalt(tile: PixelBuffer, rng: Rng): void {
+export function asphalt(tile: PixelBuffer, rng: Rng): void {
   const { base, dark, light, grain } = SUBURB.asphalt;
   tile.fillRect(0, 0, 16, 16, base);
   speckle(tile, rng, dark, 26);
@@ -114,7 +114,7 @@ function asphalt(tile: PixelBuffer, rng: Rng): void {
 }
 
 /** A dashed yellow center line across the tile's middle (dashes line up tile to tile). */
-function centerLine(direction: 'h' | 'v'): Painter {
+export function centerLine(direction: 'h' | 'v'): Painter {
   return (tile, rng) => {
     asphalt(tile, rng);
     const { yellow } = SUBURB.paint;
@@ -124,7 +124,7 @@ function centerLine(direction: 'h' | 'v'): Painter {
 }
 
 /** Crosswalk bars, running the same way as the road. */
-function crosswalk(direction: 'h' | 'v'): Painter {
+export function crosswalk(direction: 'h' | 'v'): Painter {
   return (tile, rng) => {
     asphalt(tile, rng);
     const { white } = SUBURB.paint;
@@ -155,7 +155,7 @@ function brick(tile: PixelBuffer, rng: Rng): void {
   speckle(tile, rng, dark, 10);
 }
 
-function forestFloor(tile: PixelBuffer, rng: Rng): void {
+export function forestFloor(tile: PixelBuffer, rng: Rng): void {
   const { base, dark, light } = SUBURB.floor;
   tile.fillRect(0, 0, 16, 16, base);
   speckle(tile, rng, dark, 30);

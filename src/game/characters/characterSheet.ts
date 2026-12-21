@@ -4,7 +4,7 @@ import { FACINGS, type Facing } from '../utils/facing';
 import { buildCharacterPalette } from './palette';
 import { bodyArt } from './parts/bodies';
 import { mirrorRows } from './parts/gridTransforms';
-import { dressLegs, dressTorso, wearSkates } from './parts/outfits';
+import { dressLegs, dressTorso, wearBackpack, wearSkates } from './parts/outfits';
 import { HAIR_STYLES } from './parts/hair';
 import { HEADS } from './parts/heads';
 import type { ArmPose, CharacterAppearance, LegPose, View } from './types';
@@ -85,6 +85,7 @@ export function composeCharacterFrame(
   const hairTop = body.headTop - 1 + pose.bob;
 
   const legs = dressLegs(body.legs[view][pose.legs], appearance.bottom.style);
+  const top = dressTorso(body.torso[view][pose.arms], appearance.top.style, view);
   const layers: Readonly<Record<LayerName, Layer | null>> = {
     hairBehind: hair.behind ? { rows: hair.behind, top: hairTop, upper: true } : null,
     legs: { rows: pose.skates ? wearSkates(legs, view) : legs, top: body.legsTop },
@@ -93,7 +94,7 @@ export function composeCharacterFrame(
         ? { rows: body.skirt[view], top: body.legsTop + pose.bob }
         : null,
     torso: {
-      rows: dressTorso(body.torso[view][pose.arms], appearance.top.style, view),
+      rows: appearance.bag === undefined ? top : wearBackpack(top, view),
       top: body.torsoTop + pose.bob,
       upper: true,
     },

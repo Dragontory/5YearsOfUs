@@ -116,6 +116,22 @@ export const PROP_KINDS = [
   'lantern-tree',
   'lantern-tunnel',
   'festival-sign',
+  // The Ohio State campus (chapter 6).
+  'thompson-library',
+  'ohio-stadium',
+  'orton-hall',
+  'university-hall',
+  'campus-hall',
+  'building-sign',
+  'campus-gate',
+  'direction-sign',
+  'buckeye',
+  'campus-lamp',
+  'campus-bench',
+  'bike-rack',
+  'campus-map',
+  'lawn-blanket',
+  'lake-fountain',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -464,6 +480,71 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
       { x: 24, y: -9, rx: 10, ry: 10, color: GLOW.red },
     ],
   }),
+  // The Ohio State campus (chapter 6). Buildings are deep and tall: she walks behind them
+  // and they fade.
+  'thompson-library': club('thompson-library', {
+    width: 18,
+    depth: 4,
+    body: { width: 284, height: 60 },
+    tall: true,
+    lettering: { lines: 1, width: 120, text: ['LIBRARY'] },
+  }),
+  'ohio-stadium': club('ohio-stadium', {
+    width: 16,
+    depth: 3,
+    body: { width: 252, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 64, text: ['STADIUM'] },
+  }),
+  'orton-hall': club('orton-hall', {
+    width: 8,
+    depth: 3,
+    body: { width: 124, height: 44 },
+    tall: true,
+  }),
+  'university-hall': club('university-hall', {
+    width: 10,
+    depth: 3,
+    body: { width: 156, height: 44 },
+    tall: true,
+  }),
+  'campus-hall': club('campus-hall', {
+    width: 8,
+    depth: 3,
+    body: { width: 124, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 72, text: ['HALL'] },
+  }),
+  'building-sign': club('building-sign', {
+    width: 3,
+    body: { width: 46, height: 5 },
+    lettering: { lines: 2, width: 40, text: ['HALL'] },
+  }),
+  // Walked through, like the zoo's arch.
+  'campus-gate': club('campus-gate', {
+    width: 6,
+    body: { width: 92, height: 4 },
+    solid: false,
+    tall: true,
+    lettering: { lines: 2, width: 72, text: ['UNIVERSITY'] },
+  }),
+  'direction-sign': club('direction-sign', {
+    width: 3,
+    body: { width: 6, height: 4 },
+    lettering: { lines: 2, width: 40, text: ['THIS WAY'] },
+  }),
+  buckeye: club('buckeye', {
+    body: { width: 10, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  'campus-lamp': club('campus-lamp', { body: { width: 6, height: 4 }, tall: true }),
+  'campus-bench': club('campus-bench', { width: 2, body: { width: 30, height: 6 } }),
+  'bike-rack': club('bike-rack', { width: 2, body: { width: 30, height: 6 } }),
+  'campus-map': club('campus-map', { width: 2, body: { width: 26, height: 4 } }),
+  'lawn-blanket': club('lawn-blanket', { width: 2, body: { width: 32, height: 10 } }),
+  // Rises from the water, which is solid already.
+  'lake-fountain': club('lake-fountain', { body: { width: 14, height: 4 }, solid: false }),
 };
 
 /** Footprint width in tiles. */

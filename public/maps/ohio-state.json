@@ -1,0 +1,396 @@
+{
+  "id": "ohio-state",
+  "tileset": "campus",
+  "legend": {
+    ".": "grass",
+    ",": "grass-2",
+    "l": "lawn",
+    "L": "lawn-alt",
+    "f": "flowers",
+    "m": "mulch",
+    "b": "brick",
+    "s": "stone",
+    "-": "sidewalk",
+    "r": "road",
+    "=": "road-line-h",
+    "c": "crosswalk-h",
+    "~": "water",
+    "W": "woods"
+  },
+  "ground": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...WWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWW..........,WWWWWWWW..,..........WWWWWWW....,........WWWWWWW......,..W",
+    "W,..........,..........,..........,..........,..........,..........,.......W",
+    "W......,..........,..........,..........,..........,..........,..........,.W",
+    "W.,..........,..........,..........,..........,..........,..........,......W",
+    "W.......,..........,..........,..........,..........,..........,..........,W",
+    "W..,..........,..........,..........,..........,..........,..........,.....W",
+    "W........,..........,..........,..........,..........,..........,.........WW",
+    "W...,..........,..........,..........,..........,..........,..........,...WW",
+    "W.........,..........,..........,..........,..........,..........,........WW",
+    "W....,..........,..........,..........,..........,..........,..........,..WW",
+    "WW.........,..........,..........,..........,..........,..........,.......WW",
+    "WW....,..........,.........ssssssssssssssssssssss.,..........,..........,.WW",
+    "WW..........,..........,...ssssssssssssssssssssss.......,bbbbbbbbbbbbbbbb..W",
+    "WW.....bbbbbbbbbb.,........ssssssssssssssssssssss..,.....bbbbbbbbbbbbbbbb,.W",
+    "W.,....bbbbbbbbbb.......,..fffffff.,.......ffffff........bbbbbbbbbbbbbbbb..W",
+    "W.......,..........,..........,..........,..........,..........,..........,W",
+    "W..,..........,..........,..........,..........,..........,..........,.....W",
+    "W........,..........,..........,..........,..........,..........,..........W",
+    "W...,..........,..........,....LllLLllLLllLLl...,..........,..........,....W",
+    "W.........,..........,......llLLllLLllLLllLLllLL......,..........,.........W",
+    "W....,..........,.........LLllLLllLLllLLllLLllLLll..........,..........,...W",
+    "W..........,..........,..lLLllLLllLLllLLllLLllLLllL....,..........,........W",
+    "W..bbbbbbbbb.....,.....LllLLllLLllLLllLLllLLllLLllLLl........,..........,..W",
+    "W,.bbbbbbbbb,.........LLllLLllLLllLLllLLllLLllLLllLLll..,..........,.......W",
+    "W......,..........,..lLLllLLllLLllLLllLLllLLllLLllLLllL.......,..........,WW",
+    "W.,..........,.......lLLllLLllLLllLLllLLllLLllLLllLLllL..,..........,.....WW",
+    "W.......,..........,llLLllLLllLLllLLllLLllLLllLLllLLllLL......bbbbbbbbbb..WW",
+    "WW.,..........,.....llLLllLLllLLllLLllLLllLLllLLllLLllLL..,...bbbbbbbbbb..WW",
+    "WW.......,.........LllLLllLLllLLllLLllLLllLLllLLllLLllLLl.......,.........WW",
+    "WW..,..........,...LllLLllLLllLLllLLllLLllLLllLLllLLllLLl..,..........,...WW",
+    "WW.bbbbbbbbbb......LllLLllLLllLLllLLllLLllLLllLLllLLllLLl........,.........W",
+    "WW.bbbbbbbbbb...,..LllLLllLLllLLllLLllLLllLLllLLllLLllLLl...,..........,...W",
+    "W..........,.......LllLLllLLllLLllLLllLLllLLllLLllLLllLLl.........,........W",
+    "W.....,..........,.LllLLllLLllLLllLLllLLllLLllLLllLLllLLl....,..........,..W",
+    "W,...~~~~~~.,......LllLLllLLllLLllLLllLLllLLllLLllLLllLLl..........,.......W",
+    "W..~~~~~~~~~~.....,LllLLllLLllLLllLLllLLllLLllLLllLLllLLl.....,..........,.W",
+    "W.~~~~~~~~~~~~......llLLllLLllLLllLLllLLllLLllLLllLLllLL.,..........,......W",
+    "W.~~~~~~~~~~~~.....,llLLllLLllLLllLLllLLllLLllLLllLLllLL.......,..........,W",
+    "W~~~~~~~~~~~~~~......lLLllLLllLLllLLllLLllLLllLLllLLllL...,..........,.....W",
+    "W~~~~~~~~~~~~~~.....,lLLllLLllLLllLLllLLllLLllLLllLLllL.........,..........W",
+    "W.~~~~~~~~~~~~.,......LLllLLllLLllLLllLLllLLllLLllLLll.....,..........,....W",
+    "W.~~~~~~~~~~~~.......,.LllLLllLLllLLllLLllLLllLLllLLl.,.......bbbbbbbb.....W",
+    "W..~~~~~~~~~~...,........lLLllLLllLLllLLllLLllLLllL.........,.bbbbbbbb.,..WW",
+    "W....~~~~~~,..........,...LLllLLllLLllLLllLLllLLll.....,..........,.......WW",
+    "W.....,..........,..........llLLllLLllLLllLLllLL..,..........,..........,.WW",
+    "WW..........,..........,.......LllLLllLLllLLl,..........,..........,......WW",
+    "WW.....,..........,..........,..........,..........,..........,..........,WW",
+    "WW,..........,..........,..........,..........,..........,..........,......W",
+    "WW......,..........,..........,..........,..........,..........,..........,W",
+    "WW.,..........,..........,..........,..........,..........,..........,.....W",
+    "W........,..........,..........,..........,..........,..........,..........W",
+    "W...,..........,..........,..........,..........,..........,..........,....W",
+    "W.........,..........,.........fffff.....fffff........,..........,.........W",
+    "W....,..........,..........,..........,..........,..........,..........,...W",
+    "----------------------------------------------------------------------------",
+    "----------------------------------------------------------------------------",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrccrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "=====================================cc=====================================",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrccrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "----------------------------------------------------------------------------",
+    "----------------------------------------------------------------------------"
+  ],
+  "walkways": [
+    {
+      "points": [
+        { "x": 58.0, "y": 33.0 },
+        { "x": 56.5, "y": 38.5 },
+        { "x": 52.0, "y": 43.5 },
+        { "x": 45.5, "y": 47.0 },
+        { "x": 38.0, "y": 48.0 },
+        { "x": 30.5, "y": 47.0 },
+        { "x": 24.0, "y": 43.5 },
+        { "x": 19.5, "y": 38.5 },
+        { "x": 18.0, "y": 33.0 },
+        { "x": 19.5, "y": 27.5 },
+        { "x": 24.0, "y": 22.5 },
+        { "x": 30.5, "y": 19.0 },
+        { "x": 38.0, "y": 18.0 },
+        { "x": 45.5, "y": 19.0 },
+        { "x": 52.0, "y": 22.5 },
+        { "x": 56.5, "y": 27.5 },
+        { "x": 58.0, "y": 33.0 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 38, "y": 12.5 },
+        { "x": 38.0, "y": 18.0 },
+        { "x": 38, "y": 33 },
+        { "x": 38.0, "y": 48.0 },
+        { "x": 38, "y": 54 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 24.0, "y": 22.5 },
+        { "x": 38, "y": 33 },
+        { "x": 52.0, "y": 43.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 52.0, "y": 22.5 },
+        { "x": 38, "y": 33 },
+        { "x": 24.0, "y": 43.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 51.5, "y": 0 },
+        { "x": 51.5, "y": 16 },
+        { "x": 45.5, "y": 19.0 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 52.0, "y": 22.5 },
+        { "x": 65, "y": 17 },
+        { "x": 65, "y": 13.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 24.0, "y": 22.5 },
+        { "x": 12, "y": 16 },
+        { "x": 12, "y": 14.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 19.5, "y": 27.5 },
+        { "x": 7, "y": 23.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 18.0, "y": 33.0 },
+        { "x": 7, "y": 33 },
+        { "x": 7, "y": 31.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 56.5, "y": 27.5 },
+        { "x": 67, "y": 27.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 56.5, "y": 38.5 },
+        { "x": 60.5, "y": 42.5 },
+        { "x": 66, "y": 42.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 19.5, "y": 38.5 },
+        { "x": 17, "y": 42 },
+        { "x": 17, "y": 47 },
+        { "x": 11, "y": 48.5 },
+        { "x": 2.5, "y": 48.5 }
+      ],
+      "width": 2
+    }
+  ],
+  "props": [
+    {
+      "kind": "ohio-stadium",
+      "x": 57,
+      "y": 12,
+      "text": "OHIO STADIUM",
+      "interaction": "ohio-stadium",
+      "from": ["up"]
+    },
+    {
+      "kind": "thompson-library",
+      "x": 29,
+      "y": 11,
+      "text": "THOMPSON LIBRARY",
+      "interaction": "thompson-library",
+      "from": ["up"]
+    },
+    { "kind": "orton-hall", "x": 8, "y": 13 },
+    { "kind": "campus-hall", "x": 3, "y": 22, "text": "HAGERTY HALL" },
+    { "kind": "campus-hall", "x": 3, "y": 30, "text": "POMERENE HALL" },
+    { "kind": "university-hall", "x": 62, "y": 26 },
+    { "kind": "campus-hall", "x": 62, "y": 41, "text": "HAYES HALL" },
+    {
+      "kind": "building-sign",
+      "x": 14,
+      "y": 15,
+      "text": ["ORTON", "HALL"],
+      "interaction": "orton-hall",
+      "from": ["up"]
+    },
+    {
+      "kind": "building-sign",
+      "x": 70,
+      "y": 30,
+      "text": ["UNIVERSITY", "HALL"],
+      "interaction": "university-hall",
+      "from": ["up"]
+    },
+    {
+      "kind": "building-sign",
+      "x": 70,
+      "y": 45,
+      "text": ["HAYES", "HALL"],
+      "interaction": "hayes-hall",
+      "from": ["up"]
+    },
+    { "kind": "building-sign", "x": 3, "y": 24, "text": ["HAGERTY", "HALL"] },
+    { "kind": "building-sign", "x": 3, "y": 31, "text": ["POMERENE", "HALL"] },
+    { "kind": "campus-gate", "x": 35, "y": 54, "text": ["THE OHIO STATE", "UNIVERSITY"] },
+    { "kind": "campus-map", "x": 41, "y": 52, "interaction": "campus-map", "from": ["up"] },
+    {
+      "kind": "direction-sign",
+      "x": 53,
+      "y": 6,
+      "text": ["WEST TO", "CALIFORNIA"],
+      "interaction": "west-sign",
+      "from": ["up"]
+    },
+    { "kind": "campus-lamp", "x": 36, "y": 21 },
+    { "kind": "campus-lamp", "x": 40, "y": 21 },
+    { "kind": "campus-lamp", "x": 36, "y": 27 },
+    { "kind": "campus-lamp", "x": 40, "y": 27 },
+    { "kind": "campus-lamp", "x": 36, "y": 39 },
+    { "kind": "campus-lamp", "x": 40, "y": 39 },
+    { "kind": "campus-lamp", "x": 36, "y": 45 },
+    { "kind": "campus-lamp", "x": 40, "y": 45 },
+    { "kind": "campus-lamp", "x": 26, "y": 19 },
+    { "kind": "campus-lamp", "x": 50, "y": 19 },
+    { "kind": "campus-lamp", "x": 16, "y": 31 },
+    { "kind": "campus-lamp", "x": 60, "y": 35 },
+    { "kind": "campus-lamp", "x": 26, "y": 47 },
+    { "kind": "campus-lamp", "x": 50, "y": 47 },
+    { "kind": "campus-lamp", "x": 21, "y": 50 },
+    { "kind": "campus-lamp", "x": 55, "y": 51 },
+    { "kind": "campus-lamp", "x": 31, "y": 15 },
+    { "kind": "campus-lamp", "x": 45, "y": 15 },
+    {
+      "kind": "campus-bench",
+      "x": 42,
+      "y": 42,
+      "interaction": "the-oval",
+      "from": ["up", "left", "right"]
+    },
+    { "kind": "campus-bench", "x": 33, "y": 23 },
+    { "kind": "campus-bench", "x": 43, "y": 23 },
+    { "kind": "campus-bench", "x": 22, "y": 37 },
+    { "kind": "campus-bench", "x": 53, "y": 37 },
+    { "kind": "campus-bench", "x": 29, "y": 43 },
+    { "kind": "campus-bench", "x": 45, "y": 43 },
+    { "kind": "campus-bench", "x": 18, "y": 24 },
+    { "kind": "campus-bench", "x": 13, "y": 45 },
+    {
+      "kind": "lawn-blanket",
+      "x": 27,
+      "y": 32,
+      "interaction": "studying",
+      "from": ["up", "left", "right", "down"]
+    },
+    { "kind": "lawn-blanket", "x": 47, "y": 29 },
+    { "kind": "lawn-blanket", "x": 44, "y": 41 },
+    { "kind": "buckeye", "x": 21, "y": 19 },
+    { "kind": "buckeye", "x": 55, "y": 19 },
+    { "kind": "buckeye", "x": 16, "y": 29 },
+    { "kind": "buckeye", "x": 17, "y": 37 },
+    { "kind": "buckeye", "x": 59, "y": 38 },
+    { "kind": "buckeye", "x": 21, "y": 46 },
+    { "kind": "buckeye", "x": 55, "y": 47 },
+    { "kind": "oak", "x": 25, "y": 27 },
+    { "kind": "maple", "x": 51, "y": 26 },
+    { "kind": "buckeye", "x": 30, "y": 40 },
+    { "kind": "oak", "x": 48, "y": 38 },
+    { "kind": "buckeye", "x": 30, "y": 29 },
+    { "kind": "maple", "x": 45, "y": 33 },
+    { "kind": "oak", "x": 25, "y": 52 },
+    { "kind": "buckeye", "x": 29, "y": 51 },
+    { "kind": "maple", "x": 47, "y": 51 },
+    { "kind": "oak", "x": 51, "y": 52 },
+    { "kind": "pine", "x": 19, "y": 16 },
+    { "kind": "oak", "x": 25, "y": 12 },
+    { "kind": "buckeye", "x": 27, "y": 8 },
+    { "kind": "maple", "x": 19, "y": 7 },
+    { "kind": "oak", "x": 60, "y": 21 },
+    { "kind": "buckeye", "x": 73, "y": 22 },
+    { "kind": "maple", "x": 74, "y": 34 },
+    { "kind": "oak", "x": 60, "y": 36 },
+    { "kind": "buckeye", "x": 73, "y": 40 },
+    { "kind": "oak", "x": 71, "y": 50 },
+    { "kind": "maple", "x": 63, "y": 51 },
+    { "kind": "buckeye", "x": 58, "y": 52 },
+    { "kind": "oak", "x": 12, "y": 27 },
+    { "kind": "buckeye", "x": 15, "y": 22 },
+    { "kind": "oak", "x": 14, "y": 28 },
+    { "kind": "pine", "x": 2, "y": 34 },
+    { "kind": "maple", "x": 19, "y": 43 },
+    { "kind": "oak", "x": 9, "y": 51 },
+    { "kind": "buckeye", "x": 15, "y": 52 },
+    { "kind": "maple", "x": 3, "y": 52 },
+    { "kind": "oak", "x": 47, "y": 4 },
+    { "kind": "maple", "x": 47, "y": 8 },
+    { "kind": "oak", "x": 14, "y": 4 },
+    { "kind": "buckeye", "x": 6, "y": 6 },
+    { "kind": "pine", "x": 3, "y": 9 },
+    { "kind": "oak", "x": 19, "y": 11 },
+    { "kind": "maple", "x": 10, "y": 3 },
+    { "kind": "oak", "x": 73, "y": 19 },
+    { "kind": "pine", "x": 66, "y": 33 },
+    { "kind": "buckeye", "x": 66, "y": 37 },
+    { "kind": "oak", "x": 67, "y": 48 },
+    { "kind": "maple", "x": 74, "y": 50 },
+    { "kind": "buckeye", "x": 62, "y": 53 },
+    { "kind": "oak", "x": 41, "y": 6 },
+    { "kind": "maple", "x": 33, "y": 5 },
+    { "kind": "bike-rack", "x": 59, "y": 29 },
+    { "kind": "bike-rack", "x": 59, "y": 45 },
+    { "kind": "bike-rack", "x": 13, "y": 29 },
+    { "kind": "trash-bin", "x": 32, "y": 45 },
+    { "kind": "trash-bin", "x": 51, "y": 20 },
+    { "kind": "lake-fountain", "x": 8, "y": 39 }
+  ],
+  "areas": [{ "interaction": "mirror-lake", "x": 13, "y": 37, "width": 2, "height": 5 }],
+  "player": { "x": 37, "y": 55, "facing": "up" },
+  "characters": [
+    { "character": "him", "x": 35, "y": 42, "facing": "right", "interaction": "companion" }
+  ],
+  "exits": [
+    {
+      "to": "previous",
+      "x": 36,
+      "y": 61,
+      "width": 4,
+      "height": 1,
+      "arrive": { "x": 37, "y": 60, "facing": "up" }
+    },
+    {
+      "to": "next",
+      "x": 50,
+      "y": 0,
+      "width": 3,
+      "height": 1,
+      "arrive": { "x": 51, "y": 1, "facing": "down" }
+    }
+  ],
+  "light": "afternoon",
+  "leaves": true,
+  "regions": [
+    { "name": "Ohio Stadium", "x": 54, "y": 0, "width": 22, "height": 19 },
+    { "name": "Thompson Library", "x": 20, "y": 0, "width": 34, "height": 17 },
+    { "name": "Orton Hall", "x": 0, "y": 0, "width": 20, "height": 18 },
+    { "name": "Hagerty Hall", "x": 0, "y": 18, "width": 18, "height": 9 },
+    { "name": "Mirror Lake", "x": 0, "y": 27, "width": 18, "height": 25 },
+    { "name": "University Hall", "x": 59, "y": 19, "width": 17, "height": 16 },
+    { "name": "Hayes Hall", "x": 59, "y": 35, "width": 17, "height": 16 },
+    { "name": "High Street", "x": 0, "y": 54, "width": 76, "height": 8 },
+    { "name": "The Oval", "x": 0, "y": 0, "width": 76, "height": 62 }
+  ],
+  "students": 8,
+  "squirrels": 6,
+  "birds": 3
+}

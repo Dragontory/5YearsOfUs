@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { MapDefinition } from '../maps/mapTypes';
-import { terrainTileIndices } from '../maps/tilesets';
+import { terrainTileIndices, tileIndex } from '../maps/tilesets';
+import { walkwayField } from '../maps/walkways';
 import { parseHex } from '../utils/color';
 import { dither } from './dither';
 
@@ -134,6 +135,67 @@ export const TERRAIN_COLORS = {
     sun: rgb('#73a656'),
   },
 } as const;
+
+/** Red brick paving, shared by walkways and the campus's brick tiles so they match. */
+export const BRICK_PAVING = {
+  bricks: ['#b65a44', '#a9503d', '#c0664d', '#9f4a39'],
+  mortar: '#d9c2ab',
+  curb: '#ddd5c8',
+  edge: '#7b5a4a',
+} as const;
+
+/**
+ * The color of brick paving at a pixel (world coordinates): bricks 7 × 3 in a running
+ * bond, 1 px of mortar between them. The pattern repeats every 8 × 4 pixels, so tiles of
+ * 16 line up with it.
+ */
+export function brickAt(x: number, y: number, seed = 0): string {
+  const row = Math.floor(y / 4);
+  const shifted = x + (row % 2) * 4;
+  if (y % 4 === 3 || shifted % 8 === 7) return BRICK_PAVING.mortar;
+  const brick = Math.floor(shifted / 8);
+  const roll = hash(seed, brick, row);
+  const { bricks } = BRICK_PAVING;
+  return bricks[Math.floor(roll * bricks.length)] ?? bricks[0];
+}
+
+/**
+ * Walkways: brick paving with a pale stone curb and a soft dark line along each edge,
+ * straight at any angle and rounded where walkways meet or end.
+ */
+export function paintWalkways(image: RgbaImage, map: MapDefinition, seed: number): void {
+  if (map.walkways.length === 0) return;
+  const field = walkwayField(map.walkways, image.width, image.height, 2);
+  // Over a brick plaza a walkway just joins it: the plaza's own bricks show, no curb.
+  const plaza = tileIndex(map.tileset, 'brick');
+  const tile = GAME_CONFIG.tileSize;
+  const edge = rgb(BRICK_PAVING.edge);
+  const curb = rgb(BRICK_PAVING.curb);
+  const colors = new Map<string, Rgb>();
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const index = y * image.width + x;
+      const inside = field[index]!;
+      if (inside <= -0.6) continue;
+      if (plaza >= 0 && map.tiles[Math.floor(y / tile)]?.[Math.floor(x / tile)] === plaza) continue;
+      if (inside <= 0.4) {
+        blend(image, index, edge, Math.round(255 * (0.4 + 0.4 * Math.min(1, inside + 0.6))));
+        continue;
+      }
+      if (inside <= 1.6) {
+        put(image, index, curb);
+        continue;
+      }
+      const hex = brickAt(x, y, seed);
+      let color = colors.get(hex);
+      if (!color) {
+        color = rgb(hex);
+        colors.set(hex, color);
+      }
+      put(image, index, color);
+    }
+  }
+}
 
 function put(image: RgbaImage, index: number, color: Rgb, alpha = 255): void {
   const offset = index * 4;
@@ -481,7 +543,7 @@ export function paintCurbs(
 
 export function paintMapTerrain(map: MapDefinition): RgbaImage | null {
   const terrains = terrainTileIndices(map.tileset);
-  if (terrains.size === 0) return null;
+  if (terrains.size === 0 && map.walkways.length === 0) return null;
   const tile = GAME_CONFIG.tileSize;
   const image = emptyImage(map.width * tile, map.height * tile);
   const seed = terrainSeed(map.id);
@@ -495,6 +557,7 @@ export function paintMapTerrain(map: MapDefinition): RgbaImage | null {
   const woods = terrains.get('woods');
   const roads = terrains.get('road');
   if (roads) paintCurbs(image, gridOf(roads), gridOf(terrains.get('driveway') ?? new Set()), tile);
+  paintWalkways(image, map, seed);
   if (paths) paintPaths(image, gridOf(paths), tile, seed);
   if (water) paintWater(image, gridOf(water), tile, seed);
   if (woods) {

@@ -159,6 +159,7 @@ describe('characters.json', () => {
             top: { style: 'jacket', color: '#c9433f', inner: '#ffffff' },
             bottom: { style: 'jeans', color: '#4f6fa6' },
             skates: '#ffffff',
+            bag: '#3a3f4a',
           }),
         },
         him: {
@@ -175,6 +176,7 @@ describe('characters.json', () => {
             build: 'huge',
             top: { style: 'jacket', color: '#c9433f', inner: 'white' },
             skates: 'silver',
+            bag: 'navy',
           }),
         },
       },
@@ -194,11 +196,16 @@ describe('characters.json', () => {
     // Skates are optional: a color, or (without one) the default for the body.
     expect(characters.her?.appearance.skates).toBe('#ffffff');
     expect(characters.friend?.appearance.skates).toBeUndefined();
+    // So is a backpack.
+    expect(characters.her?.appearance.bag).toBe('#3a3f4a');
+    expect(characters.him?.appearance.bag).toBeUndefined();
+    expect(characters.friend?.appearance.bag).toBeUndefined();
     expect(messages(list)).toEqual([
       'warning her.appearance.build: The muscular build is drawn for the male body only; this character is drawn as usual.',
       'error friend.appearance.build: "huge" is not one of: regular, muscular.',
       'error friend.appearance.top.inner: "white" is not a color. Use a hex color like "#e98ea4".',
       'error friend.appearance.skates: "silver" is not a color. Use a hex color like "#e98ea4".',
+      'error friend.appearance.bag: "navy" is not a color. Use a hex color like "#e98ea4".',
     ]);
   });
 

@@ -100,6 +100,7 @@ function parseAppearance(
     'bottom',
     'shoes',
     'skates',
+    'bag',
   ]);
   if (!object) return fallback;
   const color = (key: string, source: JsonObject, ctx: ReadContext, defaultValue: string): string =>
@@ -140,6 +141,8 @@ function parseAppearance(
   const shoes = color('shoes', object, context, fallback.shoes);
   // Optional: without a valid color, the skates suit the body (characters/palette.ts).
   const skates = object.skates !== undefined ? readColor(object, 'skates', context) : undefined;
+  // Optional: a backpack in this color.
+  const bag = object.bag !== undefined ? readColor(object, 'bag', context) : undefined;
   return {
     body,
     build,
@@ -152,6 +155,7 @@ function parseAppearance(
     bottom: { style: bottom.style, color: bottom.color },
     shoes,
     ...(skates !== undefined ? { skates } : {}),
+    ...(bag !== undefined ? { bag } : {}),
   };
 }
 

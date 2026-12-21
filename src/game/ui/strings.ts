@@ -3,6 +3,8 @@
  * place so the tone stays consistent and is easy to adjust.
  */
 export const UI_TEXT = {
+  /** Read out while the journey between two far-apart chapters plays. */
+  journey: (from: string, to: string) => `Travelling from ${from} to ${to}`,
   chapterLabel: (chapter: number): string => `Chapter ${chapter}`,
   memoryCollected: 'Memory collected',
   chapterComplete: 'Chapter complete!',

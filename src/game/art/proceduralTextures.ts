@@ -122,6 +122,25 @@ import {
 } from './suburbProps';
 import { paintSuburbTileset } from './suburbTileset';
 import { paintZooTileset } from './zooTileset';
+import { paintCampusTileset } from './campusTileset';
+import {
+  paintBikeRack,
+  paintBuckeye,
+  paintBuildingSign,
+  paintCampusBench,
+  paintCampusGate,
+  paintCampusHall,
+  paintCampusLamp,
+  paintCampusMap,
+  paintDirectionSign,
+  paintLakeFountain,
+  paintLawnBlanket,
+  paintOhioStadium,
+  paintOrtonHall,
+  paintThompsonLibrary,
+  paintUniversityHall,
+} from './campusProps';
+import { SQUIRREL_FRAME, paintSquirrelSheet } from './squirrelArt';
 import {
   paintAcacia,
   paintBamboo,
@@ -163,6 +182,7 @@ const TILESET_PAINTERS: Readonly<
   park: (ctx, tileSize) => putArt(ctx, paintParkTileset(tileSize)),
   suburb: (ctx, tileSize) => putArt(ctx, paintSuburbTileset(tileSize)),
   zoo: (ctx, tileSize) => putArt(ctx, paintZooTileset(tileSize)),
+  campus: (ctx, tileSize) => putArt(ctx, paintCampusTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -255,6 +275,15 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'lantern-post': paintLanternPost,
   'lantern-tree': paintLanternTree,
   'lantern-tunnel': paintLanternTunnel,
+  'orton-hall': paintOrtonHall,
+  'university-hall': paintUniversityHall,
+  buckeye: paintBuckeye,
+  'campus-lamp': paintCampusLamp,
+  'campus-bench': paintCampusBench,
+  'bike-rack': paintBikeRack,
+  'campus-map': paintCampusMap,
+  'lawn-blanket': paintLawnBlanket,
+  'lake-fountain': paintLakeFountain,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -292,6 +321,12 @@ export const LETTERED_PAINTERS: Partial<
   'zoo-arch': paintZooArch,
   'lantern-gate': paintLanternGate,
   'festival-sign': paintFestivalSign,
+  'thompson-library': paintThompsonLibrary,
+  'ohio-stadium': paintOhioStadium,
+  'campus-hall': paintCampusHall,
+  'building-sign': paintBuildingSign,
+  'campus-gate': paintCampusGate,
+  'direction-sign': paintDirectionSign,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */
@@ -382,6 +417,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Birds, paintBirdSheet, BIRD_FRAME],
     [TextureKeys.Ducks, paintDuckSheet, DUCK_FRAME],
     [TextureKeys.Leaf, paintLeafSheet, LEAF_FRAME],
+    [TextureKeys.Squirrel, paintSquirrelSheet, SQUIRREL_FRAME],
     ...ANIMAL_KINDS.map((kind): [string, () => PixelBuffer, { width: number; height: number }] => [
       animalTextureKey(kind),
       () => paintAnimalSheet(kind),

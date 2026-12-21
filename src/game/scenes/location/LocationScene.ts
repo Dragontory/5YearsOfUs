@@ -59,6 +59,8 @@ import { Companion } from './Companion';
 import { IceReflections } from './IceReflections';
 import { Outdoors } from './Outdoors';
 import { Skaters } from './Skaters';
+import { Squirrels } from './Squirrels';
+import { Students } from './Students';
 import { Wildlife } from './Wildlife';
 import { Animals } from './Animals';
 import { travelTo, type LocationSceneData } from './travel';
@@ -97,6 +99,8 @@ export class LocationScene extends Phaser.Scene {
   private outdoors!: Outdoors;
   private wildlife!: Wildlife;
   private animals!: Animals;
+  private students!: Students;
+  private squirrels!: Squirrels;
   private together!: Companion;
   /** Set while a walk together moves her instead of the controls. */
   private scripted = false;
@@ -189,6 +193,12 @@ export class LocationScene extends Phaser.Scene {
     this.outdoors = new Outdoors(this, map, startRegion?.light ?? map.light, this.world.glows);
     this.wildlife = new Wildlife(this, map, () => this.cast);
     this.animals = new Animals(this, map);
+    // On campus: students on the walkways, squirrels on the lawns.
+    this.students = new Students(this, map, () => this.cast.map(({ x, y }) => ({ x, y })));
+    this.squirrels = new Squirrels(this, map, () => [
+      ...this.cast.map(({ x, y }) => ({ x, y })),
+      ...this.students.positions,
+    ]);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
@@ -295,6 +305,8 @@ export class LocationScene extends Phaser.Scene {
     this.outdoors.setReducedMotion(preferences.reducedMotion);
     this.wildlife.setReducedMotion(preferences.reducedMotion);
     this.animals.setReducedMotion(preferences.reducedMotion);
+    this.students.setReducedMotion(preferences.reducedMotion);
+    this.squirrels.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
@@ -303,6 +315,8 @@ export class LocationScene extends Phaser.Scene {
       this.outdoors.setReducedMotion(preferences.reducedMotion);
       this.wildlife.setReducedMotion(preferences.reducedMotion);
       this.animals.setReducedMotion(preferences.reducedMotion);
+      this.students.setReducedMotion(preferences.reducedMotion);
+      this.squirrels.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -330,6 +344,8 @@ export class LocationScene extends Phaser.Scene {
       this.together.destroy();
       this.wildlife.destroy();
       this.animals.destroy();
+      this.students.destroy();
+      this.squirrels.destroy();
       this.outdoors.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
@@ -391,6 +407,8 @@ export class LocationScene extends Phaser.Scene {
     this.skaters.update(delta);
     this.wildlife.update(delta);
     this.animals.update(delta);
+    this.students.update(delta);
+    this.squirrels.update(delta);
     this.outdoors.update(delta);
     // Walking into another part of the place shows its name (once she can move).
     if (!this.leaving && !this.inputLock.isLocked) {
@@ -422,6 +440,7 @@ export class LocationScene extends Phaser.Scene {
       character.syncVisuals();
     }
     this.skaters.syncVisuals();
+    this.students.syncVisuals();
     this.reflections.update();
     this.interactions.update(time, delta);
     const interfaceOpen =
@@ -576,7 +595,16 @@ export class LocationScene extends Phaser.Scene {
     this.leaving = FACING_VECTORS[exitDirection(this.map, gate.exit)];
     this.cameras.main.fadeOut(450, ...FADE_COLOR);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      void travelTo(this, gate.target, { via: gate.exit.to === 'next' ? 'previous' : 'next' });
+      void travelTo(
+        this,
+        gate.target,
+        { via: gate.exit.to === 'next' ? 'previous' : 'next' },
+        {
+          id: this.location.id,
+          name: this.content.displayName,
+          ...(this.content.journeyOn ? { journeyOn: this.content.journeyOn } : {}),
+        },
+      );
     });
   }
 

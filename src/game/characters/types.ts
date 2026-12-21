@@ -39,6 +39,8 @@ export interface CharacterAppearance {
   readonly shoes: string;
   /** Ice skate boots, worn on the ice. Default: white for the female body, blue for the male. */
   readonly skates?: string;
+  /** A backpack's color, for someone carrying one (students on campus). Default: none. */
+  readonly bag?: string;
 }
 
 export interface CharacterDefinition {

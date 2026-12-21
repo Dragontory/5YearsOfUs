@@ -54,6 +54,24 @@ export interface MapDefinition {
   readonly regions: readonly MapRegion[];
   /** Animals wandering about their exhibits (or dancers on a stage). */
   readonly animals: readonly MapAnimalGroup[];
+  /**
+   * Paved paths drawn straight between points, at any angle (the Oval's diagonals). They
+   * are only a picture: the ground under them decides where anyone can walk.
+   */
+  readonly walkways: readonly MapWalkway[];
+  /** How many students walk along the walkways, in and out of the buildings. */
+  readonly students: number;
+  /** How many squirrels forage on the grass (they dash off when she comes). */
+  readonly squirrels: number;
+}
+
+/**
+ * A paved walkway through a few points (in tiles, like a route: 8.5 is the middle of
+ * tile 8), `width` tiles wide. Walkways meeting at the same point join up there.
+ */
+export interface MapWalkway {
+  readonly points: readonly MapPoint[];
+  readonly width: number;
 }
 
 /** A named rectangle of tiles. */
@@ -91,6 +109,9 @@ export const MAX_BIRDS = 8;
 export const MAX_DUCKS = 5;
 /** At most this many fireflies. */
 export const MAX_FIREFLIES = 24;
+/** At most this many students and squirrels. */
+export const MAX_STUDENTS = 10;
+export const MAX_SQUIRRELS = 8;
 
 /** Kinds of light over a whole place. */
 export const MAP_LIGHTS = ['afternoon', 'golden-hour', 'night'] as const;
