@@ -111,7 +111,16 @@ describe('the California tileset', () => {
       [tileIndex('california', 'rocks'), tileIndex('california', 'track')].sort(),
     );
     const terrains = terrainTileIndices('california');
-    expect(terrains.get('ocean')).toEqual(new Set([tileIndex('california', 'ocean')]));
+    // A pier over the sea is sea beneath (walkable, its deck painted over it).
+    expect(terrains.get('ocean')).toEqual(
+      new Set([tileIndex('california', 'ocean'), tileIndex('california', 'pier')]),
+    );
+    expect(terrains.get('pier')).toEqual(
+      new Set([tileIndex('california', 'pier'), tileIndex('california', 'pier-sand')]),
+    );
+    for (const name of ['pier', 'pier-sand']) {
+      expect(solid.has(tileIndex('california', name)), name).toBe(false);
+    }
     expect(terrains.get('rocks')).toEqual(new Set([tileIndex('california', 'rocks')]));
     // The sea is not a pond: wading animals and ducks keep to 'water'.
     expect(terrains.has('water')).toBe(false);

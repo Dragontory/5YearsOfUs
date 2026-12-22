@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import type * as Phaser from 'phaser';
+import { INDICATOR_MAX_RISE, propInteractable } from '../src/game/interactions/Interactable';
 import { placeIndicator } from '../src/game/interactions/indicatorPlacement';
 import { InteractionLog, selectVariant } from '../src/game/interactions/InteractionLog';
 import { runActions, type ActionHandlers } from '../src/game/interactions/runActions';
@@ -107,5 +109,29 @@ describe('placeIndicator', () => {
 
   it('lifts an indicator that would cover the player to just above their head', () => {
     expect(placeIndicator({ x: 102, y: 85 }, player)).toEqual({ x: 102, y: 72 });
+  });
+});
+
+describe('propInteractable', () => {
+  const at = (height: number) => {
+    const image = { x: 100, y: 200, displayHeight: height } as Phaser.GameObjects.Image;
+    const definition = { id: 'thing', icon: 'talk' as const, variants: [] };
+    return propInteractable(definition, image, {
+      x: 90,
+      y: 190,
+      width: 20,
+      height: 10,
+    }).indicatorAnchor();
+  };
+
+  it('floats the indicator just above a prop', () => {
+    expect(at(30)).toEqual({ x: 100, y: 168 });
+  });
+
+  it('keeps it on the front of a tall building, where it stays on screen at its doors', () => {
+    // Geisel Library's art is 152 pixels tall: its roof is off screen from its doors.
+    expect(at(152)).toEqual({ x: 100, y: 200 - INDICATOR_MAX_RISE });
+    // The top of the view is about 135 pixels above her, and she stands a tile below.
+    expect(INDICATOR_MAX_RISE + 13).toBeLessThan(120);
   });
 });

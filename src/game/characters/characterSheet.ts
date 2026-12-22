@@ -29,6 +29,17 @@ export interface FramePose {
   readonly skates?: boolean;
   /** Leans the upper body a pixel forward (side view), as when gliding on skates. */
   readonly lean?: boolean;
+  /**
+   * Sitting on the ground (`sit`), or halfway down, sitting down or getting up
+   * (`crouch`): the upper body comes down over the folded legs.
+   */
+  readonly seat?: 'sit' | 'crouch';
+  /**
+   * Sitting, leaning to one side (on the shoulder of whoever sits there): the body a
+   * pixel that way, the head two, and a pixel lower. -1 is left on screen, 1 right (from
+   * the side, as facing right; the left view is its mirror).
+   */
+  readonly tilt?: -1 | 1;
 }
 
 /** Columns of the sheet. Animations reference these by index. */
@@ -45,6 +56,14 @@ export const FRAME_POSES: readonly FramePose[] = [
   { legs: 'stand', arms: 'stand', bob: 1, blink: false, skates: true, lean: true }, // 8 glide
   { legs: 'stepA', arms: 'swingB', bob: 1, blink: false, skates: true, lean: true }, // 9 push
   { legs: 'stepB', arms: 'swingA', bob: 1, blink: false, skates: true, lean: true }, // 10 push
+  // Sitting on the ground.
+  { legs: 'stand', arms: 'stand', bob: 0, blink: false, seat: 'sit' }, //            11 sitting
+  { legs: 'stand', arms: 'stand', bob: 1, blink: false, seat: 'sit' }, //            12 breathing out
+  { legs: 'stand', arms: 'stand', bob: 0, blink: false, seat: 'sit', tilt: 1 }, //   13 leaning right
+  { legs: 'stand', arms: 'stand', bob: 1, blink: false, seat: 'sit', tilt: 1 }, //   14 breathing out
+  { legs: 'stand', arms: 'stand', bob: 0, blink: false, seat: 'sit', tilt: -1 }, //  15 leaning left
+  { legs: 'stand', arms: 'stand', bob: 1, blink: false, seat: 'sit', tilt: -1 }, //  16 breathing out
+  { legs: 'stand', arms: 'stand', bob: 0, blink: false, seat: 'crouch' }, //          17 halfway down
 ];
 
 export const SHEET_WIDTH = FRAME_WIDTH * FRAME_POSES.length;
@@ -59,6 +78,9 @@ const VIEW_FOR_FACING: Readonly<Record<Facing, View>> = {
 
 type LayerName = 'hairBehind' | 'legs' | 'skirt' | 'torso' | 'head' | 'hairOver';
 
+/** Halfway down, the thighs (these rows of the standing legs) are hidden. */
+const CROUCH_HIDDEN_ROWS = [2, 3];
+
 /** Draw order per view: what is in front of what. */
 const LAYER_ORDER: Readonly<Record<View, readonly LayerName[]>> = {
   front: ['hairBehind', 'legs', 'skirt', 'torso', 'head', 'hairOver'],
@@ -71,6 +93,8 @@ interface Layer {
   readonly top: number;
   /** Leans with the upper body. */
   readonly upper?: boolean;
+  /** Tilts with the head (sitting, leaning to one side). */
+  readonly head?: boolean;
 }
 
 export function composeCharacterFrame(
@@ -82,24 +106,39 @@ export function composeCharacterFrame(
   const body = bodyArt(appearance.body, appearance.build);
   const hair = HAIR_STYLES[appearance.hair.style][view];
   const palette = buildCharacterPalette(appearance, { blink: pose.blink });
-  const hairTop = body.headTop - 1 + pose.bob;
 
-  const legs = dressLegs(body.legs[view][pose.legs], appearance.bottom.style);
+  // Sitting, the legs fold away and everything above them comes down.
+  const standing = body.legs[view][pose.legs];
+  const folded =
+    pose.seat === 'sit'
+      ? body.sit[view]
+      : pose.seat === 'crouch'
+        ? standing.filter((_row, index) => !CROUCH_HIDDEN_ROWS.includes(index))
+        : standing;
+  const legsTop = FRAME_HEIGHT - folded.length;
+  const drop = legsTop - body.legsTop;
+  // (From the side the tilt follows the right-facing view, which the left one mirrors.)
+  const tilt = pose.seat === 'sit' ? (pose.tilt ?? 0) * (facing === 'left' ? -1 : 1) : 0;
+  const lift = pose.bob + drop;
+  const headLift = lift + (tilt === 0 ? 0 : 1);
+  const hairTop = body.headTop - 1 + headLift;
+
+  const legs = dressLegs(folded, appearance.bottom.style);
   const top = dressTorso(body.torso[view][pose.arms], appearance.top.style, view);
   const layers: Readonly<Record<LayerName, Layer | null>> = {
-    hairBehind: hair.behind ? { rows: hair.behind, top: hairTop, upper: true } : null,
-    legs: { rows: pose.skates ? wearSkates(legs, view) : legs, top: body.legsTop },
+    hairBehind: hair.behind ? { rows: hair.behind, top: hairTop, upper: true, head: true } : null,
+    legs: { rows: pose.skates ? wearSkates(legs, view) : legs, top: legsTop },
     skirt:
       appearance.bottom.style === 'skirt'
-        ? { rows: body.skirt[view], top: body.legsTop + pose.bob }
+        ? { rows: body.skirt[view], top: legsTop + pose.bob }
         : null,
     torso: {
       rows: appearance.bag === undefined ? top : wearBackpack(top, view),
-      top: body.torsoTop + pose.bob,
+      top: body.torsoTop + lift,
       upper: true,
     },
-    head: { rows: HEADS[view], top: body.headTop + pose.bob, upper: true },
-    hairOver: { rows: hair.over, top: hairTop, upper: true },
+    head: { rows: HEADS[view], top: body.headTop + headLift, upper: true, head: true },
+    hairOver: { rows: hair.over, top: hairTop, upper: true, head: true },
   };
   // Leaning forward only shows from the side.
   const lean = pose.lean && view === 'side' ? (facing === 'left' ? -1 : 1) : 0;
@@ -109,7 +148,8 @@ export function composeCharacterFrame(
     const layer = layers[name];
     if (layer) {
       const rows = facing === 'left' ? mirrorRows(layer.rows) : layer.rows;
-      frame.stamp(parsePixelGrid(rows, palette), layer.upper ? lean : 0, layer.top);
+      const shift = layer.upper ? lean + (layer.head ? 2 * tilt : tilt) : 0;
+      frame.stamp(parsePixelGrid(rows, palette), shift, layer.top);
     }
   }
   return frame;

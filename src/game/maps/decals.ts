@@ -21,6 +21,10 @@ export const DECAL_KINDS = [
   'lantern-garland',
   'drawbridge',
   'bulb-garland',
+  'beach-towel',
+  'beach-towel-blue',
+  'shells',
+  'footprints',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -85,6 +89,11 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
       };
     }),
   },
+  // On the sand at Newport Beach: a towel spread over two tiles, from its left tile.
+  'beach-towel': { layer: 'ground' },
+  'beach-towel-blue': { layer: 'ground' },
+  shells: { layer: 'ground' },
+  footprints: { layer: 'ground' },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

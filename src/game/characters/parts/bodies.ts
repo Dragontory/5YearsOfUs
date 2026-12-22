@@ -18,6 +18,13 @@ export interface BodyArt {
   readonly legs: Readonly<Record<View, Readonly<Record<LegPose, readonly string[]>>>>;
   /** Drawn over the hips when the bottom style is a skirt; placed at `legsTop`. */
   readonly skirt: Readonly<Record<View, readonly string[]>>;
+  /**
+   * Sitting on the ground: what shows below the upper body, which comes down by as many
+   * rows as these are shorter than the standing legs. From behind, only the seat shows
+   * (the legs are stretched out ahead); from the front, the legs come toward you,
+   * foreshortened; from the side, they stretch out in front.
+   */
+  readonly sit: Readonly<Record<View, readonly string[]>>;
 }
 
 // ── Female ──────────────────────────────────────────────────────────────────
@@ -148,6 +155,18 @@ const FEMALE_SKIRT_SIDE = [
   '...oooooooooo...',
 ];
 
+const FEMALE_SIT_BACK = ['....oppppppo....', '...oPppppppPo...', '...oooooooooo...'];
+
+const FEMALE_SIT_FRONT = [
+  '....oppppppo....',
+  '....olloollo....',
+  '...oxxxooxxxo...',
+  '....ooo..ooo....',
+];
+
+/** Facing right: the legs stretched out in front, toes up. */
+const SIT_SIDE = ['.....oppppo..oo.', '....oPppppooooxo', '....oPpppplllxxo', '....ooooooooooo.'];
+
 const FEMALE_FRONT_TORSO = {
   stand: FEMALE_TORSO_FRONT,
   swingA: FEMALE_TORSO_FRONT_SWING,
@@ -182,6 +201,7 @@ const FEMALE: BodyArt = {
   torso: { front: FEMALE_FRONT_TORSO, back: FEMALE_FRONT_TORSO, side: FEMALE_SIDE_TORSO },
   legs: { front: FEMALE_FRONT_LEGS, back: FEMALE_FRONT_LEGS, side: FEMALE_SIDE_LEGS },
   skirt: { front: FEMALE_SKIRT_FRONT, back: FEMALE_SKIRT_FRONT, side: FEMALE_SKIRT_SIDE },
+  sit: { front: FEMALE_SIT_FRONT, back: FEMALE_SIT_BACK, side: SIT_SIDE },
 };
 
 // ── Male: 2 px taller, broader shoulders ────────────────────────────────────
@@ -239,6 +259,15 @@ const MALE_SKIRT_FRONT = [
   '.oooooooooooooo.',
 ];
 
+const MALE_SIT_BACK = ['...oppppppppo...', '..oPppppppppPo..', '..oooooooooooo..'];
+
+const MALE_SIT_FRONT = [
+  '...oppppppppo...',
+  '...ollloolllo...',
+  '..oxxxxooxxxxo..',
+  '...oooo..oooo...',
+];
+
 const MALE_FRONT_TORSO = {
   stand: MALE_TORSO_FRONT,
   swingA: MALE_TORSO_FRONT_SWING,
@@ -274,6 +303,7 @@ const MALE: BodyArt = {
   torso: { front: MALE_FRONT_TORSO, back: MALE_FRONT_TORSO, side: MALE_SIDE_TORSO },
   legs: { front: MALE_FRONT_LEGS, back: MALE_FRONT_LEGS, side: MALE_SIDE_LEGS },
   skirt: { front: MALE_SKIRT_FRONT, back: MALE_SKIRT_FRONT, side: FEMALE_SKIRT_SIDE },
+  sit: { front: MALE_SIT_FRONT, back: MALE_SIT_BACK, side: SIT_SIDE },
 };
 
 // ── Muscular male: same height, V-shaped, with arms and chest that show ──────

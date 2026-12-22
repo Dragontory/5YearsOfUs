@@ -223,6 +223,8 @@ describe('outfits', () => {
     const cuff = buildCharacterPalette(look)['u']!;
     for (const facing of FACINGS)
       for (const pose of FRAME_POSES) {
+        // Sitting, seen from behind, the legs are out of sight.
+        if (pose.seat === 'sit' && facing === 'up') continue;
         const frame = composeCharacterFrame(look, facing, pose);
         let found = 0;
         for (let y = 0; y < FRAME_HEIGHT - 1; y++)

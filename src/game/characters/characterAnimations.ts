@@ -8,7 +8,16 @@ export interface AnimationStep {
   readonly duration: number;
 }
 
-export type CharacterAnimationName = 'idle' | 'walk' | 'skate-idle' | 'skate-glide' | 'skate';
+export type CharacterAnimationName =
+  | 'idle'
+  | 'walk'
+  | 'skate-idle'
+  | 'skate-glide'
+  | 'skate'
+  | 'crouch'
+  | 'sit'
+  | 'sit-lean-left'
+  | 'sit-lean-right';
 
 export const CHARACTER_ANIMATIONS: Readonly<
   Record<CharacterAnimationName, readonly AnimationStep[]>
@@ -46,5 +55,21 @@ export const CHARACTER_ANIMATIONS: Readonly<
     { column: 8, duration: 190 },
     { column: 10, duration: 230 },
     { column: 8, duration: 190 },
+  ],
+  // Halfway down: sitting down or getting up.
+  crouch: [{ column: 17, duration: 1000 }],
+  // Sitting on the ground, breathing slowly.
+  sit: [
+    { column: 11, duration: 1300 },
+    { column: 12, duration: 1000 },
+  ],
+  // Sitting, leaning on whoever is beside her.
+  'sit-lean-right': [
+    { column: 13, duration: 1500 },
+    { column: 14, duration: 1200 },
+  ],
+  'sit-lean-left': [
+    { column: 15, duration: 1500 },
+    { column: 16, duration: 1200 },
   ],
 };

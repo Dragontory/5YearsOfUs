@@ -3,7 +3,7 @@ import type { Point } from '../utils/geometry';
 import type { Rng } from '../utils/random';
 import { blockedTiles } from './collision';
 import type { MapDefinition, MapPoint } from './mapTypes';
-import { solidTileIndices, terrainTileIndices } from './tilesets';
+import { TILESETS, solidTileIndices, terrainTileIndices } from './tilesets';
 
 /**
  * Where the park's birds and ducks can be, and how they react: the pure part, so it can
@@ -55,6 +55,16 @@ export function birdPerches(map: MapDefinition): Point[] {
     }
   }
   return perches;
+}
+
+/** Where gulls stand about: open ground on the sand (none without sand). */
+export function gullPerches(map: MapDefinition): Point[] {
+  const sand = (TILESETS[map.tileset].tiles as readonly string[]).indexOf('sand');
+  if (sand < 0) return [];
+  const tile = GAME_CONFIG.tileSize;
+  return birdPerches(map).filter(
+    (point) => map.tiles[Math.floor(point.y / tile)]?.[Math.floor(point.x / tile)] === sand,
+  );
 }
 
 /** A spot from `spots` at least `far` pixels from everyone (any spot if none is). */

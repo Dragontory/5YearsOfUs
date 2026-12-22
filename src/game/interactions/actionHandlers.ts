@@ -24,6 +24,14 @@ export interface FireworksPresenter {
   play(action: FireworksAction): Promise<void>;
 }
 
+/** A `sit` interaction step. */
+export type SitAction = Extract<InteractionAction, { readonly type: 'sit' }>;
+
+/** Sits the two of them down to watch the view; resolves once they are up again. */
+export interface SitPresenter {
+  play(action: SitAction): Promise<void>;
+}
+
 export interface InteractionContext {
   readonly scene: Phaser.Scene;
   readonly interactable: Interactable;
@@ -43,11 +51,17 @@ export function createActionHandlers(
     readonly spotting?: SpottingPresenter;
     /** Plays the fireworks; without it, fireworks steps show only their words. */
     readonly fireworks?: FireworksPresenter;
+    /** Sits them down together; without it, sit steps show only their words. */
+    readonly sitting?: SitPresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
 ): ActionHandlers<InteractionAction, InteractionContext> {
-  const { dialogue, photos, minigame, companion, spotting, fireworks } = presenters;
+  const { dialogue, photos, minigame, companion, spotting, fireworks, sitting } = presenters;
+  const words = (action: FireworksAction | SitAction): Promise<void> | undefined =>
+    action.pages.length > 0
+      ? dialogue.show({ lines: toDialogueLines({ ...action, type: 'dialogue' }, characters) })
+      : undefined;
   return {
     dialogue: (action) => dialogue.show({ lines: toDialogueLines(action, characters) }),
     photos: (action) => photos.show(action),
@@ -55,12 +69,8 @@ export function createActionHandlers(
     companion: (action) => companion?.setFollowing(action.action === 'follow'),
     walk: (action) => companion?.walk(action),
     spot: (action) => spotting?.spot(action),
-    fireworks: (action) =>
-      fireworks
-        ? fireworks.play(action)
-        : action.pages.length > 0
-          ? dialogue.show({ lines: toDialogueLines({ ...action, type: 'dialogue' }, characters) })
-          : undefined,
+    fireworks: (action) => (fireworks ? fireworks.play(action) : words(action)),
+    sit: (action) => (sitting ? sitting.play(action) : words(action)),
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

@@ -22,6 +22,12 @@ import {
   paintDrawbridge,
   paintStorefront,
 } from '../src/game/art/themeparkProps';
+import {
+  FERRIS_WHEEL,
+  PARK_GATE_SIGN_WIDTH,
+  PIRATES_SIGN_WIDTH,
+  THEATRE_SIGN_WIDTH,
+} from '../src/game/art/resortProps';
 import { paintThemeparkTileset } from '../src/game/art/themeparkTileset';
 import { VISITORS } from '../src/game/config/visitors';
 import { IssueList, type ContentIssue } from '../src/game/content/issues';
@@ -137,6 +143,20 @@ describe('theme park props', () => {
     'teacups',
     'rocket-spinner',
     'snow-mountain',
+    'space-mountain',
+    'thunder-mountain',
+    'haunted-mansion',
+    'pirates-house',
+    'jungle-temple',
+    'jungle-boat',
+    'river-raft',
+    'park-gate',
+    'carthay-theatre',
+    'grizzly-peak',
+    'pier-coaster',
+    'ferris-wheel',
+    'red-rocks',
+    'drop-tower',
   ];
 
   it('paints every one, at least as wide as it stands', () => {
@@ -159,6 +179,9 @@ describe('theme park props', () => {
       'train-station': STATION_SIGN_WIDTH,
       'ticket-booth': TICKET_SIGN_WIDTH,
       'ride-sign': RIDE_SIGN_WIDTH,
+      'pirates-house': PIRATES_SIGN_WIDTH,
+      'park-gate': PARK_GATE_SIGN_WIDTH,
+      'carthay-theatre': THEATRE_SIGN_WIDTH,
     };
     for (const [kind, width] of Object.entries(widths)) {
       expect(PROP_SPECS[kind as PropKind].lettering?.width, kind).toBe(width);
@@ -171,6 +194,23 @@ describe('theme park props', () => {
     for (const word of ['CAROUSEL', 'FIREWORKS', 'TONIGHT', 'TEACUPS', 'ROCKETS']) {
       expect(textWidth(word), word).toBeLessThanOrEqual(RIDE_SIGN_WIDTH);
     }
+    for (const word of ['GRIZZLY', 'RIVER RUN', 'WORLD OF', 'COLOR', 'MOUNTAIN', 'THUNDER']) {
+      expect(textWidth(word), word).toBeLessThanOrEqual(RIDE_SIGN_WIDTH);
+    }
+    for (const word of ['FIVE AND DIME', 'CAMERA SHOP', 'HATS', 'CAFE']) {
+      expect(textWidth(word), word).toBeLessThanOrEqual(STOREFRONT_SIGN_WIDTH);
+    }
+    expect(textWidth('PIRATES')).toBeLessThanOrEqual(PIRATES_SIGN_WIDTH);
+    expect(textWidth('CALIFORNIA')).toBeLessThanOrEqual(PARK_GATE_SIGN_WIDTH);
+    expect(textWidth('ADVENTURE')).toBeLessThanOrEqual(PARK_GATE_SIGN_WIDTH);
+    expect(textWidth('CARTHAY CIRCLE')).toBeLessThanOrEqual(THEATRE_SIGN_WIDTH);
+  });
+
+  it("walks under the second park's gate, and floats the boats on the river", () => {
+    expect(PROP_SPECS['park-gate'].solid).toBe(false);
+    expect(PROP_SPECS['park-gate'].tall).toBe(true);
+    expect(PROP_SPECS['jungle-boat'].solid).toBe(false);
+    expect(PROP_SPECS['river-raft'].solid).toBe(false);
   });
 
   it('opens the castle in the middle: walked through, with a gate in its art', () => {
@@ -208,6 +248,15 @@ describe('theme park props', () => {
       'carousel',
       'churro-cart',
       'ride-sign',
+      'space-mountain',
+      'haunted-mansion',
+      'pirates-house',
+      'jungle-temple',
+      'park-gate',
+      'carthay-theatre',
+      'pier-coaster',
+      'ferris-wheel',
+      'drop-tower',
     ] as const) {
       expect(PROP_SPECS[kind].glow?.length, kind).toBeGreaterThan(0);
     }
@@ -297,6 +346,28 @@ describe('the rides', () => {
     for (let ms = 0; ms < 2000; ms += 50) turns.add(riderAt(teacups, 0, ms).turn);
     expect([...turns].sort()).toEqual([0, 1, 2, 3]);
     expect(RIDE_SPECS['rocket-spinner']!.arm).toBeLessThan(-RIDE_SPECS['rocket-spinner']!.lift);
+  });
+
+  it('turns the Ferris wheel upright: gondolas round its rim, behind its legs, never flying', () => {
+    const wheel = RIDE_SPECS['ferris-wheel']!;
+    expect(wheel.upright).toBe(true);
+    // The wheel's rim in the art is where the gondolas hang from.
+    expect(wheel.rx).toBe(FERRIS_WHEEL.r);
+    expect(wheel.ry).toBe(FERRIS_WHEEL.r);
+    expect(wheel.cy).toBe(FERRIS_WHEEL.cy - FERRIS_WHEEL.height);
+    const heights = new Set<number>();
+    for (let i = 0; i < wheel.riders; i++) {
+      for (const ms of [0, 3000, 9000]) {
+        const at = riderAt(wheel, i, ms);
+        expect(at.front).toBe(false);
+        expect(at.y).toBe(at.shadowY);
+        expect(Math.hypot(at.x - wheel.cx, at.y - wheel.cy)).toBeCloseTo(FERRIS_WHEEL.r, 5);
+        heights.add(Math.round(at.y));
+      }
+    }
+    // They go all the way round: over the hub and under it.
+    expect(Math.min(...heights)).toBeLessThan(wheel.cy - FERRIS_WHEEL.r + 4);
+    expect(Math.max(...heights)).toBeGreaterThan(wheel.cy + FERRIS_WHEEL.r - 4);
   });
 });
 
@@ -577,16 +648,23 @@ describe('the Disneyland map', () => {
     expect(regionAt(map, columns[0]!, castle!.y - 8)?.name).toBe('Fantasyland');
   });
 
+  const railsIn = (map: MapDefinition, region: string) => {
+    const street = tileIndex('themepark', 'street-rail');
+    return map.tiles.flatMap((row, y) =>
+      row.flatMap((tile, x) =>
+        tile === street && regionAt(map, x, y)?.name === region ? [{ x, y }] : [],
+      ),
+    );
+  };
+
   it('runs Main Street, U.S.A. from Town Square up to the castle, shops on both sides', async () => {
     const { map } = await load();
     const shops = map.props.filter((prop) => prop.kind.startsWith('storefront-'));
     expect(shops.length).toBeGreaterThanOrEqual(8);
     expect(shops.every((shop) => typeof shop.text?.[0] === 'string')).toBe(true);
     const [castle] = find(map, 'fairytale-castle');
-    const street = tileIndex('themepark', 'street-rail');
-    const rails = map.tiles.flatMap((row, y) =>
-      row.flatMap((tile, x) => (tile === street ? [{ x, y }] : [])),
-    );
+    const rails = railsIn(map, 'Main Street, U.S.A.');
+    expect(rails.length).toBeGreaterThan(10);
     // The streetcar's rails run straight up the street, right under the castle's gate.
     expect(new Set(rails.map((rail) => rail.x)).size).toBe(1);
     expect(rails[0]!.x).toBeGreaterThanOrEqual(castle!.x + 7);
@@ -598,14 +676,99 @@ describe('the Disneyland map', () => {
     ).toBeGreaterThanOrEqual(4);
   });
 
+  it('has California Adventure beside it: up Buena Vista Street to the theatre, the bay behind', async () => {
+    const { map } = await load();
+    const [gate] = find(map, 'park-gate');
+    const [theatre] = find(map, 'carthay-theatre');
+    const [castle] = find(map, 'fairytale-castle');
+    expect(gate!.x).toBeGreaterThan(castle!.x + 16);
+    expect(gate!.text).toEqual(['CALIFORNIA', 'ADVENTURE']);
+    // The street's rails run straight from the gate up to the theatre, under its tower.
+    const rails = railsIn(map, 'Buena Vista Street');
+    expect(rails.length).toBeGreaterThan(10);
+    expect(new Set(rails.map((rail) => rail.x)).size).toBe(1);
+    expect(Math.abs(rails[0]!.x + 0.5 - (theatre!.x + 4))).toBeLessThanOrEqual(1);
+    expect(Math.abs(rails[0]!.x + 0.5 - (gate!.x + 3.5))).toBeLessThanOrEqual(1);
+    expect(regionAt(map, theatre!.x, theatre!.y)?.name).toBe('Carthay Circle');
+    expect(regionAt(map, gate!.x, gate!.y + 2)?.name).toBe('Esplanade');
+    // Its gate is walked through, between turnstiles, onto the street.
+    for (let x = gate!.x; x < gate!.x + 7; x++) {
+      expect(isSolidTile(map, x, gate!.y), `gate ${x}`).toBe(false);
+    }
+  });
+
+  it('puts the popular rides in their lands, across both parks', async () => {
+    const { map } = await load();
+    // Where the middle of its front stands.
+    const land = (kind: PropKind) => {
+      const [prop] = find(map, kind);
+      expect(prop, kind).toBeDefined();
+      const middle = prop!.x + Math.floor((PROP_SPECS[kind].width ?? 1) / 2);
+      return regionAt(map, middle, prop!.y)?.name;
+    };
+    expect(land('thunder-mountain')).toBe('Frontierland');
+    expect(land('haunted-mansion')).toBe('New Orleans Square');
+    expect(land('pirates-house')).toBe('New Orleans Square');
+    expect(land('jungle-temple')).toBe('Adventureland');
+    expect(land('space-mountain')).toBe('Tomorrowland');
+    expect(land('grizzly-peak')).toBe('Grizzly Peak');
+    expect(land('red-rocks')).toBe('Cars Land');
+    expect(land('pier-coaster')).toBe('Pixar Pier');
+    expect(land('ferris-wheel')).toBe('Pixar Pier');
+    expect(land('drop-tower')).toBe('Avengers Campus');
+    // The boats are out on the jungle river, the raft on Grizzly Peak's.
+    const water = tileIndex('themepark', 'water');
+    for (const boat of [...find(map, 'jungle-boat'), ...find(map, 'river-raft')]) {
+      for (const tile of propTiles(boat)) {
+        expect(map.tiles[tile.y]![tile.x], `${boat.kind} ${tile.x},${tile.y}`).toBe(water);
+      }
+    }
+    expect(
+      regionAt(map, find(map, 'jungle-boat')[0]!.x, find(map, 'jungle-boat')[0]!.y)?.name,
+    ).toBe('Adventureland');
+    const names = new Set(map.regions.map((region) => region.name));
+    for (const name of [
+      'Esplanade',
+      'Buena Vista Street',
+      'Paradise Bay',
+      'Pixar Pier',
+      'Avengers Campus',
+      'Carthay Circle',
+    ]) {
+      expect(names, name).toContain(name);
+    }
+  });
+
+  it('remembers California Adventure from the shore of Paradise Bay, looking over the water', async () => {
+    const { map } = await load();
+    const area = map.areas.find((a) => a.interaction === 'california-adventure')!;
+    expect(area).toBeDefined();
+    expect(regionAt(map, area.x, area.y)?.name).toBe('Paradise Bay');
+    const water = tileIndex('themepark', 'water');
+    const below = area.y + area.height;
+    for (let x = area.x; x < area.x + area.width; x++) {
+      // Over the water, with the promenade just in front of it to stand on.
+      expect(map.tiles[below - 1]![x]).toBe(water);
+      expect(isSolidTile(map, x, below)).toBe(false);
+    }
+    // The snack memory is a churro cart on Pixar Pier.
+    const snack = map.props.find((prop) => prop.interaction === 'food-stand')!;
+    expect(snack.kind).toBe('churro-cart');
+    expect(regionAt(map, snack.x, snack.y)?.name).toBe('Pixar Pier');
+  });
+
   it('hides its walkways under the brick, joined up, ending at doors to rides, tunnels and edges', async () => {
     const { map } = await load();
     // Every pixel a walkway paints, soft edge and all, is on brick or the drawbridge: or
-    // under the moat (painted over it) or the castle's walls (standing over its footing).
+    // under the moat (painted over it) or a castle's or mountain's walls (standing over
+    // their footing).
     const allowed = ['brick', 'bridge', 'water'].map((name) => tileIndex('themepark', name));
     const stone = tileIndex('themepark', 'stone');
-    const [castle] = find(map, 'fairytale-castle');
-    const underCastle = new Set(propTiles(castle!).map((tile) => `${tile.x},${tile.y}`));
+    const underCastle = new Set(
+      [...find(map, 'fairytale-castle'), ...find(map, 'grizzly-peak')].flatMap((prop) =>
+        propTiles(prop).map((tile) => `${tile.x},${tile.y}`),
+      ),
+    );
     const field = walkwayField(map.walkways, map.width * TILE, map.height * TILE, 2);
     for (let y = 0; y < map.height * TILE; y++) {
       for (let x = 0; x < map.width * TILE; x++) {
@@ -629,7 +792,7 @@ describe('the Disneyland map', () => {
     }
     expect(seen.size).toBe(graph.length);
     expect(walkwayDoors(graph).length).toBeGreaterThanOrEqual(5);
-    expect(map.visitors).toBe(12);
+    expect(map.visitors).toBe(MAX_VISITORS);
   });
 
   it('has its rides in Fantasyland and Tomorrowland, with their signs', async () => {
@@ -666,7 +829,7 @@ describe('the Disneyland map', () => {
     expect(regionAt(map, her.x, her.y)?.name).toBe('Central Plaza');
   });
 
-  it('arrives at the entrance and leaves from it both ways, past a sign to Newport Beach', async () => {
+  it('arrives on the Esplanade and leaves from it both ways, past a sign to Newport Beach', async () => {
     const { map } = await load();
     const previous = map.exits.find((exit) => exit.to === 'previous')!;
     const next = map.exits.find((exit) => exit.to === 'next')!;
@@ -674,7 +837,8 @@ describe('the Disneyland map', () => {
     expect(next.y).toBe(map.height - 1);
     expect(previous.x).toBeLessThan(next.x);
     expect(map.player).toEqual({ ...previous.arrive, interaction: undefined, ...map.player });
-    expect(regionAt(map, next.arrive.x, next.arrive.y)?.name).toBe('Main Entrance');
+    expect(regionAt(map, previous.arrive.x, previous.arrive.y)?.name).toBe('Esplanade');
+    expect(regionAt(map, next.arrive.x, next.arrive.y)?.name).toBe('Esplanade');
     const sign = map.props.find((prop) => prop.interaction === 'newport-sign');
     expect(sign?.text).toEqual(['NEWPORT', 'BEACH']);
   });
@@ -692,7 +856,7 @@ describe('the Disneyland map', () => {
     expect(list).toEqual([]);
     const required = content.interactions.filter((interaction) => interaction.required);
     expect(required.map((interaction) => interaction.id).sort()).toEqual(
-      ['castle', 'food-stand', 'photo-spot', 'ride-entrance'].sort(),
+      ['california-adventure', 'castle', 'food-stand', 'photo-spot', 'ride-entrance'].sort(),
     );
     checkMapReferences(
       map,

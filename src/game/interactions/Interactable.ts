@@ -23,6 +23,12 @@ export interface Interactable {
 
 /** Pixels between the top of an object and its indicator. */
 const INDICATOR_GAP = 2;
+/**
+ * At most this far above a prop's base (pixels). Over a building taller than this the
+ * indicator sits on its front, not above its roof: standing at its doors, the roof can
+ * be off the top of the screen.
+ */
+export const INDICATOR_MAX_RISE = 88;
 
 /** A standing prop (sign, rock, bush…) whose base footprint is its interaction area. */
 export function propInteractable(
@@ -35,7 +41,10 @@ export function propInteractable(
     visual: image,
     area: () => base,
     // Props use a bottom-center origin, so y is their base.
-    indicatorAnchor: () => ({ x: image.x, y: image.y - image.displayHeight - INDICATOR_GAP }),
+    indicatorAnchor: () => ({
+      x: image.x,
+      y: image.y - Math.min(image.displayHeight + INDICATOR_GAP, INDICATOR_MAX_RISE),
+    }),
   };
 }
 
@@ -76,8 +85,9 @@ export function characterInteractable(
     },
     end: () => {
       lookBack = character.sprite.scene.time.delayedCall(LOOK_BACK_DELAY_MS, () => {
-        // Skip if the player took control of this character in the meantime.
-        if (originalFacing && !character.isWalking) {
+        // Skip if the player took control of this character in the meantime, or they
+        // have sat down somewhere since (to watch the sunset, facing the sea).
+        if (originalFacing && !character.isWalking && !character.seated) {
           character.face(originalFacing);
         }
         originalFacing = null;

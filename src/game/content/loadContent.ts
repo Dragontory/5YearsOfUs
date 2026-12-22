@@ -2,7 +2,7 @@ import { COMPANION_CHARACTER } from '../config/characters';
 import { ANIMAL_SPECS } from '../maps/animals';
 import { findUnreachable } from '../maps/collision';
 import { findBlockedRoutes } from '../maps/routes';
-import { FIREWORKS_SPOT } from '../maps/spots';
+import { FIREWORKS_SPOT, SIT_HER_SPOT } from '../maps/spots';
 import { parseMap } from '../maps/parseMap';
 import type { MapDefinition } from '../maps/mapTypes';
 import { iceTileIndices } from '../maps/tilesets';
@@ -180,6 +180,12 @@ export function checkMapReferences(
         where,
         `${name} walks the route "${route}", but ${mapIssues.file} has no such route ` +
           `(${known.length > 0 ? `it has: ${known.join(', ')}` : 'it has none'}), so that walk is skipped.`,
+      );
+    }
+    if (steps.some((step) => step.type === 'sit') && !Object.hasOwn(map.spots, SIT_HER_SPOT)) {
+      contentIssues.warning(
+        where,
+        `${name} sits them down together, but ${mapIssues.file} has no "${SIT_HER_SPOT}" spot, so they sit wherever she is.`,
       );
     }
     if (

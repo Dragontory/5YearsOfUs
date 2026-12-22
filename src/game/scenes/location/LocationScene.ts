@@ -35,7 +35,7 @@ import type { Progress } from '../../progress/Progress';
 import { remainingRequired, requiredInteractions } from '../../progress/rules';
 import { getServices, type GameServices } from '../../services';
 import { ActionInput } from '../../systems/ActionInput';
-import { CameraFollow } from '../../systems/CameraFollow';
+import { CameraFollow, FOLLOW_OFFSET_Y } from '../../systems/CameraFollow';
 import { InputLock } from '../../systems/InputLock';
 import { MovementInput } from '../../systems/MovementInput';
 import type { TouchControls } from '../../systems/TouchControls';
@@ -65,6 +65,8 @@ import { Outdoors } from './Outdoors';
 import { Skaters } from './Skaters';
 import { Squirrels } from './Squirrels';
 import { Surf } from './Surf';
+import { Horizon } from './Horizon';
+import { SitTogether } from './SitTogether';
 import { Students } from './Students';
 import { Wildlife } from './Wildlife';
 import { Animals } from './Animals';
@@ -108,8 +110,10 @@ export class LocationScene extends Phaser.Scene {
   private rides!: Rides;
   private squirrels!: Squirrels;
   private surf!: Surf;
+  private horizon!: Horizon;
   private together!: Companion;
   private fireworks!: FireworksShow;
+  private sitting!: SitTogether;
   /** A notice has the top of the screen, or the fireworks are on: place names wait. */
   private noticesBusy = false;
   private showOn = false;
@@ -203,6 +207,9 @@ export class LocationScene extends Phaser.Scene {
     // ducks on the water.
     const tile = GAME_CONFIG.tileSize;
     const startRegion = regionAt(map, Math.floor(spot.x / tile), Math.floor(spot.y / tile));
+    // At the top of a beach map: the sky over the sea, and the sun going down. (Made before
+    // the light, which depends on whether the sun has set.)
+    this.horizon = new Horizon(this, map);
     this.outdoors = new Outdoors(this, map, this.lightFor(startRegion), this.world.glows);
     this.wildlife = new Wildlife(this, map, () => this.cast);
     this.animals = new Animals(this, map);
@@ -305,6 +312,24 @@ export class LocationScene extends Phaser.Scene {
       reducedMotion: () => preferences.reducedMotion,
     });
 
+    this.sitting = new SitTogether({
+      scene: this,
+      actions: this.actions,
+      dialogue: this.dialogue,
+      characters,
+      map,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      companion: this.together,
+      horizon: this.horizon,
+      setScripted: (scripted) => {
+        this.scripted = scripted;
+      },
+      focus: (target) => this.cameraFollow.follow(target),
+      setLight: (light, fadeMs) => this.outdoors.setLight(light, fadeMs),
+      restoreLight: () => this.outdoors.setLight(this.lightFor(this.regionHere())),
+      reducedMotion: () => preferences.reducedMotion,
+    });
+
     // Mini-games: the tennis rally, or skating around the rink together.
     const { rally, skating } = this;
     const minigames = {
@@ -322,6 +347,7 @@ export class LocationScene extends Phaser.Scene {
         companion: this.together,
         spotting: { spot: (action) => this.spot(action.animal, action.name) },
         fireworks: this.fireworks,
+        sitting: this.sitting,
       },
       characters,
     );
@@ -349,6 +375,7 @@ export class LocationScene extends Phaser.Scene {
     this.students.setReducedMotion(preferences.reducedMotion);
     this.squirrels.setReducedMotion(preferences.reducedMotion);
     this.surf.setReducedMotion(preferences.reducedMotion);
+    this.horizon.setReducedMotion(preferences.reducedMotion);
     this.rides.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
@@ -361,12 +388,13 @@ export class LocationScene extends Phaser.Scene {
       this.students.setReducedMotion(preferences.reducedMotion);
       this.squirrels.setReducedMotion(preferences.reducedMotion);
       this.surf.setReducedMotion(preferences.reducedMotion);
+      this.horizon.setReducedMotion(preferences.reducedMotion);
       this.rides.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
       halfLifeMs: 90,
-      offsetY: -12,
+      offsetY: FOLLOW_OFFSET_Y,
     });
 
     // Sprite positions are final only after physics runs, so visuals, interaction
@@ -393,6 +421,7 @@ export class LocationScene extends Phaser.Scene {
       this.students.destroy();
       this.squirrels.destroy();
       this.surf.destroy();
+      this.horizon.destroy();
       this.rides.destroy();
       this.outdoors.destroy();
       this.hud.destroy();
@@ -421,11 +450,12 @@ export class LocationScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     this.actions.update();
     // Walking together: Escape ends the walk (before the dialogue closes on it), and the
-    // fireworks likewise.
+    // fireworks and sitting together likewise.
     this.together.update(delta);
     this.fireworks.update(delta);
-    if (this.fireworks.isPlaying !== this.showOn) {
-      this.showOn = this.fireworks.isPlaying;
+    this.sitting.update();
+    if (this.showPlaying !== this.showOn) {
+      this.showOn = this.showPlaying;
       this.holdPlaceNames();
     }
     // Open interfaces get first claim on button presses.
@@ -464,10 +494,11 @@ export class LocationScene extends Phaser.Scene {
     this.students.update(delta);
     this.squirrels.update(delta);
     this.surf.update(delta);
+    this.horizon.update(delta);
     this.rides.update(delta);
     this.outdoors.update(delta);
     // Walking into another part of the place shows its name (once she can move).
-    if (!this.leaving && !this.inputLock.isLocked && !this.fireworks.isPlaying) {
+    if (!this.leaving && !this.inputLock.isLocked && !this.showPlaying) {
       const tile = GAME_CONFIG.tileSize;
       const here = regionAt(
         this.map,
@@ -485,8 +516,9 @@ export class LocationScene extends Phaser.Scene {
         ?.name,
       delta,
     );
-    // (During the fireworks it stays night; the show puts the light back after.)
-    if (lightRegion !== undefined && !this.fireworks.isPlaying) {
+    // (During the fireworks it stays night, and sitting together the sun goes down; each
+    // puts the light back after.)
+    if (lightRegion !== undefined && !this.showPlaying) {
       const region = this.map.regions.find((candidate) => candidate.name === lightRegion);
       this.outdoors.setLight(this.lightFor(region));
     }
@@ -505,7 +537,7 @@ export class LocationScene extends Phaser.Scene {
       this.photos.isOpen ||
       this.rally.isOpen ||
       this.together.isWalking ||
-      this.fireworks.isPlaying;
+      this.showPlaying;
     // Skating together keeps the touch controls (she steers), but nothing else.
     const busy = interfaceOpen || this.skating.isOpen;
     this.touch.setSuppressed(interfaceOpen || this.leaving !== null);
@@ -639,10 +671,13 @@ export class LocationScene extends Phaser.Scene {
 
   /**
    * The light in a region: its own, or the place's (which can change once the chapter
-   * is done: night at Disneyland, after the fireworks).
+   * is done: night at Disneyland, after the fireworks; or once the sun has gone down,
+   * watching it from the beach).
    */
   private lightFor(region: MapRegion | undefined): MapLight | undefined {
     if (region?.light) return region.light;
+    const afterSunset = this.map.horizon?.afterSunset;
+    if (afterSunset && this.horizon.isDown) return afterSunset;
     const done = this.location.chapter !== undefined && this.progress.isCompleted(this.location);
     return done && this.map.completedLight ? this.map.completedLight : this.map.light;
   }
@@ -720,6 +755,11 @@ export class LocationScene extends Phaser.Scene {
         },
       );
     });
+  }
+
+  /** The fireworks, or the two of them sitting together watching the view. */
+  private get showPlaying(): boolean {
+    return this.fireworks.isPlaying || this.sitting.isPlaying;
   }
 
   private canOpenMenu(): boolean {

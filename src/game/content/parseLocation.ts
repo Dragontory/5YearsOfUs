@@ -39,6 +39,7 @@ const STEP_TYPES = [
   'walk',
   'spot',
   'fireworks',
+  'sit',
 ] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -343,12 +344,13 @@ function parseStep(
       if (!animal) return undefined;
       return { type, animal, name: name?.trim() || ANIMAL_SPECS[animal].plural };
     }
-    case 'fireworks': {
+    case 'fireworks':
+    case 'sit': {
       const object = readObject(value, context, ['type', 'speaker', 'expression', 'pages']);
       if (!object) return undefined;
       const speaker = readSpeaker(object, context, scope);
       const expression = readChoice(object, 'expression', EXPRESSIONS, context);
-      // Words are optional: the show can play on its own.
+      // Words are optional: the show (or the view) can play on its own.
       const pages =
         object.pages === undefined ? [] : parsePages(object.pages, at(context, 'pages'), scope);
       return {

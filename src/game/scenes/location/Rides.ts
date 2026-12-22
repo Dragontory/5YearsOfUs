@@ -21,7 +21,8 @@ interface Ride {
 
 /**
  * The rides going round: carousel horses rising and falling on their poles, teacups
- * spinning as they circle, rockets flying round the column on their arms. Each ride's
+ * spinning as they circle, rockets flying round the column on their arms, gondolas
+ * going round the Ferris wheel. Each ride's
  * prop is its floor; the riders go round above it, behind or in front of the ride's
  * middle (its column and canopy) as they pass. With reduced motion they stand still.
  */
@@ -41,7 +42,10 @@ export class Rides {
         x,
         y,
         riders: Array.from({ length: spec.riders }, (_, index) =>
-          scene.add.image(x, y, riderTextureKey(spec.rider, index), 0).setOrigin(0.5, 1),
+          scene.add
+            .image(x, y, riderTextureKey(spec.rider, index), 0)
+            // A wheel's gondolas hang below the rim.
+            .setOrigin(0.5, spec.upright ? 0 : 1),
         ),
         floor: scene.add.graphics().setDepth(y + LAYER.shadows),
         back: scene.add.graphics().setDepth(y + LAYER.backLines),
@@ -100,7 +104,7 @@ export class Rides {
       image
         .setPosition(rx, ry)
         .setDepth(y + (place.front ? LAYER.front : LAYER.back))
-        .setFlipX(spec.rider !== 'teacup' && place.left);
+        .setFlipX((spec.rider === 'horse' || spec.rider === 'rocket') && place.left);
       if (spec.rider === 'teacup') image.setFrame(place.turn);
       const lines = place.front ? ride.front : ride.back;
       if (spec.pole !== undefined) {

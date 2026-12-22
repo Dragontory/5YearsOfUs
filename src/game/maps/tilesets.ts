@@ -23,9 +23,18 @@ export interface TilesetSpec {
 /**
  * Terrain painted over the tiles as one picture (see art/terrain.ts): paths, water (a
  * pond), the ocean with its surf, rocks at the water, and woods with natural edges, and
- * curbs along roads (except at driveways).
+ * curbs along roads (except at driveways), and a pier's deck.
  */
-export const TERRAINS = ['path', 'water', 'ocean', 'rocks', 'woods', 'road', 'driveway'] as const;
+export const TERRAINS = [
+  'path',
+  'water',
+  'ocean',
+  'rocks',
+  'woods',
+  'road',
+  'driveway',
+  'pier',
+] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
 export const TILESETS = {
@@ -230,7 +239,9 @@ export const TILESETS = {
    * UC San Diego and the coast at La Jolla (chapter 7). See art/californiaTileset.ts.
    * Sunny lawns and concrete plazas on campus; sand, rocks and the ocean below the
    * bluffs; streets with curbs. The rocks (where the sea lions lie) and the trolley's
-   * track are solid ground that props stand on.
+   * track are solid ground that props stand on. Also Newport Beach (chapter 9): a pier
+   * reaches out over the sea (`pier`) from the sand (`pier-sand`), its deck painted over
+   * them.
    */
   california: {
     tiles: [
@@ -255,12 +266,16 @@ export const TILESETS = {
       'path',
       'ocean',
       'woods',
+      'pier',
+      'pier-sand',
     ],
     solid: ['ocean', 'woods', 'rocks', 'track'],
     grounds: ['rocks', 'track'],
     terrains: {
       path: ['path'],
-      ocean: ['ocean'],
+      // A pier over the sea is sea beneath, but walkable: its deck is painted over it.
+      ocean: ['ocean', 'pier'],
+      pier: ['pier', 'pier-sand'],
       rocks: ['rocks'],
       woods: ['woods'],
       road: ['road', 'road-line-h', 'road-line-v', 'crosswalk-h', 'crosswalk-v'],

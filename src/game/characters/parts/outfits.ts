@@ -212,9 +212,13 @@ export function dressLegs(rows: readonly string[], style: BottomStyle): string[]
   const isShoe = (symbol: string): boolean => symbol === 'x' || symbol === 'X';
   for (let x = 0; x < width; x++) {
     if (style === 'joggers') {
-      // Cuffs: the band of fabric just above each shoe.
-      for (let y = 0; y < grid.length - 1; y++) {
-        if (isLeg(get(grid, y, x)) && isShoe(get(grid, y + 1, x))) set(grid, y, x, 'u');
+      // Cuffs: the band of fabric just above each shoe (or, legs stretched out sitting,
+      // just behind it).
+      for (let y = 0; y < grid.length; y++) {
+        const leg = isLeg(get(grid, y, x));
+        if (leg && (isShoe(get(grid, y + 1, x)) || isShoe(get(grid, y, x + 1)))) {
+          set(grid, y, x, 'u');
+        }
       }
     } else {
       // Faded knees: the top of each lower leg, on its lit side.

@@ -197,6 +197,8 @@ const PAINTERS: Readonly<Record<(typeof TILESETS.california.tiles)[number], Pain
   path: grass(3, CALIFORNIA.dry),
   ocean: sand,
   woods: grove,
+  pier: sand,
+  'pier-sand': sand,
 };
 
 export function paintCaliforniaTileset(tileSize: number): PixelBuffer {

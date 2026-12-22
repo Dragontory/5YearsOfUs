@@ -13,6 +13,9 @@ interface Point {
   readonly y: number;
 }
 
+/** Following her, the camera aims this far above her feet, so she sits centered (pixels). */
+export const FOLLOW_OFFSET_Y = -12;
+
 /**
  * Smooth camera follow that always scrolls by whole pixels, so the player, the ground
  * and every prop move in lockstep with no 1px shimmer. Also keeps the view inside the

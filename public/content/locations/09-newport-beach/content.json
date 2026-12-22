@@ -26,12 +26,243 @@
       ]
     },
     {
-      "id": "companion",
+      "id": "pier",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT NEWPORT BEACH]"]
+          "pages": ["[INSERT MEMORY FROM THE END OF THE PIER]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE PIER]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seashell",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM THE SAND]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE BEACH]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boardwalk",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY FROM THE BOARDWALK]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE BOARDWALK]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT NEWPORT BEACH]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS BEFORE YOUR WALK BY THE WATER]"]
+          },
+          {
+            "type": "walk",
+            "route": "shoreline",
+            "speaker": "him",
+            "pages": [
+              "[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 1]",
+              "[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 2]",
+              "[INSERT WHAT YOU TALK ABOUT ON THE WALK, PART 3]"
+            ]
+          },
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT THE END OF THE WALK]"]
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU WALK ON THE BEACH]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "sunset",
+      "visits": [
+        [
+          {
+            "type": "sit",
+            "speaker": "him",
+            "pages": [
+              "[INSERT WHAT YOU TALK ABOUT AS THE SUN GOES DOWN, PART 1]",
+              "[INSERT WHAT YOU TALK ABOUT AS THE SUN GOES DOWN, PART 2]",
+              "[INSERT WHAT YOU TALK ABOUT AS THE SUN GOES DOWN, PART 3]"
+            ]
+          },
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AFTER THE SUNSET]"]
+          }
+        ],
+        [
+          {
+            "type": "sit",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT YOU TALK ABOUT UNDER THE EVENING SKY]"]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "welcome-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["NEWPORT BEACH.", "[INSERT A LINE ABOUT ARRIVING AT NEWPORT BEACH]"]
+        }
+      ]
+    },
+    {
+      "id": "newport-pier",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "NEWPORT PIER.",
+            "It began as a wharf, built by the McFadden brothers in the late 1880s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dory-fleet",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "The dory fishermen have sold their catch here, at the foot of the pier, since 1891.",
+            "Their market is a local historical landmark."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dory",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "A dory: a small wooden boat, launched from the beach straight through the surf."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pier-cafe",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A little cafe at the very end of the pier, out over the water."]
+        }
+      ]
+    },
+    {
+      "id": "catalina",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["On a clear day, Catalina Island shows on the horizon, about 26 miles out."]
+        }
+      ]
+    },
+    {
+      "id": "lifeguard-tower",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Lifeguards keep watch from towers like this all along the beach."]
+        }
+      ]
+    },
+    {
+      "id": "volleyball",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A volleyball net, waiting for a game."]
+        }
+      ]
+    },
+    {
+      "id": "sandcastle",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Someone's sandcastle, with a little flag on top."]
+        }
+      ]
+    },
+    {
+      "id": "food-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["FOOD, THIS WAY.", "[INSERT A LINE ABOUT GOING TO EAT TOGETHER]"]
         }
       ]
     }

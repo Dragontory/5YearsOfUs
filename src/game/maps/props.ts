@@ -175,6 +175,36 @@ export const PROP_KINDS = [
   'teacups',
   'rocket-spinner',
   'snow-mountain',
+  // The rest of the resort (chapter 8): the lands around the castle, and the second park.
+  'space-mountain',
+  'thunder-mountain',
+  'haunted-mansion',
+  'pirates-house',
+  'jungle-temple',
+  'jungle-boat',
+  'river-raft',
+  'park-gate',
+  'carthay-theatre',
+  'grizzly-peak',
+  'pier-coaster',
+  'ferris-wheel',
+  'red-rocks',
+  'drop-tower',
+  // Newport Beach (chapter 9).
+  'beach-umbrella',
+  'beach-chairs',
+  'sandcastle',
+  'seashell',
+  'dory',
+  'fish-market',
+  'volleyball-net',
+  'beach-cruisers',
+  'pier-shack',
+  'cottage-blue',
+  'cottage-yellow',
+  'cottage-mint',
+  'cottage-pink',
+  'tower-viewer',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -236,6 +266,22 @@ const shop = (kind: PropKind): PropSpec =>
     body: { width: 62, height: 28 },
     tall: true,
     lettering: { lines: 1, width: 54, text: ['SHOP'] },
+  });
+
+/** A beach cottage, 5 tiles wide and 3 deep, its windows lit in the evening. */
+const cottage = (kind: PropKind): PropSpec =>
+  club(kind, {
+    width: 5,
+    depth: 3,
+    body: { width: 76, height: 44 },
+    tall: true,
+    glow: [
+      [-20, -36],
+      [0, -36],
+      [20, -36],
+      [-20, -13],
+      [21, -13],
+    ].map(([x, y]) => ({ x: x!, y: y!, rx: 10, ry: 8, color: GLOW.warm, strength: 0.45 })),
   });
 
 /** A cafe on the coast, 5 tiles wide and 2 deep, with its name on the sign. */
@@ -839,6 +885,186 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
     width: 10,
     depth: 4,
     body: { width: 156, height: 56 },
+    tall: true,
+  }),
+  // The lands around the castle.
+  'space-mountain': club('space-mountain', {
+    width: 9,
+    depth: 4,
+    body: { width: 140, height: 60 },
+    tall: true,
+    glow: [
+      { x: 0, y: -14, rx: 16, ry: 9, color: GLOW.blue, strength: 0.75 },
+      { x: 0, y: -86, rx: 12, ry: 10, color: GLOW.blue, strength: 0.45 },
+      { x: -44, y: -10, rx: 10, ry: 6, color: GLOW.blue, strength: 0.4 },
+      { x: 44, y: -10, rx: 10, ry: 6, color: GLOW.blue, strength: 0.4 },
+    ],
+  }),
+  'thunder-mountain': club('thunder-mountain', {
+    width: 9,
+    depth: 4,
+    body: { width: 140, height: 58 },
+    tall: true,
+    glow: [-48, -8, 32].map((x) => ({
+      x,
+      y: -42,
+      rx: 8,
+      ry: 6,
+      color: GLOW.warm,
+      strength: 0.55,
+    })),
+  }),
+  'haunted-mansion': club('haunted-mansion', {
+    width: 7,
+    depth: 3,
+    body: { width: 108, height: 44 },
+    tall: true,
+    glow: [
+      { x: -34, y: -54, rx: 7, ry: 8, color: GLOW.green, strength: 0.4 },
+      { x: 34, y: -54, rx: 7, ry: 8, color: GLOW.green, strength: 0.4 },
+      { x: 0, y: -22, rx: 9, ry: 9, color: GLOW.warm, strength: 0.5 },
+    ],
+  }),
+  'pirates-house': club('pirates-house', {
+    width: 6,
+    depth: 3,
+    body: { width: 92, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 52, text: ['PIRATES'] },
+    glow: [
+      ...[-36, 0, 36].map((x) => ({ x, y: -16, rx: 9, ry: 9, color: GLOW.warm, strength: 0.55 })),
+      { x: 0, y: -34, rx: 26, ry: 8, color: GLOW.gold, strength: 0.45 },
+    ],
+  }),
+  'jungle-temple': club('jungle-temple', {
+    width: 6,
+    depth: 3,
+    body: { width: 92, height: 44 },
+    tall: true,
+    glow: [-19, 19].map((x) => ({ x, y: -40, rx: 10, ry: 12, color: GLOW.red, strength: 0.8 })),
+  }),
+  // On the jungle river: nobody walks on the water, so it needn't block anyone.
+  'jungle-boat': club('jungle-boat', { width: 3, body: { width: 40, height: 10 }, solid: false }),
+  'river-raft': club('river-raft', { width: 2, body: { width: 26, height: 8 }, solid: false }),
+  // The second park. Its gate is walked under.
+  'park-gate': club('park-gate', {
+    width: 7,
+    body: { width: 108, height: 8 },
+    solid: false,
+    tall: true,
+    lettering: { lines: 2, width: 72, text: ['THE PARK'] },
+    glow: [{ x: 0, y: -55, rx: 42, ry: 14, color: GLOW.gold, strength: 0.6 }],
+  }),
+  'carthay-theatre': club('carthay-theatre', {
+    width: 8,
+    depth: 3,
+    body: { width: 124, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 72, text: ['THEATRE'] },
+    glow: [
+      { x: 0, y: -45, rx: 42, ry: 10, color: GLOW.gold, strength: 0.75 },
+      { x: 0, y: -85, rx: 11, ry: 14, color: GLOW.warm, strength: 0.6 },
+      ...[-22, 0, 22].map((x) => ({ x, y: -18, rx: 9, ry: 9, color: GLOW.warm, strength: 0.5 })),
+    ],
+  }),
+  'grizzly-peak': club('grizzly-peak', {
+    width: 10,
+    depth: 4,
+    body: { width: 156, height: 56 },
+    tall: true,
+  }),
+  'pier-coaster': club('pier-coaster', {
+    width: 12,
+    depth: 3,
+    body: { width: 188, height: 40 },
+    tall: true,
+    glow: [-60, -10, 40, 80].map((x) => ({
+      x,
+      y: -40,
+      rx: 12,
+      ry: 8,
+      color: GLOW.pink,
+      strength: 0.45,
+    })),
+  }),
+  // Its gondolas go round on top (see maps/rides.ts).
+  'ferris-wheel': club('ferris-wheel', {
+    width: 7,
+    depth: 2,
+    body: { width: 80, height: 24 },
+    tall: true,
+    glow: [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        x: Math.round(Math.cos((i / 8) * Math.PI * 2) * 46),
+        y: Math.round(-76 + Math.sin((i / 8) * Math.PI * 2) * 46),
+        rx: 9,
+        ry: 9,
+        color: i % 2 ? GLOW.pink : GLOW.gold,
+        strength: 0.6,
+      })),
+      { x: 0, y: -8, rx: 22, ry: 8, color: GLOW.warm, strength: 0.5 },
+    ],
+  }),
+  'red-rocks': club('red-rocks', {
+    width: 12,
+    depth: 3,
+    body: { width: 188, height: 40 },
+    tall: true,
+  }),
+  'drop-tower': club('drop-tower', {
+    width: 5,
+    depth: 3,
+    body: { width: 76, height: 44 },
+    tall: true,
+    glow: [
+      ...[
+        [-17, -126],
+        [11, -118],
+        [-3, -102],
+        [17, -66],
+        [-15, -50],
+      ].map(([x, y]) => ({ x: x!, y: y!, rx: 6, ry: 6, color: GLOW.warm, strength: 0.55 })),
+      { x: -18, y: -170, rx: 5, ry: 5, color: GLOW.red, strength: 0.8 },
+      { x: 18, y: -174, rx: 5, ry: 5, color: GLOW.red, strength: 0.8 },
+    ],
+  }),
+  // Newport Beach (chapter 9). The umbrella's pole is all there is to bump into.
+  'beach-umbrella': club('beach-umbrella', {
+    width: 2,
+    body: { width: 6, height: 4 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  'beach-chairs': club('beach-chairs', { width: 2, body: { width: 30, height: 6 } }),
+  sandcastle: club('sandcastle', { body: { width: 16, height: 6 } }),
+  seashell: club('seashell', { body: { width: 10, height: 4 }, shadow: TextureKeys.ShadowSmall }),
+  dory: club('dory', { width: 3, body: { width: 46, height: 8 } }),
+  'fish-market': club('fish-market', { width: 3, body: { width: 46, height: 10 }, tall: true }),
+  'volleyball-net': club('volleyball-net', {
+    width: 5,
+    body: { width: 78, height: 4 },
+    tall: true,
+  }),
+  'beach-cruisers': club('beach-cruisers', { width: 3, body: { width: 46, height: 6 } }),
+  'pier-shack': club('pier-shack', {
+    width: 5,
+    depth: 2,
+    body: { width: 72, height: 28 },
+    tall: true,
+    lettering: { lines: 1, width: 44, text: ['CAFE'] },
+    glow: [
+      { x: -23, y: -18, rx: 11, ry: 9, color: GLOW.warm, strength: 0.55 },
+      { x: 23, y: -18, rx: 11, ry: 9, color: GLOW.warm, strength: 0.55 },
+      { x: 0, y: -12, rx: 9, ry: 10, color: GLOW.warm, strength: 0.45 },
+    ],
+  }),
+  'cottage-blue': cottage('cottage-blue'),
+  'cottage-yellow': cottage('cottage-yellow'),
+  'cottage-mint': cottage('cottage-mint'),
+  'cottage-pink': cottage('cottage-pink'),
+  'tower-viewer': club('tower-viewer', {
+    body: { width: 8, height: 4 },
+    shadow: TextureKeys.ShadowSmall,
     tall: true,
   }),
 };

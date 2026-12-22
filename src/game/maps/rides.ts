@@ -7,12 +7,13 @@ export function rideTopTextureKey(kind: PropKind): string {
 
 /**
  * Rides that move: the carousel's horses, the teacups and the rockets go round on an
- * ellipse (a circle seen from above at an angle). The ride's prop is drawn as usual;
+ * ellipse (a circle seen from above at an angle), and the Ferris wheel's gondolas round
+ * its rim. The ride's prop is drawn as usual;
  * scenes/location/Rides.ts adds the riders, and the part of the ride in the middle
  * (its column and canopy) over the riders behind it.
  */
 
-export const RIDERS = ['horse', 'teacup', 'rocket'] as const;
+export const RIDERS = ['horse', 'teacup', 'rocket', 'gondola'] as const;
 export type RiderKind = (typeof RIDERS)[number];
 
 export interface RideSpec {
@@ -39,6 +40,11 @@ export interface RideSpec {
   readonly pole?: number;
   /** The rockets: each is on an arm from the column's top, at this height. */
   readonly arm?: number;
+  /**
+   * A wheel standing up, facing her (the Ferris wheel): the riders go round its rim (rx
+   * and ry its radius), hanging below it, all behind the wheel's legs.
+   */
+  readonly upright?: boolean;
 }
 
 export const RIDE_SPECS: Readonly<Partial<Record<PropKind, RideSpec>>> = {
@@ -55,6 +61,20 @@ export const RIDE_SPECS: Readonly<Partial<Record<PropKind, RideSpec>>> = {
     lift: 0,
     spin: 0,
     pole: -64,
+  },
+  'ferris-wheel': {
+    rider: 'gondola',
+    riders: 12,
+    cx: 0,
+    cy: -76,
+    rx: 48,
+    ry: 48,
+    turns: 0.025,
+    bob: 0,
+    bobs: 0,
+    lift: 0,
+    spin: 0,
+    upright: true,
   },
   teacups: {
     rider: 'teacup',
@@ -112,6 +132,18 @@ export function riderAt(spec: RideSpec, index: number, ms: number): RiderPlace {
   // Going counterclockwise (seen from above), the front moves right and the back left.
   const left = spec.turns >= 0 ? sin < 0 : sin > 0;
   const spins = seconds * spec.spin + index * 0.37;
+  if (spec.upright) {
+    const y = spec.cy + spec.ry * sin;
+    return {
+      x: spec.cx + spec.rx * cos,
+      y,
+      shadowY: y,
+      front: false,
+      left: false,
+      turn: 0,
+      poleTop: y,
+    };
+  }
   return {
     x: spec.cx + spec.rx * cos,
     y: ground - spec.lift - Math.max(0, bob),

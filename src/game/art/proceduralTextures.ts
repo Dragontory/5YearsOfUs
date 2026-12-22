@@ -162,6 +162,40 @@ import {
 } from './rideArt';
 import { RIDERS, rideTopTextureKey } from '../maps/rides';
 import {
+  paintCarthayTheatre,
+  paintDropTower,
+  paintFerrisWheel,
+  paintFerrisWheelTop,
+  paintGrizzlyPeak,
+  paintHauntedMansion,
+  paintJungleBoat,
+  paintJungleTemple,
+  paintParkGate,
+  paintPierCoaster,
+  paintPiratesHouse,
+  paintRedRocks,
+  paintRiverRaft,
+  paintSpaceMountain,
+  paintThunderMountain,
+} from './resortProps';
+import {
+  paintBeachChairs,
+  paintBeachCottage,
+  paintBeachTowel,
+  paintBeachTowelBlue,
+  paintBeachUmbrella,
+  paintBeachCruisers,
+  paintDory,
+  paintFishMarket,
+  paintFootprints,
+  paintPierShack,
+  paintSandcastle,
+  paintSeashell,
+  paintShells,
+  paintTowerViewer,
+  paintVolleyballNet,
+} from './beachProps';
+import {
   paintCafe,
   paintCampusBuilding,
   paintCampusSign,
@@ -368,6 +402,30 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   teacups: paintTeacups,
   'rocket-spinner': paintRocketSpinner,
   'snow-mountain': paintSnowMountain,
+  'space-mountain': paintSpaceMountain,
+  'thunder-mountain': paintThunderMountain,
+  'haunted-mansion': paintHauntedMansion,
+  'jungle-temple': paintJungleTemple,
+  'jungle-boat': paintJungleBoat,
+  'river-raft': paintRiverRaft,
+  'grizzly-peak': paintGrizzlyPeak,
+  'pier-coaster': paintPierCoaster,
+  'ferris-wheel': paintFerrisWheel,
+  'red-rocks': paintRedRocks,
+  'drop-tower': paintDropTower,
+  'beach-umbrella': paintBeachUmbrella,
+  'beach-chairs': paintBeachChairs,
+  sandcastle: paintSandcastle,
+  seashell: paintSeashell,
+  dory: paintDory,
+  'fish-market': paintFishMarket,
+  'volleyball-net': paintVolleyballNet,
+  'beach-cruisers': paintBeachCruisers,
+  'cottage-blue': () => paintBeachCottage('blue'),
+  'cottage-yellow': () => paintBeachCottage('yellow'),
+  'cottage-mint': () => paintBeachCottage('mint'),
+  'cottage-pink': () => paintBeachCottage('pink'),
+  'tower-viewer': paintTowerViewer,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -387,6 +445,10 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   'lantern-garland': paintLanternGarland,
   drawbridge: paintDrawbridge,
   'bulb-garland': paintBulbGarland,
+  'beach-towel': paintBeachTowel,
+  'beach-towel-blue': paintBeachTowelBlue,
+  shells: paintShells,
+  footprints: paintFootprints,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -429,6 +491,10 @@ export const LETTERED_PAINTERS: Partial<
   'train-station': paintStation,
   'ticket-booth': paintTicketBooth,
   'ride-sign': paintRideSign,
+  'pirates-house': paintPiratesHouse,
+  'park-gate': paintParkGate,
+  'carthay-theatre': paintCarthayTheatre,
+  'pier-shack': paintPierShack,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */
@@ -509,6 +575,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [rideTopTextureKey('carousel'), paintCarouselTop],
     [rideTopTextureKey('teacups'), paintTeacupsTop],
     [rideTopTextureKey('rocket-spinner'), paintRocketSpinnerTop],
+    [rideTopTextureKey('ferris-wheel'), paintFerrisWheelTop],
     ...RIDERS.filter((kind) => kind !== 'teacup').flatMap((kind) =>
       Array.from({ length: RIDER_LOOKS[kind] }, (_, look): [string, () => PixelBuffer] => [
         riderTextureKey(kind, look),

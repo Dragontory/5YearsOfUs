@@ -456,6 +456,138 @@ export function paintOcean(image: RgbaImage, grid: TerrainGrid, tile: number, se
   }
 }
 
+/** A pier's weathered deck and rails, and its pilings and shadow in the water. */
+export const PIER_COLORS = {
+  plank: [rgb('#a98a68'), rgb('#b4957a'), rgb('#9c7e5f'), rgb('#ae8f70')],
+  gap: rgb('#6a5240'),
+  rail: rgb('#d6bf9c'),
+  railShade: rgb('#8a6c50'),
+  post: rgb('#5e4636'),
+  face: rgb('#6e5442'),
+  faceDark: rgb('#4c3a2e'),
+  shadow: rgb('#10264a'),
+  ripple: rgb('#d7efeb'),
+} as const;
+
+/**
+ * A pier: a deck of planks laid across, as one picture over its tiles. Where the deck
+ * meets open water (the ocean's tiles) it has a rail, posts at intervals, and pilings
+ * standing in the water at its sides; along its front edge, the deck's face and the
+ * pilings beneath show, and its shadow falls on the water. Where it meets the sand it
+ * just ends, a shadow at its side.
+ */
+export function paintPier(
+  image: RgbaImage,
+  grid: TerrainGrid,
+  ocean: TerrainGrid | null,
+  tile: number,
+  seed: number,
+): void {
+  const colors = PIER_COLORS;
+  const width = image.width;
+  const at = (x: number, y: number): number => y * width + x;
+  const inside = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < width && y < image.height;
+  const water = (tx: number, ty: number): boolean =>
+    !grid.has(tx, ty) && (ocean?.has(tx, ty) ?? false);
+  const dot = (x: number, y: number, color: Rgb, alpha = 255): void => {
+    if (inside(x, y)) (alpha === 255 ? put : blend)(image, at(x, y), color, alpha);
+  };
+  for (let ty = 0; ty < grid.height; ty++) {
+    for (let tx = 0; tx < grid.width; tx++) {
+      if (!grid.has(tx, ty)) continue;
+      const left = tx * tile;
+      const top = ty * tile;
+      // Planks across, each a little different, the joins staggered.
+      for (let y = top; y < top + tile; y++) {
+        const row = Math.floor(y / 4);
+        for (let x = left; x < left + tile; x++) {
+          if (y % 4 === 3) {
+            put(image, at(x, y), colors.gap);
+            continue;
+          }
+          const run = Math.floor((x + hash(seed + 41, row, 0) * 40) / 40);
+          const tone = Math.floor(hash(seed + 42, run, row) * colors.plank.length);
+          put(image, at(x, y), colors.plank[tone]!);
+          if ((x + Math.floor(hash(seed + 41, row, 0) * 40)) % 40 === 0)
+            put(image, at(x, y), colors.gap);
+        }
+      }
+      // Rails where the deck meets the water.
+      const railLeft = water(tx - 1, ty);
+      const railRight = water(tx + 1, ty);
+      const railTop = water(tx, ty - 1);
+      const front = water(tx, ty + 1);
+      for (let i = 0; i < tile; i++) {
+        if (railLeft) {
+          dot(left, top + i, colors.rail);
+          dot(left + 1, top + i, colors.rail);
+          dot(left + 2, top + i, colors.railShade);
+        }
+        if (railRight) {
+          dot(left + tile - 1, top + i, colors.railShade);
+          dot(left + tile - 2, top + i, colors.rail);
+          dot(left + tile - 3, top + i, colors.railShade, 140);
+        }
+        if (railTop) {
+          dot(left + i, top, colors.rail);
+          dot(left + i, top + 1, colors.rail);
+          dot(left + i, top + 2, colors.railShade);
+        }
+        if (front) {
+          // The rail along the front, then the deck's face below it.
+          dot(left + i, top + tile - 2, colors.rail);
+          dot(left + i, top + tile - 1, colors.railShade);
+          for (let d = 0; d < 3; d++)
+            dot(left + i, top + tile + d, d === 2 ? colors.faceDark : colors.face);
+          // Its shadow on the water.
+          for (let d = 3; d < 9; d++) dot(left + i, top + tile + d, colors.shadow, 90 - d * 8);
+        }
+      }
+      // Posts in the rail every half tile.
+      for (const i of [3, 11]) {
+        if (railLeft) for (let d = 0; d < 3; d++) dot(left + d, top + i, colors.post);
+        if (railRight) for (let d = 0; d < 3; d++) dot(left + tile - 1 - d, top + i, colors.post);
+        if (railTop) for (let d = 0; d < 3; d++) dot(left + i, top + d, colors.post);
+      }
+      // Pilings: under the front edge, and in the water beside the deck.
+      if (front) {
+        for (const i of [2, 12]) {
+          for (let d = 3; d < 9; d++) {
+            dot(left + i, top + tile + d, colors.post);
+            dot(left + i + 1, top + tile + d, colors.faceDark);
+          }
+          dot(left + i - 1, top + tile + 9, colors.ripple);
+          dot(left + i + 2, top + tile + 9, colors.ripple);
+        }
+      }
+      for (const [side, x] of [
+        [railLeft, left - 2],
+        [railRight, left + tile],
+      ] as const) {
+        if (!side) continue;
+        for (let d = 0; d < 4; d++) {
+          dot(x, top + 6 + d, colors.post);
+          dot(x + 1, top + 6 + d, colors.faceDark);
+        }
+        dot(x - 1, top + 10, colors.ripple);
+        dot(x + 2, top + 10, colors.ripple);
+      }
+      // On land, the deck just ends: a dark edge, its shadow on the sand to the right.
+      if (!grid.has(tx + 1, ty) && !railRight) {
+        for (let i = 0; i < tile; i++) {
+          dot(left + tile - 1, top + i, colors.face);
+          dot(left + tile, top + i, colors.faceDark, 70);
+          dot(left + tile + 1, top + i, colors.faceDark, 40);
+        }
+      }
+      if (!grid.has(tx - 1, ty) && !railLeft) {
+        for (let i = 0; i < tile; i++) dot(left, top + i, colors.railShade);
+      }
+    }
+  }
+}
+
 /** How many sets of waves wash up out of step with each other along the shore. */
 export const SURF_LAYERS = 3;
 
@@ -484,6 +616,10 @@ export function paintSurf(map: MapDefinition): SurfPictures | null {
     height: map.height,
     has: (x, y) => ocean.has(map.tiles[y]?.[x] ?? -1),
   };
+  // A pier's deck covers the waves under it.
+  const pier = terrainTileIndices(map.tileset).get('pier');
+  const onPier = (x: number, y: number): boolean =>
+    pier?.has(map.tiles[Math.floor(y / tile)]?.[Math.floor(x / tile)] ?? -1) ?? false;
   // The same edge as paintOcean's, so the waves start at its surf line.
   const near = coverage(grid, tile, 10);
   const wobble = valueNoise(terrainSeed(map.id) + 21, 13);
@@ -516,7 +652,7 @@ export function paintSurf(map: MapDefinition): SurfPictures | null {
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) {
       const f = reach(y * width + x);
-      if (f <= LOW || f > 0.5) continue;
+      if (f <= LOW || f > 0.5 || onPier(x, y)) continue;
       const along = Math.floor((x * 0.4 + y + stretch(x, y) * 20) / 44);
       const layer = layers[((along % SURF_LAYERS) + SURF_LAYERS) % SURF_LAYERS]!;
       const index = (y - top) * w + (x - left);
@@ -786,12 +922,14 @@ export function paintMapTerrain(map: MapDefinition): RgbaImage | null {
   const rocks = terrains.get('rocks');
   const woods = terrains.get('woods');
   const roads = terrains.get('road');
+  const pier = terrains.get('pier');
   if (roads) paintCurbs(image, gridOf(roads), gridOf(terrains.get('driveway') ?? new Set()), tile);
   paintWalkways(image, map, seed);
   if (paths) paintPaths(image, gridOf(paths), tile, seed);
   if (water) paintWater(image, gridOf(water), tile, seed);
   if (ocean) paintOcean(image, gridOf(ocean), tile, seed);
   if (rocks) paintCanopy(image, gridOf(rocks), tile, seed + 50, ROCK_COLORS);
+  if (pier) paintPier(image, gridOf(pier), ocean ? gridOf(ocean) : null, tile, seed);
   if (woods) {
     paintWoodsShade(image, gridOf(woods), tile, seed);
     paintCanopy(image, gridOf(woods), tile, seed, CANOPIES[map.tileset]);

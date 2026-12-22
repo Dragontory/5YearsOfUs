@@ -210,4 +210,70 @@ export const VISITORS: readonly Visitor[] = [
     },
     balloon: 4,
   },
+  {
+    definition: {
+      id: 'visitor-13',
+      name: 'Visitor',
+      appearance: {
+        body: 'female',
+        build: 'regular',
+        skin: '#c68e65',
+        eyes: '#1d1416',
+        hair: { style: 'long', color: '#6b4226' },
+        top: { style: 'tee', color: '#5fd6c8' },
+        bottom: { style: 'shorts', color: '#3d5a8a' },
+        shoes: '#ffffff',
+      },
+    },
+    balloon: 2,
+  },
+  {
+    definition: {
+      id: 'visitor-14',
+      name: 'Visitor',
+      appearance: {
+        body: 'male',
+        build: 'regular',
+        skin: '#8d5a3b',
+        eyes: '#1d1416',
+        hair: { style: 'short', color: '#1d1416' },
+        top: { style: 'hoodie', color: '#f4c542' },
+        bottom: { style: 'jeans', color: '#2f3442' },
+        shoes: '#e8e4dc',
+      },
+    },
+  },
+  {
+    definition: {
+      id: 'visitor-15',
+      name: 'Visitor',
+      appearance: {
+        body: 'female',
+        build: 'regular',
+        skin: '#f3cfae',
+        eyes: '#1d1416',
+        hair: { style: 'fluffy', color: '#d9a066' },
+        top: { style: 'sweater', color: '#e2464c' },
+        bottom: { style: 'jeans', color: '#5b6fc4' },
+        shoes: '#f4ead8',
+      },
+    },
+  },
+  {
+    definition: {
+      id: 'visitor-16',
+      name: 'Visitor',
+      appearance: {
+        body: 'male',
+        build: 'regular',
+        skin: '#f1d0b5',
+        eyes: '#1d1416',
+        hair: { style: 'fluffy', color: '#3a2a22' },
+        top: { style: 'tee', color: '#7c6cff' },
+        bottom: { style: 'shorts', color: '#c9b48a' },
+        shoes: '#3b3030',
+      },
+    },
+    balloon: 0,
+  },
 ];

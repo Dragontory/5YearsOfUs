@@ -1,8 +1,8 @@
 {
   "id": "disneyland",
   "chapter": 8,
-  "displayName": "Disneyland",
-  "intro": ["[INSERT INTRODUCTION TO DISNEYLAND]"],
+  "displayName": "Disneyland & California Adventure",
+  "intro": ["[INSERT INTRODUCTION TO DISNEYLAND AND CALIFORNIA ADVENTURE]"],
   "interactions": [
     {
       "id": "castle",
@@ -54,13 +54,13 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT MEMORY OF A SNACK AT DISNEYLAND]"]
+          "pages": ["[INSERT MEMORY OF A SNACK AT THE PARKS]"]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO OF A DISNEYLAND SNACK]",
+              "src": "[INSERT PHOTO OF A SNACK AT THE PARKS]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -89,6 +89,27 @@
       ]
     },
     {
+      "id": "california-adventure",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY AT DISNEY CALIFORNIA ADVENTURE]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO AT CALIFORNIA ADVENTURE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "companion",
       "visits": [
         [
@@ -96,7 +117,7 @@
             "type": "dialogue",
             "speaker": "him",
             "expression": "happy",
-            "pages": ["[INSERT WHAT HE SAYS AT DISNEYLAND]"]
+            "pages": ["[INSERT WHAT HE SAYS AT THE PARKS]"]
           },
           {
             "type": "companion",
@@ -107,7 +128,7 @@
           {
             "type": "dialogue",
             "speaker": "him",
-            "pages": ["[INSERT WHAT HE SAYS WHILE YOU EXPLORE DISNEYLAND]"]
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU EXPLORE THE PARKS]"]
           },
           {
             "type": "companion",
@@ -124,7 +145,7 @@
           "pages": [
             "TICKETS.",
             "Disneyland opened on July 17, 1955.",
-            "[INSERT A LINE ABOUT ARRIVING AT DISNEYLAND]"
+            "[INSERT A LINE ABOUT ARRIVING AT THE PARKS]"
           ]
         }
       ]
@@ -237,6 +258,176 @@
         {
           "type": "dialogue",
           "pages": ["Fresh popcorn, warm from the cart."]
+        }
+      ]
+    },
+    {
+      "id": "churros",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Churros, warm and rolled in cinnamon sugar."]
+        }
+      ]
+    },
+    {
+      "id": "thunder-mountain",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Big Thunder Mountain Railroad opened in 1979: a runaway mine train racing between red rock spires."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haunted-mansion",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "The Haunted Mansion opened in 1969.",
+            "999 happy haunts live there, and there's room for a thousand."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pirates",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Pirates of the Caribbean opened in New Orleans Square in 1967.",
+            "It was the last ride Walt Disney helped design."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jungle-cruise",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "JUNGLE CRUISE.",
+            "Its boats have sailed the jungle rivers since opening day in 1955."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indiana-jones",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Indiana Jones Adventure opened in 1995.",
+            "The Jungle Cruise's river was moved to make room for it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "space-mountain",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Space Mountain opened in 1977: a roller coaster in the dark, among the stars."]
+        }
+      ]
+    },
+    {
+      "id": "dca-gate",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "CALIFORNIA ADVENTURE.",
+            "Disney California Adventure opened on February 8, 2001, across the Esplanade from Disneyland."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carthay-theatre",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "The Carthay Circle Theatre opened here in 2012, with Buena Vista Street.",
+            "It recalls the Los Angeles movie palace where Snow White premiered in 1937."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grizzly-river-run",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Grizzly River Run: round rafts for eight, splashing down the river from Grizzly Peak.",
+            "The top of the mountain is shaped like a bear."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cars-land",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Radiator Springs Racers opened in Cars Land in 2012.",
+            "The peaks of these red rocks are shaped like the tail fins of old Cadillacs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world-of-color",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "WORLD OF COLOR.",
+            "A night show on Paradise Bay since 2010, with almost 1,200 fountains."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incredicoaster",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "The Incredicoaster opened with the park in 2001, as California Screamin'.",
+            "It got its new name in 2018, when Pixar Pier opened."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferris-wheel",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A Ferris wheel turning slowly over the pier."]
+        }
+      ]
+    },
+    {
+      "id": "drop-tower",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Guardians of the Galaxy - Mission: BREAKOUT! opened in 2017.",
+            "Now it stands in Avengers Campus."
+          ]
         }
       ]
     },

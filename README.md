@@ -5,7 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 15 of 22 (chapter 8: Disneyland). The game opens on an
+> **Status:** Iteration 16 of 22 (chapter 9: Newport Beach). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -29,14 +29,24 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > Walk and Geisel Library, students and a red trolley, then a trail through the
 > eucalyptus down to the coast at sunset, with a beach, palms, sea lions on the rocks of
 > the cove, waves washing up the sand and three little cafes, and four memories.
-> Chapter 8 is Disneyland: through the gates and under the railroad into Town Square, up
-> Main Street, U.S.A. with its shops, gas lamps and strings of bulbs, to a fairytale
-> castle over a moat, and through it to a turning carousel, spinning teacups and a
-> snowy mountain, with a rocket ride, carts, visitors holding balloons, and four
-> memories. Finding the last one sets off a fireworks show over the castle, and the park
-> stays lit up at night. The
-> other chapters are playable in order on temporary layouts built from their content
-> until their real environments are made (Iterations 16–18). Finding a chapter's
+> Chapter 8 is Disneyland and California Adventure, side by side across the Esplanade.
+> In Disneyland: under the railroad into Town Square, up Main Street, U.S.A. with its
+> shops, gas lamps and strings of bulbs, to a fairytale castle over a moat and through
+> it to a turning carousel, spinning teacups and a snowy mountain, with red rock spires
+> and a mine train, a haunted mansion, a pirates' house, a jungle temple and river
+> boats, and a white space dome. In California Adventure: under its gate, up Buena Vista
+> Street to a theatre with a tower, a granite peak shaped like a bear, red rocks like
+> tail fins, a bay, a pier with a coaster and a turning Ferris wheel, and a tall drop
+> tower. Visitors hold balloons, and there are five memories. Finding the last one sets
+> off a fireworks show over the castle, and both parks stay lit up at night.
+> Chapter 9 is Newport Beach at sundown: the sun low over the sea with its path of
+> glints, waves washing up the sand, a wooden pier out over the water to a little cafe,
+> the dory fleet's boats, umbrellas, towels, a sandcastle, seashells and gulls, the
+> boardwalk, beach cottages and the street. Four memories, a walk with him along the
+> water, and, at their towel, an optional moment sitting together, her head on his
+> shoulder, while the sun sets and the sky turns to dusk. The other chapters are
+> playable in order on temporary layouts built from their content until their real
+> environments are made (Iterations 17–18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -156,7 +166,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │                        ice-skating (chapter 2), beachwood-park (chapter 3),
 │   │                        cleveland (chapter 4), zoo (chapter 5),
 │   │                        ohio-state (chapter 6), ucsd-san-diego (chapter 7),
-│   │                        disneyland (chapter 8)
+│   │                        disneyland (chapter 8), newport-beach (chapter 9)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -245,11 +255,18 @@ automated GitHub Actions deployment is set up in Iteration 22.
   Library, Price Center and the halls, the trolley and its shelter, club and patio
   tables, eucalyptus, palms and jacarandas, the sea with its surf, sandstone rocks, the
   lifeguard tower, surfboards, cafes, signs and the sea lions; impressions too, with no
-  university logos or marks), the theme park (the castle, Main Street's shops, City Hall,
+  university logos or marks), the theme parks (the castle, Main Street's shops, City Hall,
   the station and railroad, gas lamps and strings of bulbs, ticket booths, carts, the
-  carousel, teacups, rocket ride and their riders, the snowy mountain, the visitors and
-  their balloons, the fireworks and the night sky; impressions with no Disney logos,
-  characters or artwork), the plane and car of the journey to California, the small
+  carousel, teacups, rocket ride, Ferris wheel and their riders, the snowy mountain,
+  the red spires and mine train, the mansion, the pirates' house, the jungle temple and
+  boats, the space dome, the second park's gate, theatre, bear-shaped peak and raft,
+  red rocks, pier coaster and drop tower, the visitors and their balloons, the
+  fireworks and the night sky; impressions with no Disney logos, characters or
+  artwork), the beach (the sunset sky with its clouds, sun, glints, island and far
+  gulls, the pier and its cafe and telescope, dories and the fish stall, umbrellas,
+  chairs, towels, the sandcastle, shells, footprints, the volleyball net, beach
+  cruisers, cottages and the gulls; impressions too), the characters' sitting poses,
+  the plane and car of the journey to California, the small
   capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card
   (a generic silhouette, not traced from a photo) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not

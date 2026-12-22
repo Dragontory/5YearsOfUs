@@ -146,9 +146,14 @@ export class Outdoors {
     return this.current;
   }
 
-  /** How dark it is, from 0 (day) to 1 (night): how brightly the lanterns glow. */
+  /**
+   * How dark it is, from 0 (day) to 1 (night): how brightly the lanterns glow. At dusk
+   * they are on, but not yet as bright.
+   */
   get nightness(): number {
-    return this.lights.get('night')?.alpha ?? 0;
+    let lamps = 0;
+    for (const [name, entry] of this.lights) lamps += entry.alpha * (LIGHTS[name].lamps ?? 0);
+    return Math.min(1, lamps);
   }
 
   /** Changes to another light (none: daylight as drawn), fading over `fadeMs`. */
@@ -314,7 +319,8 @@ export class Outdoors {
     if (this.lights.has(name)) return;
     this.addLight(name);
     this.setAlpha(this.lights.get(name)!, 0);
-    if (name !== 'night') return;
+    // The lanterns, the first time a light that turns them on is made.
+    if (!LIGHTS[name].lamps || this.glows.length > 0) return;
     this.glowing.forEach((glow, index) => {
       const image = this.scene.add
         .image(glow.x, glow.y, TextureKeys.LightGlow)
@@ -399,6 +405,8 @@ interface LightPreset {
   readonly tone: ColorStops;
   /** The color the corners fade to, if they darken. */
   readonly vignette?: string;
+  /** How brightly lanterns glow in this light, 0–1 (none: they are off). */
+  readonly lamps?: number;
 }
 
 const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
@@ -476,6 +484,45 @@ const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
     ],
     vignette: 'rgb(196, 160, 176)',
   },
+  // The sun going down ahead, over the sea at the top of the map: a gold and coral glow
+  // from the top of the screen, everything peach and rose, the near corner violet.
+  sundown: {
+    glow: {
+      x: GAME_CONFIG.width * 0.42,
+      y: -50,
+      stops: [
+        [0, 'rgba(255, 184, 96, 0.5)'],
+        [0.4, 'rgba(255, 136, 104, 0.2)'],
+        [1, 'rgba(226, 96, 150, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(255, 230, 198)'],
+      [0.5, 'rgb(250, 208, 198)'],
+      [1, 'rgb(204, 172, 214)'],
+    ],
+    vignette: 'rgb(188, 142, 178)',
+  },
+  // Just after the sun has gone: the sky's last pink at the top of the screen, the rest
+  // lavender and cooling toward blue, and the lamps coming on.
+  dusk: {
+    glow: {
+      x: GAME_CONFIG.width * 0.42,
+      y: -60,
+      stops: [
+        [0, 'rgba(255, 150, 128, 0.34)'],
+        [0.45, 'rgba(214, 112, 156, 0.1)'],
+        [1, 'rgba(150, 90, 180, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(222, 192, 216)'],
+      [0.55, 'rgb(184, 164, 208)'],
+      [1, 'rgb(146, 134, 190)'],
+    ],
+    vignette: 'rgb(150, 122, 172)',
+    lamps: 0.75,
+  },
   // A summer night: deep blue, a faint moonlight from the upper right, the corners
   // darker still. Lanterns (their glows) bring back warm light where they hang.
   night: {
@@ -494,5 +541,6 @@ const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
       [1, 'rgb(70, 72, 138)'],
     ],
     vignette: 'rgb(120, 110, 170)',
+    lamps: 1,
   },
 };

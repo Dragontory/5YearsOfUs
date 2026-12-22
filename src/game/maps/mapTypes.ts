@@ -36,8 +36,10 @@ export interface MapDefinition {
   /**
    * The light over the whole place: "afternoon" is warm sunshine, "sunny" the bright,
    * clear light of a California day, "golden-hour" the low, glowing light of a summer
-   * evening, "sunset" the sun going down over the sea, "night" a dark blue evening where
-   * lanterns glow. None by default. A region can have its own (see MapRegion).
+   * evening, "sunset" the sun going down over the sea to the left, "sundown" the sun
+   * going down over the sea ahead (at the top of the map), "dusk" the moment after it has
+   * gone, with the lamps coming on, and "night" a dark blue evening where lanterns glow.
+   * None by default. A region can have its own (see MapRegion).
    */
   readonly light?: MapLight;
   /**
@@ -45,10 +47,17 @@ export interface MapDefinition {
    * after the fireworks). Regions with their own light keep it.
    */
   readonly completedLight?: MapLight;
+  /**
+   * The far edge of the sea, at the top of a beach map: the sky over its first rows, the
+   * sun going down, and an island far out (see MapHorizon).
+   */
+  readonly horizon?: MapHorizon;
   /** Leaves drifting down on the breeze. */
   readonly leaves: boolean;
   /** How many little birds peck about on the grass (they flutter off when she comes). */
   readonly birds: number;
+  /** How many gulls stand about on the sand (they fly off too). */
+  readonly gulls: number;
   /** How many ducks paddle about on the water. */
   readonly ducks: number;
   /** How many fireflies blink over the grass at dusk. */
@@ -87,6 +96,20 @@ export interface MapWalkway {
 export const WALKWAY_PAVINGS = ['brick', 'concrete'] as const;
 export type WalkwayPaving = (typeof WALKWAY_PAVINGS)[number];
 
+/**
+ * The sea's far edge at the top of the map, with the sky above it: the sky covers rows
+ * 0 … rows − 1 (they should be sea or other solid tiles: nobody walks in the sky). The
+ * sun stands low over column `sun`; sitting together, they watch it go down, and after
+ * that the place has the light `afterSunset`, if given. An island sits on the horizon
+ * over column `island`, if given.
+ */
+export interface MapHorizon {
+  readonly rows: number;
+  readonly sun: number;
+  readonly island?: number;
+  readonly afterSunset?: MapLight;
+}
+
 /** A named rectangle of tiles. */
 export interface MapRegion {
   readonly name: string;
@@ -124,11 +147,19 @@ export const MAX_DUCKS = 5;
 export const MAX_FIREFLIES = 24;
 /** At most this many students and squirrels. */
 export const MAX_STUDENTS = 10;
-export const MAX_VISITORS = 12;
+export const MAX_VISITORS = 16;
 export const MAX_SQUIRRELS = 8;
 
 /** Kinds of light over a whole place. */
-export const MAP_LIGHTS = ['afternoon', 'sunny', 'golden-hour', 'sunset', 'night'] as const;
+export const MAP_LIGHTS = [
+  'afternoon',
+  'sunny',
+  'golden-hour',
+  'sunset',
+  'sundown',
+  'dusk',
+  'night',
+] as const;
 export type MapLight = (typeof MAP_LIGHTS)[number];
 
 /** A tile, by its column and row. */

@@ -100,6 +100,7 @@ export function buildTemporaryMap(
     routes: {},
     leaves: false,
     birds: 0,
+    gulls: 0,
     ducks: 0,
     fireflies: 0,
     regions: [],

@@ -8,8 +8,11 @@ import { PixelBuffer } from './pixelBuffer';
 /** Bird frames: standing, pecking, mid-hop, and two wing beats in flight. */
 export const BIRD_POSES = ['stand', 'peck', 'hop', 'wings-up', 'wings-down'] as const;
 export type BirdPose = (typeof BIRD_POSES)[number];
-/** Sparrows, cardinals (Ohio's state bird) and robins. */
-export const BIRD_KINDS = ['sparrow', 'cardinal', 'robin'] as const;
+/** Sparrows, cardinals (Ohio's state bird) and robins, and gulls on the beach. */
+export const BIRD_KINDS = ['sparrow', 'cardinal', 'robin', 'gull'] as const;
+/** The little birds of lawns and parks (the first kinds); the gull is a beach's. */
+export const SONGBIRDS = 3;
+export const GULL = BIRD_KINDS.indexOf('gull');
 export const BIRD_FRAME = { width: 10, height: 8 } as const;
 
 const BIRD_ART: Readonly<Record<BirdPose, readonly string[]>> = {
@@ -96,6 +99,17 @@ const BIRD_COLORS: Readonly<Record<(typeof BIRD_KINDS)[number], Readonly<Record<
       e: '#f2ede4',
       k: '#f0c24a',
       l: '#7a6a5a',
+    },
+    // White, with gray wings, a yellow bill and pink legs.
+    gull: {
+      b: '#f3f3ef',
+      d: '#97a1ad',
+      w: '#ffffff',
+      h: '#f7f7f4',
+      c: '#e9e9e4',
+      e: '#1d1d22',
+      k: '#f2c230',
+      l: '#e29a7a',
     },
   };
 

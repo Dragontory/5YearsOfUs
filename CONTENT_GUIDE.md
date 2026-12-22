@@ -545,49 +545,81 @@ university logos or marks.
 
 ### Chapter 8: what is where
 
-Chapter 8 has its real map: **Disneyland**, walked from the gates at the bottom up to the
-castle. She arrives at the **Main Entrance** (bottom left), by the ticket booths, with
-him beside her. Going up:
+Chapter 8 has its real map: **Disneyland and California Adventure**, side by side,
+joined along the bottom by the **Esplanade**. She arrives on the Esplanade (bottom left)
+with him beside her. Disneyland is on the left, California Adventure on the right; each
+is walked up from its gate.
+
+**Disneyland**, going up from its turnstiles:
 
 - the railroad's embankment, with **Main Street Station** on top, and a tunnel under it
   on either side;
 - **Town Square**: City Hall, the flagpole, the balloon cart;
 - **Main Street, U.S.A.**: shops on both sides, gas lamps and strings of bulbs;
 - **Central Plaza**, in front of the castle: the churro cart, the photo spot, the
-  castle's information board and the "Fireworks Tonight" sign. **Tomorrowland** is to
-  its right, with the rocket ride and the popcorn cart;
+  castle's information board and the "Fireworks Tonight" sign;
 - **Sleeping Beauty Castle**, over the moat: she crosses the drawbridge and walks
   through the gate into **Fantasyland**, with the carousel, the teacups, the snowy
-  mountain and the ice cream cart.
+  mountain and the ice cream cart;
+- to the left (west): **Frontierland** (the red spires and mine train, top left), **New
+  Orleans Square** (the mansion and the Pirates house) and **Adventureland** (the
+  temple and the jungle river);
+- to the right (east): **Tomorrowland**, with Space Mountain, the rocket ride and the
+  popcorn cart.
 
-Each area's name appears as she walks in. The way on to chapter 9 is at the bottom
-right of the entrance, by the "Newport Beach" sign; the way back to chapter 7 is at the
-bottom left. Its interactions:
+**California Adventure**, going up from its gate:
 
-| Id               | Type   | In the game                                                            |
-| ---------------- | ------ | ---------------------------------------------------------------------- |
-| `castle`         | memory | The castle, from the drawbridge                                        |
-| `ride-entrance`  | memory | The "Carousel" sign in Fantasyland, left of the carousel               |
-| `food-stand`     | memory | The churro cart, on the left of Central Plaza                          |
-| `photo-spot`     | memory | The photo spot (a post with a camera) on the right of Central Plaza    |
-| `companion`      | object | Him, at the entrance: he joins her, then a line                        |
-| `ticket-booth`   | object | The left ticket booth: "TICKETS.", a fact, then a placeholder          |
-| `train-station`  | object | Main Street Station                                                    |
-| `main-street`    | object | The cinema, the bottom-left shop on Main Street                        |
-| `balloons`       | object | The balloon cart in Town Square                                        |
-| `castle-plaque`  | object | The information board on the left of Central Plaza: three castle facts |
-| `fireworks-sign` | object | The "Fireworks Tonight" sign in Central Plaza                          |
-| `carousel`       | object | The carousel                                                           |
-| `teacups`        | object | The teacups                                                            |
-| `snow-mountain`  | object | The snowy mountain                                                     |
-| `ice-cream`      | object | The ice cream cart in Fantasyland                                      |
-| `rocket-spinner` | object | The rocket ride in Tomorrowland                                        |
-| `popcorn`        | object | The popcorn cart in Tomorrowland                                       |
-| `newport-sign`   | object | The "Newport Beach" sign: "TO NEWPORT BEACH.", then a placeholder      |
+- **Buena Vista Street**, with shops on both sides, and **Avengers Campus** to its
+  right (the drop tower);
+- **Carthay Circle**: the theatre with its tower. **Grizzly Peak** and its river are to
+  the left, **Cars Land** and the red rocks to the right;
+- behind the theatre, **Paradise Bay**, with a promenade along its shore, and across
+  it **Pixar Pier**: the coaster, the Ferris wheel and a churro cart.
 
-The four memories are required. Finding the last one plays the **fireworks** over the
+Each area's name appears as she walks in. The way on to chapter 9 is at the bottom right
+of the Esplanade, by the "Newport Beach" sign; the way back to chapter 7 is at the bottom
+left. Its interactions:
+
+| Id                     | Type   | In the game                                                                 |
+| ---------------------- | ------ | --------------------------------------------------------------------------- |
+| `castle`               | memory | The castle, from the drawbridge                                             |
+| `ride-entrance`        | memory | The "Carousel" sign in Fantasyland, left of the carousel                    |
+| `photo-spot`           | memory | The photo spot (a post with a camera) on the right of Central Plaza         |
+| `food-stand`           | memory | The churro cart on Pixar Pier, right of the Ferris wheel                    |
+| `california-adventure` | memory | The shore of Paradise Bay, behind the theatre: face the water in the middle |
+| `companion`            | object | Him, on the Esplanade: he joins her, then a line                            |
+| `ticket-booth`         | object | The left ticket booth: "TICKETS.", a fact, then a placeholder               |
+| `train-station`        | object | Main Street Station                                                         |
+| `main-street`          | object | The cinema, the bottom-left shop on Main Street                             |
+| `balloons`             | object | The balloon cart in Town Square                                             |
+| `castle-plaque`        | object | The information board on the left of Central Plaza: three castle facts      |
+| `fireworks-sign`       | object | The "Fireworks Tonight" sign in Central Plaza                               |
+| `churros`              | object | The churro cart on the left of Central Plaza                                |
+| `carousel`             | object | The carousel                                                                |
+| `teacups`              | object | The teacups                                                                 |
+| `snow-mountain`        | object | The snowy mountain                                                          |
+| `ice-cream`            | object | The ice cream cart in Fantasyland                                           |
+| `thunder-mountain`     | object | The red spires and mine train in Frontierland                               |
+| `haunted-mansion`      | object | The white mansion in New Orleans Square                                     |
+| `pirates`              | object | The pink "Pirates" house in New Orleans Square                              |
+| `indiana-jones`        | object | The temple in Adventureland                                                 |
+| `jungle-cruise`        | object | The "Jungle Cruise" sign by the river                                       |
+| `space-mountain`       | object | The white dome in Tomorrowland                                              |
+| `rocket-spinner`       | object | The rocket ride in Tomorrowland                                             |
+| `popcorn`              | object | The popcorn cart in Tomorrowland                                            |
+| `dca-gate`             | object | The information board by California Adventure's turnstiles                  |
+| `carthay-theatre`      | object | The theatre at Carthay Circle                                               |
+| `grizzly-river-run`    | object | Grizzly Peak (face it from beside its river)                                |
+| `cars-land`            | object | The red rocks, from the road                                                |
+| `world-of-color`       | object | The "World of Color" sign on the bay's shore                                |
+| `incredicoaster`       | object | The coaster on Pixar Pier                                                   |
+| `ferris-wheel`         | object | The Ferris wheel                                                            |
+| `drop-tower`           | object | The tall tower in Avengers Campus                                           |
+| `newport-sign`         | object | The "Newport Beach" sign: "TO NEWPORT BEACH.", then a placeholder           |
+
+The five memories are required. Finding the last one plays the **fireworks** over the
 castle, with a line from him and one from her (placeholders in the chapter's `finale`;
-see [The finale](#the-finale)). After that, the park is at night, and stays so on later
+see [The finale](#the-finale)). After that, both parks are at night, and stay so on later
 visits. The signs, rides and carts have short, general, true lines (nothing personal);
 change them freely.
 
@@ -595,36 +627,120 @@ change them freely.
 
 - **Names:** each shop is lettered from its `text` (up to about 14 letters, like
   `"ICE CREAM"`); its color is its kind (`storefront-pink`, `storefront-mint`,
-  `storefront-blue`, `storefront-yellow`). City Hall says `"CITY HALL"` and the station
-  `"MAIN STREET STATION"`. The ride signs have one or two lines of up to about 9
-  letters (`["FIREWORKS", "TONIGHT"]`), and the coast sign two (`["NEWPORT",
-"BEACH"]`). Wide letters like M and W take more room; `npm run validate` says if a
-  line is too long. The names that appear on screen are the map's `regions`.
+  `storefront-blue`, `storefront-yellow`). City Hall says `"CITY HALL"`, the station
+  `"MAIN STREET STATION"`, the gate `["CALIFORNIA", "ADVENTURE"]`, the theatre
+  `"CARTHAY CIRCLE"` and the pink house `"PIRATES"`. The ride signs have one or two
+  lines of up to about 9 letters (`["FIREWORKS", "TONIGHT"]`), and the coast sign two
+  (`["NEWPORT", "BEACH"]`). Wide letters like M and W take more room; `npm run validate`
+  says if a line is too long. The names that appear on screen are the map's `regions`.
 - **The light:** `"light": "afternoon"` until the chapter is done, then
   `"completedLight": "night"`. Remove `completedLight` to keep it afternoon.
 - **Where the fireworks go off:** the spot `fireworks` (a point in the sky, above the
   castle's spires), and where they watch from, `fireworks-her` and `fireworks-him`.
-- **How lively it is:** `"visitors": 12` (up to 12) and `"birds": 5`.
+- **How lively it is:** `"visitors": 16` (up to 16) and `"birds": 6`.
 
-**About the real place:**
+**About the real places:**
 
-- Disneyland opened on July 17, 1955.
-- Main Street, U.S.A. was made to look like an American small town around 1900, and the
-  railroad goes all the way around the park.
+- Disneyland opened on July 17, 1955. Main Street, U.S.A. was made to look like an
+  American small town around 1900, and the railroad goes all the way around the park.
 - Sleeping Beauty Castle is 77 feet tall; its stones get smaller toward the top, so it
   looks taller than it is. Its drawbridge has been lowered only twice: on opening day,
   and when Fantasyland reopened in 1983.
 - King Arthur Carrousel has turned since 1955, and all its horses are jumpers. The
   Matterhorn's bobsleds have run since 1959. Fireworks have been set off over the castle
   since the 1950s.
+- Big Thunder Mountain Railroad opened in 1979, the Haunted Mansion in 1969, Pirates of
+  the Caribbean in 1967 (the last ride Walt Disney helped design) and Space Mountain in 1977. The Jungle Cruise opened with the park, and Indiana Jones Adventure in 1995.
+- Disney California Adventure opened on February 8, 2001. Buena Vista Street and the
+  Carthay Circle Theatre opened in 2012; the theatre recalls the Los Angeles movie
+  palace where Snow White premiered in 1937.
+- Grizzly River Run's rafts seat eight, and Grizzly Peak is shaped like a bear.
+  Radiator Springs Racers opened in 2012, under peaks shaped like old Cadillacs' tail
+  fins. World of Color has played on Paradise Bay since 2010, with almost 1,200
+  fountains. The Incredicoaster opened in 2001 as California Screamin' and got its name
+  in 2018. Guardians of the Galaxy – Mission: BREAKOUT! opened in 2017.
 
-The layout is an interpretation, not a map: much smaller, with only some lands and
-rides. Everything is drawn in code as an impression, with no Disney logos, characters,
-artwork or music.
+The layout is an interpretation, not a map: the real parks face each other across the
+Esplanade, and each is much bigger, with many more rides. Everything is drawn in code as
+an impression, with no Disney logos, characters, artwork or music.
 
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
+
+### Chapter 9: what is where
+
+Chapter 9 has its real map: **Newport Beach** at sundown, with the sea to the north and
+the sky above it. She arrives on **Balboa Boulevard**, the street along the bottom,
+coming from chapter 8 on the left. From the street up:
+
+- **Balboa Boulevard:** beach cottages, palms, and the "Newport Beach" sign (left end)
+  and "Food, this way" sign (right end).
+- **McFadden Square,** the brick square at the foot of the pier, with the "Newport
+  Pier" sign and a surf shop.
+- **The Boardwalk,** a promenade along the top of the beach, with a bench.
+- **Newport Beach,** the sand: the dory boats and fish stall at the foot of the pier,
+  the volleyball net (left), a lifeguard tower, umbrellas and towels, the sandcastle,
+  and a little point of sand under the sun with their towel at its tip.
+- **Newport Pier,** out across the sand and the sea to a T-shaped end with a little
+  cafe and a coin telescope.
+
+Each area's name appears as she walks in. The way on to chapter 10 is the right end of
+the street, and the way back to chapter 8 the left end. Its interactions:
+
+| Id                | Type   | In the game                                                                    |
+| ----------------- | ------ | ------------------------------------------------------------------------------ |
+| `pier`            | memory | The end of the pier, by the rail, on the right of the cafe                     |
+| `shoreline`       | memory | The water's edge, between the pier and their towel                             |
+| `seashell`        | memory | A big seashell on the sand, right of the footprints                            |
+| `boardwalk`       | memory | The bench on the boardwalk                                                     |
+| `companion`       | object | Him, on the street: he joins her; then the walk along the water; then a line   |
+| `sunset`          | object | Their towel at the tip of the point: they sit together while the sun goes down |
+| `newport-pier`    | object | The "Newport Pier" sign in McFadden Square: "NEWPORT PIER.", then a fact       |
+| `dory-fleet`      | object | The dory fleet's fish stall at the foot of the pier: two facts                 |
+| `dory`            | object | A dory on the sand by the stall                                                |
+| `pier-cafe`       | object | The cafe at the end of the pier                                                |
+| `catalina`        | object | The coin telescope at the end of the pier: Catalina Island                     |
+| `lifeguard-tower` | object | The lifeguard tower right of the pier                                          |
+| `volleyball`      | object | The volleyball net                                                             |
+| `sandcastle`      | object | The sandcastle                                                                 |
+| `welcome-sign`    | object | The "Newport Beach" sign: "NEWPORT BEACH.", then a placeholder                 |
+| `food-sign`       | object | The "Food, this way" sign: "FOOD, THIS WAY.", then a placeholder               |
+
+The four memories are required. Sitting together (`sunset`) is optional; its first
+visit sits them for the sunset, and later visits sit them under the evening sky (see
+the [sit step](#steps)). Put what you said, or would say, as the sun went down in its
+pages. The walk along the water is his second visit (a [walk step](#steps) on the
+`shoreline` route). The signs and objects have short, general, true lines (nothing
+personal); change them freely.
+
+**Changing the map** is a map change, in `public/maps/newport-beach.json`:
+
+- **The sky:** `"horizon": { "rows": 6, "sun": 50, "island": 39, "afterSunset": "dusk" }`.
+  `rows` is how many rows at the top are sky (they must all be sea). `sun` is the
+  column the sun sets over (keep their towel under it), `island` the column of
+  Catalina (leave it out for open sea), and `afterSunset` the light once the sun has
+  set.
+- **Where they sit:** the spots `sit-her` and `sit-him` (side by side, facing up), and
+  the `sunset` area over the towel. Keep them close to the horizon: the check warns if
+  the sun wouldn't show above the words.
+- **The light:** `"light": "sundown"`.
+- **Names:** the signs' `text` (`["NEWPORT", "PIER"]`, two lines of up to 10 letters)
+  and the cafe's `"CAFE"` (up to about 8 letters). The names that appear on screen are
+  the map's `regions`.
+- **How lively it is:** `"gulls": 6` (up to 6) gulls on the sand.
+
+**About the real place:**
+
+- The McFadden brothers built the wharf that became Newport Pier in the late 1880s;
+  today's pier replaced it around 1940.
+- The Newport Dory Fishing Fleet was founded in 1891 at the foot of the pier, and its
+  fishermen still sell their catch there. The market became a local historical landmark
+  in 1969.
+- Catalina Island is about 26 miles off and shows on the horizon on a clear day.
+
+The layout is an interpretation: a short stretch of the beach, with the sun and Catalina
+placed for the view. The buildings are impressions drawn in code.
 
 ### Steps
 
@@ -726,6 +842,25 @@ the camera comes back to her and he walks with her. `speaker` and `expression` w
 dialogue step; leave out `pages` for a show without words. Escape ends it early. It's
 meant for a chapter's [finale](#the-finale), but works in any interaction.
 
+**Sitting together:**
+
+```json
+{
+  "type": "sit",
+  "speaker": "him",
+  "pages": ["[INSERT WHAT YOU TALK ABOUT AS THE SUN GOES DOWN, PART 1]", "…"]
+}
+```
+
+The screen fades, and she and he sit side by side at the map's `sit-her` and `sit-him`
+spots (or where she is, if the map has none); after a moment she leans on his
+shoulder. On a map with a sky (`horizon`, chapter 9), the camera looks up at the sun and
+it sets over about 24 seconds, the sky turning to dusk; it stays dusk for the rest of
+the visit. Elsewhere they sit quietly for a while. The pages appear once they're
+sitting and turn by themselves; the last one waits to be closed. Then they get up and he
+walks with her. `speaker` and `expression` work like a dialogue step; leave out `pages`
+to sit without words. Escape gets them up early.
+
 ### Animal spotting
 
 **Spotting:** `{ "type": "spot", "animal": "giraffe" }` ticks an animal off the chapter's
@@ -811,7 +946,7 @@ before **Chapter complete!** appears. Chapter 8's is the fireworks:
 
 Any steps work here (dialogue, photos, fireworks…). It plays once, when the chapter is
 finished; remove `finale` for none. A map can also change its light once its chapter is
-finished, with `"completedLight"` (chapter 8 turns to night); see
+finished, with `"completedLight"` (chapter 8's parks turn to night); see
 [docs/maps.md](docs/maps.md).
 
 ### The journey to California

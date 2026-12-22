@@ -22,6 +22,19 @@ const GLIDE_SPEED = 14;
 
 type Motion = 'still' | 'stride' | 'glide';
 
+/**
+ * Sitting on the ground: halfway down (sitting down or getting up), sitting, or sitting
+ * leaning to one side, on the shoulder of whoever sits there.
+ */
+export type Seat = 'crouch' | 'sit' | 'lean-left' | 'lean-right';
+
+const SEAT_ANIMATIONS: Readonly<Record<Seat, CharacterAnimationName>> = {
+  crouch: 'crouch',
+  sit: 'sit',
+  'lean-left': 'sit-lean-left',
+  'lean-right': 'sit-lean-right',
+};
+
 export interface CharacterOptions {
   readonly facing?: Facing;
   /** Immovable characters can't be pushed (e.g. a standing NPC). */
@@ -43,6 +56,8 @@ export class Character {
   private onIce = false;
   /** What the legs are doing; picks the animation together with the ground underfoot. */
   private motion: Motion = 'still';
+  /** Sitting on the ground, or not. */
+  private seat: Seat | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -85,6 +100,11 @@ export class Character {
   /** True while standing (or skating) on ice. */
   get isOnIce(): boolean {
     return this.onIce;
+  }
+
+  /** How she is sitting, or null when she isn't. */
+  get seated(): Seat | null {
+    return this.seat;
   }
 
   /** The current velocity, in pixels per second. */
@@ -131,6 +151,17 @@ export class Character {
 
   stop(): void {
     this.move({ x: 0, y: 0 }, 0);
+  }
+
+  /**
+   * Sits down where she stands (stopping first), or changes how she sits; null gets up.
+   * Walking off gets up too.
+   */
+  sitDown(seat: Seat | null): void {
+    if (seat !== null) this.stop();
+    if (seat === this.seat) return;
+    this.seat = seat;
+    this.play(this.animationName(), { randomStart: false });
   }
 
   /**
@@ -209,6 +240,10 @@ export class Character {
 
   private setMotion(motion: Motion, direction: Vector2Like): void {
     const moving = direction.x !== 0 || direction.y !== 0;
+    if (moving && this.seat !== null) {
+      this.seat = null;
+      this.motion = 'still';
+    }
     const facing = moving ? resolveFacing(direction, this.currentFacing) : this.currentFacing;
     if (motion === this.motion && facing === this.currentFacing) return;
     // Turning mid-stride keeps the stride's phase; starting or stopping restarts it.
@@ -220,6 +255,7 @@ export class Character {
   }
 
   private animationName(): CharacterAnimationName {
+    if (this.seat !== null) return SEAT_ANIMATIONS[this.seat];
     if (this.onIce) {
       return this.motion === 'stride'
         ? 'skate'

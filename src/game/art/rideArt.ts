@@ -1,5 +1,6 @@
 import type { RiderKind } from '../maps/rides';
 import { PixelBuffer } from './pixelBuffer';
+import { GONDOLA_COLORS, paintGondola } from './resortProps';
 
 /**
  * The riders on the rides (see maps/rides.ts): carousel horses, spinning teacups and
@@ -120,6 +121,7 @@ export const RIDER_LOOKS: Readonly<Record<RiderKind, number>> = {
   horse: HORSE_COATS.length,
   teacup: TEACUP_COLORS.length,
   rocket: ROCKET_COLORS.length,
+  gondola: GONDOLA_COLORS.length,
 };
 export const TEACUP_FRAME = { width: 20, height: 16 } as const;
 
@@ -136,6 +138,8 @@ export function paintRider(kind: RiderKind, look: number): PixelBuffer {
       return paintTeacupSheet(TEACUP_COLORS[look % TEACUP_COLORS.length]!);
     case 'rocket':
       return paintRocket(ROCKET_COLORS[look % ROCKET_COLORS.length]!);
+    case 'gondola':
+      return paintGondola(GONDOLA_COLORS[look % GONDOLA_COLORS.length]!);
   }
 }
 

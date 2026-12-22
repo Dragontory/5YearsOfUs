@@ -116,6 +116,19 @@ export type InteractionAction =
       readonly speaker?: string;
       readonly expression?: Expression;
       readonly pages: readonly (string | DialoguePageDefinition)[];
+    }
+  | {
+      /**
+       * Sitting down together to watch the view: the two of them sit side by side at
+       * their sit spots (the map's "sit-her" and "sit-him"), facing the way her spot
+       * faces, and she leans on his shoulder. The pages, if any, turn by themselves. On
+       * a map with a horizon the sun goes down while they watch (and stays down). Escape
+       * gets them up.
+       */
+      readonly type: 'sit';
+      readonly speaker?: string;
+      readonly expression?: Expression;
+      readonly pages: readonly (string | DialoguePageDefinition)[];
     };
 
 export interface InteractionDefinition {

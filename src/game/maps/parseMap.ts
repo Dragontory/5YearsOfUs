@@ -21,6 +21,7 @@ import {
   type MapDecal,
   type MapDefinition,
   type MapExit,
+  type MapHorizon,
   type MapPlacement,
   type MapProp,
 } from './mapTypes';
@@ -41,11 +42,14 @@ import {
 } from './mapTypes';
 import { ANIMAL_KINDS, ANIMAL_SPECS, MAX_GROUP } from './animals';
 import { MAX_WALKWAY_WIDTH } from './walkways';
+import { lowestSunsetRow, sunsetFits } from './horizon';
+import { SIT_HER_SPOT } from './spots';
 import { FONT_CHARACTERS, textWidth } from '../art/pixelFont';
 import { PROP_KINDS, PROP_SPECS, propDepth, propWidth, type PropKind } from './props';
 import {
   TILESET_IDS,
   iceTileIndices,
+  solidTileIndices,
   terrainTileIndices,
   tileIndex,
   TILESETS,
@@ -81,8 +85,10 @@ export function parseMap(
     'routes',
     'light',
     'completedLight',
+    'horizon',
     'leaves',
     'birds',
+    'gulls',
     'ducks',
     'fireflies',
     'regions',
@@ -161,9 +167,26 @@ export function parseMap(
   const routes = parseRoutes(object.routes, at(root, 'routes'), inBounds);
   const light = readChoice(object, 'light', MAP_LIGHTS, root);
   const completedLight = readChoice(object, 'completedLight', MAP_LIGHTS, root);
+  const horizon =
+    object.horizon === undefined
+      ? undefined
+      : parseHorizon(object.horizon, at(root, 'horizon'), tiles, tileset);
+  // Sitting together watching the sun go down, the sun should show above them.
+  const seat = spots[SIT_HER_SPOT];
+  if (horizon && seat && !sunsetFits(horizon, seat.y)) {
+    issues.warning(
+      `spots.${SIT_HER_SPOT}`,
+      `Sitting at row ${seat.y}, they are too far below the horizon to see the sun above the words. Put "${SIT_HER_SPOT}" on row ${lowestSunsetRow(horizon)} or higher.`,
+    );
+  }
   const leaves = readBoolean(object, 'leaves', root) ?? false;
   const birds =
     readInteger(object, 'birds', root, { required: false, min: 0, max: MAX_BIRDS }) ?? 0;
+  const gulls =
+    readInteger(object, 'gulls', root, { required: false, min: 0, max: MAX_BIRDS }) ?? 0;
+  if (gulls > 0 && !(TILESETS[tileset].tiles as readonly string[]).includes('sand')) {
+    issues.warning('gulls', `Gulls stand on sand, and the "${tileset}" tileset has none.`);
+  }
   const ducks =
     readInteger(object, 'ducks', root, { required: false, min: 0, max: MAX_DUCKS }) ?? 0;
   if (ducks > 0 && !terrainTileIndices(tileset).has('water')) {
@@ -216,8 +239,10 @@ export function parseMap(
     routes,
     ...(light ? { light } : {}),
     ...(completedLight ? { completedLight } : {}),
+    ...(horizon ? { horizon } : {}),
     leaves,
     birds,
+    gulls,
     ducks,
     fireflies,
     regions,
@@ -226,6 +251,48 @@ export function parseMap(
     students,
     visitors,
     squirrels,
+  };
+}
+
+/**
+ * The sky over the top rows: they should all be solid (the sea), and the pier must stop
+ * short of it.
+ */
+function parseHorizon(
+  value: unknown,
+  context: ReadContext,
+  tiles: readonly (readonly number[])[],
+  tileset: TilesetId,
+): MapHorizon | undefined {
+  const object = readObject(value, context, ['rows', 'sun', 'island', 'afterSunset']);
+  if (!object) return undefined;
+  const height = tiles.length;
+  const width = tiles[0]?.length ?? 0;
+  const rows = readInteger(object, 'rows', context, { min: 1, max: Math.max(1, height - 2) });
+  const sun = readInteger(object, 'sun', context, { min: 0, max: width - 1 });
+  const island = readInteger(object, 'island', context, {
+    required: false,
+    min: 0,
+    max: width - 1,
+  });
+  const afterSunset = readChoice(object, 'afterSunset', MAP_LIGHTS, context);
+  if (rows === undefined || sun === undefined) return undefined;
+  const solid = solidTileIndices(tileset);
+  for (let y = 0; y < rows; y++) {
+    const x = tiles[y]?.findIndex((index) => !solid.has(index)) ?? -1;
+    if (x >= 0) {
+      context.issues.warning(
+        context.path,
+        `The sky covers rows 0 to ${rows - 1}, but the tile at x ${x}, y ${y} can be walked on: she could walk into the sky. Make those rows sea, or the sky smaller.`,
+      );
+      break;
+    }
+  }
+  return {
+    rows,
+    sun,
+    ...(island !== undefined ? { island } : {}),
+    ...(afterSunset ? { afterSunset } : {}),
   };
 }
 

@@ -31,8 +31,10 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       its lantern festival at night, as requested)
 - [x] **13. Chapter 6: Ohio State University** (completed 2026-12-21, committed)
 - [x] **14. Chapter 7: UCSD and San Diego** (completed 2026-12-21, committed)
-- [x] **15. Chapter 8: Disneyland** (completed 2026-12-21, awaiting review)
-- [ ] 16. Chapter 9: Newport Beach
+- [x] **15. Chapter 8: Disneyland and California Adventure** (completed 2026-12-21;
+      reworked after review into both parks, with the Geisel memory's heart fixed;
+      awaiting review)
+- [x] **16. Chapter 9: Newport Beach** (completed 2026-12-22; awaiting review)
 - [ ] 17. Chapter 10: Food adventure
 - [ ] 18. Chapter 11: Anniversary garden and main ending
 - [ ] 19. Hidden collectibles and secret ending
@@ -823,43 +825,64 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 
 ## Iteration 15: what was built
 
-- **Chapter 8: Disneyland** (`public/maps/disneyland.json`, 64 × 92 tiles): a theme
-  park walked from the gates at the bottom up to a fairytale castle and the rides
-  behind it. It's all original pixel art drawn in code: no Disney logos, characters,
-  sprites or music, and the castle, shops and rides are impressions, not likenesses.
-  - **The entrance:** a brick forecourt with two ticket booths ("TICKETS"),
-    turnstiles, and a sign at the way on, "Newport Beach". She arrives here from
-    chapter 7 (bottom left) and leaves for chapter 9 (bottom right).
-  - **The railroad:** a grassy embankment with a track along its top runs across the
-    park. A Victorian station, "Main Street Station", sits on it, and two tunnels go
-    under it into the park.
-  - **Town Square:** City Hall, a flagpole with the U.S. flag, a lawn, a balloon cart
-    and a gift shop.
-  - **Main Street, U.S.A.:** a street with streetcar rails, brick sidewalks and eight
-    shops on either side (Emporium, Candy, Bakery, Cinema, Cameras, Ice Cream, Hats,
-    Market), in pink, mint, blue and yellow, with awnings and lit windows. Gas lamps
-    line the street, with strings of bulbs across it.
-  - **Central Plaza:** the hub in front of the castle, with a planted bed in the
-    middle, benches, a churro cart, a photo spot, an information board, and a sign,
-    "Fireworks Tonight". Tomorrowland is to the east: concrete, a popcorn cart and a
-    rocket ride.
-  - **Sleeping Beauty Castle:** pink walls and blue spires (16 tiles wide) behind a
-    moat with a drawbridge. The gate is open: she walks over the bridge and through it
-    into Fantasyland, and the castle fades when she is behind it. At night it is
-    floodlit pink, with lamps in its windows and a glowing rose window.
-  - **Fantasyland:** a carousel, a teacup ride (its own sign, "Teacups"), a snowy
-    mountain, a toy shop and a sweet shop, and an ice cream cart.
-  - **Rides that move:** the carousel's horses go round and up and down on gold poles;
-    the teacups go round and each one spins; the rockets circle a planet on arms,
-    rising and dipping. Riders behind the middle pass behind it. They stop with
-    reduced motion.
-  - **Visitors:** twelve visitors in bright clothes walk the park's walkways, five of
-    them holding balloons that bob above them. They come and go at the tunnels, the
-    rides, the shop doors and the edges, like the students on campus.
-  - **Lighting:** afternoon until the chapter is done; from then on the park is at
-    night, with lamps, bulb strings, shop windows, the carts and the castle lit up. It
-    stays night when she comes back.
-- **The fireworks cinematic.** When the fourth memory closes, the screen fades and she
+- **Chapter 8: Disneyland and California Adventure** (`public/maps/disneyland.json`,
+  120 × 84 tiles): the two parks side by side, joined along the bottom by the
+  Esplanade, where she arrives (bottom left, from chapter 7) and leaves (bottom right,
+  for chapter 9). Each is entered from the Esplanade and walked up from its gate. The
+  map is a decent size, not the whole of either park: the best-known lands and rides of
+  each. It's all original pixel art drawn in code, with no Disney logos, characters,
+  sprites or music. The castle, buildings and rides are impressions, not likenesses.
+  - **The Esplanade:** a brick promenade with ticket booths ("TICKETS"), each park's
+    turnstiles, palms and lamps, and a sign at the way on, "Newport Beach".
+  - **Disneyland**, on the left, with north up:
+    - **The railroad:** a grassy embankment with a track along its top, and "Main
+      Street Station" on it, with two tunnels under it into Town Square.
+    - **Town Square:** City Hall, a flagpole with the U.S. flag, a lawn, a balloon
+      cart, benches and a gift shop.
+    - **Main Street, U.S.A.:** streetcar rails, brick sidewalks and six shops in pink,
+      mint, blue and yellow (Emporium, Candy, Cinema, Cameras, Ice Cream, Market), gas
+      lamps and strings of bulbs across the street.
+    - **Central Plaza:** the hub before the castle, with a planted bed, benches, a
+      churro cart, a photo spot, the castle's plaque and "Fireworks Tonight".
+    - **Sleeping Beauty Castle:** pink walls and blue spires behind a moat. She crosses
+      the drawbridge and walks through its gate into Fantasyland, and the castle fades
+      when she is behind it. At night it is floodlit pink.
+    - **Fantasyland:** the carousel, the teacups, a snowy mountain, a toy shop and an
+      ice cream cart.
+    - **Frontierland:** red rock spires in bands on dusty ground, with a mine train on
+      a wooden trestle ("Big Thunder").
+    - **New Orleans Square:** a white mansion with columns and a cupola, and a pink
+      house with iron lace balconies ("Pirates").
+    - **Adventureland:** a stone temple in the jungle with torches, and a jungle river
+      with two striped-canopy boats ("Jungle Cruise").
+    - **Tomorrowland:** a white ribbed dome with three spires ("Space Mountain"), the
+      rocket ride and a popcorn cart.
+  - **California Adventure**, on the right:
+    - **The gate:** two streamlined pylons and a band, "California Adventure", walked
+      under from the turnstiles.
+    - **Buena Vista Street:** streetcar rails and six shops (Five and Dime, Camera
+      Shop, Sweets, Hats, Cafe, Candy) up to **Carthay Circle**, a white theatre with
+      a tall tower and a marquee, and a round bed before it.
+    - **Grizzly Peak:** a granite mountain whose top is a bear's head, with pines and a
+      stream down its face into a river with a round raft.
+    - **Cars Land:** red rocks whose peaks lean back like old cars' tail fins, over a
+      desert road ("Racers").
+    - **Avengers Campus:** concrete by the gate and a tall industrial drop tower.
+    - **Paradise Bay:** a lagoon behind the theatre with a promenade along its shore
+      ("World of Color").
+    - **Pixar Pier,** on the far side of the bay: a white lattice coaster with a loop,
+      and a Ferris wheel whose gondolas go round.
+  - **Rides that move:** the carousel's horses go round and up and down; the teacups
+    go round, each one spinning; the rockets circle a planet; the Ferris wheel turns,
+    its twelve gondolas hanging from the rim. They stop with reduced motion.
+  - **Visitors:** sixteen visitors in bright clothes walk both parks and the Esplanade
+    between them, seven holding balloons. They come and go at the rides, the doors and
+    the edges, like the students on campus.
+  - **Lighting:** afternoon until the chapter is done, then night in both parks, with
+    lamps, bulb strings, shop windows, the rides, the mansion, the temple's torches,
+    the theatre's marquee, the wheel and the coaster lit up. It stays night when she
+    comes back.
+- **The fireworks cinematic.** When the last memory closes, the screen fades and she
   and he stand side by side in the plaza, facing the castle. The camera rises to the
   sky above it, night falls, and a night sky with stars fades in behind the castle.
   Then comes a show of about 15 seconds:
@@ -875,43 +898,178 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - The show is a new step, `{ "type": "fireworks" }`, in a new `finale` list in the
     chapter's content.json, so a later chapter can reuse it. Its words, and whether
     there are any, are content.
-- **Interactions** (personal ones are placeholders): four memories (the castle, the
-  carousel sign, the churro cart, the photo spot); him, who joins her and has a second
-  line; true lines on the ticket booth, the station, Main Street, the castle's plaque,
-  the fireworks sign, the carousel, the teacups, the mountain and the rocket ride; short
-  lines at the balloon, ice cream and popcorn carts; and the Newport Beach sign (a
-  placeholder line). The counter shows 0/4.
+- **Interactions** (personal ones are placeholders):
+  - five memories: the castle (on the drawbridge), the carousel sign, the photo spot,
+    the churro cart on Pixar Pier, and the shore of Paradise Bay (California
+    Adventure). The counter shows 0/5.
+  - him, who joins her and has a second line.
+  - true lines on the ticket booth, the station, Main Street, the castle's plaque, the
+    fireworks sign, the carousel, the teacups, the snowy mountain, Big Thunder, the
+    mansion, Pirates, the temple, the Jungle Cruise sign, Space Mountain, the rockets,
+    California Adventure's information board, the theatre, Grizzly Peak, Cars Land,
+    World of Color, the coaster and the drop tower.
+  - short lines at the balloon, ice cream, popcorn and churro carts and the Ferris
+    wheel, and the Newport Beach sign (a placeholder line).
 - **New features**, reusable by later chapters:
   - the `finale` steps, run when the chapter's memories are all found, and the
     `fireworks` step;
   - `completedLight` on maps: the light once the chapter is done;
-  - `visitors` on maps: park visitors who walk the walkways, like students;
+  - `visitors` on maps: up to 16 park visitors who walk the walkways, like students;
   - the map spots `fireworks` (a point in the sky, which need not be reachable),
     `fireworks-her` and `fireworks-him`;
-  - rides as props: their riders are drawn separately and go round;
-  - the `themepark` tileset (18 tiles), 22 prop kinds, and two decals (a drawbridge and
+  - rides as props: their riders are drawn separately and go round, on a flat circle
+    or (the Ferris wheel) an upright one;
+  - the `themepark` tileset (18 tiles), 36 prop kinds, and two decals (a drawbridge and
     a string of bulbs).
-- **About the real place** (from the Disneyland Resort's pages, D23 and Wikipedia; see
-  the final report for links): Disneyland opened on July 17, 1955. Main Street, U.S.A.
-  was modeled on an American small town around 1900, and the railroad circles the
-  park. Sleeping Beauty Castle is 77 feet tall and uses forced perspective, with
-  stones that get smaller toward the top. Its drawbridge has been lowered only twice:
-  on opening day and when Fantasyland reopened in 1983. King Arthur Carrousel has
-  turned since 1955, and all its horses are jumpers. The Matterhorn Bobsleds opened in 1959. Fireworks have been set off over the castle since the 1950s. The layout is an
-  interpretation, much smaller than the real park, with only some lands and rides.
-- 572 unit tests (up from 535) in 35 files. New (`tests/themepark.test.ts`):
+- **About the real places** (from the Disneyland Resort's pages, D23, the Disney Parks
+  Blog and Wikipedia; see the final report for links):
+  - **Disneyland** opened on July 17, 1955. Main Street, U.S.A. was modeled on an
+    American small town around 1900, and the railroad circles the park.
+  - **Sleeping Beauty Castle** is 77 feet tall and uses forced perspective, with
+    stones that get smaller toward the top. Its drawbridge has been lowered only
+    twice: on opening day and when Fantasyland reopened in 1983.
+  - **King Arthur Carrousel** has turned since 1955, and all its horses are jumpers.
+    The Matterhorn Bobsleds opened in 1959. Fireworks have been set off over the
+    castle since the 1950s.
+  - **Big Thunder Mountain Railroad** opened in 1979, **the Haunted Mansion** in 1969
+    (999 happy haunts, with room for a thousand), **Pirates of the Caribbean** in New
+    Orleans Square in 1967 (the last ride Walt Disney helped design), and **Space
+    Mountain** in 1977. **The Jungle Cruise** opened with the park in 1955, and
+    **Indiana Jones Adventure** in 1995, when its river was rerouted to make room.
+  - **Disney California Adventure** opened on February 8, 2001. **Buena Vista Street**
+    and its **Carthay Circle Theatre**, recalling the Los Angeles movie palace where
+    Snow White premiered in 1937, opened in 2012.
+  - **Grizzly River Run** (round rafts for eight; the peak is shaped like a bear)
+    opened with the park. **Radiator Springs Racers** opened in Cars Land in 2012;
+    the peaks of its Cadillac Range are shaped like the tail fins of old Cadillacs.
+  - **World of Color** has played on Paradise Bay since 2010, with almost 1,200
+    fountains.
+  - **The Incredicoaster** opened in 2001 as California Screamin' and was renamed in
+    2018, when Pixar Pier opened.
+  - **Guardians of the Galaxy – Mission: BREAKOUT!** opened in 2017 and is now in
+    Avengers Campus.
+  - The layout is an interpretation: in reality the two parks face each other across
+    the Esplanade, and each is much bigger, with many more rides.
+- **Also fixed after review (chapter 7):** the Geisel Library memory's heart sat above
+  the library's roof, off the top of the screen while she stood at its doors. A prop's
+  indicator now rises at most 88 pixels above the prop's base (`INDICATOR_MAX_RISE`).
+  Over a tall building it sits on the front, where she can see it, and nothing shorter
+  changes.
+- 579 unit tests (up from 535) in 35 files. New (`tests/themepark.test.ts`):
   - the tileset (opaque; brick and concrete matching their walkways; what is solid);
   - the props (all painted; room for their words; the castle's open gate and its
-    glows; shops differing only in color; lights; the drawbridge's size);
-  - the rides (riders for every ride; their ellipses, direction, full turns, poles and
-    spinning cups);
+    glows; shops differing only in color; lights; the drawbridge's size; the gate
+    walked under and the boats on the water);
+  - the rides (riders for every ride; their circles, direction, full turns, poles and
+    spinning cups; the Ferris wheel upright, its gondolas round the rim);
   - the fireworks (the schedule, bursts near the middle, spark counts and spread,
     drag and fall, fading, the heart's shape, rockets);
   - the content (the fireworks step and finale, visitors and `completedLight`, the
     missing-spot warning, the visitors' looks);
-  - the real map (reachable; the castle passage over the drawbridge; Main Street's rails
-    and shops; walkways hidden under brick; rides in their lands; night and the
-    fireworks spots; ways in and out; every interaction placed).
+  - the real map (reachable; the castle passage over the drawbridge; Main Street's and
+    Buena Vista Street's rails, shops, gate and theatre; the rides in their lands in
+    both parks; the bay memory over the water; walkways hidden under brick and joined
+    up; night and the fireworks spots; ways in and out on the Esplanade; every
+    interaction placed).
+  - In `tests/interactions.test.ts`: the indicator over a short prop, and over a tall
+    one (capped, so it shows while she stands at its doors).
+
+## Iteration 16: what was built
+
+- **Chapter 9: Newport Beach** (`public/maps/newport-beach.json`, 80 × 37 tiles), at
+  sundown, with the sea to the north. From the top down:
+  - **The sky and the sea.** The top six rows are sky: bands of sunset color, dithered,
+    warmest around the sun, with a few clouds and Catalina Island on the horizon. The
+    sun rests low over the sea, its path a column of glints on the water that twinkle.
+    Gulls glide far off. Waves wash up the beach, as in chapter 7.
+  - **Newport Pier:** a wooden deck on pilings, from the boardwalk out across the sand
+    and the sea to a T-shaped end, with rails over the water, gas lamps, a little
+    "CAFE" at the end and a coin telescope pointing at Catalina. The sea runs under
+    it, and the waves don't wash over the deck.
+  - **The beach:** the dory fleet's boats and its fish stall ("FISH") at the foot of
+    the pier, a volleyball net, two lifeguard towers, umbrellas with beach chairs,
+    towels, a sandcastle, surfboards, seashells, footprints and gulls standing on the
+    sand. A little point of sand comes out under the sun, with their towel at its tip.
+  - **The boardwalk:** a concrete promenade the width of the map, with a bench.
+  - **McFadden Square,** at the foot of the pier: brick, date palms, the "Newport Pier"
+    sign, a surf shop and two beach cruisers.
+  - **Balboa Boulevard:** beach cottages in blue, yellow, mint and pink behind fan
+    palms, then the street, where she arrives (from the left, from chapter 8) and
+    leaves (to the right, for chapter 10). There's a "Newport Beach" sign at one end
+    and "Food, this way" at the other.
+- **Sitting together.** At the towel (optional), the screen fades and they are sitting
+  side by side at the tip of the point, a little closer than a tile apart: she sits
+  down, then he does. The camera drifts up until the sun is near the top of the screen
+  and the two of them are just above the words. After a moment she leans her head on
+  his shoulder.
+  - The sun sets over about 24 seconds, slowly at first, sinking behind the horizon.
+    The sky deepens to dusk with the first stars, and the light follows. Their words
+    (placeholders) turn by themselves while they watch.
+  - Then a moment of quiet; they get up, he walks with her again, and it stays dusk,
+    with the lamps lit, for the rest of the visit. Arriving again, it's sundown.
+  - Sitting again later, they watch the evening sky (a second placeholder line).
+  - Escape gets them up at once; with reduced motion the camera doesn't drift and the
+    glints and gulls keep still. Sitting is a new step, `{ "type": "sit" }`, placed by
+    the map's `sit-her` and `sit-him` spots, so a later chapter can reuse it.
+- **Walking together by the water.** His second line starts a walk along the
+  `shoreline` route, from the pier toward the far end of the beach, with three
+  placeholder lines on the way and his line at the end (the `walk` step from chapter
+  3).
+- **New character poses:** crouching (halfway down or up), sitting (legs out, as seen
+  from the front, back and side, for both builds), sitting with a breath, and sitting
+  leaning left or right.
+- **Interactions** (personal ones are placeholders):
+  - four memories: the end of the pier (by its rail), the water's edge, the seashell
+    and the boardwalk bench. The counter shows 0/4.
+  - him: he joins her, then the walk by the water, then a later line.
+  - the towel (optional): sitting together for the sunset.
+  - true lines on the Newport Pier sign, the dory fleet's stall, a dory, the pier cafe,
+    the telescope (Catalina), a lifeguard tower, the volleyball net and the sandcastle;
+    the "Newport Beach" and "Food, this way" signs each have a placeholder line.
+- **New features**, reusable by later chapters:
+  - `horizon` on maps: rows of sky over the sea, the sun's column, Catalina's column,
+    and the light after sunset (`afterSunset`);
+  - the `sit` step, with `sit-her` and `sit-him` spots;
+  - the lights `sundown` (the sun going down ahead) and `dusk` (after it, lamps lit);
+  - `gulls` on maps: up to 6 gulls on the sand, like the birds on the grass;
+  - the pier tiles (`pier` over the sea, `pier-sand` over the beach) and their deck;
+  - 14 prop kinds (umbrella, beach chairs, sandcastle, seashell, dory, fish stall,
+    volleyball net, beach cruisers, pier cafe, four cottages and a coin telescope) and
+    four decals (two towels, shells and footprints).
+- **About the real place** (see the final report for links):
+  - The McFadden brothers built the wharf that became **Newport Pier** in the late
+    1880s; the pier that stands now replaced it around 1940.
+  - The **Newport Dory Fishing Fleet** was founded in 1891 at the foot of the pier, and
+    its fishermen still sell their catch there. The market became a local historical
+    landmark in 1969.
+  - **Catalina Island** is about 26 miles off; it shows on the horizon on clear days.
+  - The layout is an interpretation: the real beach runs for miles, and the town
+    behind it is much bigger.
+- **Also fixed:**
+  - Turning back after a talk: a character turned back the way they had faced a moment
+    after a conversation, even if they had sat down since. He could turn from the
+    sunset to face the street. Sitting characters now stay as they are.
+  - The wide sky pictures were first drawn a pixel at a time, which stalled the
+    graphics card for seconds on arrival (she couldn't move for nine seconds in the
+    test browser). They now go onto their canvases in one go, and arrival takes under a
+    second.
+- 604 unit tests (up from 579) in 36 files. New (`tests/beach.test.ts`):
+  - the sky (bands, warmer by the sun; dusk and stars; the island; the sun; glints
+    narrow at the horizon; the far gulls);
+  - the horizon (the sun resting and sinking; parsing and its warnings; framing the
+    sunset with the whole sun showing and them above the words; the warning for a
+    `sit-her` spot too far down);
+  - the pier (walkable over the sea; rails only over open water; no waves on its deck);
+  - gulls (on sand only; the warning for a tileset with none);
+  - sitting (the folded legs and the drop; touching the ground; the lean; the
+    animations; the `sit` step and its warning; the scene or, without one, just the
+    words);
+  - turning back after a talk (not once seated);
+  - the real map (reachable; the sky over the sea; the towel under the sun at the tip
+    of the point; the pier from the boardwalk over the sea; the beach and town; every
+    interaction placed; the walk).
+  - Elsewhere: the California tileset's pier tiles, cuffs on joggers when sitting, and
+    the light lists in two error messages.
 
 ## Architectural decisions
 
@@ -1336,13 +1494,53 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      frame on an ellipse by `riderAt` (pure, tested). Riders on the far half draw
      behind the top, riders on the near half in front, so they pass behind the pole.
      Rides stay solid props, so the usual collisions and interactions apply.
-117. **Visitors reuse the students.** `visitors` adds up to 12 park visitors to the same
+117. **Visitors reuse the students.** `visitors` adds up to 16 park visitors to the same
      walkway walkers that carry students (decision 98), with an optional balloon that
      follows each one. Walkways here are hidden under the brick, so visitors keep to
      routes without painted paths showing.
 118. **Place names wait during the show.** A name that would appear while the
      fireworks play (or while a notice is showing) waits until it ends, so nothing
      covers the sky.
+119. **Both parks are one map.** Disneyland and California Adventure share one map and
+     one chapter, side by side and joined by the Esplanade, so visitors walk between
+     them, the fireworks still play over the castle, and the chapter keeps one ending
+     (decision 111). In reality the parks face each other across the Esplanade; side
+     by side fits the 16:9 screen and the way in and out at the bottom.
+120. **A Ferris wheel is a ride standing up.** `upright` on a ride puts its riders on a
+     circle facing her instead of a flat ellipse. They hang from the rim (drawn from
+     their tops), all behind the wheel's legs and hub, with no shadow or bob. The same
+     `riderAt` and `Rides` system draws them.
+121. **Indicators stop at the front of tall buildings.** An indicator rises at most 88
+     pixels above its prop's base. A building taller than that (Geisel Library is 152
+     pixels) gets its indicator on its front, which is on screen whenever she is close
+     enough to use it. Its roof isn't on screen then.
+122. **The sea is up, with the sky above it.** A beach map's top rows are sky (the
+     `horizon`), painted as a picture behind everything over the sea. The sun, its glow
+     and its glints are separate images, so it can sink behind the horizon (cropped at
+     it) while the sky fades to dusk. With the sea up, the couple are seen from behind
+     watching the sun go down. Those rows must be sea, so no one walks into the sky; the
+     parser warns otherwise.
+123. **New lights for the sunset.** Chapter 7's coast already uses `sunset`, so the beach
+     has its own `sundown` (the glow ahead, low in the sky) and `dusk` (lavender, lamps
+     lit). How much a light lights the lamps is now a number per light (`lamps`), so
+     dusk lights them most of the way and night fully.
+124. **The sun sets once a visit.** The sit step sets it and changes the light to the
+     map's `afterSunset`; the scene then keeps that light (`lightFor`) for the rest of
+     the visit. Arriving again starts at sundown, so the moment can be seen again.
+125. **Sitting is a step with spots, like the fireworks.** `sit` fades them to the
+     `sit-her` and `sit-him` spots, sits them down and frames the view. With a horizon,
+     the sun sets during it; without one, they sit quietly a while. Without a scene to
+     play it in (tests), it shows the words. The framing math (`sunsetViewTop`) is pure
+     and shared with the parser, which warns when a spot is too far below the horizon to
+     show the sun above the words.
+126. **A pier is sea underneath.** `pier` tiles count as ocean when the sea is painted,
+     so the water runs under the deck; then the deck is painted on top, with rails only
+     where it meets open water. The tiles themselves are walkable. It follows the
+     drawbridge over the moat in chapter 8.
+127. **Gulls are birds that stand on sand.** They join the birds that land and take off
+     (decision 64), each bird with its own perches: songbirds on grass, gulls on sand.
+128. **No visitors on the beach.** The park visitors carry balloons and walk paved
+     walkways. A quiet beach suits the chapter; the gulls and the waves bring the life.
 
 ## Known issues and limitations
 
@@ -1535,11 +1733,15 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   speeding it up.
 - Sea lions don't slip into the water, and they don't notice her.
 
-- **Chapter 8:** the park is an interpretation, not a map: much smaller, with only some
-  lands and rides, in approximate places. The castle, shops, rides and mountain are
-  impressions drawn in code, not likenesses, and none of Disney's logos, characters or
-  music are used. Shop names, signs and the Newport Beach sign can be changed in the
-  map and content.
+- **Chapter 8:** the parks are an interpretation, not a map. They stand side by side
+  (in reality they face each other across the Esplanade), much smaller, with only the
+  best-known lands and rides, in approximate places. The castle, buildings, mountains
+  and rides are impressions drawn in code, not likenesses, and none of Disney's logos,
+  characters or music are used. The drop tower is a generic industrial tower. Shop
+  names, signs and the Newport Beach sign can be changed in the map and content.
+- The journal's chapter list shortens "Disneyland & California Adventure" with "…", as
+  it does other long names. The journal's page heading, the title card and the pause
+  menu show it whole.
 - She can't ride the rides; they turn on their own, with painted riders.
 - The fireworks play once, when the chapter is completed. Coming back later, the park
   is at night but there is no show. A way to watch it again could be added later.
@@ -1548,6 +1750,20 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   the bursts are above it). This holds in landscape and portrait.
 - Visitors don't queue at rides or carts, and they can pass through each other at a
   corner, like students. Their balloons sway gently but don't react to wind.
+
+- **Chapter 9:** the beach is an interpretation: a short stretch of it, with the sun
+  and Catalina placed for the view. The pier, the dory stall, the square and the
+  cottages are impressions drawn in code, not likenesses. Signs and names can be
+  changed in the map and content.
+- Waves wash up the beach but don't break; the sea under the pier doesn't move with
+  the waves.
+- The sun sets only while they sit. Without sitting, it stays low over the sea the whole
+  visit.
+- She can't swim, surf or play volleyball, and the gulls don't fly off the beach.
+- No sound of the sea yet: ocean sounds come with audio in Iteration 20.
+- Most art is drawn onto its canvas a pixel at a time. That's fine for small sprites,
+  but the horizon's wide skies stalled the graphics card, so they now go on in one go.
+  Iteration 21 can move other large art the same way.
 
 ## Verification log
 
@@ -2069,47 +2285,116 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - the dunes given an uneven edge, the grove an uneven edge, and the trolley platform
       paved like the plaza;
     - the east walkway extended to the trees (students vanished on open grass).
-- **Iteration 15**: `npm run check` (type check, lint, format, 572 tests in 35 files,
-  content validation) passes, and `npm run build` passes.
+- **Iteration 15**: `npm run check` (type check, lint, format, 579 tests in 35 files,
+  content validation) passes, and `npm run build` passes. (This replaces the first
+  report, made before the chapter was reworked into both parks.)
   - **Chapter 8 walkthrough (dev server, all checks pass):**
-    - the intro; she starts at the entrance; 0/4; "Main Entrance" in the afternoon;
-      three rides and twelve visitors;
-    - him joining her and following; every line and memory plays its steps, reached
-      from where a player would stand;
+    - the intro; she starts on the Esplanade; 0/5; "Esplanade" in the afternoon; four
+      rides and sixteen visitors, seven with balloons;
+    - him joining her and following; every line and memory in both parks plays its
+      steps, reached from where a player would stand (32 interactions);
     - collisions: the tunnels, the embankment, the moat and the castle's walls stop
-      her; the drawbridge and the gate let her through; the castle fades behind her;
-    - the rides turn, riders passing in front and behind; visitors keep to the
-      walkways, and their balloons follow them;
+      her; the drawbridge, the castle's gate and California Adventure's gate let her
+      through; the castle fades behind her;
+    - every land's name shows as she enters: Town Square, Main Street, U.S.A., Central
+      Plaza, Fantasyland, Frontierland, New Orleans Square, Adventureland,
+      Tomorrowland, Buena Vista Street, Carthay Circle, Grizzly Peak, Cars Land,
+      Paradise Bay, Pixar Pier and Avengers Campus;
+    - the rides turn, riders passing in front and behind; the twelve gondolas go round
+      the wheel's rim; visitors keep to the walkways, and their balloons follow them;
     - the finale: the fireworks begin as the last memory closes; she and he stand at
-      their spots facing the castle; the camera rises over 300 pixels to the sky;
-      night falls; no place name shows; the lanterns behind the sky are hidden; his
-      words, then hers, turning by themselves; bursts in the sky; the show ends, the
-      camera returns, the sky is gone and the lanterns shine again; it stays night,
-      he follows, she can move, and 4/4;
+      their spots facing the castle; the camera rises to the sky; night falls; no place
+      name shows; the lanterns behind the sky are hidden; his words, then hers, turning
+      by themselves; bursts in the sky; the show ends, the camera returns, the sky is
+      gone and the lanterns shine again; it stays night, he follows, she can move, and
+      5/5;
     - reduced motion: rides and visitors keep still; the fireworks play as still bursts,
       and Escape ends them;
     - the ways out to Newport Beach and back (still night), and to UC San Diego;
     - no console errors or warnings.
-  - **Phone (844×390 and 390×844, touch):** the photo-spot memory by the touch button;
-    the fireworks begin; the words fit; no place name; the castle's spires are above
-    the dialogue box; the show ends, she can move, and the HUD fits at 4/4.
-  - **Regressions:** the walkthroughs of chapters 7, 6, 5, 4, 3, 2 and 1 pass. One test
-    changed for an intended change: an expected error message now lists the
-    `fireworks` step.
-  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a save in chapter 8 with
-    three memories found continues to the title card, the intro, 3/4 and "Main
-    Entrance". Walking through the west tunnel, Town Square and up Main Street shows
-    each place name, then "Central Plaza". The photo-spot memory starts the fireworks:
-    his words, no place name, a night sky over the castle (blue over red and green
-    −66 → 34), then hers by themselves. The banner waits for the show, then the
-    chapter completes (4/4) and she walks on at night. No failed requests and no
-    console errors occurred.
-  - **Screenshots** of every area, the rides, the night park, the fireworks and the
-    phone layouts were reviewed. They led to:
+  - **Geisel Library (chapter 7, dev server):** walking up to its doors, she reaches
+    the memory and its heart shows on the library's front, on screen above her.
+  - **Phone (844×390 and 390×844, touch):**
+    - the photo-spot memory by the touch button; the fireworks begin; the words fit; no
+      place name; the castle's spires are above the dialogue box; the show ends, she
+      can move, and the HUD fits at 5/5;
+    - the chapter's long name fits on the title card (on two lines), the pause menu
+      and the journal's page heading.
+  - **Regressions:** the walkthroughs of chapters 7 and 6 pass after the indicator
+    change, and the earlier ones (5, 4, 3, 2, 1) passed with the first version of this
+    iteration. One test changed for an intended change: an expected error message now
+    lists the `fireworks` step.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only):
+    - a save in chapter 8 with four memories found continues to the title card
+      ("Disneyland & California Adventure", fitting), the intro, 4/5 and "Esplanade";
+    - walking along the Esplanade, through the west tunnel and up Main Street shows each
+      place name, then "Central Plaza";
+    - the photo-spot memory starts the fireworks: his words, no place name, a night sky
+      over the castle (blue over red and green −69 → 34), then hers by themselves;
+    - the banner waits for the show, then the chapter completes (5/5) and she walks on
+      at night;
+    - no failed requests and no console errors occurred.
+  - **Screenshots** of every land in both parks, the rides, the night parks, the
+    fireworks and the phone layouts were reviewed. They led to:
     - the balloon strings and the mountain's shading redrawn;
     - the flagpole narrowed and the teacups lowered onto their base (footprint tests);
     - the fireworks moved to just above the castle and given a night sky behind them
       (the camera looked at Fantasyland, and the bursts were faint on green ground);
     - fuller, brighter bursts (more sparks, bigger and longer-lived, longer trails);
     - place names held during the show (one appeared at its start);
-    - cobbles beside a shop door turned to brick under a walkway's soft edge.
+    - cobbles beside a shop door turned to brick under a walkway's soft edge;
+    - the red spires redrawn as tapering hoodoos, Grizzly Peak given a bear's snout,
+      brow and round ear, and the red rocks' fins rounded and leaning back;
+    - desert ground under and between the red rocks (gray footing showed between the
+      fins);
+    - a lamp moved off the front of the Grizzly River Run sign.
+- **Iteration 16**: `npm run check` (type check, lint, format, 604 tests in 36 files,
+  content validation) passes, and `npm run build` passes.
+  - **Chapter 9 walkthrough (dev server, all 69 checks pass):**
+    - the intro; she starts on Balboa Boulevard; 0/4; "Balboa Boulevard" at sundown;
+      the sky with the sun; six gulls on the sand; no visitors;
+    - him joining her and following; every line and memory plays its steps, reached
+      from where a player would stand (14 interactions); each region (McFadden Square,
+      The Boardwalk, Newport Beach, Newport Pier);
+    - collisions: the sea stops her at the water's edge and at the pier's rail; she
+      walks out along the pier over the water; 4/4;
+    - the walk by the water: his line, three lines on the way and his last, from the
+      pier (x 30) toward the far end (x 65), keeping to the route;
+    - sitting: they sit side by side on the towel facing the sea (her a little in
+      front); she leans on his shoulder; the camera shows the whole sun and the two of
+      them above the dialogue box; their words turn by themselves; the sun sets; his
+      line; they get up, he follows, it's dusk with the lamps lit, and she can move;
+    - sitting again, and Escape getting them up, still dusk;
+    - a fresh visit is sundown again; with reduced motion the glints keep still;
+    - the ways out to Disneyland and toward the food chapter; no console errors or
+      warnings.
+  - **Phone (844×390 and 390×844, touch):** tapping the button at the towel sits them
+    down; the words fit; the two of them sit above the dialogue box with the whole sun
+    above them; tapping through, the sun sets, it's dusk and she can move; the HUD
+    fits.
+  - **Regressions:** the walkthroughs of chapters 7 and 8 pass after the changes to
+    lights, birds, the camera and turning back after a talk.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only, touch controls on to see
+    when something is in reach):
+    - a save at chapter 9 continues to the title card ("Chapter 9", "Newport Beach"),
+      the intro, 0/4 and "Balboa Boulevard";
+    - walking up to the boardwalk and along it shows "The Boardwalk" and "McFadden
+      Square", then up the sand, "Newport Beach";
+    - at the towel she sits with him; their words turn by themselves while the sun goes
+      down, then his line; they get up at dusk (the screen's brightness 166 → 118) and
+      she walks on;
+    - no failed requests and no console errors occurred.
+  - **Arrival time:** she can move 0.8 s after the title card fades (it was 9.2 s in
+    the test browser before the sky was drawn in one go; chapters 5 and 7 take 1.4 s and
+    1.8 s).
+  - **Screenshots** of the street, the square, the pier, the beach, the walk, every
+    stage of the sunset, dusk on the pier and in town, and the phone layouts were
+    reviewed. They led to:
+    - the sea made deeper, so the pier reaches well out over the water;
+    - the sandcastle and seashell moved off the walk by the water;
+    - the sky one row lower and a little point of sand under the sun for their towel:
+      at first the dialogue box covered the two of them while they watched;
+    - the framing corrected for the camera's usual offset (the view sat 12 pixels high);
+    - two palms in the square removed (one stood in front of another);
+    - the beach cruisers redrawn from the side (from the front they looked like heads
+      in hats).

@@ -1,8 +1,9 @@
 import type * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/textureKeys';
 import {
-  BIRD_KINDS,
   BIRD_POSES,
+  GULL,
+  SONGBIRDS,
   DUCK_KINDS,
   DUCK_POSES,
   type BirdPose,
@@ -14,6 +15,7 @@ import {
   birdPerches,
   duckWaters,
   fleeDirection,
+  gullPerches,
   isStartled,
   nextPaddle,
   pickSpot,
@@ -27,6 +29,8 @@ type BirdState = 'ground' | 'flying' | 'away' | 'landing';
 interface Bird {
   readonly image: Phaser.GameObjects.Image;
   readonly kind: number;
+  /** Where it lands: on the grass, or for a gull, the sand. */
+  readonly perches: readonly Point[];
   state: BirdState;
   /** Where it stands (or will land), in world pixels. */
   x: number;
@@ -65,7 +69,6 @@ const LANDING_MS = 1300;
 export class Wildlife {
   private readonly birds: Bird[] = [];
   private readonly ducks: Duck[] = [];
-  private readonly perches: Point[];
   private readonly waters: Point[];
   private readonly rng: Rng;
   /** Everyone birds are wary of (her, and him). */
@@ -75,17 +78,29 @@ export class Wildlife {
   constructor(scene: Phaser.Scene, map: MapDefinition, people: () => readonly Point[]) {
     this.people = people;
     this.rng = createRng(5101 + map.width * 31 + map.height);
-    this.perches = map.birds > 0 ? birdPerches(map) : [];
+    const perches = map.birds > 0 ? birdPerches(map) : [];
+    const sands = map.gulls > 0 ? gullPerches(map) : [];
     this.waters = map.ducks > 0 ? duckWaters(map) : [];
 
     const start = { x: (map.player.x + 0.5) * 16, y: (map.player.y + 0.5) * 16 };
-    for (let i = 0; i < map.birds && this.perches.length > 0; i++) {
-      const spot = pickSpot(this.perches, this.rng, [start], BIRD.landFar) ?? start;
-      const kind = i % BIRD_KINDS.length;
+    // Little birds of different kinds, then the gulls.
+    const flock = [
+      ...Array.from({ length: perches.length > 0 ? map.birds : 0 }, (_, i) => ({
+        kind: i % SONGBIRDS,
+        perches,
+      })),
+      ...Array.from({ length: sands.length > 0 ? map.gulls : 0 }, () => ({
+        kind: GULL,
+        perches: sands,
+      })),
+    ];
+    for (const { kind, perches: from } of flock) {
+      const spot = pickSpot(from, this.rng, [start], BIRD.landFar) ?? start;
       const image = scene.add.image(spot.x, spot.y, TextureKeys.Birds, 0).setOrigin(0.5, 1);
       this.birds.push({
         image,
         kind,
+        perches: from,
         state: 'ground',
         x: spot.x,
         y: spot.y,
@@ -180,7 +195,7 @@ export class Wildlife {
       }
       case 'away': {
         if (bird.timer > 0) return;
-        const spot = pickSpot(this.perches, this.rng, people, BIRD.landFar);
+        const spot = pickSpot(bird.perches, this.rng, people, BIRD.landFar);
         if (!spot) return;
         bird.state = 'landing';
         bird.from = { x: spot.x + (this.rng() < 0.5 ? -1 : 1) * 110, y: spot.y };
@@ -214,7 +229,7 @@ export class Wildlife {
       const step = (this.rng() < 0.5 ? -1 : 1) * (3 + this.rng() * 3);
       const target = { x: bird.x + step, y: bird.y + (this.rng() - 0.5) * 4 };
       // Hops stay on open ground, near the perch.
-      if (this.nearPerch(target)) {
+      if (this.nearPerch(bird, target)) {
         bird.x = target.x;
         bird.y = target.y;
         bird.facesLeft = step < 0;
@@ -233,8 +248,8 @@ export class Wildlife {
     }
   }
 
-  private nearPerch(point: Point): boolean {
-    return this.perches.some(
+  private nearPerch(bird: Bird, point: Point): boolean {
+    return bird.perches.some(
       (perch) => Math.abs(perch.x - point.x) <= 8 && Math.abs(perch.y - point.y) <= 8,
     );
   }
