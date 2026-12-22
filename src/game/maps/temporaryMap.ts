@@ -106,6 +106,7 @@ export function buildTemporaryMap(
     animals: [],
     walkways: [],
     students: 0,
+    visitors: 0,
     squirrels: 0,
   };
 }

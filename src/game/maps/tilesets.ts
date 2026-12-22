@@ -266,6 +266,43 @@ export const TILESETS = {
       road: ['road', 'road-line-h', 'road-line-v', 'crosswalk-h', 'crosswalk-v'],
     },
   },
+  /**
+   * The theme park (chapter 8). See art/themeparkTileset.ts. Brick and concrete match
+   * the walkways, which run unseen across them (the visitors' routes). The street is a
+   * road with curbs. The castle's granite footing, the railroad's embankment and its
+   * track are solid ground that props stand on. The bridge over the moat is water
+   * beneath, but walkable (its deck is a decal).
+   */
+  themepark: {
+    tiles: [
+      'grass',
+      'grass-2',
+      'lawn',
+      'lawn-alt',
+      'flowers',
+      'mulch',
+      'brick',
+      'concrete',
+      'cobble',
+      'street',
+      'street-rail',
+      'stone',
+      'berm',
+      'track',
+      'water',
+      'bridge',
+      'path',
+      'woods',
+    ],
+    solid: ['stone', 'berm', 'track', 'water', 'woods'],
+    grounds: ['stone', 'berm', 'track'],
+    terrains: {
+      path: ['path'],
+      water: ['water', 'bridge'],
+      woods: ['woods'],
+      road: ['street', 'street-rail'],
+    },
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;

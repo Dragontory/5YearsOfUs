@@ -1,0 +1,471 @@
+{
+  "id": "disneyland",
+  "tileset": "themepark",
+  "legend": {
+    ".": "grass",
+    ",": "grass-2",
+    "l": "lawn",
+    "L": "lawn-alt",
+    "f": "flowers",
+    "m": "mulch",
+    "b": "brick",
+    "c": "concrete",
+    "k": "cobble",
+    "r": "street",
+    "|": "street-rail",
+    "S": "stone",
+    "B": "berm",
+    "T": "track",
+    "~": "water",
+    "=": "bridge",
+    "P": "path",
+    "W": "woods"
+  },
+  "ground": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWW...WWWWWWWWW....WWWWWWWWW...WW..WWWWWWWWWW...WWWWWWWWW..WW",
+    "WWW....,..WWW.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,......,WWW..WW...WW",
+    "WWW..........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.,..........,....WW",
+    "WWW.....,.....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.......,........WWW",
+    "WWW,..........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,..,..........,.WWWW",
+    "WWW......,....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,........,......WWWW",
+    "WW..,..........,..........,..........,..........,..........,WWWW",
+    "WW......bbbbbbbbbbbbbbbb........,..........,..........,.....WWWW",
+    "WW...,..bbbbbbbbbbbbbbbb...,..........,..........,..........,WWW",
+    "WWW.....kkkkkkbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbkkkkk.....WWW",
+    "WWWW..,.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....WWW",
+    "WWWW....bbbbbbbbbbbbbbbbkkkkbbbbbbbbkkkkbbbbbbbbbbbbbbbb,....WWW",
+    "WWW....,bbbbbbbbbbbbbbbbkkkkbbbbbbbbkkkkbbbbbbbbbbbbbbbb.....WWW",
+    "WWW.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.,....WW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......WW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..,...WW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....WWW",
+    "WWW.,...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...,.WWW",
+    "WW......ffffffffffffffffbbbbbbbbbbbbbbbbffffffffffffffff....WWWW",
+    "WW...,..llLLllLLllLLllffSSSSSSSbbSSSSSSSffLLllLLllLLllLL....,WWW",
+    "WW......llLLllLLllLLllffSSSSSSSbbSSSSSSSffLLllLLllLLllLL.....WWW",
+    "WWW...,.llLLllLLllLLllffSSSSSSSbbSSSSSSSffLLllLLllLLllLL....WWWW",
+    "WWW.....llLLllLLllLLllffSSSSSSSbbSSSSSSSffLLllLLllLLllLL,...WWWW",
+    "WWW....,llLLllLLllLLllffSSSSSSSbbSSSSSSSffLLllLLllLLllLL....WWWW",
+    "WWW..........,..~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~.........,...WWW",
+    "WWW.....,.......~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~....,.........WW",
+    "WWWWllLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc..WW",
+    "WWWWllLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc..WW",
+    "WWWWllLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc.WWW",
+    "WWWWllLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc.WWW",
+    "WWW.llLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc,WWW",
+    "WW..llLLllLLllLLllLLllbbbbbbbbffffbbbbbbbbbccccccccccccccccc.WWW",
+    "WW..bbbbbbbbbbbbbbbbbbbbbbbbbffffffbbbbbbbbbbbbbcccccccccccc.WWW",
+    "WWW.bbbbbbbbbbbbbbbbbbbbbbbbbffffffbbbbbbbbbbbbbcccccccccccc.WWW",
+    "WWW.bbbbbbbbbbbbbbbbbbbbbbbbbffffffbbbbbbbbbbbbbccccccccccccWWWW",
+    "WW,.bbbbbbbbbbbbbbbbbbbbbbbbbffffffbbbbbbbbbbbbbccccccccccccWWWW",
+    "WW..llLLllLLllLLllLLllbbbbbbbbffffbbbbbbbbbcccccccccccccccccWWWW",
+    "WW.,llLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc.WWW",
+    "WWW.llLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc..WW",
+    "WWWWllLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc..WW",
+    "WWWWllLLllLLllLLllLLllbbbbbbbbbbbbbbbbbbbbbccccccccccccccccc.WWW",
+    "WWWW.,..........,.....bbbbbbbbbbbbbbbbbbbbb......,..........,WWW",
+    "WWW.,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,...WW",
+    "WWW,..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..,,WW",
+    "WWW..,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,..WW",
+    "WWW.,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,..WWW",
+    "WWW,..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..WWWW",
+    "WW...,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,WWWW",
+    "WW..,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,.WWWW",
+    "WW.,..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..,WWW",
+    "WW...,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,.WWW",
+    "WWW.,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,..WWW",
+    "WWWW..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..,WWW",
+    "WWWW.,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,.WWW",
+    "WWW.,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,..WWW",
+    "WWW,..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..,.WW",
+    "WWWW.,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,..WW",
+    "WWWW,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,...WW",
+    "WWWW..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..,WWW",
+    "WWW..,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,WWWW",
+    "WW..,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,.WWWW",
+    "WW.,..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..,WWW",
+    "WW...,..,..,..,.mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm..,..,..,..,.WWW",
+    "WWW.,..,..,..,..mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm.,..,..,..,.WWWW",
+    "WWW,..,..,..,..,mmbbbbbbbbbbbrr|rrrbbbbbbbbbbbmm,..,..,..,..WWWW",
+    "WWW...,.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....WWWW",
+    "WWW.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,....WWW",
+    "WWW....,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......WW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbffffffffbbbbbbbbbbbbbbbbbbbb.,....WW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbllLLllLLbbbbbbbbbbbbbbbbbbbb......WW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbllLLllLLbbbbbbbbbbbbbbbbbbbb..,..WWW",
+    "WWWW....bbbbbbbbbbbbbbbbbbbbffffffffbbbbbbbbbbbbbbbbbbbb.....WWW",
+    "WWW.,...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...,.WWW",
+    "WW......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....WWW",
+    "WW...,..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....,WWW",
+    "BBBBBBBBBBBBBBBBBBBBBBbbbBBBBBBBBBBBBBBbbbBBBBBBBBBBBBBBBBBBBBBB",
+    "TTTTTTTTTTTTTTTTTTTTTTbbbTTTTTTTTTTTTTTbbbTTTTTTTTTTTTTTTTTTTTTT",
+    "BBBBBBBBBBBBBBBBBBBBBBbbbBBBBBBBBBBBBBBbbbBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBbbbBBBBBBBBBBBBBBbbbBBBBBBBBBBBBBBBBBBBBBB",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    ",..,ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff,..,",
+    "..,.ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff..,.",
+    ".,..ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff.,..",
+    ",..,ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff,..,",
+    "..,.ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff..,.",
+    ".,..ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff.,..",
+    ",..,ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff,..,",
+    "..,.ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff..,."
+  ],
+  "walkways": [
+    {
+      "points": [
+        { "x": 27, "y": 42 },
+        { "x": 27, "y": 35.5 },
+        { "x": 27, "y": 31 },
+        { "x": 32, "y": 31 },
+        { "x": 37, "y": 31 },
+        { "x": 37, "y": 35.5 },
+        { "x": 37, "y": 42 },
+        { "x": 32, "y": 42 },
+        { "x": 27, "y": 42 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 32, "y": 31 },
+        { "x": 32, "y": 18.5 },
+        { "x": 32, "y": 14.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 32, "y": 18.5 },
+        { "x": 16, "y": 18.5 },
+        { "x": 16, "y": 11.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 32, "y": 18.5 },
+        { "x": 50, "y": 18.5 },
+        { "x": 50, "y": 12.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 27, "y": 35.5 },
+        { "x": 5.5, "y": 35.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 37, "y": 35.5 },
+        { "x": 46, "y": 35.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 27, "y": 42 },
+        { "x": 27, "y": 68.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 37, "y": 42 },
+        { "x": 37, "y": 68.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 27, "y": 68.5 },
+        { "x": 32, "y": 68.5 },
+        { "x": 37, "y": 68.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 27, "y": 68.5 },
+        { "x": 23.5, "y": 68.5 },
+        { "x": 23.5, "y": 75.5 },
+        { "x": 23.5, "y": 84 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 37, "y": 68.5 },
+        { "x": 40.5, "y": 68.5 },
+        { "x": 40.5, "y": 75.5 },
+        { "x": 40.5, "y": 84 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    },
+    {
+      "points": [
+        { "x": 23.5, "y": 75.5 },
+        { "x": 40.5, "y": 75.5 }
+      ],
+      "width": 2,
+      "paving": "brick"
+    }
+  ],
+  "props": [
+    { "kind": "fairytale-castle", "x": 24, "y": 25 },
+    { "kind": "info-board", "x": 28, "y": 29, "interaction": "castle-plaque", "from": ["up"] },
+    { "kind": "carousel", "x": 29, "y": 12, "interaction": "carousel", "from": ["up"] },
+    {
+      "kind": "ride-sign",
+      "x": 25,
+      "y": 13,
+      "text": ["CAROUSEL"],
+      "interaction": "ride-entrance",
+      "from": ["up"]
+    },
+    { "kind": "teacups", "x": 42, "y": 16, "interaction": "teacups", "from": ["up"] },
+    { "kind": "ride-sign", "x": 51, "y": 19, "text": ["TEACUPS"] },
+    { "kind": "snow-mountain", "x": 46, "y": 10, "interaction": "snow-mountain", "from": ["up"] },
+    { "kind": "storefront-pink", "x": 9, "y": 10, "text": "TOYS" },
+    { "kind": "storefront-yellow", "x": 17, "y": 10, "text": "SWEETS" },
+    {
+      "kind": "ice-cream-cart",
+      "x": 21,
+      "y": 15,
+      "interaction": "ice-cream",
+      "from": ["up", "left", "right"]
+    },
+    { "kind": "gas-lamp", "x": 10, "y": 14 },
+    { "kind": "gas-lamp", "x": 13, "y": 18 },
+    { "kind": "gas-lamp", "x": 54, "y": 15 },
+    { "kind": "gas-lamp", "x": 41, "y": 15 },
+    { "kind": "park-bench", "x": 9, "y": 16 },
+    { "kind": "park-bench", "x": 22, "y": 12 },
+    { "kind": "topiary", "x": 24, "y": 10 },
+    { "kind": "topiary", "x": 38, "y": 10 },
+    { "kind": "topiary", "x": 11, "y": 19 },
+    { "kind": "topiary", "x": 52, "y": 14 },
+    { "kind": "oak", "x": 6, "y": 6 },
+    { "kind": "maple", "x": 9, "y": 4 },
+    { "kind": "pine", "x": 45, "y": 4 },
+    { "kind": "oak", "x": 59, "y": 18 },
+    { "kind": "maple", "x": 5, "y": 19 },
+    { "kind": "pine", "x": 13, "y": 5 },
+    { "kind": "oak", "x": 41, "y": 5 },
+    { "kind": "pine", "x": 58, "y": 11 },
+    { "kind": "maple", "x": 26, "y": 4 },
+    { "kind": "oak", "x": 10, "y": 23 },
+    { "kind": "maple", "x": 15, "y": 22 },
+    { "kind": "pine", "x": 19, "y": 24 },
+    { "kind": "oak", "x": 44, "y": 23 },
+    { "kind": "maple", "x": 49, "y": 22 },
+    { "kind": "pine", "x": 53, "y": 24 },
+    { "kind": "shrub", "x": 13, "y": 25 },
+    { "kind": "shrub", "x": 51, "y": 25 },
+    {
+      "kind": "churro-cart",
+      "x": 23,
+      "y": 33,
+      "interaction": "food-stand",
+      "from": ["up", "left", "right", "down"]
+    },
+    {
+      "kind": "photo-post",
+      "x": 35,
+      "y": 29,
+      "interaction": "photo-spot",
+      "from": ["up", "left", "right"]
+    },
+    {
+      "kind": "ride-sign",
+      "x": 39,
+      "y": 33,
+      "text": ["FIREWORKS", "TONIGHT"],
+      "interaction": "fireworks-sign",
+      "from": ["up"]
+    },
+    { "kind": "topiary", "x": 32, "y": 36 },
+    { "kind": "park-bench", "x": 23, "y": 39 },
+    { "kind": "park-bench", "x": 39, "y": 39 },
+    { "kind": "park-bench", "x": 29, "y": 39 },
+    { "kind": "gas-lamp", "x": 24, "y": 29 },
+    { "kind": "gas-lamp", "x": 40, "y": 29 },
+    { "kind": "gas-lamp", "x": 24, "y": 41 },
+    { "kind": "gas-lamp", "x": 41, "y": 41 },
+    { "kind": "gas-lamp", "x": 22, "y": 37 },
+    { "kind": "gas-lamp", "x": 41, "y": 37 },
+    { "kind": "oak", "x": 8, "y": 30 },
+    { "kind": "maple", "x": 13, "y": 31 },
+    { "kind": "oak", "x": 18, "y": 30 },
+    { "kind": "pine", "x": 7, "y": 40 },
+    { "kind": "maple", "x": 12, "y": 41 },
+    { "kind": "oak", "x": 17, "y": 40 },
+    { "kind": "shrub", "x": 20, "y": 32 },
+    { "kind": "rocket-spinner", "x": 48, "y": 41, "interaction": "rocket-spinner", "from": ["up"] },
+    { "kind": "ride-sign", "x": 54, "y": 38, "text": ["ROCKETS"] },
+    {
+      "kind": "popcorn-cart",
+      "x": 44,
+      "y": 29,
+      "interaction": "popcorn",
+      "from": ["up", "left", "right", "down"]
+    },
+    { "kind": "gas-lamp", "x": 45, "y": 39 },
+    { "kind": "gas-lamp", "x": 56, "y": 31 },
+    { "kind": "gas-lamp", "x": 53, "y": 41 },
+    { "kind": "pine", "x": 52, "y": 30 },
+    { "kind": "pine", "x": 57, "y": 35 },
+    { "kind": "storefront-pink", "x": 20, "y": 48, "text": "EMPORIUM" },
+    { "kind": "storefront-blue", "x": 39, "y": 48, "text": "CAMERAS" },
+    { "kind": "storefront-mint", "x": 20, "y": 53, "text": "CANDY" },
+    { "kind": "storefront-pink", "x": 39, "y": 53, "text": "ICE CREAM" },
+    { "kind": "storefront-blue", "x": 20, "y": 58, "text": "BAKERY" },
+    { "kind": "storefront-yellow", "x": 39, "y": 58, "text": "HATS" },
+    {
+      "kind": "storefront-yellow",
+      "x": 20,
+      "y": 63,
+      "text": "CINEMA",
+      "interaction": "main-street",
+      "from": ["up"]
+    },
+    { "kind": "storefront-mint", "x": 39, "y": 63, "text": "MARKET" },
+    { "kind": "gas-lamp", "x": 28, "y": 46 },
+    { "kind": "gas-lamp", "x": 35, "y": 46 },
+    { "kind": "gas-lamp", "x": 28, "y": 52 },
+    { "kind": "gas-lamp", "x": 35, "y": 52 },
+    { "kind": "gas-lamp", "x": 28, "y": 58 },
+    { "kind": "gas-lamp", "x": 35, "y": 58 },
+    { "kind": "gas-lamp", "x": 28, "y": 64 },
+    { "kind": "gas-lamp", "x": 35, "y": 64 },
+    { "kind": "maple", "x": 12, "y": 46 },
+    { "kind": "oak", "x": 9, "y": 52 },
+    { "kind": "maple", "x": 13, "y": 58 },
+    { "kind": "oak", "x": 10, "y": 64 },
+    { "kind": "oak", "x": 51, "y": 46 },
+    { "kind": "maple", "x": 54, "y": 52 },
+    { "kind": "oak", "x": 50, "y": 58 },
+    { "kind": "maple", "x": 53, "y": 64 },
+    { "kind": "town-hall", "x": 10, "y": 73, "text": "CITY HALL" },
+    { "kind": "flagpole", "x": 31, "y": 72 },
+    {
+      "kind": "balloon-cart",
+      "x": 42,
+      "y": 71,
+      "interaction": "balloons",
+      "from": ["up", "left", "right", "down"]
+    },
+    { "kind": "park-bench", "x": 25, "y": 72 },
+    { "kind": "park-bench", "x": 37, "y": 72 },
+    { "kind": "gas-lamp", "x": 26, "y": 70 },
+    { "kind": "gas-lamp", "x": 38, "y": 70 },
+    { "kind": "gas-lamp", "x": 25, "y": 73 },
+    { "kind": "gas-lamp", "x": 37, "y": 73 },
+    { "kind": "storefront-yellow", "x": 47, "y": 73, "text": "GIFTS" },
+    { "kind": "maple", "x": 18, "y": 69 },
+    { "kind": "oak", "x": 53, "y": 69 },
+    {
+      "kind": "train-station",
+      "x": 28,
+      "y": 80,
+      "text": "MAIN STREET STATION",
+      "interaction": "train-station",
+      "from": ["up"]
+    },
+    { "kind": "berm-tunnel", "x": 22, "y": 80 },
+    { "kind": "berm-tunnel", "x": 39, "y": 80 },
+    { "kind": "ticket-booth", "x": 12, "y": 86, "interaction": "ticket-booth", "from": ["up"] },
+    { "kind": "ticket-booth", "x": 49, "y": 86 },
+    { "kind": "turnstile", "x": 19, "y": 82 },
+    { "kind": "turnstile", "x": 21, "y": 82 },
+    { "kind": "turnstile", "x": 26, "y": 82 },
+    { "kind": "turnstile", "x": 28, "y": 82 },
+    { "kind": "turnstile", "x": 35, "y": 82 },
+    { "kind": "turnstile", "x": 37, "y": 82 },
+    { "kind": "turnstile", "x": 42, "y": 82 },
+    { "kind": "turnstile", "x": 44, "y": 82 },
+    {
+      "kind": "coast-sign",
+      "x": 52,
+      "y": 89,
+      "text": ["NEWPORT", "BEACH"],
+      "interaction": "newport-sign",
+      "from": ["up"]
+    },
+    { "kind": "gas-lamp", "x": 9, "y": 83 },
+    { "kind": "gas-lamp", "x": 54, "y": 83 },
+    { "kind": "gas-lamp", "x": 17, "y": 88 },
+    { "kind": "gas-lamp", "x": 46, "y": 88 },
+    { "kind": "topiary", "x": 7, "y": 89 },
+    { "kind": "topiary", "x": 31, "y": 88 },
+    { "kind": "fan-palm", "x": 2, "y": 85 },
+    { "kind": "fan-palm", "x": 61, "y": 85 },
+    { "kind": "fan-palm", "x": 2, "y": 90 },
+    { "kind": "fan-palm", "x": 61, "y": 90 }
+  ],
+  "decals": [
+    { "kind": "drawbridge", "x": 31, "y": 26 },
+    { "kind": "bulb-garland", "x": 28, "y": 44 },
+    { "kind": "bulb-garland", "x": 28, "y": 50 },
+    { "kind": "bulb-garland", "x": 28, "y": 56 },
+    { "kind": "bulb-garland", "x": 28, "y": 62 }
+  ],
+  "areas": [{ "interaction": "castle", "x": 31, "y": 26, "width": 2, "height": 2 }],
+  "spots": {
+    "fireworks": { "x": 31, "y": 12, "facing": "down" },
+    "fireworks-her": { "x": 31, "y": 30, "facing": "up" },
+    "fireworks-him": { "x": 32, "y": 30, "facing": "up" }
+  },
+  "player": { "x": 8, "y": 89, "facing": "up" },
+  "characters": [
+    { "character": "him", "x": 10, "y": 88, "facing": "down", "interaction": "companion" }
+  ],
+  "exits": [
+    {
+      "to": "previous",
+      "x": 7,
+      "y": 91,
+      "width": 3,
+      "height": 1,
+      "arrive": { "x": 8, "y": 89, "facing": "up" }
+    },
+    {
+      "to": "next",
+      "x": 54,
+      "y": 91,
+      "width": 3,
+      "height": 1,
+      "arrive": { "x": 55, "y": 89, "facing": "up" }
+    }
+  ],
+  "light": "afternoon",
+  "completedLight": "night",
+  "regions": [
+    { "name": "Main Entrance", "x": 0, "y": 77, "width": 64, "height": 15 },
+    { "name": "Town Square", "x": 0, "y": 67, "width": 64, "height": 10 },
+    { "name": "Main Street, U.S.A.", "x": 0, "y": 43, "width": 64, "height": 24 },
+    { "name": "Tomorrowland", "x": 43, "y": 28, "width": 21, "height": 15 },
+    { "name": "Central Plaza", "x": 0, "y": 28, "width": 43, "height": 15 },
+    { "name": "Sleeping Beauty Castle", "x": 14, "y": 21, "width": 36, "height": 7 },
+    { "name": "Fantasyland", "x": 0, "y": 0, "width": 64, "height": 28 }
+  ],
+  "visitors": 12,
+  "birds": 5
+}

@@ -5,7 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 14 of 22 (chapter 7: UC San Diego & San Diego). The game opens on an
+> **Status:** Iteration 15 of 22 (chapter 8: Disneyland). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -28,9 +28,15 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > Chapter 7 is UC San Diego and La Jolla in bright California sun: Price Center, Library
 > Walk and Geisel Library, students and a red trolley, then a trail through the
 > eucalyptus down to the coast at sunset, with a beach, palms, sea lions on the rocks of
-> the cove, waves washing up the sand and three little cafes, and four memories. The
+> the cove, waves washing up the sand and three little cafes, and four memories.
+> Chapter 8 is Disneyland: through the gates and under the railroad into Town Square, up
+> Main Street, U.S.A. with its shops, gas lamps and strings of bulbs, to a fairytale
+> castle over a moat, and through it to a turning carousel, spinning teacups and a
+> snowy mountain, with a rocket ride, carts, visitors holding balloons, and four
+> memories. Finding the last one sets off a fireworks show over the castle, and the park
+> stays lit up at night. The
 > other chapters are playable in order on temporary layouts built from their content
-> until their real environments are made (Iterations 15–18). Finding a chapter's
+> until their real environments are made (Iterations 16–18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -92,6 +98,7 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | On the ice          | Movement keys / joystick push off; let go to glide                          |
 | Skating together    | Skate a lap any way you like; Escape or Stop ends it                        |
 | Walking together    | Pages turn by themselves; interact turns one sooner; Escape ends the walk   |
+| Fireworks           | Pages turn by themselves during the show; Escape ends it early              |
 | C                   | Swap which character you control (development only)                         |
 | `` ` `` (backtick)  | Show/hide the dev overlay (development only)                                |
 | Shift+R             | Reset all progress, after a confirmation (development only)                 |
@@ -148,7 +155,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   ├── maps/                Map layouts (JSON): sandbox, mvrc (chapter 1),
 │   │                        ice-skating (chapter 2), beachwood-park (chapter 3),
 │   │                        cleveland (chapter 4), zoo (chapter 5),
-│   │                        ohio-state (chapter 6), ucsd-san-diego (chapter 7)
+│   │                        ohio-state (chapter 6), ucsd-san-diego (chapter 7),
+│   │                        disneyland (chapter 8)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -166,7 +174,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
 │       ├── scenes/          Phaser scenes (Boot, Title, Location: plays any map +
 │       │                    content, exits, travel, his following and walks, birds,
-│       │                    ducks, leaves and light; Menu: title/pause menus over them)
+│       │                    ducks, leaves and light, rides, the fireworks; Menu:
+│       │                    title/pause menus over them)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading,
 │       │                    preferences (applies the settings)
@@ -188,7 +197,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       │                    counter and notices, menus (title, pause, settings,
 │       │                    journal, map, credits), map layout, dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping,
-│                            ice physics, routes, following)
+│                            ice physics, routes, following, fireworks)
 ├── tests/                   Vitest unit tests (also validate the real content)
 ├── CONTENT_GUIDE.md         How to edit the personal content
 ├── PROGRESS.md              Iteration tracker, decisions, known issues
@@ -236,7 +245,11 @@ automated GitHub Actions deployment is set up in Iteration 22.
   Library, Price Center and the halls, the trolley and its shelter, club and patio
   tables, eucalyptus, palms and jacarandas, the sea with its surf, sandstone rocks, the
   lifeguard tower, surfboards, cafes, signs and the sea lions; impressions too, with no
-  university logos or marks), the plane and car of the journey to California, the small
+  university logos or marks), the theme park (the castle, Main Street's shops, City Hall,
+  the station and railroad, gas lamps and strings of bulbs, ticket booths, carts, the
+  carousel, teacups, rocket ride and their riders, the snowy mountain, the visitors and
+  their balloons, the fireworks and the night sky; impressions with no Disney logos,
+  characters or artwork), the plane and car of the journey to California, the small
   capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card
   (a generic silhouette, not traced from a photo) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not

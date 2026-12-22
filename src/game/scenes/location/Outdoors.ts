@@ -67,12 +67,17 @@ export class Outdoors {
   private readonly scene: Phaser.Scene;
   private readonly lights = new Map<MapLight, Light>();
   private current: MapLight | undefined;
+  /** How long the light takes to change, for the change under way (ms). */
+  private fadeMs = LIGHT_FADE_MS;
+  private readonly glowing: readonly GlowLight[];
   private readonly glows: Glow[] = [];
   private readonly leaves: Leaf[] = [];
   private readonly fireflies: Firefly[] = [];
   private readonly rng: Rng = createRng(4021);
   private elapsed = 0;
   private reducedMotion = false;
+  /** Glows above this line are hidden (behind the fireworks' sky). */
+  private glowCeiling = -Infinity;
 
   /**
    * `light` is the light to start in (the map's, or that of the region she arrives in).
@@ -85,24 +90,19 @@ export class Outdoors {
     glowing: readonly GlowLight[] = [],
   ) {
     this.scene = scene;
-    // Every light the place can have is made up front; only one shows at a time.
-    const used = new Set([map.light, ...map.regions.map((region) => region.light)]);
-    for (const name of used) if (name) this.addLight(name);
+    this.glowing = glowing;
+    // Every light the place can have is made up front; only one shows at a time. (A
+    // light asked for later, such as night for fireworks, is made then.)
+    const used = new Set([
+      map.light,
+      map.completedLight,
+      ...map.regions.map((region) => region.light),
+    ]);
+    for (const name of used) if (name) this.ensureLight(name);
+    if (light) this.ensureLight(light);
     this.current = light;
     for (const [name, entry] of this.lights) this.setAlpha(entry, name === light ? 1 : 0);
-    if (this.lights.has('night')) {
-      glowing.forEach((glow, index) => {
-        const image = scene.add
-          .image(glow.x, glow.y, TextureKeys.LightGlow)
-          .setScale(glow.rx / 32, glow.ry / 32)
-          .setTint(glow.color)
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(Depth.Overhead + 52)
-          .setAlpha(0);
-        this.glows.push({ image, strength: glow.strength, phase: index * 1.7 });
-      });
-      this.updateGlows();
-    }
+    this.updateGlows();
     if (map.leaves) {
       for (let i = 0; i < LEAF_COUNT; i++) {
         const image = scene.add.image(0, 0, TextureKeys.Leaf, 0).setVisible(false);
@@ -153,7 +153,9 @@ export class Outdoors {
 
   /** Changes to another light (none: daylight as drawn), fading over `fadeMs`. */
   setLight(light: MapLight | undefined, fadeMs = LIGHT_FADE_MS): void {
+    if (light) this.ensureLight(light);
     this.current = light;
+    this.fadeMs = fadeMs > 0 ? fadeMs : LIGHT_FADE_MS;
     if (fadeMs <= 0) {
       for (const [name, entry] of this.lights) this.setAlpha(entry, name === light ? 1 : 0);
       this.updateGlows();
@@ -207,9 +209,15 @@ export class Outdoors {
     this.fireflies.length = 0;
   }
 
+  /** Hides the lanterns' glows above a line (behind something); none: shows them all again. */
+  hideGlowsAbove(y: number | undefined): void {
+    this.glowCeiling = y ?? -Infinity;
+    this.updateGlows();
+  }
+
   /** Lights fade toward the current one; the lanterns follow the dark. */
   private updateLights(deltaMs: number): void {
-    const step = Math.min(deltaMs, 50) / LIGHT_FADE_MS;
+    const step = Math.min(deltaMs, 50) / this.fadeMs;
     let changed = false;
     for (const [name, entry] of this.lights) {
       const target = name === this.current ? 1 : 0;
@@ -237,7 +245,8 @@ export class Outdoors {
       const breath = this.reducedMotion
         ? 1
         : 0.9 + 0.06 * Math.sin(time * 1.9 + glow.phase) + 0.04 * Math.sin(time * 5.3 + glow.phase);
-      glow.image.setAlpha(glow.strength * night * breath).setVisible(night > 0);
+      const hidden = glow.image.y < this.glowCeiling;
+      glow.image.setAlpha(glow.strength * night * breath).setVisible(night > 0 && !hidden);
     }
   }
 
@@ -300,6 +309,24 @@ export class Outdoors {
   }
 
   /** Screen-sized light overlays for the map's light, painted once and cached. */
+  /** Makes a light (and, for night, the lanterns' glows) the first time it's needed. */
+  private ensureLight(name: MapLight): void {
+    if (this.lights.has(name)) return;
+    this.addLight(name);
+    this.setAlpha(this.lights.get(name)!, 0);
+    if (name !== 'night') return;
+    this.glowing.forEach((glow, index) => {
+      const image = this.scene.add
+        .image(glow.x, glow.y, TextureKeys.LightGlow)
+        .setScale(glow.rx / 32, glow.ry / 32)
+        .setTint(glow.color)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(Depth.Overhead + 52)
+        .setAlpha(0);
+      this.glows.push({ image, strength: glow.strength, phase: index * 1.7 });
+    });
+  }
+
   private addLight(light: MapLight): void {
     const preset = LIGHTS[light];
     const { width, height } = GAME_CONFIG;

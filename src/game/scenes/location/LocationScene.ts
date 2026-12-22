@@ -9,7 +9,7 @@ import { spottingCard, type SpottingEntry } from '../../content/spotting';
 import { toInteractionDefinition } from '../../content/toInteraction';
 import type { InteractionContent, LocationContent } from '../../content/types';
 import { Character } from '../../entities/Character';
-import { createActionHandlers } from '../../interactions/actionHandlers';
+import { createActionHandlers, type InteractionContext } from '../../interactions/actionHandlers';
 import { toDialogueLines } from '../../interactions/dialogueLines';
 import {
   areaInteractable,
@@ -17,13 +17,15 @@ import {
   propInteractable,
 } from '../../interactions/Interactable';
 import { InteractionLog } from '../../interactions/InteractionLog';
+import { runActions, type ActionHandlers } from '../../interactions/runActions';
+import type { InteractionAction } from '../../interactions/types';
 import {
   InteractionEvents,
   InteractionSystem,
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
 import type { AnimalKind } from '../../maps/animals';
-import type { MapDefinition, MapPlacement } from '../../maps/mapTypes';
+import type { MapDefinition, MapLight, MapPlacement, MapRegion } from '../../maps/mapTypes';
 import { iceBounds, isIceAt } from '../../maps/ice';
 import { SkateTogether } from '../../minigames/skating/SkateTogether';
 import { TennisRally } from '../../minigames/tennis/TennisRally';
@@ -56,6 +58,8 @@ import { SceneKeys } from '../sceneKeys';
 import { buildWorld, tileRect, type World } from './buildWorld';
 import { ExitGates, type ExitGate } from './ExitGates';
 import { Companion } from './Companion';
+import { FireworksShow } from './FireworksShow';
+import { Rides } from './Rides';
 import { IceReflections } from './IceReflections';
 import { Outdoors } from './Outdoors';
 import { Skaters } from './Skaters';
@@ -101,9 +105,16 @@ export class LocationScene extends Phaser.Scene {
   private wildlife!: Wildlife;
   private animals!: Animals;
   private students!: Students;
+  private rides!: Rides;
   private squirrels!: Squirrels;
   private surf!: Surf;
   private together!: Companion;
+  private fireworks!: FireworksShow;
+  /** A notice has the top of the screen, or the fireworks are on: place names wait. */
+  private noticesBusy = false;
+  private showOn = false;
+  /** How each kind of interaction step is carried out (also used by the finale). */
+  private handlers!: ActionHandlers<InteractionAction, InteractionContext>;
   /** Set while a walk together moves her instead of the controls. */
   private scripted = false;
   /** Lets the player move although an interaction is running (skating together). */
@@ -192,7 +203,7 @@ export class LocationScene extends Phaser.Scene {
     // ducks on the water.
     const tile = GAME_CONFIG.tileSize;
     const startRegion = regionAt(map, Math.floor(spot.x / tile), Math.floor(spot.y / tile));
-    this.outdoors = new Outdoors(this, map, startRegion?.light ?? map.light, this.world.glows);
+    this.outdoors = new Outdoors(this, map, this.lightFor(startRegion), this.world.glows);
     this.wildlife = new Wildlife(this, map, () => this.cast);
     this.animals = new Animals(this, map);
     // On campus: students on the walkways, squirrels on the lawns.
@@ -203,6 +214,8 @@ export class LocationScene extends Phaser.Scene {
     ]);
     // By the sea: waves washing up the beach.
     this.surf = new Surf(this, map);
+    // At the theme park: the rides going round.
+    this.rides = new Rides(this, this.world.props);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
@@ -249,9 +262,14 @@ export class LocationScene extends Phaser.Scene {
       reducedMotion: () => preferences.reducedMotion,
     });
     this.placeName = new PlaceName(ui);
-    this.notices = new Notices(ui, (busy) => this.placeName.hold(busy));
+    this.notices = new Notices(ui, (busy) => {
+      this.noticesBusy = busy;
+      this.holdPlaceNames();
+    });
     this.regions = new RegionWatcher();
     this.lightRegions = new RegionWatcher();
+    this.noticesBusy = false;
+    this.showOn = false;
     this.updateHud();
     this.together = new Companion({
       scene: this,
@@ -269,6 +287,23 @@ export class LocationScene extends Phaser.Scene {
       pushing: () => this.pushing,
       joined: () => this.notices.walkingTogether(characters[COMPANION_CHARACTER]?.name ?? ''),
     });
+    this.fireworks = new FireworksShow({
+      scene: this,
+      actions: this.actions,
+      dialogue: this.dialogue,
+      characters,
+      map,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      companion: this.together,
+      setScripted: (scripted) => {
+        this.scripted = scripted;
+      },
+      focus: (target) => this.cameraFollow.follow(target),
+      setLight: (light, fadeMs) => this.outdoors.setLight(light, fadeMs),
+      restoreLight: () => this.outdoors.setLight(this.lightFor(this.regionHere())),
+      hideGlowsAbove: (y) => this.outdoors.hideGlowsAbove(y),
+      reducedMotion: () => preferences.reducedMotion,
+    });
 
     // Mini-games: the tennis rally, or skating around the rink together.
     const { rally, skating } = this;
@@ -279,19 +314,21 @@ export class LocationScene extends Phaser.Scene {
       play: (action: MinigameAction): Promise<void> =>
         action.game === 'tennis' ? rally.play(action) : skating.play(action),
     };
+    this.handlers = createActionHandlers(
+      {
+        dialogue: this.dialogue,
+        photos: this.photos,
+        minigame: minigames,
+        companion: this.together,
+        spotting: { spot: (action) => this.spot(action.animal, action.name) },
+        fireworks: this.fireworks,
+      },
+      characters,
+    );
     this.interactions = new InteractionSystem(this, this.controlled, {
       lock: this.inputLock,
       actions: this.actions,
-      handlers: createActionHandlers(
-        {
-          dialogue: this.dialogue,
-          photos: this.photos,
-          minigame: minigames,
-          companion: this.together,
-          spotting: { spot: (action) => this.spot(action.animal, action.name) },
-        },
-        characters,
-      ),
+      handlers: this.handlers,
       log: new InteractionLog(this.progress.counts(this.location)),
     });
     this.addInteractables(map);
@@ -312,6 +349,7 @@ export class LocationScene extends Phaser.Scene {
     this.students.setReducedMotion(preferences.reducedMotion);
     this.squirrels.setReducedMotion(preferences.reducedMotion);
     this.surf.setReducedMotion(preferences.reducedMotion);
+    this.rides.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
@@ -323,6 +361,7 @@ export class LocationScene extends Phaser.Scene {
       this.students.setReducedMotion(preferences.reducedMotion);
       this.squirrels.setReducedMotion(preferences.reducedMotion);
       this.surf.setReducedMotion(preferences.reducedMotion);
+      this.rides.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -348,11 +387,13 @@ export class LocationScene extends Phaser.Scene {
       this.skaters.destroy();
       this.reflections.destroy();
       this.together.destroy();
+      this.fireworks.destroy();
       this.wildlife.destroy();
       this.animals.destroy();
       this.students.destroy();
       this.squirrels.destroy();
       this.surf.destroy();
+      this.rides.destroy();
       this.outdoors.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
@@ -379,8 +420,14 @@ export class LocationScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     this.actions.update();
-    // Walking together: Escape ends the walk (before the dialogue closes on it).
+    // Walking together: Escape ends the walk (before the dialogue closes on it), and the
+    // fireworks likewise.
     this.together.update(delta);
+    this.fireworks.update(delta);
+    if (this.fireworks.isPlaying !== this.showOn) {
+      this.showOn = this.fireworks.isPlaying;
+      this.holdPlaceNames();
+    }
     // Open interfaces get first claim on button presses.
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
@@ -417,9 +464,10 @@ export class LocationScene extends Phaser.Scene {
     this.students.update(delta);
     this.squirrels.update(delta);
     this.surf.update(delta);
+    this.rides.update(delta);
     this.outdoors.update(delta);
     // Walking into another part of the place shows its name (once she can move).
-    if (!this.leaving && !this.inputLock.isLocked) {
+    if (!this.leaving && !this.inputLock.isLocked && !this.fireworks.isPlaying) {
       const tile = GAME_CONFIG.tileSize;
       const here = regionAt(
         this.map,
@@ -437,9 +485,10 @@ export class LocationScene extends Phaser.Scene {
         ?.name,
       delta,
     );
-    if (lightRegion !== undefined) {
+    // (During the fireworks it stays night; the show puts the light back after.)
+    if (lightRegion !== undefined && !this.fireworks.isPlaying) {
       const region = this.map.regions.find((candidate) => candidate.name === lightRegion);
-      this.outdoors.setLight(region?.light ?? this.map.light);
+      this.outdoors.setLight(this.lightFor(region));
     }
   }
 
@@ -452,7 +501,11 @@ export class LocationScene extends Phaser.Scene {
     this.reflections.update();
     this.interactions.update(time, delta);
     const interfaceOpen =
-      this.dialogue.isOpen || this.photos.isOpen || this.rally.isOpen || this.together.isWalking;
+      this.dialogue.isOpen ||
+      this.photos.isOpen ||
+      this.rally.isOpen ||
+      this.together.isWalking ||
+      this.fireworks.isPlaying;
     // Skating together keeps the touch controls (she steers), but nothing else.
     const busy = interfaceOpen || this.skating.isOpen;
     this.touch.setSuppressed(interfaceOpen || this.leaving !== null);
@@ -535,11 +588,64 @@ export class LocationScene extends Phaser.Scene {
       this.notices.memory(result.memoryCollected.title ?? '');
     }
     this.updateHud();
-    if (result.chapterCompleted && nextChapter(this.location)) {
+    if (result.chapterCompleted) void this.finishChapter();
+  };
+
+  /** The chapter is done: its finale, if it has one (the fireworks), then the way on. */
+  private async finishChapter(): Promise<void> {
+    const finale = this.content.finale ?? [];
+    if (finale.length > 0) {
+      const release = this.inputLock.acquire('finale');
+      this.controlled.stop();
+      try {
+        // A moment to see the memory found, first.
+        await new Promise<void>((resolve) => this.time.delayedCall(800, () => resolve()));
+        const her = this.controlled;
+        await runActions(finale, this.handlers, {
+          scene: this,
+          player: her,
+          interactable: {
+            definition: { id: 'finale', icon: 'talk', variants: [] },
+            area: () => her.feetArea(),
+            indicatorAnchor: () => ({ x: her.x, y: her.y - 24 }),
+          },
+        });
+      } catch (error) {
+        console.error('The finale stopped early:', error);
+      } finally {
+        release();
+      }
+    }
+    if (nextChapter(this.location)) {
       this.notices.chapterComplete();
       this.exits.open('next');
     }
-  };
+  }
+
+  /** Place names wait while a notice shows, and during the fireworks. */
+  private holdPlaceNames(): void {
+    this.placeName.hold(this.noticesBusy || this.showOn);
+  }
+
+  /** The region she is standing in, if any. */
+  private regionHere(): MapRegion | undefined {
+    const tile = GAME_CONFIG.tileSize;
+    return regionAt(
+      this.map,
+      Math.floor(this.controlled.x / tile),
+      Math.floor(this.controlled.y / tile),
+    );
+  }
+
+  /**
+   * The light in a region: its own, or the place's (which can change once the chapter
+   * is done: night at Disneyland, after the fireworks).
+   */
+  private lightFor(region: MapRegion | undefined): MapLight | undefined {
+    if (region?.light) return region.light;
+    const done = this.location.chapter !== undefined && this.progress.isCompleted(this.location);
+    return done && this.map.completedLight ? this.map.completedLight : this.map.light;
+  }
 
   private updateHud(): void {
     const left = remainingRequired(this.progress.save, this.location.id, this.required).length;

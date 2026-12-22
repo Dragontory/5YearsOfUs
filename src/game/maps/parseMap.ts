@@ -33,6 +33,7 @@ import {
   MAX_SKATERS,
   MAX_SQUIRRELS,
   MAX_STUDENTS,
+  MAX_VISITORS,
   type MapAnimalGroup,
   type MapWalkway,
   type MapPoint,
@@ -79,6 +80,7 @@ export function parseMap(
     'skaters',
     'routes',
     'light',
+    'completedLight',
     'leaves',
     'birds',
     'ducks',
@@ -87,6 +89,7 @@ export function parseMap(
     'animals',
     'walkways',
     'students',
+    'visitors',
     'squirrels',
   ]);
   if (!object) return undefined;
@@ -157,6 +160,7 @@ export function parseMap(
   }
   const routes = parseRoutes(object.routes, at(root, 'routes'), inBounds);
   const light = readChoice(object, 'light', MAP_LIGHTS, root);
+  const completedLight = readChoice(object, 'completedLight', MAP_LIGHTS, root);
   const leaves = readBoolean(object, 'leaves', root) ?? false;
   const birds =
     readInteger(object, 'birds', root, { required: false, min: 0, max: MAX_BIRDS }) ?? 0;
@@ -187,6 +191,11 @@ export function parseMap(
   if (students > 0 && walkways.length === 0) {
     issues.warning('students', 'Students walk along walkways, and this map has none.');
   }
+  const visitors =
+    readInteger(object, 'visitors', root, { required: false, min: 0, max: MAX_VISITORS }) ?? 0;
+  if (visitors > 0 && walkways.length === 0) {
+    issues.warning('visitors', 'Visitors walk along walkways, and this map has none.');
+  }
   const squirrels =
     readInteger(object, 'squirrels', root, { required: false, min: 0, max: MAX_SQUIRRELS }) ?? 0;
 
@@ -206,6 +215,7 @@ export function parseMap(
     skaters,
     routes,
     ...(light ? { light } : {}),
+    ...(completedLight ? { completedLight } : {}),
     leaves,
     birds,
     ducks,
@@ -214,6 +224,7 @@ export function parseMap(
     animals,
     walkways,
     students,
+    visitors,
     squirrels,
   };
 }

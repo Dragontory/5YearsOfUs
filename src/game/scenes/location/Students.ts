@@ -1,7 +1,10 @@
 import type * as Phaser from 'phaser';
+import { balloonTextureKey } from '../../art/rideArt';
 import { registerCharacter } from '../../characters/characterTextures';
+import type { CharacterDefinition } from '../../characters/types';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { STUDENTS } from '../../config/students';
+import { VISITORS } from '../../config/visitors';
 import { Character } from '../../entities/Character';
 import type { MapDefinition } from '../../maps/mapTypes';
 import {
@@ -21,8 +24,13 @@ const STILL = { x: 0, y: 0 } as const;
 
 type StudentState = 'walking' | 'paused' | 'entering' | 'inside' | 'leaving';
 
+/** A balloon's string is held this far above the feet (pixels); it bobs a little. */
+const BALLOON = { above: 11, side: 6, bob: 1.5, periodMs: 1700 } as const;
+
 interface Student {
   readonly character: Character;
+  /** The balloon a visitor carries, if any. */
+  readonly balloon?: Phaser.GameObjects.Image;
   readonly speed: number;
   /** The walkway it is on: from one node to the next. */
   from: number;
@@ -40,10 +48,11 @@ interface Student {
 }
 
 /**
- * Students walking about campus: along the walkways from junction to junction, keeping
- * right, stepping aside for her and him (and each other), now and then stopping for a
- * moment, and going in and out of the buildings where walkways end. They never block
- * anyone. With reduced motion they stand still.
+ * Students walking about campus (and visitors about a theme park): along the walkways
+ * from junction to junction, keeping right, stepping aside for her and him (and each
+ * other), now and then stopping for a moment, and going in and out of the buildings
+ * where walkways end. They never block anyone. Visitors may carry a balloon. With
+ * reduced motion they stand still.
  */
 export class Students {
   private readonly students: Student[] = [];
@@ -52,18 +61,22 @@ export class Students {
   private readonly rng: Rng;
   private readonly avoid: () => readonly Point[];
   private reduced = false;
+  private clock = 0;
 
   constructor(scene: Phaser.Scene, map: MapDefinition, avoid: () => readonly Point[]) {
     this.avoid = avoid;
     this.rng = createRng(6607 + map.width * 13 + map.height);
-    this.graph = map.students > 0 ? walkwayGraph(map.walkways) : [];
+    const people: { definition: CharacterDefinition; balloon?: number }[] = [
+      ...STUDENTS.slice(0, map.students).map((definition) => ({ definition })),
+      ...VISITORS.slice(0, map.visitors),
+    ];
+    this.graph = people.length > 0 ? walkwayGraph(map.walkways) : [];
     this.doors = walkwayDoors(this.graph);
     const edges = this.graph.flatMap((node, index) => node.links.map((link) => [index, link]));
-    const count = Math.min(map.students, STUDENTS.length);
-    for (let index = 0; index < count && edges.length > 0; index++) {
-      const definition = STUDENTS[index];
+    for (let index = 0; index < people.length && edges.length > 0; index++) {
+      const { definition, balloon } = people[index]!;
       const edge = edges[Math.floor(this.rng() * edges.length)];
-      if (!definition || !edge) continue;
+      if (!edge) continue;
       registerCharacter(scene.textures, scene.anims, definition);
       const [from, to] = edge as [number, number];
       const a = this.graph[from]!;
@@ -75,6 +88,13 @@ export class Students {
       character.setPace(speed / GAME_CONFIG.playerSpeed);
       const student: Student = {
         character,
+        ...(balloon !== undefined
+          ? {
+              balloon: scene.add
+                .image(start.x, start.y, balloonTextureKey(balloon))
+                .setOrigin(0.5, 1),
+            }
+          : {}),
         speed,
         from,
         to,
@@ -92,6 +112,7 @@ export class Students {
         character.setAlpha(0);
       }
       this.students.push(student);
+      this.placeBalloon(student);
     }
   }
 
@@ -112,6 +133,7 @@ export class Students {
   update(deltaMs: number): void {
     const ms = Math.min(deltaMs, 50);
     if (ms <= 0) return;
+    if (!this.reduced) this.clock += ms;
     const people = this.avoid();
     for (const student of this.students) {
       if (this.reduced) {
@@ -123,7 +145,10 @@ export class Students {
   }
 
   syncVisuals(): void {
-    for (const student of this.students) student.character.syncVisuals();
+    for (const student of this.students) {
+      student.character.syncVisuals();
+      this.placeBalloon(student);
+    }
   }
 
   setReducedMotion(reduced: boolean): void {
@@ -131,8 +156,26 @@ export class Students {
   }
 
   destroy(): void {
-    for (const student of this.students) student.character.destroy();
+    for (const student of this.students) {
+      student.character.destroy();
+      student.balloon?.destroy();
+    }
     this.students.length = 0;
+  }
+
+  /** A balloon floats above the visitor's hand, on the side away from the way they face. */
+  private placeBalloon(student: Student): void {
+    const { balloon, character } = student;
+    if (!balloon) return;
+    const sprite = character.sprite;
+    const side = character.facing === 'left' ? -BALLOON.side : BALLOON.side;
+    const bob =
+      Math.sin((this.clock / BALLOON.periodMs) * Math.PI * 2 + student.speed) * BALLOON.bob;
+    balloon
+      .setPosition(Math.round(sprite.x + side), Math.round(sprite.y - BALLOON.above + bob))
+      .setAlpha(sprite.alpha)
+      // Behind them when they face away, in front otherwise.
+      .setDepth(sprite.depth + (character.facing === 'up' ? -0.1 : 0.1));
   }
 
   private step(student: Student, ms: number, people: readonly Point[]): void {

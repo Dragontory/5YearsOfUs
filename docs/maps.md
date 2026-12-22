@@ -41,34 +41,36 @@ him near the start (holding the `companion` interaction, if there is one).
 }
 ```
 
-| Field        | Meaning                                                                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`         | Must match the file name.                                                                                                                     |
-| `tileset`    | A tileset from `src/game/maps/tilesets.ts`.                                                                                                   |
-| `legend`     | One character → one tile name of that tileset.                                                                                                |
-| `ground`     | One string per row of tiles, all the same length. The map's size comes from it (16 px per tile).                                              |
-| `props`      | Objects from `src/game/maps/props.ts`, standing on the bottom edge of tile (`x`, `y`). Wide props start there and extend right; see below.    |
-| `areas`      | Rectangles of tiles the player can interact with from inside or beside (a flower bed, a pond's edge).                                         |
-| `player`     | Where she starts. Its `interaction` is used only when someone else is controlled (development `C` key).                                       |
-| `characters` | Other characters by id from `characters.json`, with an optional `interaction` for talking to them.                                            |
-| `from`       | Optional, on props: the directions the player must face to use it (a sign is read from the front, so `["up"]`). Default: any, when facing it. |
-| `text`       | Optional, on lettered props (shops and signs): what they say, one line in quotes or a list of lines. See "Lettering" below.                   |
-| `flip`       | Optional, on props: `true` draws it mirrored, like a car parked facing the other way. Not for props with lettering.                           |
-| `exits`      | Optional. Rectangles of tiles that lead to the `next` or `previous` chapter, at most one of each. See below.                                  |
-| `decals`     | Optional. Flat pictures laid over the ground or the air: court lines, scattered balls, pools and shafts of light. See below.                  |
-| `spots`      | Optional. Named places for scripted moments, like `{ "rally-her": { "x": 8, "y": 19, "facing": "up" } }`. See below.                          |
-| `skaters`    | Optional, on a map with ice: how many people skate laps around it in the background (0–6, default 0). See below.                              |
-| `routes`     | Optional. Named routes for walking side by side, like `{ "lakeside": [{ "x": 30.5, "y": 12.5 }, …] }`. See below.                             |
-| `light`      | Optional. `"afternoon"` (warm, sunny), `"golden-hour"` (a low evening sun, rosier, with darker corners) or `"night"` over the whole scene.    |
-| `fireflies`  | Optional. How many fireflies blink over the grass (0–24, default 0). See below.                                                               |
-| `regions`    | Optional. Named parts of the map, like `{ "name": "Solon", "x": 40, "y": 0, "width": 40, "height": 42 }`, whose name shows as she walks in.   |
-| `animals`    | Optional. Animals wandering their exhibits, like `{ "kind": "giraffe", "count": 3, "x": 4, "y": 41, "width": 11, "height": 7 }`. See below.   |
-| `leaves`     | Optional. `true` for leaves falling on the breeze.                                                                                            |
-| `birds`      | Optional. How many birds hop about on open ground (0–8, default 0). See below.                                                                |
-| `ducks`      | Optional, on a map with water: how many ducks paddle about (0–5, default 0). See below.                                                       |
-| `walkways`   | Optional. Brick walkways at any angle, like `{ "points": [{ "x": 38, "y": 12.5 }, { "x": 38, "y": 54 }], "width": 2 }`. See below.            |
-| `students`   | Optional, on a map with walkways: how many students walk them (0–10, default 0). See below.                                                   |
-| `squirrels`  | Optional. How many squirrels forage on the lawns (0–8, default 0). See below.                                                                 |
+| Field            | Meaning                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Must match the file name.                                                                                                                     |
+| `tileset`        | A tileset from `src/game/maps/tilesets.ts`.                                                                                                   |
+| `legend`         | One character → one tile name of that tileset.                                                                                                |
+| `ground`         | One string per row of tiles, all the same length. The map's size comes from it (16 px per tile).                                              |
+| `props`          | Objects from `src/game/maps/props.ts`, standing on the bottom edge of tile (`x`, `y`). Wide props start there and extend right; see below.    |
+| `areas`          | Rectangles of tiles the player can interact with from inside or beside (a flower bed, a pond's edge).                                         |
+| `player`         | Where she starts. Its `interaction` is used only when someone else is controlled (development `C` key).                                       |
+| `characters`     | Other characters by id from `characters.json`, with an optional `interaction` for talking to them.                                            |
+| `from`           | Optional, on props: the directions the player must face to use it (a sign is read from the front, so `["up"]`). Default: any, when facing it. |
+| `text`           | Optional, on lettered props (shops and signs): what they say, one line in quotes or a list of lines. See "Lettering" below.                   |
+| `flip`           | Optional, on props: `true` draws it mirrored, like a car parked facing the other way. Not for props with lettering.                           |
+| `exits`          | Optional. Rectangles of tiles that lead to the `next` or `previous` chapter, at most one of each. See below.                                  |
+| `decals`         | Optional. Flat pictures laid over the ground or the air: court lines, scattered balls, pools and shafts of light. See below.                  |
+| `spots`          | Optional. Named places for scripted moments, like `{ "rally-her": { "x": 8, "y": 19, "facing": "up" } }`. See below.                          |
+| `skaters`        | Optional, on a map with ice: how many people skate laps around it in the background (0–6, default 0). See below.                              |
+| `routes`         | Optional. Named routes for walking side by side, like `{ "lakeside": [{ "x": 30.5, "y": 12.5 }, …] }`. See below.                             |
+| `light`          | Optional. `"afternoon"` (warm, sunny), `"golden-hour"` (a low evening sun, rosier, with darker corners) or `"night"` over the whole scene.    |
+| `fireflies`      | Optional. How many fireflies blink over the grass (0–24, default 0). See below.                                                               |
+| `regions`        | Optional. Named parts of the map, like `{ "name": "Solon", "x": 40, "y": 0, "width": 40, "height": 42 }`, whose name shows as she walks in.   |
+| `animals`        | Optional. Animals wandering their exhibits, like `{ "kind": "giraffe", "count": 3, "x": 4, "y": 41, "width": 11, "height": 7 }`. See below.   |
+| `leaves`         | Optional. `true` for leaves falling on the breeze.                                                                                            |
+| `birds`          | Optional. How many birds hop about on open ground (0–8, default 0). See below.                                                                |
+| `ducks`          | Optional, on a map with water: how many ducks paddle about (0–5, default 0). See below.                                                       |
+| `walkways`       | Optional. Brick walkways at any angle, like `{ "points": [{ "x": 38, "y": 12.5 }, { "x": 38, "y": 54 }], "width": 2 }`. See below.            |
+| `students`       | Optional, on a map with walkways: how many students walk them (0–10, default 0). See below.                                                   |
+| `squirrels`      | Optional. How many squirrels forage on the lawns (0–8, default 0). See below.                                                                 |
+| `visitors`       | Optional, on a map with walkways: how many park visitors walk them (0–12, default 0). See below.                                              |
+| `completedLight` | Optional. The light once the chapter is complete, from then on (chapter 8 turns to `"night"`). A region's own light still wins.               |
 
 Positions are tile coordinates from the top-left corner. Every `interaction` must exist
 in the location's `content.json`, and every interaction in the content should be placed
@@ -99,6 +101,7 @@ large collision boxes when the map loads.
 | `campus`     | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers` (scarlet and white), `mulch`, `brick` (plaza paving that matches the walkways), `stone` (limestone slabs), `sidewalk`. Roads: `road`, `road-line-h`, `crosswalk-h`. Solid: `water`, `woods`.                                                                                                                                                                                                          |
 | `zoo`        | `grass`, `grass-2`, `flowers`, `plaza` (paving). Terrain: `path`. Solid: `water`, `pool` (water in an exhibit's earth), `woods`. Exhibit ground, solid but props stand on it: `meadow`, `savanna`, `dirt`, `bark`, `outback`, `rockwork`, and the festival's `stage` with its red `stage-front`.                                                                                                                                                                          |
 | `california` | `grass`, `grass-2`, `dry-grass`, `lawn` and `lawn-alt`, `flowers` (bougainvillea), `mulch` (with succulents), `concrete` (pale slabs that match concrete walkways), `plaza` (terracotta), `sidewalk`, `sand`. Roads: `road`, `road-line-h` / `road-line-v`, `crosswalk-h` / `crosswalk-v`. Terrain: `path`. Solid: `ocean` (the sea, with surf), `woods` (eucalyptus). Solid but props stand on them: `rocks` (sandstone at the water) and `track` (the trolley's rails). |
+| `themepark`  | `grass`, `grass-2`, `lawn` and `lawn-alt`, `flowers`, `mulch`, `brick` and `concrete` (paving that matches brick and concrete walkways), `cobble`, `street` and `street-rail` (a street with streetcar rails; both are road, with curbs). Terrain: `path`; `bridge` (water beneath, not solid). Solid: `water` (the moat), `woods`. Solid but props stand on them: `stone` (the castle's footing), `berm` (the railroad's grassy embankment) and `track` (its rails).     |
 
 A wall is drawn as a top row (`wall-top`, seen from above) over a face (`backdrop` /
 `lobby-wall`, with a `-base` skirting row at the floor). `glass` is the viewing window
@@ -220,6 +223,18 @@ LiiiiiiiiijiiR
 | `patio-table` (under an umbrella, **tall**), `club-table` (flyers), `lifeguard-tower` (**tall**), `surfboards` (**tall**) | 2                                                                          |
 | `eucalyptus`, `fan-palm`, `date-palm`, `jacaranda` (in bloom)                                                             | 1, **tall**                                                                |
 | `coast-railing` (an iron railing along a bluff; joins up tile to tile)                                                    | 1                                                                          |
+| `fairytale-castle` (pink walls, blue spires, an open gate in the middle; glows at night)                                  | 16 wide × 5 deep, **not solid**, **tall**: see below                       |
+| `storefront-pink`, `storefront-mint`, `storefront-blue`, `storefront-yellow` (a two-story shop; lettered: one line)       | 5 wide × 3 deep, **tall**                                                  |
+| `town-hall` (a cupola with a clock; lettered: one line)                                                                   | 7 wide × 3 deep, **tall**                                                  |
+| `train-station` (on the embankment, in front of the track; lettered: one line)                                            | 9 wide × 2 deep, **tall**                                                  |
+| `berm-tunnel` (a stone arch under the railroad)                                                                           | 3 wide × 4 deep, **not solid**, **tall**: walked through                   |
+| `ticket-booth` (lettered: one line), `ride-sign` (a marquee with bulbs; lettered: two lines)                              | 3 (`ticket-booth` **tall**)                                                |
+| `churro-cart`, `popcorn-cart`, `ice-cream-cart`, `balloon-cart`                                                           | 2, **tall**                                                                |
+| `gas-lamp`, `flagpole` (the U.S. flag), `topiary` (all **tall**), `turnstile`                                             | 1                                                                          |
+| `carousel`                                                                                                                | 7 wide × 5 deep, a ride: see below                                         |
+| `teacups`                                                                                                                 | 6 wide × 4 deep, a ride                                                    |
+| `rocket-spinner`                                                                                                          | 5 wide × 5 deep, a ride                                                    |
+| `snow-mountain` (a snowy peak at the park's edge)                                                                         | 10 wide × 4 deep, **tall**                                                 |
 
 A **wide prop**'s `x` is its leftmost tile. Its art is centered on its whole footprint.
 A **deep prop** (a house, a shop) also covers rows above `y`: a house at `y` 11 stands on
@@ -228,6 +243,18 @@ visible. Its `x`, `y` are still its front-left tile, and it must fit inside the 
 **Hanging props** go on the wall's face (a `backdrop` or `lobby-wall` tile); they are
 drawn a few pixels up the wall and nobody bumps into them. One with an interaction is
 used from the floor tile right in front of it, so give it `"from": ["up"]`.
+
+**The castle** stands on solid `stone` (its footing) except for two columns of a
+walkable tile under its gate, so she walks in under the arch and out the back; it fades
+when she is behind it. Put a moat in front (`water`, with `bridge` tiles at the gate) and
+a `drawbridge` decal on the bridge. At night it is floodlit pink, with lamps in its
+windows and a glowing rose window.
+
+**Rides** turn by themselves: the `carousel`'s horses go round and up and down on gold
+poles, the `teacups` go round with each cup spinning, and the `rocket-spinner`'s rockets
+circle on arms, rising and dipping. The riders are drawn separately from the ride (see
+`maps/rides.ts`); those on the far side pass behind its middle. A ride is solid all
+over, so nobody walks behind its riders. With reduced motion they stop.
 
 ### Lettering
 
@@ -260,6 +287,11 @@ for a set number of lines and pixels per line:
 | `cafe-…`            | 1     | 52 px (about 13 letters)  |
 | `campus-sign`       | 2     | 40 px (about 10 letters)  |
 | `coast-sign`        | 2     | 42 px (about 10 letters)  |
+| `storefront-…`      | 1     | 60 px (about 15 letters)  |
+| `town-hall`         | 1     | 56 px (about 14 letters)  |
+| `train-station`     | 1     | 100 px (about 25 letters) |
+| `ticket-booth`      | 1     | 36 px (about 9 letters)   |
+| `ride-sign`         | 2     | 40 px (about 10 letters)  |
 
 A letter is 3 px wide plus a 1 px gap (`M`, `N` and `W` are 5 px, a space 2 px).
 `npm run validate` reports text that is too long, says by how much, and warns about
@@ -287,6 +319,8 @@ air decals float over everything as light.
 | `hopscotch`        | ground | A chalk hopscotch grid, 1 × 3 tiles, for a sidewalk or driveway.                                                |
 | `manhole`          | ground | A manhole cover, for a road.                                                                                    |
 | `lantern-garland`  | air    | A string of little red and gold lanterns across a path, 3 tiles wide; they glow at night.                       |
+| `drawbridge`       | ground | The lowered drawbridge (planks between low granite walls), for a 2 × 2 crossing; on its top-left tile.          |
+| `bulb-garland`     | air    | A string of bulbs across a street, 7 tiles wide; they glow at night. Place it on a lamp's tile, 2 rows up.      |
 
 The glow and the dust stand still when reduced motion is on.
 
@@ -344,6 +378,9 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
   when she leaves. Where she arrives, its light is there from the start. Chapter 5's
   lantern festival works this way: night behind the lantern gate, day in the rest of the
   zoo. Chapter 7 does it too: sunny on campus, sunset on the coast.
+- A **map can change its light once its chapter is done**: `"completedLight": "night"`
+  (chapter 8) holds from the moment the chapter is completed, and on every later visit.
+  A region's own light still wins inside it.
 
 None of them block anyone. With reduced motion there are no falling leaves or
 fireflies, and birds and ducks stay still.
@@ -375,6 +412,12 @@ joining another, students fade out (going into a building) and later fade in at 
 (coming out), so put those ends at a building's door (just under its front edge) or at
 the trees. A few start inside. They are generic looks with backpacks, defined in
 `src/game/config/students.ts`. With reduced motion they stand still.
+
+**Visitors** (`"visitors": 12`, up to 12) walk the walkways the same way, as park
+visitors in bright clothes, some holding a balloon that bobs above them. They are
+defined in `src/game/config/visitors.ts`. A map can have both students and visitors. In
+chapter 8 every walkway runs over brick, so they paint nothing and the visitors' routes
+don't show.
 
 **Squirrels** (`"squirrels": 5`) forage on grass and lawn tiles away from walkways and
 roads, sit up now and then, bound a little way, and dash off across the grass when
@@ -428,6 +471,14 @@ tennis rally uses `rally-her` (where she stands to hit) and `rally-him` (where h
 the balls from), across the net from each other. If a spot is missing, the rally falls
 back to standing them in front of each other. A spot must be somewhere she could walk.
 
+The **fireworks** step uses `fireworks-her` and `fireworks-him` (where they watch from,
+side by side, facing the show) and `fireworks`, the middle of the show in the sky. The
+`fireworks` spot is the one spot that needn't be walkable: put it just above whatever
+they watch (in chapter 8, the castle's spires, over the carousel behind it). The camera
+looks a little below it, so the bursts fill the top of the screen with the castle
+below them, above the dialogue box. Without it the fireworks go off just above her,
+and `npm run validate` warns.
+
 ### Exits
 
 Walking into an exit travels to the neighbouring chapter, with a fade and the chapter's
@@ -447,9 +498,11 @@ steps her back to `arrive`.
 Adding a **tileset** means listing its tile names (and solid, ice and terrain ones) in
 `maps/tilesets.ts` and a painter in `art/proceduralTextures.ts` (the club's is in
 `art/clubTileset.ts`, the rink's in `art/rinkTileset.ts`, the park's in
-`art/parkTileset.ts`, the suburb's in `art/suburbTileset.ts`; painted terrain and curbs
+`art/parkTileset.ts`, the suburb's in `art/suburbTileset.ts`, the theme park's in
+`art/themeparkTileset.ts`; painted terrain and curbs
 are in `art/terrain.ts`). Adding a **prop kind** means its art (`art/clubProps.ts`,
-`art/rinkProps.ts`, `art/parkProps.ts`, `art/suburbProps.ts`), a collision box, a shadow
+`art/rinkProps.ts`, `art/parkProps.ts`, `art/suburbProps.ts`, `art/themeparkProps.ts`; a
+ride's riders in `art/rideArt.ts` and `maps/rides.ts`), a collision box, a shadow
 and optionally a width, a `depth`, `solid: false`, `tall`, a `lift` or `lettering` in
 `maps/props.ts`. A lettered prop's painter takes its lines and goes in
 `LETTERED_PAINTERS`. A **decal kind** needs a painter (`art/clubDecals.ts`,

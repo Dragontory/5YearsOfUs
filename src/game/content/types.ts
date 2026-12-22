@@ -64,6 +64,11 @@ export interface LocationContent {
    * usual. Coming back the other way plays the same journey in reverse.
    */
   readonly journeyOn?: JourneyVehicle;
+  /**
+   * Steps that play once, as the last required interaction finishes (the fireworks at
+   * Disneyland), before "Chapter complete".
+   */
+  readonly finale?: readonly InteractionAction[];
 }
 
 /** `content/locations/11-anniversary/letter.json`: the anniversary card (Iteration 18). */

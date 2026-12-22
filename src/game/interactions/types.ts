@@ -105,6 +105,17 @@ export type InteractionAction =
       readonly animal: AnimalKind;
       /** What the card calls it (default: the animal's name, like "Giraffes"). */
       readonly name: string;
+    }
+  | {
+      /**
+       * Fireworks over the map's "fireworks" spot: the two of them stand at their
+       * fireworks spots (if the map has them), night falls, and the show plays. The
+       * pages, if any, turn by themselves during the show. Escape ends it early.
+       */
+      readonly type: 'fireworks';
+      readonly speaker?: string;
+      readonly expression?: Expression;
+      readonly pages: readonly (string | DialoguePageDefinition)[];
     };
 
 export interface InteractionDefinition {

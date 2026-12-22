@@ -12,7 +12,70 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT MEMORY FROM DISNEYLAND]"]
+          "pages": ["[INSERT MEMORY AT SLEEPING BEAUTY CASTLE]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO AT THE CASTLE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ride-entrance",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY OF A RIDE AT DISNEYLAND]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM A RIDE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food-stand",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY OF A SNACK AT DISNEYLAND]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF A DISNEYLAND SNACK]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photo-spot",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT MEMORY OF A PHOTO AT DISNEYLAND]"]
         },
         {
           "type": "photos",
@@ -27,11 +90,177 @@
     },
     {
       "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT DISNEYLAND]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU EXPLORE DISNEYLAND]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ticket-booth",
       "steps": [
         {
           "type": "dialogue",
-          "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT DISNEYLAND]"]
+          "pages": [
+            "TICKETS.",
+            "Disneyland opened on July 17, 1955.",
+            "[INSERT A LINE ABOUT ARRIVING AT DISNEYLAND]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train-station",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["The station. Its steam trains go all the way around the park."]
+        }
+      ]
+    },
+    {
+      "id": "main-street",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Main Street, U.S.A. was made to look like an American small town around 1900."]
+        }
+      ]
+    },
+    {
+      "id": "balloons",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Balloons in every color, tied up in a bunch."]
+        }
+      ]
+    },
+    {
+      "id": "castle-plaque",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Sleeping Beauty Castle opened with the park in 1955.",
+            "It is 77 feet tall. Its stones get smaller toward the top, so it looks taller than it is.",
+            "Its drawbridge really works. It has been lowered only twice: on opening day, and when Fantasyland reopened in 1983."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fireworks-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "FIREWORKS TONIGHT.",
+            "Fireworks have lit up the sky over the castle since the 1950s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carousel",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "King Arthur Carrousel has turned in Fantasyland since opening day in 1955.",
+            "Every one of its horses is a jumper: they all go up and down."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teacups",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Each teacup has a wheel in the middle. The harder you turn it, the faster you spin."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snow-mountain",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["The Matterhorn. Its bobsleds have raced through the mountain since 1959."]
+        }
+      ]
+    },
+    {
+      "id": "ice-cream",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Ice cream, for the walk around Fantasyland."]
+        }
+      ]
+    },
+    {
+      "id": "rocket-spinner",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Rockets circling a planet. A lever in each one makes it fly higher or lower."]
+        }
+      ]
+    },
+    {
+      "id": "popcorn",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Fresh popcorn, warm from the cart."]
+        }
+      ]
+    },
+    {
+      "id": "newport-sign",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["TO NEWPORT BEACH.", "[INSERT A LINE ABOUT GOING TO NEWPORT BEACH]"]
+        }
+      ]
+    }
+  ],
+  "finale": [
+    {
+      "type": "fireworks",
+      "pages": [
+        {
+          "text": "[INSERT WHAT HE SAYS DURING THE FIREWORKS]",
+          "speaker": "him"
+        },
+        {
+          "text": "[INSERT WHAT SHE SAYS DURING THE FIREWORKS]",
+          "speaker": "her"
         }
       ]
     }

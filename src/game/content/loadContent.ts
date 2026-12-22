@@ -2,6 +2,7 @@ import { COMPANION_CHARACTER } from '../config/characters';
 import { ANIMAL_SPECS } from '../maps/animals';
 import { findUnreachable } from '../maps/collision';
 import { findBlockedRoutes } from '../maps/routes';
+import { FIREWORKS_SPOT } from '../maps/spots';
 import { parseMap } from '../maps/parseMap';
 import type { MapDefinition } from '../maps/mapTypes';
 import { iceTileIndices } from '../maps/tilesets';
@@ -153,15 +154,22 @@ export function checkMapReferences(
       );
     }
   });
-  // Walking with him needs him here, and a walk needs its route on the map.
+  // Walking with him needs him here, a walk needs its route on the map, and fireworks
+  // need somewhere to go off. The finale's steps are checked like an interaction's.
   const himHere = map.characters.some((character) => character.character === COMPANION_CHARACTER);
-  content.interactions.forEach((interaction) => {
-    const steps = interaction.visits.flat();
-    const where = `interactions › ${interaction.id}`;
+  const groups = [
+    ...content.interactions.map((interaction) => ({
+      where: `interactions › ${interaction.id}`,
+      name: `"${interaction.id}"`,
+      steps: interaction.visits.flat(),
+    })),
+    ...(content.finale ? [{ where: 'finale', name: 'The finale', steps: content.finale }] : []),
+  ];
+  for (const { where, name, steps } of groups) {
     if (!himHere && steps.some((step) => step.type === 'companion' || step.type === 'walk')) {
       contentIssues.warning(
         where,
-        `"${interaction.id}" walks with him, but he is not on ${mapIssues.file}, so those steps are skipped.`,
+        `${name} walks with him, but he is not on ${mapIssues.file}, so those steps are skipped.`,
       );
     }
     const routes = new Set(steps.flatMap((step) => (step.type === 'walk' ? [step.route] : [])));
@@ -170,11 +178,20 @@ export function checkMapReferences(
       const known = Object.keys(map.routes);
       contentIssues.warning(
         where,
-        `"${interaction.id}" walks the route "${route}", but ${mapIssues.file} has no such route ` +
+        `${name} walks the route "${route}", but ${mapIssues.file} has no such route ` +
           `(${known.length > 0 ? `it has: ${known.join(', ')}` : 'it has none'}), so that walk is skipped.`,
       );
     }
-  });
+    if (
+      steps.some((step) => step.type === 'fireworks') &&
+      !Object.hasOwn(map.spots, FIREWORKS_SPOT)
+    ) {
+      contentIssues.warning(
+        where,
+        `${name} has fireworks, but ${mapIssues.file} has no "${FIREWORKS_SPOT}" spot to set them off over, so they go off just above her.`,
+      );
+    }
+  }
   content.interactions.forEach((interaction) => {
     if (placed.has(interaction.id)) return;
     if (progression && interaction.required) {

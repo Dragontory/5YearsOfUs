@@ -16,6 +16,14 @@ export interface SpottingPresenter {
   spot(action: Extract<InteractionAction, { type: 'spot' }>): void;
 }
 
+/** A `fireworks` interaction step. */
+export type FireworksAction = Extract<InteractionAction, { readonly type: 'fireworks' }>;
+
+/** Plays the fireworks; resolves when the show (and its words) are over. */
+export interface FireworksPresenter {
+  play(action: FireworksAction): Promise<void>;
+}
+
 export interface InteractionContext {
   readonly scene: Phaser.Scene;
   readonly interactable: Interactable;
@@ -33,11 +41,13 @@ export function createActionHandlers(
     readonly companion?: CompanionPresenter;
     /** Ticks animals off the spotting card; without it, spot steps are skipped. */
     readonly spotting?: SpottingPresenter;
+    /** Plays the fireworks; without it, fireworks steps show only their words. */
+    readonly fireworks?: FireworksPresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
 ): ActionHandlers<InteractionAction, InteractionContext> {
-  const { dialogue, photos, minigame, companion, spotting } = presenters;
+  const { dialogue, photos, minigame, companion, spotting, fireworks } = presenters;
   return {
     dialogue: (action) => dialogue.show({ lines: toDialogueLines(action, characters) }),
     photos: (action) => photos.show(action),
@@ -45,6 +55,12 @@ export function createActionHandlers(
     companion: (action) => companion?.setFollowing(action.action === 'follow'),
     walk: (action) => companion?.walk(action),
     spot: (action) => spotting?.spot(action),
+    fireworks: (action) =>
+      fireworks
+        ? fireworks.play(action)
+        : action.pages.length > 0
+          ? dialogue.show({ lines: toDialogueLines({ ...action, type: 'dialogue' }, characters) })
+          : undefined,
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

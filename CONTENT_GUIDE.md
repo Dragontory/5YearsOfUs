@@ -543,6 +543,85 @@ The layout is an interpretation, not a map. The coast is really a couple of mile
 Geisel, only some buildings are here, and they are impressions drawn in code, with no
 university logos or marks.
 
+### Chapter 8: what is where
+
+Chapter 8 has its real map: **Disneyland**, walked from the gates at the bottom up to the
+castle. She arrives at the **Main Entrance** (bottom left), by the ticket booths, with
+him beside her. Going up:
+
+- the railroad's embankment, with **Main Street Station** on top, and a tunnel under it
+  on either side;
+- **Town Square**: City Hall, the flagpole, the balloon cart;
+- **Main Street, U.S.A.**: shops on both sides, gas lamps and strings of bulbs;
+- **Central Plaza**, in front of the castle: the churro cart, the photo spot, the
+  castle's information board and the "Fireworks Tonight" sign. **Tomorrowland** is to
+  its right, with the rocket ride and the popcorn cart;
+- **Sleeping Beauty Castle**, over the moat: she crosses the drawbridge and walks
+  through the gate into **Fantasyland**, with the carousel, the teacups, the snowy
+  mountain and the ice cream cart.
+
+Each area's name appears as she walks in. The way on to chapter 9 is at the bottom
+right of the entrance, by the "Newport Beach" sign; the way back to chapter 7 is at the
+bottom left. Its interactions:
+
+| Id               | Type   | In the game                                                            |
+| ---------------- | ------ | ---------------------------------------------------------------------- |
+| `castle`         | memory | The castle, from the drawbridge                                        |
+| `ride-entrance`  | memory | The "Carousel" sign in Fantasyland, left of the carousel               |
+| `food-stand`     | memory | The churro cart, on the left of Central Plaza                          |
+| `photo-spot`     | memory | The photo spot (a post with a camera) on the right of Central Plaza    |
+| `companion`      | object | Him, at the entrance: he joins her, then a line                        |
+| `ticket-booth`   | object | The left ticket booth: "TICKETS.", a fact, then a placeholder          |
+| `train-station`  | object | Main Street Station                                                    |
+| `main-street`    | object | The cinema, the bottom-left shop on Main Street                        |
+| `balloons`       | object | The balloon cart in Town Square                                        |
+| `castle-plaque`  | object | The information board on the left of Central Plaza: three castle facts |
+| `fireworks-sign` | object | The "Fireworks Tonight" sign in Central Plaza                          |
+| `carousel`       | object | The carousel                                                           |
+| `teacups`        | object | The teacups                                                            |
+| `snow-mountain`  | object | The snowy mountain                                                     |
+| `ice-cream`      | object | The ice cream cart in Fantasyland                                      |
+| `rocket-spinner` | object | The rocket ride in Tomorrowland                                        |
+| `popcorn`        | object | The popcorn cart in Tomorrowland                                       |
+| `newport-sign`   | object | The "Newport Beach" sign: "TO NEWPORT BEACH.", then a placeholder      |
+
+The four memories are required. Finding the last one plays the **fireworks** over the
+castle, with a line from him and one from her (placeholders in the chapter's `finale`;
+see [The finale](#the-finale)). After that, the park is at night, and stays so on later
+visits. The signs, rides and carts have short, general, true lines (nothing personal);
+change them freely.
+
+**Changing the map** is a map change, in `public/maps/disneyland.json`:
+
+- **Names:** each shop is lettered from its `text` (up to about 14 letters, like
+  `"ICE CREAM"`); its color is its kind (`storefront-pink`, `storefront-mint`,
+  `storefront-blue`, `storefront-yellow`). City Hall says `"CITY HALL"` and the station
+  `"MAIN STREET STATION"`. The ride signs have one or two lines of up to about 9
+  letters (`["FIREWORKS", "TONIGHT"]`), and the coast sign two (`["NEWPORT",
+"BEACH"]`). Wide letters like M and W take more room; `npm run validate` says if a
+  line is too long. The names that appear on screen are the map's `regions`.
+- **The light:** `"light": "afternoon"` until the chapter is done, then
+  `"completedLight": "night"`. Remove `completedLight` to keep it afternoon.
+- **Where the fireworks go off:** the spot `fireworks` (a point in the sky, above the
+  castle's spires), and where they watch from, `fireworks-her` and `fireworks-him`.
+- **How lively it is:** `"visitors": 12` (up to 12) and `"birds": 5`.
+
+**About the real place:**
+
+- Disneyland opened on July 17, 1955.
+- Main Street, U.S.A. was made to look like an American small town around 1900, and the
+  railroad goes all the way around the park.
+- Sleeping Beauty Castle is 77 feet tall; its stones get smaller toward the top, so it
+  looks taller than it is. Its drawbridge has been lowered only twice: on opening day,
+  and when Fantasyland reopened in 1983.
+- King Arthur Carrousel has turned since 1955, and all its horses are jumpers. The
+  Matterhorn's bobsleds have run since 1959. Fireworks have been set off over the castle
+  since the 1950s.
+
+The layout is an interpretation, not a map: much smaller, with only some lands and
+rides. Everything is drawn in code as an impression, with no Disney logos, characters,
+artwork or music.
+
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
@@ -627,6 +706,26 @@ face each other, and he walks with her afterwards. `speaker` and `expression` wo
 dialogue step, and pages can switch speaker the same way. Escape ends the walk early.
 Like mini-games, a walk is optional and nothing is lost by stopping it.
 
+**Fireworks:**
+
+```json
+{
+  "type": "fireworks",
+  "pages": [
+    { "speaker": "him", "text": "[INSERT WHAT HE SAYS DURING THE FIREWORKS]" },
+    { "speaker": "her", "text": "[INSERT WHAT SHE SAYS DURING THE FIREWORKS]" }
+  ]
+}
+```
+
+The screen fades, and she and he stand at the map's `fireworks-her` and `fireworks-him`
+spots. The camera rises to the sky over the `fireworks` spot, night falls, and a show of
+about 15 seconds plays, ending with a heart. The pages appear once the show is under
+way and turn by themselves while it plays; the last one waits to be closed. Afterwards
+the camera comes back to her and he walks with her. `speaker` and `expression` work like a
+dialogue step; leave out `pages` for a show without words. Escape ends it early. It's
+meant for a chapter's [finale](#the-finale), but works in any interaction.
+
 ### Animal spotting
 
 **Spotting:** `{ "type": "spot", "animal": "giraffe" }` ticks an animal off the chapter's
@@ -691,6 +790,29 @@ with nothing required is complete as soon as she arrives. If you add a new requi
 to a chapter she has already finished, the chapter stays finished.
 
 Chapter 11 has no way forward: the main ending arrives with it in Iteration 18.
+
+### The finale
+
+A chapter can end with something special: a `finale` in its `content.json` is a list of
+steps (like an interaction's `steps`) that plays when the last required thing is found,
+before **Chapter complete!** appears. Chapter 8's is the fireworks:
+
+```json
+"finale": [
+  {
+    "type": "fireworks",
+    "pages": [
+      { "speaker": "him", "text": "[INSERT WHAT HE SAYS DURING THE FIREWORKS]" },
+      { "speaker": "her", "text": "[INSERT WHAT SHE SAYS DURING THE FIREWORKS]" }
+    ]
+  }
+]
+```
+
+Any steps work here (dialogue, photos, fireworks…). It plays once, when the chapter is
+finished; remove `finale` for none. A map can also change its light once its chapter is
+finished, with `"completedLight"` (chapter 8 turns to night); see
+[docs/maps.md](docs/maps.md).
 
 ### The journey to California
 

@@ -152,6 +152,29 @@ export const PROP_KINDS = [
   'campus-sign',
   'coast-sign',
   'surfboards',
+  // The theme park (chapter 8).
+  'fairytale-castle',
+  'storefront-pink',
+  'storefront-mint',
+  'storefront-blue',
+  'storefront-yellow',
+  'town-hall',
+  'train-station',
+  'berm-tunnel',
+  'gas-lamp',
+  'flagpole',
+  'ticket-booth',
+  'turnstile',
+  'ride-sign',
+  'topiary',
+  'churro-cart',
+  'popcorn-cart',
+  'ice-cream-cart',
+  'balloon-cart',
+  'carousel',
+  'teacups',
+  'rocket-spinner',
+  'snow-mountain',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -223,6 +246,34 @@ const cafe = (kind: PropKind): PropSpec =>
     body: { width: 78, height: 28 },
     tall: true,
     lettering: { lines: 1, width: 52, text: ['CAFE'] },
+  });
+
+/**
+ * A shop on the main street, 5 tiles wide and 3 deep, with its name on the sign and
+ * marquee lights along the cornice.
+ */
+const storefront = (kind: PropKind): PropSpec =>
+  club(kind, {
+    width: 5,
+    depth: 3,
+    body: { width: 78, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 60, text: ['SHOP'] },
+    glow: [
+      { x: 0, y: -78, rx: 42, ry: 8, color: GLOW.gold, strength: 0.6 },
+      { x: 0, y: -46, rx: 34, ry: 10, color: GLOW.warm, strength: 0.35 },
+      { x: -22, y: -14, rx: 14, ry: 10, color: GLOW.warm, strength: 0.55 },
+      { x: 22, y: -14, rx: 14, ry: 10, color: GLOW.warm, strength: 0.55 },
+    ],
+  });
+
+/** A food cart, 2 tiles, glowing under its canopy at night. */
+const cart = (kind: PropKind, glow: boolean): PropSpec =>
+  club(kind, {
+    width: 2,
+    body: { width: 28, height: 8 },
+    tall: true,
+    ...(glow ? { glow: [{ x: 0, y: -24, rx: 18, ry: 12, color: GLOW.warm, strength: 0.55 }] } : {}),
   });
 
 /** A parked car, side on, 2 tiles long. */
@@ -647,6 +698,149 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
     lettering: { lines: 2, width: 42, text: ['LA JOLLA'] },
   }),
   surfboards: club('surfboards', { width: 2, body: { width: 30, height: 6 }, tall: true }),
+  // The theme park (chapter 8). The castle is walked through: the granite under its
+  // wings is solid, its gate in the middle isn't.
+  'fairytale-castle': club('fairytale-castle', {
+    width: 16,
+    depth: 5,
+    body: { width: 252, height: 76 },
+    solid: false,
+    tall: true,
+    glow: [
+      { x: 0, y: -84, rx: 112, ry: 64, color: GLOW.pink, strength: 0.4 },
+      { x: 0, y: -150, rx: 26, ry: 30, color: GLOW.blue, strength: 0.3 },
+      { x: 0, y: -78, rx: 12, ry: 12, color: GLOW.warm, strength: 0.8 },
+      { x: 0, y: -14, rx: 24, ry: 14, color: GLOW.warm, strength: 0.55 },
+      ...[-7, 8, -36, 36].map((x) => ({
+        x,
+        y: Math.abs(x) > 10 ? -104 : -112,
+        rx: 6,
+        ry: 7,
+        color: GLOW.warm,
+        strength: 0.7,
+      })),
+      ...[-66, 66, -94, 94].map((x) => ({
+        x,
+        y: Math.abs(x) > 80 ? -67 : -85,
+        rx: 7,
+        ry: 8,
+        color: GLOW.warm,
+        strength: 0.7,
+      })),
+    ],
+  }),
+  'storefront-pink': storefront('storefront-pink'),
+  'storefront-mint': storefront('storefront-mint'),
+  'storefront-blue': storefront('storefront-blue'),
+  'storefront-yellow': storefront('storefront-yellow'),
+  'town-hall': club('town-hall', {
+    width: 7,
+    depth: 3,
+    body: { width: 110, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 56, text: ['CITY HALL'] },
+    glow: [
+      { x: 0, y: -58, rx: 34, ry: 10, color: GLOW.gold, strength: 0.45 },
+      { x: 0, y: -80, rx: 10, ry: 10, color: GLOW.warm, strength: 0.7 },
+      ...[-40, -22, 22, 40].map((x) => ({
+        x,
+        y: -40,
+        rx: 8,
+        ry: 10,
+        color: GLOW.warm,
+        strength: 0.55,
+      })),
+    ],
+  }),
+  // On the railroad's embankment, which is solid ground, in front of the track.
+  'train-station': club('train-station', {
+    width: 9,
+    depth: 2,
+    body: { width: 140, height: 28 },
+    tall: true,
+    lettering: { lines: 1, width: 100, text: ['STATION'] },
+    glow: [
+      { x: 0, y: -79, rx: 12, ry: 12, color: GLOW.warm, strength: 0.75 },
+      { x: 0, y: -41, rx: 54, ry: 10, color: GLOW.gold, strength: 0.4 },
+      ...[-46, -26, 32, 52].map((x) => ({
+        x,
+        y: -24,
+        rx: 9,
+        ry: 10,
+        color: GLOW.warm,
+        strength: 0.55,
+      })),
+    ],
+  }),
+  // Walked through, under the track.
+  'berm-tunnel': club('berm-tunnel', {
+    width: 3,
+    depth: 4,
+    body: { width: 44, height: 60 },
+    solid: false,
+    tall: true,
+  }),
+  'gas-lamp': club('gas-lamp', {
+    body: { width: 6, height: 4 },
+    tall: true,
+    glow: [{ x: 0, y: -38, rx: 14, ry: 14, color: GLOW.warm, strength: 0.85 }],
+  }),
+  flagpole: club('flagpole', { body: { width: 14, height: 6 }, tall: true }),
+  'ticket-booth': club('ticket-booth', {
+    width: 3,
+    body: { width: 40, height: 10 },
+    tall: true,
+    lettering: { lines: 1, width: 36, text: ['TICKETS'] },
+    glow: [{ x: 0, y: -14, rx: 20, ry: 12, color: GLOW.warm, strength: 0.6 }],
+  }),
+  turnstile: club('turnstile', { body: { width: 10, height: 6 } }),
+  'ride-sign': club('ride-sign', {
+    width: 3,
+    body: { width: 34, height: 4 },
+    lettering: { lines: 2, width: 40, text: ['RIDE'] },
+    glow: [{ x: 0, y: -27, rx: 28, ry: 14, color: GLOW.gold, strength: 0.6 }],
+  }),
+  topiary: club('topiary', { body: { width: 10, height: 6 }, tall: true }),
+  'churro-cart': cart('churro-cart', true),
+  'popcorn-cart': cart('popcorn-cart', true),
+  'ice-cream-cart': cart('ice-cream-cart', false),
+  'balloon-cart': cart('balloon-cart', false),
+  // Rides: their riders go round on top (see maps/rides.ts). They block everything they
+  // stand on, so nobody walks behind the riders.
+  carousel: club('carousel', {
+    width: 7,
+    depth: 5,
+    body: { width: 108, height: 76 },
+    glow: [
+      { x: 0, y: -66, rx: 58, ry: 14, color: GLOW.gold, strength: 0.7 },
+      { x: 0, y: -40, rx: 42, ry: 22, color: GLOW.warm, strength: 0.4 },
+    ],
+  }),
+  teacups: club('teacups', {
+    width: 6,
+    depth: 4,
+    body: { width: 92, height: 58 },
+    glow: [
+      { x: 0, y: -56, rx: 16, ry: 14, color: GLOW.warm, strength: 0.7 },
+      { x: 0, y: -26, rx: 44, ry: 18, color: GLOW.pink, strength: 0.3 },
+    ],
+  }),
+  'rocket-spinner': club('rocket-spinner', {
+    width: 5,
+    depth: 5,
+    body: { width: 76, height: 72 },
+    glow: [
+      { x: 0, y: -97, rx: 18, ry: 14, color: GLOW.warm, strength: 0.5 },
+      { x: 0, y: -16, rx: 38, ry: 12, color: GLOW.blue, strength: 0.4 },
+    ],
+  }),
+  // A mountain beyond the park, at its edge.
+  'snow-mountain': club('snow-mountain', {
+    width: 10,
+    depth: 4,
+    body: { width: 156, height: 56 },
+    tall: true,
+  }),
 };
 
 /** Footprint width in tiles. */

@@ -11,6 +11,7 @@ import type { DialoguePresenter } from '../../ui/dialogue';
 import { FollowTrail, SlipPast, followSpeed } from '../../utils/followTrail';
 import type { Point } from '../../utils/geometry';
 import type { Route } from '../../utils/route';
+import { fade } from './fade';
 
 /** Following: how far behind her he walks (along her path), and his top speed. */
 const FOLLOW = { gap: 22, close: 17, topSpeed: GAME_CONFIG.playerSpeed * 1.25 } as const;
@@ -22,8 +23,6 @@ const LOOK_MS = 700;
 
 /** Walking side by side: an easy stroll (pixels per second). */
 const STROLL = { speed: 40, ease: 22 } as const;
-const FADE_MS = 300;
-const FADE_COLOR = [27, 20, 36] as const;
 
 export interface CompanionStage {
   readonly scene: Phaser.Scene;
@@ -134,6 +133,25 @@ export class Companion implements CompanionPresenter {
       this.startFollowing();
       if (!wasFollowing) this.stage.joined();
     }
+  }
+
+  /**
+   * Stops him following for a scripted moment (he stands still, wherever he is put);
+   * returns whether he was following, for `resume`.
+   */
+  hold(): boolean {
+    const was = this.following;
+    this.following = false;
+    this.stage.setCompanionCollision(false);
+    this.stage.players().him?.stop();
+    return was;
+  }
+
+  /** After a scripted moment together he walks with her (saying so only if he wasn't). */
+  resume(wasFollowing: boolean): void {
+    if (!this.stage.players().him) return;
+    this.startFollowing();
+    if (!wasFollowing) this.stage.joined();
   }
 
   /** Call every frame before the dialogue gets its input, and after she has moved. */
@@ -263,18 +281,4 @@ export class Companion implements CompanionPresenter {
     her.faceToward(him.x, him.y);
     him.faceToward(her.x, her.y);
   }
-}
-
-/** Fades the camera out or in, resolving when done. */
-function fade(scene: Phaser.Scene, direction: 'in' | 'out'): Promise<void> {
-  const camera = scene.cameras.main;
-  return new Promise((resolve) => {
-    const event =
-      direction === 'out'
-        ? Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE
-        : Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE;
-    camera.once(event, () => resolve());
-    if (direction === 'out') camera.fadeOut(FADE_MS, ...FADE_COLOR);
-    else camera.fadeIn(FADE_MS, ...FADE_COLOR);
-  });
 }

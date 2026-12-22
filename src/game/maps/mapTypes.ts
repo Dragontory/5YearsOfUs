@@ -40,6 +40,11 @@ export interface MapDefinition {
    * lanterns glow. None by default. A region can have its own (see MapRegion).
    */
   readonly light?: MapLight;
+  /**
+   * The light once the chapter is complete, instead of `light` (night at Disneyland,
+   * after the fireworks). Regions with their own light keep it.
+   */
+  readonly completedLight?: MapLight;
   /** Leaves drifting down on the breeze. */
   readonly leaves: boolean;
   /** How many little birds peck about on the grass (they flutter off when she comes). */
@@ -62,6 +67,8 @@ export interface MapDefinition {
   readonly walkways: readonly MapWalkway[];
   /** How many students walk along the walkways, in and out of the buildings. */
   readonly students: number;
+  /** How many visitors stroll along the walkways too (a theme park's crowd). */
+  readonly visitors: number;
   /** How many squirrels forage on the grass (they dash off when she comes). */
   readonly squirrels: number;
 }
@@ -117,6 +124,7 @@ export const MAX_DUCKS = 5;
 export const MAX_FIREFLIES = 24;
 /** At most this many students and squirrels. */
 export const MAX_STUDENTS = 10;
+export const MAX_VISITORS = 12;
 export const MAX_SQUIRRELS = 8;
 
 /** Kinds of light over a whole place. */

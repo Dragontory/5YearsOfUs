@@ -1,6 +1,7 @@
 import type { MapDefinition } from './mapTypes';
 import { isSolidProp, propTiles, propWidth } from './props';
 import { groundTileIndices, solidTileIndices } from './tilesets';
+import { FIREWORKS_SPOT } from './spots';
 
 /** A rectangle of whole tiles. */
 export interface TileRect {
@@ -186,6 +187,8 @@ export function findUnreachable(map: MapDefinition): ReachabilityProblem[] {
     }
   });
   for (const [name, spot] of Object.entries(map.spots)) {
+    // The fireworks' spot is a point in the sky (over a castle, say), not somewhere to stand.
+    if (name === FIREWORKS_SPOT) continue;
     if (!at(spot.x, spot.y)) {
       problems.push({
         path: `spots.${name}`,

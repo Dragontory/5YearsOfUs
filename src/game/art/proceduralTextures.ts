@@ -124,6 +124,43 @@ import { paintSuburbTileset } from './suburbTileset';
 import { paintZooTileset } from './zooTileset';
 import { paintCampusTileset } from './campusTileset';
 import { paintCaliforniaTileset } from './californiaTileset';
+import { paintThemeparkTileset } from './themeparkTileset';
+import {
+  paintBalloonCart,
+  paintBermTunnel,
+  paintBulbGarland,
+  paintCarousel,
+  paintCarouselTop,
+  paintCastle,
+  paintChurroCart,
+  paintDrawbridge,
+  paintFlagpole,
+  paintGasLamp,
+  paintIceCreamCart,
+  paintPopcornCart,
+  paintRideSign,
+  paintRocketSpinner,
+  paintRocketSpinnerTop,
+  paintSnowMountain,
+  paintStation,
+  paintStorefront,
+  paintTeacups,
+  paintTeacupsTop,
+  paintTicketBooth,
+  paintTopiary,
+  paintTownHall,
+  paintTurnstile,
+} from './themeparkProps';
+import {
+  BALLOON_COLORS,
+  RIDER_LOOKS,
+  TEACUP_FRAME,
+  balloonTextureKey,
+  paintBalloon,
+  paintRider,
+  riderTextureKey,
+} from './rideArt';
+import { RIDERS, rideTopTextureKey } from '../maps/rides';
 import {
   paintCafe,
   paintCampusBuilding,
@@ -204,6 +241,7 @@ const TILESET_PAINTERS: Readonly<
   zoo: (ctx, tileSize) => putArt(ctx, paintZooTileset(tileSize)),
   campus: (ctx, tileSize) => putArt(ctx, paintCampusTileset(tileSize)),
   california: (ctx, tileSize) => putArt(ctx, paintCaliforniaTileset(tileSize)),
+  themepark: (ctx, tileSize) => putArt(ctx, paintThemeparkTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -316,6 +354,20 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'lifeguard-tower': paintLifeguardTower,
   'coast-railing': paintCoastRailing,
   surfboards: paintSurfboards,
+  'fairytale-castle': paintCastle,
+  'berm-tunnel': paintBermTunnel,
+  'gas-lamp': paintGasLamp,
+  flagpole: paintFlagpole,
+  turnstile: paintTurnstile,
+  topiary: paintTopiary,
+  'churro-cart': paintChurroCart,
+  'popcorn-cart': paintPopcornCart,
+  'ice-cream-cart': paintIceCreamCart,
+  'balloon-cart': paintBalloonCart,
+  carousel: paintCarousel,
+  teacups: paintTeacups,
+  'rocket-spinner': paintRocketSpinner,
+  'snow-mountain': paintSnowMountain,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -333,6 +385,8 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   hopscotch: paintHopscotch,
   manhole: paintManhole,
   'lantern-garland': paintLanternGarland,
+  drawbridge: paintDrawbridge,
+  'bulb-garland': paintBulbGarland,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -367,6 +421,14 @@ export const LETTERED_PAINTERS: Partial<
   'cafe-yellow': (lines) => paintCafe('yellow', lines),
   'campus-sign': paintCampusSign,
   'coast-sign': paintCoastSign,
+  'storefront-pink': (lines) => paintStorefront('pink', lines),
+  'storefront-mint': (lines) => paintStorefront('mint', lines),
+  'storefront-blue': (lines) => paintStorefront('blue', lines),
+  'storefront-yellow': (lines) => paintStorefront('yellow', lines),
+  'town-hall': paintTownHall,
+  'train-station': paintStation,
+  'ticket-booth': paintTicketBooth,
+  'ride-sign': paintRideSign,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */
@@ -443,6 +505,20 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
       decalTextureKey(kind),
       DECAL_PAINTERS[kind],
     ]),
+    // The rides' tops, over their riders, and the riders (teacups are a sheet, below).
+    [rideTopTextureKey('carousel'), paintCarouselTop],
+    [rideTopTextureKey('teacups'), paintTeacupsTop],
+    [rideTopTextureKey('rocket-spinner'), paintRocketSpinnerTop],
+    ...RIDERS.filter((kind) => kind !== 'teacup').flatMap((kind) =>
+      Array.from({ length: RIDER_LOOKS[kind] }, (_, look): [string, () => PixelBuffer] => [
+        riderTextureKey(kind, look),
+        () => paintRider(kind, look),
+      ]),
+    ),
+    ...BALLOON_COLORS.map((color, index): [string, () => PixelBuffer] => [
+      balloonTextureKey(index),
+      () => paintBalloon(color),
+    ]),
   ];
   for (const [key, paint] of buffers) {
     if (textures.exists(key)) continue;
@@ -463,6 +539,14 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
       () => paintAnimalSheet(kind),
       ANIMAL_FRAMES[kind],
     ]),
+    ...Array.from(
+      { length: RIDER_LOOKS.teacup },
+      (_, look): [string, () => PixelBuffer, { width: number; height: number }] => [
+        riderTextureKey('teacup', look),
+        () => paintRider('teacup', look),
+        TEACUP_FRAME,
+      ],
+    ),
   ];
   for (const [key, paint, frame] of sheets) {
     if (textures.exists(key)) continue;

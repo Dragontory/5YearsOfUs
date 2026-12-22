@@ -19,6 +19,8 @@ export const DECAL_KINDS = [
   'hopscotch',
   'manhole',
   'lantern-garland',
+  'drawbridge',
+  'bulb-garland',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -63,6 +65,25 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
       color: i % 2 === 0 ? GLOW.red : GLOW.gold,
       strength: 0.7,
     })),
+  },
+  // On the top-left tile of a 2 × 2 crossing of the moat: the deck reaches onto the banks.
+  drawbridge: { layer: 'ground', offset: { x: -4, y: -4 } },
+  // Marquee bulbs strung across the main street, from the lamp on one side (placed on
+  // its tile, two rows up) to the lamp 7 tiles across.
+  'bulb-garland': {
+    layer: 'air',
+    offset: { x: 8, y: 8 },
+    glow: Array.from({ length: 7 }, (_, i) => {
+      const x = 12 + i * 16;
+      return {
+        x,
+        y: 5 + Math.round(Math.sin((x / 111) * Math.PI) * 7),
+        rx: 9,
+        ry: 8,
+        color: GLOW.gold,
+        strength: 0.7,
+      };
+    }),
   },
 };
 

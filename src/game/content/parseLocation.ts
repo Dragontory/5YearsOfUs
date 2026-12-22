@@ -38,6 +38,7 @@ const STEP_TYPES = [
   'companion',
   'walk',
   'spot',
+  'fireworks',
 ] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -77,6 +78,7 @@ export function parseLocation(
     'intro',
     'interactions',
     'journeyOn',
+    'finale',
   ]);
   if (!object) return fallback;
 
@@ -112,12 +114,17 @@ export function parseLocation(
   }
 
   const journeyOn = readChoice(object, 'journeyOn', JOURNEY_VEHICLES, root);
+  const finale =
+    object.finale === undefined
+      ? []
+      : parseSteps(object.finale, at(root, 'finale'), scope, undefined);
   return {
     ...fallback,
     displayName: readText(object, 'displayName', root) ?? fallback.displayName,
     intro,
     interactions,
     ...(journeyOn ? { journeyOn } : {}),
+    ...(finale.length > 0 ? { finale } : {}),
   };
 }
 
@@ -335,6 +342,21 @@ function parseStep(
       const name = readText(object, 'name', context, { required: false });
       if (!animal) return undefined;
       return { type, animal, name: name?.trim() || ANIMAL_SPECS[animal].plural };
+    }
+    case 'fireworks': {
+      const object = readObject(value, context, ['type', 'speaker', 'expression', 'pages']);
+      if (!object) return undefined;
+      const speaker = readSpeaker(object, context, scope);
+      const expression = readChoice(object, 'expression', EXPRESSIONS, context);
+      // Words are optional: the show can play on its own.
+      const pages =
+        object.pages === undefined ? [] : parsePages(object.pages, at(context, 'pages'), scope);
+      return {
+        type,
+        ...(speaker !== undefined ? { speaker } : {}),
+        ...(expression ? { expression } : {}),
+        pages,
+      };
     }
     default:
       return undefined;

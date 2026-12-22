@@ -30,8 +30,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **12. Chapter 5: Cleveland Metroparks Zoo** (completed 2026-12-20, committed; with
       its lantern festival at night, as requested)
 - [x] **13. Chapter 6: Ohio State University** (completed 2026-12-21, committed)
-- [x] **14. Chapter 7: UCSD and San Diego** (completed 2026-12-21, awaiting review)
-- [ ] 15. Chapter 8: Disneyland
+- [x] **14. Chapter 7: UCSD and San Diego** (completed 2026-12-21, committed)
+- [x] **15. Chapter 8: Disneyland** (completed 2026-12-21, awaiting review)
 - [ ] 16. Chapter 9: Newport Beach
 - [ ] 17. Chapter 10: Food adventure
 - [ ] 18. Chapter 11: Anniversary garden and main ending
@@ -821,6 +821,98 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     sunset coast; the grove trail; sea lions on the rocks; the ways in and out; the
     eucalyptus canopy's color).
 
+## Iteration 15: what was built
+
+- **Chapter 8: Disneyland** (`public/maps/disneyland.json`, 64 × 92 tiles): a theme
+  park walked from the gates at the bottom up to a fairytale castle and the rides
+  behind it. It's all original pixel art drawn in code: no Disney logos, characters,
+  sprites or music, and the castle, shops and rides are impressions, not likenesses.
+  - **The entrance:** a brick forecourt with two ticket booths ("TICKETS"),
+    turnstiles, and a sign at the way on, "Newport Beach". She arrives here from
+    chapter 7 (bottom left) and leaves for chapter 9 (bottom right).
+  - **The railroad:** a grassy embankment with a track along its top runs across the
+    park. A Victorian station, "Main Street Station", sits on it, and two tunnels go
+    under it into the park.
+  - **Town Square:** City Hall, a flagpole with the U.S. flag, a lawn, a balloon cart
+    and a gift shop.
+  - **Main Street, U.S.A.:** a street with streetcar rails, brick sidewalks and eight
+    shops on either side (Emporium, Candy, Bakery, Cinema, Cameras, Ice Cream, Hats,
+    Market), in pink, mint, blue and yellow, with awnings and lit windows. Gas lamps
+    line the street, with strings of bulbs across it.
+  - **Central Plaza:** the hub in front of the castle, with a planted bed in the
+    middle, benches, a churro cart, a photo spot, an information board, and a sign,
+    "Fireworks Tonight". Tomorrowland is to the east: concrete, a popcorn cart and a
+    rocket ride.
+  - **Sleeping Beauty Castle:** pink walls and blue spires (16 tiles wide) behind a
+    moat with a drawbridge. The gate is open: she walks over the bridge and through it
+    into Fantasyland, and the castle fades when she is behind it. At night it is
+    floodlit pink, with lamps in its windows and a glowing rose window.
+  - **Fantasyland:** a carousel, a teacup ride (its own sign, "Teacups"), a snowy
+    mountain, a toy shop and a sweet shop, and an ice cream cart.
+  - **Rides that move:** the carousel's horses go round and up and down on gold poles;
+    the teacups go round and each one spins; the rockets circle a planet on arms,
+    rising and dipping. Riders behind the middle pass behind it. They stop with
+    reduced motion.
+  - **Visitors:** twelve visitors in bright clothes walk the park's walkways, five of
+    them holding balloons that bob above them. They come and go at the tunnels, the
+    rides, the shop doors and the edges, like the students on campus.
+  - **Lighting:** afternoon until the chapter is done; from then on the park is at
+    night, with lamps, bulb strings, shop windows, the carts and the castle lit up. It
+    stays night when she comes back.
+- **The fireworks cinematic.** When the fourth memory closes, the screen fades and she
+  and he stand side by side in the plaza, facing the castle. The camera rises to the
+  sky above it, night falls, and a night sky with stars fades in behind the castle.
+  Then comes a show of about 15 seconds:
+  - peonies, rings, willows, crackles and hearts in six colors, each rocket rising
+    with a trail;
+  - a quick finale, and a last heart.
+    His words and then hers appear during the show (placeholders), turning by themselves
+    while it plays. Afterwards the camera comes back down, it stays night, he walks with
+    her, and the chapter-complete notice shows.
+  - Escape ends the show early.
+  - With reduced motion, the camera doesn't pan and each burst appears in place,
+    without moving sparks.
+  - The show is a new step, `{ "type": "fireworks" }`, in a new `finale` list in the
+    chapter's content.json, so a later chapter can reuse it. Its words, and whether
+    there are any, are content.
+- **Interactions** (personal ones are placeholders): four memories (the castle, the
+  carousel sign, the churro cart, the photo spot); him, who joins her and has a second
+  line; true lines on the ticket booth, the station, Main Street, the castle's plaque,
+  the fireworks sign, the carousel, the teacups, the mountain and the rocket ride; short
+  lines at the balloon, ice cream and popcorn carts; and the Newport Beach sign (a
+  placeholder line). The counter shows 0/4.
+- **New features**, reusable by later chapters:
+  - the `finale` steps, run when the chapter's memories are all found, and the
+    `fireworks` step;
+  - `completedLight` on maps: the light once the chapter is done;
+  - `visitors` on maps: park visitors who walk the walkways, like students;
+  - the map spots `fireworks` (a point in the sky, which need not be reachable),
+    `fireworks-her` and `fireworks-him`;
+  - rides as props: their riders are drawn separately and go round;
+  - the `themepark` tileset (18 tiles), 22 prop kinds, and two decals (a drawbridge and
+    a string of bulbs).
+- **About the real place** (from the Disneyland Resort's pages, D23 and Wikipedia; see
+  the final report for links): Disneyland opened on July 17, 1955. Main Street, U.S.A.
+  was modeled on an American small town around 1900, and the railroad circles the
+  park. Sleeping Beauty Castle is 77 feet tall and uses forced perspective, with
+  stones that get smaller toward the top. Its drawbridge has been lowered only twice:
+  on opening day and when Fantasyland reopened in 1983. King Arthur Carrousel has
+  turned since 1955, and all its horses are jumpers. The Matterhorn Bobsleds opened in 1959. Fireworks have been set off over the castle since the 1950s. The layout is an
+  interpretation, much smaller than the real park, with only some lands and rides.
+- 572 unit tests (up from 535) in 35 files. New (`tests/themepark.test.ts`):
+  - the tileset (opaque; brick and concrete matching their walkways; what is solid);
+  - the props (all painted; room for their words; the castle's open gate and its
+    glows; shops differing only in color; lights; the drawbridge's size);
+  - the rides (riders for every ride; their ellipses, direction, full turns, poles and
+    spinning cups);
+  - the fireworks (the schedule, bursts near the middle, spark counts and spread,
+    drag and fall, fading, the heart's shape, rockets);
+  - the content (the fireworks step and finale, visitors and `completedLight`, the
+    missing-spot warning, the visitors' looks);
+  - the real map (reachable; the castle passage over the drawbridge; Main Street's rails
+    and shops; walkways hidden under brick; rides in their lands; night and the
+    fireworks spots; ways in and out; every interaction placed).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -1214,6 +1306,43 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 110. **Sea lions are animals like the zoo's.** They use the same wandering system in a
      rectangle of rocks, with a slow waddle and a bark as their action. This gives
      the coast life without a new system.
+111. **The fireworks are a step, played by a chapter's `finale`.** `finale` is an
+     optional list of steps in content.json, run with the same action runner as any
+     interaction once the chapter's memories are all found, before the
+     chapter-complete notice. The `fireworks` step is one kind of step, so a later
+     chapter (the anniversary garden, say) can end with fireworks, words or anything
+     else without new code. Its words are dialogue pages, edited in content.
+112. **The show is computed, not simulated.** `utils/fireworks.ts` is pure: a fixed
+     schedule of launches (seeded), and each spark's position as a closed-form
+     function of time (straight-line drag plus gravity). `Fireworks.ts` only draws the
+     current moment into one Graphics each frame. Nothing accumulates, the same show
+     plays every time, and the math is unit-tested.
+113. **The night sky is a picture with a depth line.** During the show, a canvas of
+     deep blue with stars, fading out at its bottom, is placed with its depth equal to
+     its bottom edge. Everything standing further down the map than that (the castle
+     and the plaza) draws in front of it, and the busy park behind the castle
+     disappears. Lantern glows behind the sky are hidden while it shows. This avoids
+     a separate camera or masks.
+114. **The fireworks spot is a point in the sky.** It is the only spot exempt from the
+     reachability check, so it can sit above the castle's spires (over the carousel).
+     Where she and he watch from (`fireworks-her`, `fireworks-him`) are checked like
+     any spot. Without these spots the show goes off just above her, with a
+     validation warning.
+115. **A map can have a light for after its chapter.** `completedLight` turns the park
+     to night once the chapter is done, and on every later visit. A region's own
+     light still wins inside that region, so the zoo's night area is unchanged.
+116. **Rides are props with riders drawn on top.** The ride's base and its top (the
+     canopy, the centre post) are pictures; riders are separate images moved each
+     frame on an ellipse by `riderAt` (pure, tested). Riders on the far half draw
+     behind the top, riders on the near half in front, so they pass behind the pole.
+     Rides stay solid props, so the usual collisions and interactions apply.
+117. **Visitors reuse the students.** `visitors` adds up to 12 park visitors to the same
+     walkway walkers that carry students (decision 98), with an optional balloon that
+     follows each one. Walkways here are hidden under the brick, so visitors keep to
+     routes without painted paths showing.
+118. **Place names wait during the show.** A name that would appear while the
+     fireworks play (or while a notice is showing) waits until it ends, so nothing
+     covers the sky.
 
 ## Known issues and limitations
 
@@ -1405,6 +1534,20 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   mostly for the sea. That is hidden behind the title card; Iteration 21 can look at
   speeding it up.
 - Sea lions don't slip into the water, and they don't notice her.
+
+- **Chapter 8:** the park is an interpretation, not a map: much smaller, with only some
+  lands and rides, in approximate places. The castle, shops, rides and mountain are
+  impressions drawn in code, not likenesses, and none of Disney's logos, characters or
+  music are used. Shop names, signs and the Newport Beach sign can be changed in the
+  map and content.
+- She can't ride the rides; they turn on their own, with painted riders.
+- The fireworks play once, when the chapter is completed. Coming back later, the park
+  is at night but there is no show. A way to watch it again could be added later.
+- The fireworks are silent until audio comes in Iteration 20.
+- The dialogue box covers the lower part of the castle during the show (the spires and
+  the bursts are above it). This holds in landscape and portrait.
+- Visitors don't queue at rides or carts, and they can pass through each other at a
+  corner, like students. Their balloons sway gently but don't react to wind.
 
 ## Verification log
 
@@ -1926,3 +2069,47 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - the dunes given an uneven edge, the grove an uneven edge, and the trolley platform
       paved like the plaza;
     - the east walkway extended to the trees (students vanished on open grass).
+- **Iteration 15**: `npm run check` (type check, lint, format, 572 tests in 35 files,
+  content validation) passes, and `npm run build` passes.
+  - **Chapter 8 walkthrough (dev server, all checks pass):**
+    - the intro; she starts at the entrance; 0/4; "Main Entrance" in the afternoon;
+      three rides and twelve visitors;
+    - him joining her and following; every line and memory plays its steps, reached
+      from where a player would stand;
+    - collisions: the tunnels, the embankment, the moat and the castle's walls stop
+      her; the drawbridge and the gate let her through; the castle fades behind her;
+    - the rides turn, riders passing in front and behind; visitors keep to the
+      walkways, and their balloons follow them;
+    - the finale: the fireworks begin as the last memory closes; she and he stand at
+      their spots facing the castle; the camera rises over 300 pixels to the sky;
+      night falls; no place name shows; the lanterns behind the sky are hidden; his
+      words, then hers, turning by themselves; bursts in the sky; the show ends, the
+      camera returns, the sky is gone and the lanterns shine again; it stays night,
+      he follows, she can move, and 4/4;
+    - reduced motion: rides and visitors keep still; the fireworks play as still bursts,
+      and Escape ends them;
+    - the ways out to Newport Beach and back (still night), and to UC San Diego;
+    - no console errors or warnings.
+  - **Phone (844×390 and 390×844, touch):** the photo-spot memory by the touch button;
+    the fireworks begin; the words fit; no place name; the castle's spires are above
+    the dialogue box; the show ends, she can move, and the HUD fits at 4/4.
+  - **Regressions:** the walkthroughs of chapters 7, 6, 5, 4, 3, 2 and 1 pass. One test
+    changed for an intended change: an expected error message now lists the
+    `fireworks` step.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a save in chapter 8 with
+    three memories found continues to the title card, the intro, 3/4 and "Main
+    Entrance". Walking through the west tunnel, Town Square and up Main Street shows
+    each place name, then "Central Plaza". The photo-spot memory starts the fireworks:
+    his words, no place name, a night sky over the castle (blue over red and green
+    −66 → 34), then hers by themselves. The banner waits for the show, then the
+    chapter completes (4/4) and she walks on at night. No failed requests and no
+    console errors occurred.
+  - **Screenshots** of every area, the rides, the night park, the fireworks and the
+    phone layouts were reviewed. They led to:
+    - the balloon strings and the mountain's shading redrawn;
+    - the flagpole narrowed and the teacups lowered onto their base (footprint tests);
+    - the fireworks moved to just above the castle and given a night sky behind them
+      (the camera looked at Fantasyland, and the bursts were faint on green ground);
+    - fuller, brighter bursts (more sparks, bigger and longer-lived, longer trails);
+    - place names held during the show (one appeared at its start);
+    - cobbles beside a shop door turned to brick under a walkway's soft edge.
