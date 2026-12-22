@@ -21,10 +21,11 @@ export interface TilesetSpec {
 }
 
 /**
- * Terrain painted over the tiles as one picture (see art/terrain.ts): paths, water and
- * woods with natural edges, and curbs along roads (except at driveways).
+ * Terrain painted over the tiles as one picture (see art/terrain.ts): paths, water (a
+ * pond), the ocean with its surf, rocks at the water, and woods with natural edges, and
+ * curbs along roads (except at driveways).
  */
-export const TERRAINS = ['path', 'water', 'woods', 'road', 'driveway'] as const;
+export const TERRAINS = ['path', 'water', 'ocean', 'rocks', 'woods', 'road', 'driveway'] as const;
 export type Terrain = (typeof TERRAINS)[number];
 
 export const TILESETS = {
@@ -223,6 +224,46 @@ export const TILESETS = {
       water: ['water'],
       woods: ['woods'],
       road: ['road', 'road-line-h', 'crosswalk-h'],
+    },
+  },
+  /**
+   * UC San Diego and the coast at La Jolla (chapter 7). See art/californiaTileset.ts.
+   * Sunny lawns and concrete plazas on campus; sand, rocks and the ocean below the
+   * bluffs; streets with curbs. The rocks (where the sea lions lie) and the trolley's
+   * track are solid ground that props stand on.
+   */
+  california: {
+    tiles: [
+      'grass',
+      'grass-2',
+      'dry-grass',
+      'lawn',
+      'lawn-alt',
+      'flowers',
+      'mulch',
+      'concrete',
+      'plaza',
+      'sidewalk',
+      'road',
+      'road-line-h',
+      'road-line-v',
+      'crosswalk-h',
+      'crosswalk-v',
+      'sand',
+      'rocks',
+      'track',
+      'path',
+      'ocean',
+      'woods',
+    ],
+    solid: ['ocean', 'woods', 'rocks', 'track'],
+    grounds: ['rocks', 'track'],
+    terrains: {
+      path: ['path'],
+      ocean: ['ocean'],
+      rocks: ['rocks'],
+      woods: ['woods'],
+      road: ['road', 'road-line-h', 'road-line-v', 'crosswalk-h', 'crosswalk-v'],
     },
   },
 } as const satisfies Record<string, TilesetSpec>;

@@ -26,6 +26,7 @@ import {
 } from './mapTypes';
 import {
   MAP_LIGHTS,
+  WALKWAY_PAVINGS,
   MAX_BIRDS,
   MAX_DUCKS,
   MAX_FIREFLIES,
@@ -223,10 +224,11 @@ function parseWalkway(
   mapWidth: number,
   mapHeight: number,
 ): MapWalkway | undefined {
-  const object = readObject(value, context, ['points', 'width']);
+  const object = readObject(value, context, ['points', 'width', 'paving']);
   if (!object) return undefined;
   const width =
     readInteger(object, 'width', context, { required: false, min: 1, max: MAX_WALKWAY_WIDTH }) ?? 2;
+  const paving = readChoice(object, 'paving', WALKWAY_PAVINGS, context) ?? 'brick';
   const points = (readList(object, 'points', context) ?? []).flatMap(
     ({ value: point, context: here }): MapPoint[] => {
       const position = readObject(point, here, ['x', 'y'], '{ "x": …, "y": … }');
@@ -246,7 +248,7 @@ function parseWalkway(
     context.issues.error(context.path, 'A walkway needs at least two points to run between.');
     return undefined;
   }
-  return { points, width };
+  return { points, width, paving };
 }
 
 function parseAnimalGroup(

@@ -22,6 +22,7 @@ export const ANIMAL_FRAMES: Readonly<Record<AnimalKind, { width: number; height:
   flamingo: { width: 16, height: 30 },
   penguin: { width: 14, height: 18 },
   'lion-dancers': { width: 38, height: 30 },
+  'sea-lion': { width: 34, height: 18 },
 };
 
 const OUTLINE = '#2a1c18';
@@ -416,6 +417,45 @@ function penguin(pose: AnimalPose): PixelBuffer {
   return art;
 }
 
+/**
+ * A sea lion, lying on the rocks: a long brown body propped up on its front flippers,
+ * the head held up. Mid-step it humps its back to heave along; doing its thing, it
+ * lifts its head high and barks.
+ */
+function seaLion(pose: AnimalPose): PixelBuffer {
+  const art = new PixelBuffer(34, 18);
+  const base = '#7b5b41';
+  const dark = '#5a412f';
+  const light = '#9d7b58';
+  const ground = 17;
+  const hump = pose === 'step' ? 1 : 0;
+  const lift = pose === 'act' ? 3 : 0;
+  // The body, tapering toward the tail, and the rear flippers splayed behind.
+  art.fillEllipse(14, 13.5 - hump, 10, 3.5, base);
+  art.fillEllipse(6.5, 14.5, 5, 2.5, base);
+  art.fillRect(0, 15, 4, 2, dark);
+  art.fillRect(1, 14, 2, 1, dark);
+  // The neck up to the head, the snout pointing ahead.
+  line(art, 19, 12 - hump, 24, 7 - lift, 4, base);
+  art.fillEllipse(26.5, 5.5 - lift, 3.5, 3, base);
+  art.fillRect(29, 5 - lift, 3, 2, base);
+  art.set(32, 5 - lift, dark);
+  art.set(26, 4 - lift, '#1a1010');
+  art.set(24, 3 - lift, dark);
+  if (pose === 'act') {
+    art.fillRect(30, 7 - lift, 3, 1, '#3a1c1c');
+  } else {
+    art.set(31, 7, light);
+  }
+  // Sunlight along the back.
+  line(art, 6, 11, 18, 10 - hump, 1, light);
+  line(art, 21, 9 - hump, 24, 5 - lift, 1, light);
+  // A front flipper planted beneath the chest (reaching forward mid-step).
+  leg(art, 20, 13, ground, 2, dark, pose === 'step' ? 2 : 1);
+  art.outline(OUTLINE);
+  return art;
+}
+
 function lionDancers(pose: AnimalPose): PixelBuffer {
   const art = new PixelBuffer(38, 30);
   const red = '#d8382e';
@@ -462,6 +502,7 @@ const PAINTERS: Readonly<Record<AnimalKind, (pose: AnimalPose) => PixelBuffer>> 
   flamingo,
   penguin,
   'lion-dancers': lionDancers,
+  'sea-lion': seaLion,
 };
 
 /** One frame of an animal. */

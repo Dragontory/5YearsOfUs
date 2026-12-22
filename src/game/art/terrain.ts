@@ -1,6 +1,6 @@
 import { GAME_CONFIG } from '../config/gameConfig';
-import type { MapDefinition } from '../maps/mapTypes';
-import { terrainTileIndices, tileIndex } from '../maps/tilesets';
+import type { MapDefinition, WalkwayPaving } from '../maps/mapTypes';
+import { terrainTileIndices, tileIndex, type TilesetId } from '../maps/tilesets';
 import { walkwayField } from '../maps/walkways';
 import { parseHex } from '../utils/color';
 import { dither } from './dither';
@@ -136,6 +136,51 @@ export const TERRAIN_COLORS = {
   },
 } as const;
 
+export type CanopyColors = (typeof TERRAIN_COLORS)['canopy'];
+
+/**
+ * Woods of other trees than the park's: in California, eucalyptus, with gray-green
+ * leaves and pale, peeling trunks.
+ */
+const CANOPIES: Partial<Record<TilesetId, CanopyColors>> = {
+  california: {
+    outline: rgb('#1f2e2a'),
+    under: rgb('#2a3a33'),
+    trunk: rgb('#b7a991'),
+    trunkLight: rgb('#e4dccb'),
+    dark: rgb('#4a685a'),
+    mid: rgb('#668873'),
+    light: rgb('#86a68e'),
+    sun: rgb('#afc8a6'),
+  },
+};
+
+/** Rocks at the water, painted like the woods' crowns: rounded sandstone boulders. */
+export const ROCK_COLORS: CanopyColors = {
+  outline: rgb('#3a2c24'),
+  under: rgb('#4c3c31'),
+  trunk: rgb('#6b5646'),
+  trunkLight: rgb('#8a735e'),
+  dark: rgb('#7f6751'),
+  mid: rgb('#9a7f66'),
+  light: rgb('#b6987b'),
+  sun: rgb('#d0b496'),
+};
+
+/** The sea: wet sand at its edge, surf, turquoise shallows and deep blue beyond. */
+export const OCEAN_COLORS = {
+  wet: rgb('#b99a6c'),
+  foam: rgb('#f6f3e8'),
+  froth: rgb('#d7efeb'),
+  surf: rgb('#a6e3da'),
+  shallow: rgb('#6ccfcf'),
+  mid: rgb('#48b0cc'),
+  deep: rgb('#3893c4'),
+  deeper: rgb('#2d7bb4'),
+  swell: rgb('#9adbe0'),
+  glint: rgb('#e9f7f4'),
+} as const;
+
 /** Red brick paving, shared by walkways and the campus's brick tiles so they match. */
 export const BRICK_PAVING = {
   bricks: ['#b65a44', '#a9503d', '#c0664d', '#9f4a39'],
@@ -159,18 +204,64 @@ export function brickAt(x: number, y: number, seed = 0): string {
   return bricks[Math.floor(roll * bricks.length)] ?? bricks[0];
 }
 
+/** Pale concrete paving, shared by concrete walkways and tiles so they match. */
+export const CONCRETE_PAVING = {
+  base: '#e2d9c7',
+  light: '#ede6d9',
+  joint: '#c4baa6',
+  fleck: '#d2c8b4',
+  curb: '#cdc4b2',
+  edge: '#8c8371',
+} as const;
+
 /**
- * Walkways: brick paving with a pale stone curb and a soft dark line along each edge,
- * straight at any angle and rounded where walkways meet or end.
+ * The color of concrete paving at a pixel (world coordinates): slabs a tile square, a
+ * darker joint along their right and bottom edges and a light one along the top and
+ * left, a few flecks. It repeats every tile, so tiles and walkways line up.
+ */
+export function concreteAt(x: number, y: number): string {
+  const px = ((x % 16) + 16) % 16;
+  const py = ((y % 16) + 16) % 16;
+  if (px === 15 || py === 15) return CONCRETE_PAVING.joint;
+  if (px === 0 || py === 0) return CONCRETE_PAVING.light;
+  return hash(31, px, py) < 0.07 ? CONCRETE_PAVING.fleck : CONCRETE_PAVING.base;
+}
+
+const PAVINGS: Readonly<
+  Record<
+    WalkwayPaving,
+    { readonly at: (x: number, y: number, seed: number) => string; curb: string; edge: string }
+  >
+> = {
+  brick: { at: brickAt, curb: BRICK_PAVING.curb, edge: BRICK_PAVING.edge },
+  concrete: { at: concreteAt, curb: CONCRETE_PAVING.curb, edge: CONCRETE_PAVING.edge },
+};
+
+/**
+ * Walkways: brick (or concrete) paving with a pale curb and a soft dark line along each
+ * edge, straight at any angle and rounded where walkways meet or end.
  */
 export function paintWalkways(image: RgbaImage, map: MapDefinition, seed: number): void {
-  if (map.walkways.length === 0) return;
-  const field = walkwayField(map.walkways, image.width, image.height, 2);
-  // Over a brick plaza a walkway just joins it: the plaza's own bricks show, no curb.
-  const plaza = tileIndex(map.tileset, 'brick');
+  for (const paving of ['brick', 'concrete'] as const) {
+    const walkways = map.walkways.filter((walkway) => walkway.paving === paving);
+    if (walkways.length > 0) paintPaving(image, map, walkways, paving, seed);
+  }
+}
+
+function paintPaving(
+  image: RgbaImage,
+  map: MapDefinition,
+  walkways: MapDefinition['walkways'],
+  paving: WalkwayPaving,
+  seed: number,
+): void {
+  const field = walkwayField(walkways, image.width, image.height, 2);
+  // Over a plaza of the same paving a walkway just joins it: the plaza shows, no curb.
+  const plaza = tileIndex(map.tileset, paving);
   const tile = GAME_CONFIG.tileSize;
-  const edge = rgb(BRICK_PAVING.edge);
-  const curb = rgb(BRICK_PAVING.curb);
+  const style = PAVINGS[paving];
+  const edge = rgb(style.edge);
+  const curb = rgb(style.curb);
   const colors = new Map<string, Rgb>();
   for (let y = 0; y < image.height; y++) {
     for (let x = 0; x < image.width; x++) {
@@ -186,7 +277,7 @@ export function paintWalkways(image: RgbaImage, map: MapDefinition, seed: number
         put(image, index, curb);
         continue;
       }
-      const hex = brickAt(x, y, seed);
+      const hex = style.at(x, y, seed);
       let color = colors.get(hex);
       if (!color) {
         color = rgb(hex);
@@ -304,6 +395,138 @@ function blend(image: RgbaImage, index: number, color: Rgb, alpha: number): void
   }
 }
 
+/**
+ * The ocean: the sand darkens where the waves wet it, then a line of surf, turquoise
+ * shallows and blue that deepens out to sea, with lines of swell running along the
+ * shore and glints of light. The waves washing up are animated separately (see
+ * paintSurf and scenes/location/Surf.ts).
+ */
+export function paintOcean(image: RgbaImage, grid: TerrainGrid, tile: number, seed: number): void {
+  const near = coverage(grid, tile, 10);
+  const far = coverage(grid, tile, 40);
+  const wobble = valueNoise(seed + 21, 13);
+  const swells = valueNoise(seed + 22, 23);
+  const colors = OCEAN_COLORS;
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const index = y * image.width + x;
+      const raw = near[index]!;
+      if (raw <= 0.3) continue;
+      const f = raw < 0.75 ? raw + wobble(x, y) * 0.07 : raw;
+      if (f <= 0.34) continue;
+      if (f <= 0.5) {
+        // Wet sand, darker toward the water.
+        blend(image, index, colors.wet, Math.round(40 + ((f - 0.34) / 0.16) * 120));
+        continue;
+      }
+      if (f <= 0.545) {
+        put(
+          image,
+          index,
+          hash(seed + 23, Math.floor(x / 3), y) < 0.22 ? colors.froth : colors.foam,
+        );
+        continue;
+      }
+      if (f <= 0.6) {
+        put(image, index, dither(x, y, (f - 0.545) / 0.055) ? colors.shallow : colors.surf);
+        continue;
+      }
+      const depth = Math.max(0, Math.min(1, (far[index]! - 0.55) / 0.45));
+      let color =
+        depth < 0.25
+          ? dither(x, y, depth / 0.25)
+            ? colors.mid
+            : colors.shallow
+          : depth < 0.6
+            ? dither(x, y, (depth - 0.25) / 0.35)
+              ? colors.deep
+              : colors.mid
+            : dither(x, y, (depth - 0.6) / 0.4)
+              ? colors.deeper
+              : colors.deep;
+      // Swell: short dashes along the shore (the far field's contours), out past the
+      // surf but not in the open sea, where the field no longer changes.
+      if (depth > 0.12 && depth < 0.85 && f > 0.66) {
+        const contour = (far[index]! * 9 + swells(x, y) * 0.25) % 1;
+        if (contour < 0.05 && swells(x + 57, y + 31) > 0.1) color = colors.swell;
+      }
+      if (hash(seed + 24, Math.floor(x / 4), y) < 0.018 && f > 0.66) color = colors.glint;
+      put(image, index, color);
+    }
+  }
+}
+
+/** How many sets of waves wash up out of step with each other along the shore. */
+export const SURF_LAYERS = 3;
+
+/** The waves washing up the beach: pictures to fade in and out over the terrain. */
+export interface SurfPictures {
+  /** Where they go on the map (pixels), all the same size. */
+  readonly x: number;
+  readonly y: number;
+  /** One per set of waves; each covers its own stretches of shore. */
+  readonly layers: readonly RgbaImage[];
+}
+
+/**
+ * The waves washing up the sand, as pictures: a thin sheet of water reaching up the wet
+ * sand beyond the surf line, a line of foam at its edge. The shore is split into
+ * stretches that take turns, so the waves don't all arrive at once. Null without sea.
+ */
+export function paintSurf(map: MapDefinition): SurfPictures | null {
+  const ocean = terrainTileIndices(map.tileset).get('ocean');
+  if (!ocean) return null;
+  const tile = GAME_CONFIG.tileSize;
+  const width = map.width * tile;
+  const height = map.height * tile;
+  const grid: TerrainGrid = {
+    width: map.width,
+    height: map.height,
+    has: (x, y) => ocean.has(map.tiles[y]?.[x] ?? -1),
+  };
+  // The same edge as paintOcean's, so the waves start at its surf line.
+  const near = coverage(grid, tile, 10);
+  const wobble = valueNoise(terrainSeed(map.id) + 21, 13);
+  const reach = (index: number): number => {
+    const raw = near[index]!;
+    return raw > 0.3 && raw < 0.75
+      ? raw + wobble(index % width, Math.floor(index / width)) * 0.07
+      : raw;
+  };
+  const LOW = 0.38;
+  let left = width;
+  let right = -1;
+  let top = height;
+  let bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const f = reach(y * width + x);
+      if (f <= LOW || f > 0.5) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  if (right < 0) return null;
+  const w = right - left + 1;
+  const h = bottom - top + 1;
+  const layers = Array.from({ length: SURF_LAYERS }, () => emptyImage(w, h));
+  const stretch = valueNoise(terrainSeed(map.id) + 25, 30);
+  for (let y = top; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      const f = reach(y * width + x);
+      if (f <= LOW || f > 0.5) continue;
+      const along = Math.floor((x * 0.4 + y + stretch(x, y) * 20) / 44);
+      const layer = layers[((along % SURF_LAYERS) + SURF_LAYERS) % SURF_LAYERS]!;
+      const index = (y - top) * w + (x - left);
+      if (f <= LOW + 0.022) put(layer, index, OCEAN_COLORS.foam, 235);
+      else put(layer, index, OCEAN_COLORS.surf, Math.round(110 + ((f - LOW) / (0.5 - LOW)) * 90));
+    }
+  }
+  return { x: left, y: top, layers };
+}
+
 const SHADE: Rgb = [22, 44, 28];
 
 /**
@@ -342,10 +565,15 @@ export function paintWoodsShade(
  * outline, lit from the upper left. Where the woods end toward the bottom of the
  * screen, the crowns lift to show trunks in the shadow beneath them.
  */
-export function paintCanopy(image: RgbaImage, grid: TerrainGrid, tile: number, seed: number): void {
+export function paintCanopy(
+  image: RgbaImage,
+  grid: TerrainGrid,
+  tile: number,
+  seed: number,
+  colors: CanopyColors = TERRAIN_COLORS.canopy,
+): void {
   const field = coverage(grid, tile, 6);
   const lumps = valueNoise(seed + 6, 8);
-  const colors = TERRAIN_COLORS.canopy;
   // Which pixels are woods, worked out once (the checks below look around a lot).
   const mask = new Uint8Array(image.width * image.height);
   for (let y = 0; y < image.height; y++) {
@@ -395,7 +623,7 @@ export function paintCanopy(image: RgbaImage, grid: TerrainGrid, tile: number, s
         put(image, index, colors.dark);
         continue;
       }
-      put(image, index, crownColor(x, y, seed, crownAt));
+      put(image, index, crownColor(x, y, seed, crownAt, colors));
     }
   }
 }
@@ -440,8 +668,8 @@ function crownColor(
   y: number,
   seed: number,
   crownAt: (column: number, row: number) => Crown,
+  colors: CanopyColors,
 ): Rgb {
-  const colors = TERRAIN_COLORS.canopy;
   const column = Math.floor(x / CROWN);
   const row = Math.floor(y / CROWN);
   let best: Crown | undefined;
@@ -554,15 +782,19 @@ export function paintMapTerrain(map: MapDefinition): RgbaImage | null {
   });
   const paths = terrains.get('path');
   const water = terrains.get('water');
+  const ocean = terrains.get('ocean');
+  const rocks = terrains.get('rocks');
   const woods = terrains.get('woods');
   const roads = terrains.get('road');
   if (roads) paintCurbs(image, gridOf(roads), gridOf(terrains.get('driveway') ?? new Set()), tile);
   paintWalkways(image, map, seed);
   if (paths) paintPaths(image, gridOf(paths), tile, seed);
   if (water) paintWater(image, gridOf(water), tile, seed);
+  if (ocean) paintOcean(image, gridOf(ocean), tile, seed);
+  if (rocks) paintCanopy(image, gridOf(rocks), tile, seed + 50, ROCK_COLORS);
   if (woods) {
     paintWoodsShade(image, gridOf(woods), tile, seed);
-    paintCanopy(image, gridOf(woods), tile, seed);
+    paintCanopy(image, gridOf(woods), tile, seed, CANOPIES[map.tileset]);
   }
   return image;
 }

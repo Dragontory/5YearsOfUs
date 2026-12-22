@@ -89,15 +89,16 @@ A tileset lists its tile names and, optionally, which of them are **solid**. Sol
 are walls: nobody walks through them. Neighbouring solid tiles are merged into a few
 large collision boxes when the map loads.
 
-| Tileset   | Tiles                                                                                                                                                                                                                                                                                                     |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sandbox` | `grass`, `grass-tuft`, `flowers`, `path` (nothing solid)                                                                                                                                                                                                                                                  |
-| `club`    | Floors: `court` (blue hard court), `runoff` (green surround), `wood`, `carpet`, `mat`, `threshold`. Solid: `wall-top`, `backdrop`, `backdrop-base`, `divider`, `lobby-wall`, `lobby-wall-base`, `glass`, `glass-base`.                                                                                    |
-| `rink`    | Floors: `rubber`, `wood`, `mat`, `threshold`, `threshold-side` (a door in a side wall), `gate`. Ice: `ice`, `ice-scuffed`. Solid: `wall-top`, `wall`, `wall-base`, and the boards (see below).                                                                                                            |
-| `park`    | `grass`, `grass-2`, `grass-flowers`, `clover`, `stone` (paving). Terrain (see below): `path`, `bridge`. Solid: `water`, `woods`.                                                                                                                                                                          |
-| `suburb`  | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers`, `mulch`, `sidewalk`, `brick` (plaza paving). Roads (see below): `road`, `road-line-h` / `road-line-v` (dashed center line), `crosswalk-h` / `crosswalk-v`, `parking-line`; and `driveway`. Terrain: `path`. Solid: `water`, `woods`. |
-| `campus`  | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers` (scarlet and white), `mulch`, `brick` (plaza paving that matches the walkways), `stone` (limestone slabs), `sidewalk`. Roads: `road`, `road-line-h`, `crosswalk-h`. Solid: `water`, `woods`.                                          |
-| `zoo`     | `grass`, `grass-2`, `flowers`, `plaza` (paving). Terrain: `path`. Solid: `water`, `pool` (water in an exhibit's earth), `woods`. Exhibit ground, solid but props stand on it: `meadow`, `savanna`, `dirt`, `bark`, `outback`, `rockwork`, and the festival's `stage` with its red `stage-front`.          |
+| Tileset      | Tiles                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sandbox`    | `grass`, `grass-tuft`, `flowers`, `path` (nothing solid)                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `club`       | Floors: `court` (blue hard court), `runoff` (green surround), `wood`, `carpet`, `mat`, `threshold`. Solid: `wall-top`, `backdrop`, `backdrop-base`, `divider`, `lobby-wall`, `lobby-wall-base`, `glass`, `glass-base`.                                                                                                                                                                                                                                                    |
+| `rink`       | Floors: `rubber`, `wood`, `mat`, `threshold`, `threshold-side` (a door in a side wall), `gate`. Ice: `ice`, `ice-scuffed`. Solid: `wall-top`, `wall`, `wall-base`, and the boards (see below).                                                                                                                                                                                                                                                                            |
+| `park`       | `grass`, `grass-2`, `grass-flowers`, `clover`, `stone` (paving). Terrain (see below): `path`, `bridge`. Solid: `water`, `woods`.                                                                                                                                                                                                                                                                                                                                          |
+| `suburb`     | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers`, `mulch`, `sidewalk`, `brick` (plaza paving). Roads (see below): `road`, `road-line-h` / `road-line-v` (dashed center line), `crosswalk-h` / `crosswalk-v`, `parking-line`; and `driveway`. Terrain: `path`. Solid: `water`, `woods`.                                                                                                                                                                 |
+| `campus`     | `grass`, `grass-2`, `lawn` and `lawn-alt` (mown stripes), `flowers` (scarlet and white), `mulch`, `brick` (plaza paving that matches the walkways), `stone` (limestone slabs), `sidewalk`. Roads: `road`, `road-line-h`, `crosswalk-h`. Solid: `water`, `woods`.                                                                                                                                                                                                          |
+| `zoo`        | `grass`, `grass-2`, `flowers`, `plaza` (paving). Terrain: `path`. Solid: `water`, `pool` (water in an exhibit's earth), `woods`. Exhibit ground, solid but props stand on it: `meadow`, `savanna`, `dirt`, `bark`, `outback`, `rockwork`, and the festival's `stage` with its red `stage-front`.                                                                                                                                                                          |
+| `california` | `grass`, `grass-2`, `dry-grass`, `lawn` and `lawn-alt`, `flowers` (bougainvillea), `mulch` (with succulents), `concrete` (pale slabs that match concrete walkways), `plaza` (terracotta), `sidewalk`, `sand`. Roads: `road`, `road-line-h` / `road-line-v`, `crosswalk-h` / `crosswalk-v`. Terrain: `path`. Solid: `ocean` (the sea, with surf), `woods` (eucalyptus). Solid but props stand on them: `rocks` (sandstone at the water) and `track` (the trolley's rails). |
 
 A wall is drawn as a top row (`wall-top`, seen from above) over a face (`backdrop` /
 `lobby-wall`, with a `-base` skirting row at the floor). `glass` is the viewing window
@@ -117,6 +118,17 @@ themselves. A path two tiles wide looks best. In the park, `bridge` counts as bo
 and water (the creek runs under it) but is not solid; put a `footbridge` decal on it.
 Collision still comes from the tiles alone: `water` and `woods` are solid, `path` and
 `bridge` are not.
+
+**The sea** (`california`) is the `ocean` terrain. It is painted deep blue far out,
+turquoise in the shallows, with a line of foam and wet sand where it meets the beach,
+swell lines and glints. **Waves** wash up the wet sand by themselves: the shore is cut
+into stretches that take turns, so there are always a few coming in somewhere (with
+reduced motion the sea is calm). Put sand along the sea's edge, a few tiles deep, for
+the waves to run up. The sea is solid. Unlike `water` it has no ducks, and animals
+don't avoid it, so keep an animal group's rectangle off it (the sea lions' covers only
+rocks). **Rocks** (`rocks`) are painted as rounded sandstone boulders with natural
+edges, like the woods' treetops. Each tileset gives its woods their own colors:
+the `california` woods are blue-grey eucalyptus.
 
 **Exhibit ground** (zoo) is solid, so visitors stay on the paths, but unlike a wall,
 props may stand on it: trees, rocks and climbing frames inside an exhibit, and its fence
@@ -148,57 +160,66 @@ LiiiiiiiiijiiR
 
 ### Props
 
-| Kind                                                                                                | Size (tiles)                                                               |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `tree`, `bush`, `rock`, `fence`, `sign`, `board` (sandbox)                                          | 1                                                                          |
-| `ball-basket`, `ball-machine`, `vending-machine`, `water-cooler`, `plant`                           | 1                                                                          |
-| `bench`, `bench-racket` (a racket lying on it), `racket-bag`, `trophy-case`                         | 2                                                                          |
-| `chairs`                                                                                            | 3                                                                          |
-| `reception-desk`                                                                                    | 4                                                                          |
-| `net`                                                                                               | 10 (a full court width, posts included)                                    |
-| `doorway`                                                                                           | 2, **not solid**: an open door frame drawn into a wall, to walk through    |
-| `window`, `banner`, `scoreboard`, `notice-board` (2); `clock`, `photo-frame`, `court-sign` (1)      | **Hanging**: not solid, and lifted up the wall. Place them on a wall tile. |
-| `skate-aid` (a penguin to hold on to), `snowman` (ice rink)                                         | 1                                                                          |
-| `bench-skates` (skates and mittens on it), `lockers`, `winter-tree`, `photo-spot`                   | 2                                                                          |
-| `skate-shelves`, `cocoa-stand`, `resurfacer`                                                        | 3                                                                          |
-| `rental-counter`, `bleachers`                                                                       | 4                                                                          |
-| `string-lights`, `snowflake-banner` (3); `rink-sign`, `wreath` (1)                                  | **Hanging** (ice rink). `rink-sign` also hangs on boards.                  |
-| `arena-sign` (4), `hockey-banner`, `skating-banner`, `hockey-scoreboard` (2, 2, 3)                  | **Hanging** (Thornton Park Ice Arena's signs, banners and scoreboard).     |
-| `skate-night-sign` (a "Friday Night Skate" board)                                                   | 2                                                                          |
-| `oak`, `maple` (autumn), `birch`, `pine` (park)                                                     | 1, **tall**: the crown reaches up and out over the tiles around it         |
-| `shrub`, `lamp-post`, `trash-bin`, `viewer`, `rail-fence`, `wildflowers`, `stump`, `boulder`        | 1                                                                          |
-| `birdhouse` (on a post), `photo-post` (a camera sign for a photo spot)                              | 1                                                                          |
-| `reeds`                                                                                             | 1, **not solid**: place them at the water's edge or in the water           |
-| `park-bench`, `trail-sign` (a carved trail map), `log`                                              | 2                                                                          |
-| `picnic-table`, `flower-bed`                                                                        | 3                                                                          |
-| `house-colonial`, `house-cape` (suburb)                                                             | 5 wide × 3 deep, **tall**                                                  |
-| `house-ranch`, `house-split` (with a garage)                                                        | 6 wide × 3 deep, **tall**                                                  |
-| `shop-red`, `shop-green`, `shop-blue`, `shop-gold` (lettered: one line)                             | 4 wide × 2 deep, **tall**                                                  |
-| `car-red`, `car-blue`, `car-silver`, `car-green` (nose to the right; `flip` for left)               | 2                                                                          |
-| `mailbox`, `hydrant`, `stop-sign`, `street-sign`, `picket-fence`, `hedge`, `garbage-bins`           | 1                                                                          |
-| `basketball-hoop`                                                                                   | 1, **tall**                                                                |
-| `town-sign` (lettered: two lines), `neighborhood-sign` (lettered: two lines, between stone pillars) | 3                                                                          |
-| `zoo-fence` (an exhibit's front fence, on its ground; joins up tile to tile)                        | 1, **not solid** (the ground behind it is)                                 |
-| `info-board` (an information board), `bamboo`                                                       | 1 (`bamboo` **tall**)                                                      |
-| `acacia` (a savanna tree)                                                                           | 1, **tall**                                                                |
-| `climbing-frame` (logs and ropes)                                                                   | 2, **tall**                                                                |
-| `zoo-sign` (lettered: two lines), `food-stall` (lettered: one line, **tall**, glows at night)       | 3                                                                          |
-| `gift-shop` (lettered: one line)                                                                    | 5 wide × 2 deep, **tall**                                                  |
-| `zoo-arch` (lettered: two lines), `lantern-gate` (lettered: two lines, glows)                       | 6, **not solid** and **tall**: walked under                                |
-| `lion-lantern`, `panda-lantern` (glow)                                                              | 2 (`lion-lantern` **tall**)                                                |
-| `lantern-post` (glows), `lotus-lantern` (glows; **not solid**, place it on water)                   | 1 (`lantern-post` **tall**)                                                |
-| `lantern-tree` (a tree of glowing flowers), `festival-sign` (lettered: two lines, glows)            | 3 (`lantern-tree` **tall**)                                                |
-| `lantern-tunnel` (an arch of lights to walk through)                                                | 3, **not solid**, **tall**                                                 |
-| `dragon-lantern` (glows)                                                                            | 8 wide × 2 deep, **tall**                                                  |
-| `thompson-library` (lettered: one line)                                                             | 18 wide × 4 deep, **tall**                                                 |
-| `ohio-stadium` (the rotunda and stands; lettered: one line)                                         | 16 wide × 3 deep, **tall**                                                 |
-| `orton-hall` (with its bell tower), `campus-hall` (lettered: one line)                              | 8 wide × 3 deep, **tall**                                                  |
-| `university-hall` (with its clock tower)                                                            | 10 wide × 3 deep, **tall**                                                 |
-| `campus-gate` (brick piers and an iron arch; lettered: two lines)                                   | 6, **not solid** and **tall**: walked under                                |
-| `building-sign` (a hall's name; lettered: two lines), `direction-sign` (lettered: two lines)        | 3                                                                          |
-| `campus-bench`, `bike-rack`, `campus-map`, `lawn-blanket` (two students studying)                   | 2                                                                          |
-| `buckeye` (**tall**), `campus-lamp` (with scarlet and gray banners, **tall**)                       | 1                                                                          |
-| `lake-fountain`                                                                                     | 1, **not solid**: place it on water                                        |
+| Kind                                                                                                                      | Size (tiles)                                                               |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `tree`, `bush`, `rock`, `fence`, `sign`, `board` (sandbox)                                                                | 1                                                                          |
+| `ball-basket`, `ball-machine`, `vending-machine`, `water-cooler`, `plant`                                                 | 1                                                                          |
+| `bench`, `bench-racket` (a racket lying on it), `racket-bag`, `trophy-case`                                               | 2                                                                          |
+| `chairs`                                                                                                                  | 3                                                                          |
+| `reception-desk`                                                                                                          | 4                                                                          |
+| `net`                                                                                                                     | 10 (a full court width, posts included)                                    |
+| `doorway`                                                                                                                 | 2, **not solid**: an open door frame drawn into a wall, to walk through    |
+| `window`, `banner`, `scoreboard`, `notice-board` (2); `clock`, `photo-frame`, `court-sign` (1)                            | **Hanging**: not solid, and lifted up the wall. Place them on a wall tile. |
+| `skate-aid` (a penguin to hold on to), `snowman` (ice rink)                                                               | 1                                                                          |
+| `bench-skates` (skates and mittens on it), `lockers`, `winter-tree`, `photo-spot`                                         | 2                                                                          |
+| `skate-shelves`, `cocoa-stand`, `resurfacer`                                                                              | 3                                                                          |
+| `rental-counter`, `bleachers`                                                                                             | 4                                                                          |
+| `string-lights`, `snowflake-banner` (3); `rink-sign`, `wreath` (1)                                                        | **Hanging** (ice rink). `rink-sign` also hangs on boards.                  |
+| `arena-sign` (4), `hockey-banner`, `skating-banner`, `hockey-scoreboard` (2, 2, 3)                                        | **Hanging** (Thornton Park Ice Arena's signs, banners and scoreboard).     |
+| `skate-night-sign` (a "Friday Night Skate" board)                                                                         | 2                                                                          |
+| `oak`, `maple` (autumn), `birch`, `pine` (park)                                                                           | 1, **tall**: the crown reaches up and out over the tiles around it         |
+| `shrub`, `lamp-post`, `trash-bin`, `viewer`, `rail-fence`, `wildflowers`, `stump`, `boulder`                              | 1                                                                          |
+| `birdhouse` (on a post), `photo-post` (a camera sign for a photo spot)                                                    | 1                                                                          |
+| `reeds`                                                                                                                   | 1, **not solid**: place them at the water's edge or in the water           |
+| `park-bench`, `trail-sign` (a carved trail map), `log`                                                                    | 2                                                                          |
+| `picnic-table`, `flower-bed`                                                                                              | 3                                                                          |
+| `house-colonial`, `house-cape` (suburb)                                                                                   | 5 wide × 3 deep, **tall**                                                  |
+| `house-ranch`, `house-split` (with a garage)                                                                              | 6 wide × 3 deep, **tall**                                                  |
+| `shop-red`, `shop-green`, `shop-blue`, `shop-gold` (lettered: one line)                                                   | 4 wide × 2 deep, **tall**                                                  |
+| `car-red`, `car-blue`, `car-silver`, `car-green` (nose to the right; `flip` for left)                                     | 2                                                                          |
+| `mailbox`, `hydrant`, `stop-sign`, `street-sign`, `picket-fence`, `hedge`, `garbage-bins`                                 | 1                                                                          |
+| `basketball-hoop`                                                                                                         | 1, **tall**                                                                |
+| `town-sign` (lettered: two lines), `neighborhood-sign` (lettered: two lines, between stone pillars)                       | 3                                                                          |
+| `zoo-fence` (an exhibit's front fence, on its ground; joins up tile to tile)                                              | 1, **not solid** (the ground behind it is)                                 |
+| `info-board` (an information board), `bamboo`                                                                             | 1 (`bamboo` **tall**)                                                      |
+| `acacia` (a savanna tree)                                                                                                 | 1, **tall**                                                                |
+| `climbing-frame` (logs and ropes)                                                                                         | 2, **tall**                                                                |
+| `zoo-sign` (lettered: two lines), `food-stall` (lettered: one line, **tall**, glows at night)                             | 3                                                                          |
+| `gift-shop` (lettered: one line)                                                                                          | 5 wide × 2 deep, **tall**                                                  |
+| `zoo-arch` (lettered: two lines), `lantern-gate` (lettered: two lines, glows)                                             | 6, **not solid** and **tall**: walked under                                |
+| `lion-lantern`, `panda-lantern` (glow)                                                                                    | 2 (`lion-lantern` **tall**)                                                |
+| `lantern-post` (glows), `lotus-lantern` (glows; **not solid**, place it on water)                                         | 1 (`lantern-post` **tall**)                                                |
+| `lantern-tree` (a tree of glowing flowers), `festival-sign` (lettered: two lines, glows)                                  | 3 (`lantern-tree` **tall**)                                                |
+| `lantern-tunnel` (an arch of lights to walk through)                                                                      | 3, **not solid**, **tall**                                                 |
+| `dragon-lantern` (glows)                                                                                                  | 8 wide × 2 deep, **tall**                                                  |
+| `thompson-library` (lettered: one line)                                                                                   | 18 wide × 4 deep, **tall**                                                 |
+| `ohio-stadium` (the rotunda and stands; lettered: one line)                                                               | 16 wide × 3 deep, **tall**                                                 |
+| `orton-hall` (with its bell tower), `campus-hall` (lettered: one line)                                                    | 8 wide × 3 deep, **tall**                                                  |
+| `university-hall` (with its clock tower)                                                                                  | 10 wide × 3 deep, **tall**                                                 |
+| `campus-gate` (brick piers and an iron arch; lettered: two lines)                                                         | 6, **not solid** and **tall**: walked under                                |
+| `building-sign` (a hall's name; lettered: two lines), `direction-sign` (lettered: two lines)                              | 3                                                                          |
+| `campus-bench`, `bike-rack`, `campus-map`, `lawn-blanket` (two students studying)                                         | 2                                                                          |
+| `buckeye` (**tall**), `campus-lamp` (with scarlet and gray banners, **tall**)                                             | 1                                                                          |
+| `lake-fountain`                                                                                                           | 1, **not solid**: place it on water                                        |
+| `geisel-library` (UC San Diego's library: a tower of floors widening upward, on struts)                                   | 12 wide × 4 deep, **tall**                                                 |
+| `student-center` (lettered: one line)                                                                                     | 12 wide × 3 deep, **tall**                                                 |
+| `campus-building` (a modern hall; lettered: one line)                                                                     | 9 wide × 3 deep, **tall**                                                  |
+| `trolley` (a red trolley car; stand it on `track`)                                                                        | 8, **tall**                                                                |
+| `trolley-shelter` (lettered: one line), `campus-sign`, `coast-sign` (lettered: two lines)                                 | 3 (`trolley-shelter` **tall**)                                             |
+| `cafe-coral`, `cafe-teal`, `cafe-yellow` (a cafe with a striped awning; lettered: one line)                               | 5 wide × 2 deep, **tall**                                                  |
+| `patio-table` (under an umbrella, **tall**), `club-table` (flyers), `lifeguard-tower` (**tall**), `surfboards` (**tall**) | 2                                                                          |
+| `eucalyptus`, `fan-palm`, `date-palm`, `jacaranda` (in bloom)                                                             | 1, **tall**                                                                |
+| `coast-railing` (an iron railing along a bluff; joins up tile to tile)                                                    | 1                                                                          |
 
 A **wide prop**'s `x` is its leftmost tile. Its art is centered on its whole footprint.
 A **deep prop** (a house, a shop) also covers rows above `y`: a house at `y` 11 stands on
@@ -233,6 +254,12 @@ for a set number of lines and pixels per line:
 | `building-sign`     | 2     | 40 px (about 10 letters)  |
 | `campus-gate`       | 2     | 72 px (about 18 letters)  |
 | `direction-sign`    | 2     | 40 px (about 10 letters)  |
+| `student-center`    | 1     | 96 px (about 24 letters)  |
+| `campus-building`   | 1     | 64 px (about 16 letters)  |
+| `trolley-shelter`   | 1     | 36 px (about 9 letters)   |
+| `cafe-…`            | 1     | 52 px (about 13 letters)  |
+| `campus-sign`       | 2     | 40 px (about 10 letters)  |
+| `coast-sign`        | 2     | 42 px (about 10 letters)  |
 
 A letter is 3 px wide plus a 1 px gap (`M`, `N` and `W` are 5 px, a space 2 px).
 `npm run validate` reports text that is too long, says by how much, and warns about
@@ -305,7 +332,9 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
 - **Fireflies** (`"fireflies": 16`) drift slowly about the screen, each blinking softly
   every few seconds. They come back in view when she walks on.
 - **Light**: `"afternoon"` tints the scene warmly with a golden glow from the upper
-  left; `"golden-hour"` is an evening sun low on the left, rosier, with gently darkened
+  left; `"sunny"` is bright, clear midday light (California), barely tinted;
+  `"sunset"` is a warm orange and pink evening with the sun going down low on the left
+  and softly darkened corners; `"golden-hour"` is an evening sun low on the left, rosier, with gently darkened
   corners; `"night"` is a deep blue evening with a faint moonlight from the upper right
   and darker corners. At night, **lanterns glow**: every prop or decal that glows (the
   lantern kinds above, food stalls, the garland) adds a soft colored light around
@@ -314,16 +343,17 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
   been in it a moment, the light fades to it over about a second and a half, and back
   when she leaves. Where she arrives, its light is there from the start. Chapter 5's
   lantern festival works this way: night behind the lantern gate, day in the rest of the
-  zoo.
+  zoo. Chapter 7 does it too: sunny on campus, sunset on the coast.
 
 None of them block anyone. With reduced motion there are no falling leaves or
 fireflies, and birds and ducks stay still.
 
 ### Walkways, students and squirrels
 
-**Walkways** are brick paths drawn as lines, so they can run at any angle, like the
+**Walkways** are paths drawn as lines, so they can run at any angle, like the
 diagonals across the Oval. Each is a list of at least two points in tiles (halves
-allowed, as for routes) and a `width` in tiles (1–4, default 2):
+allowed, as for routes), a `width` in tiles (1–4, default 2) and a `paving`: `"brick"`
+(the default) or `"concrete"` (pale slabs, as at UC San Diego):
 
 ```json
 "walkways": [
@@ -332,9 +362,9 @@ allowed, as for routes) and a `width` in tiles (1–4, default 2):
 ]
 ```
 
-The game paints them over the ground as smooth brick with a pale curb and rounded ends.
-Over `brick` tiles they paint nothing, so a walkway runs into a brick plaza without a
-seam. They are paint only: everyone can walk on and off them as on grass. A point may
+The game paints them over the ground as smooth brick (or concrete) with a pale curb and
+rounded ends. Over tiles of the same paving (`brick` or `concrete`) they paint nothing,
+so a walkway runs into a plaza without a seam. They are paint only: everyone can walk on and off them as on grass. A point may
 sit on the map's edge (`x` equal to its width), so a walkway can run off the map.
 
 **Students** (`"students": 8`) walk the walkways. Walkways that share a point exactly
@@ -379,9 +409,10 @@ of one kind wandering a rectangle of tiles, its exhibit:
 ```
 
 Kinds: `giraffe`, `zebra`, `elephant`, `kangaroo`, `lemur`, `gorilla`, `red-panda`,
-`tiger`, `flamingo`, `penguin` and `lion-dancers`. `count` is 1–6 (default 1). Each
+`tiger`, `flamingo`, `penguin`, `lion-dancers` and `sea-lion` (chapter 7's, on the
+cove's rocks). `count` is 1–6 (default 1). Each
 animal walks a little way, pauses, sometimes does its thing (grazes, raises its trunk,
-sits up, sunbathes, rests on one leg, lies down), and walks on, always inside its
+sits up, sunbathes, rests on one leg, lies down, barks), and walks on, always inside its
 rectangle. Kangaroos hop, and the lion dance prances about its stage. They stand only on
 tiles with no solid prop, and keep out of water, except elephants and flamingos, which
 wade. Animals have no collision of their own: make the exhibit's ground solid (see

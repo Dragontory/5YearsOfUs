@@ -393,6 +393,43 @@ const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
       [1, 'rgb(222, 206, 222)'],
     ],
   },
+  // A bright California day: clear light from high on the left, barely tinted, the far
+  // corner only a touch cooler. No darkened corners.
+  sunny: {
+    glow: {
+      x: -20,
+      y: -90,
+      stops: [
+        [0, 'rgba(255, 236, 170, 0.3)'],
+        [0.5, 'rgba(255, 226, 150, 0.1)'],
+        [1, 'rgba(255, 220, 140, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(255, 253, 244)'],
+      [0.6, 'rgb(253, 250, 242)'],
+      [1, 'rgb(238, 236, 240)'],
+    ],
+  },
+  // The sun going down over the sea, to the left: a big orange glow low on that side,
+  // everything rose and peach, the far corner violet.
+  sunset: {
+    glow: {
+      x: -60,
+      y: 150,
+      stops: [
+        [0, 'rgba(255, 160, 70, 0.55)'],
+        [0.4, 'rgba(255, 120, 100, 0.2)'],
+        [1, 'rgba(230, 90, 140, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(255, 226, 190)'],
+      [0.5, 'rgb(252, 206, 194)'],
+      [1, 'rgb(206, 172, 212)'],
+    ],
+    vignette: 'rgb(190, 146, 178)',
+  },
   // A summer evening: the sun low in the west, everything warm and a little rosy, the
   // corners soft, like a remembered photograph.
   'golden-hour': {

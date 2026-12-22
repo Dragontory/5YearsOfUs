@@ -132,6 +132,26 @@ export const PROP_KINDS = [
   'campus-map',
   'lawn-blanket',
   'lake-fountain',
+  // UC San Diego and La Jolla (chapter 7).
+  'geisel-library',
+  'student-center',
+  'campus-building',
+  'trolley',
+  'trolley-shelter',
+  'cafe-coral',
+  'cafe-teal',
+  'cafe-yellow',
+  'patio-table',
+  'club-table',
+  'eucalyptus',
+  'fan-palm',
+  'date-palm',
+  'jacaranda',
+  'lifeguard-tower',
+  'coast-railing',
+  'campus-sign',
+  'coast-sign',
+  'surfboards',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -193,6 +213,16 @@ const shop = (kind: PropKind): PropSpec =>
     body: { width: 62, height: 28 },
     tall: true,
     lettering: { lines: 1, width: 54, text: ['SHOP'] },
+  });
+
+/** A cafe on the coast, 5 tiles wide and 2 deep, with its name on the sign. */
+const cafe = (kind: PropKind): PropSpec =>
+  club(kind, {
+    width: 5,
+    depth: 2,
+    body: { width: 78, height: 28 },
+    tall: true,
+    lettering: { lines: 1, width: 52, text: ['CAFE'] },
   });
 
 /** A parked car, side on, 2 tiles long. */
@@ -545,6 +575,78 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   'lawn-blanket': club('lawn-blanket', { width: 2, body: { width: 32, height: 10 } }),
   // Rises from the water, which is solid already.
   'lake-fountain': club('lake-fountain', { body: { width: 14, height: 4 }, solid: false }),
+  // UC San Diego and La Jolla (chapter 7). The library's top floors reach out over the
+  // tiles either side of its footprint.
+  'geisel-library': club('geisel-library', {
+    width: 12,
+    depth: 4,
+    body: { width: 164, height: 58 },
+    tall: true,
+  }),
+  'student-center': club('student-center', {
+    width: 12,
+    depth: 3,
+    body: { width: 188, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 96, text: ['STUDENT CENTER'] },
+  }),
+  'campus-building': club('campus-building', {
+    width: 9,
+    depth: 3,
+    body: { width: 140, height: 44 },
+    tall: true,
+    lettering: { lines: 1, width: 64, text: ['HALL'] },
+  }),
+  // On the track, which is solid ground.
+  trolley: club('trolley', { width: 8, body: { width: 124, height: 10 }, tall: true }),
+  'trolley-shelter': club('trolley-shelter', {
+    width: 3,
+    body: { width: 44, height: 6 },
+    tall: true,
+    lettering: { lines: 1, width: 36, text: ['TROLLEY'] },
+  }),
+  'cafe-coral': cafe('cafe-coral'),
+  'cafe-teal': cafe('cafe-teal'),
+  'cafe-yellow': cafe('cafe-yellow'),
+  'patio-table': club('patio-table', { width: 2, body: { width: 28, height: 6 }, tall: true }),
+  'club-table': club('club-table', { width: 2, body: { width: 30, height: 6 } }),
+  eucalyptus: club('eucalyptus', {
+    body: { width: 8, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  'fan-palm': club('fan-palm', {
+    body: { width: 6, height: 5 },
+    shadow: TextureKeys.ShadowSmall,
+    tall: true,
+  }),
+  'date-palm': club('date-palm', {
+    body: { width: 10, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  jacaranda: club('jacaranda', {
+    body: { width: 10, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  'lifeguard-tower': club('lifeguard-tower', {
+    width: 2,
+    body: { width: 30, height: 8 },
+    tall: true,
+  }),
+  'coast-railing': club('coast-railing', { body: { width: 16, height: 4 } }),
+  'campus-sign': club('campus-sign', {
+    width: 3,
+    body: { width: 46, height: 5 },
+    lettering: { lines: 2, width: 40, text: ['CAMPUS'] },
+  }),
+  'coast-sign': club('coast-sign', {
+    width: 3,
+    body: { width: 46, height: 5 },
+    lettering: { lines: 2, width: 42, text: ['LA JOLLA'] },
+  }),
+  surfboards: club('surfboards', { width: 2, body: { width: 30, height: 6 }, tall: true }),
 };
 
 /** Footprint width in tiles. */

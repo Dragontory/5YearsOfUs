@@ -5,7 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 13 of 22 (chapter 6: Ohio State University). The game opens on an
+> **Status:** Iteration 14 of 22 (chapter 7: UC San Diego & San Diego). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -25,9 +25,12 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > walkways, Thompson Library, Ohio Stadium, the halls around the Oval and Mirror Lake,
 > with students walking about with their backpacks, squirrels on the lawns and four
 > memories; leaving west, a little plane flies across the chapter map to California.
-> The other chapters are
-> playable in order on temporary layouts built from their content until their real
-> environments are made (Iterations 14–18). Finding a chapter's
+> Chapter 7 is UC San Diego and La Jolla in bright California sun: Price Center, Library
+> Walk and Geisel Library, students and a red trolley, then a trail through the
+> eucalyptus down to the coast at sunset, with a beach, palms, sea lions on the rocks of
+> the cove, waves washing up the sand and three little cafes, and four memories. The
+> other chapters are playable in order on temporary layouts built from their content
+> until their real environments are made (Iterations 15–18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -144,7 +147,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │   └── sandbox/         Test area content and labeled sample photos
 │   ├── maps/                Map layouts (JSON): sandbox, mvrc (chapter 1),
 │   │                        ice-skating (chapter 2), beachwood-park (chapter 3),
-│   │                        cleveland (chapter 4)
+│   │                        cleveland (chapter 4), zoo (chapter 5),
+│   │                        ohio-state (chapter 6), ucsd-san-diego (chapter 7)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -228,6 +232,10 @@ automated GitHub Actions deployment is set up in Iteration 22.
   gift shop and food stalls, and the lantern festival's lanterns, dragons, lions and
   lion dance), the campus (its brick walkways, library, stadium, halls, gateway, lamps,
   benches, students and their backpacks, squirrels; drawn as impressions, with no
+  university logos or marks), UC San Diego and La Jolla (concrete walkways, Geisel
+  Library, Price Center and the halls, the trolley and its shelter, club and patio
+  tables, eucalyptus, palms and jacarandas, the sea with its surf, sandstone rocks, the
+  lifeguard tower, surfboards, cafes, signs and the sea lions; impressions too, with no
   university logos or marks), the plane and car of the journey to California, the small
   capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card

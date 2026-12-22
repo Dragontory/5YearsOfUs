@@ -34,9 +34,10 @@ export interface MapDefinition {
    */
   readonly routes: Readonly<Record<string, readonly MapPoint[]>>;
   /**
-   * The light over the whole place: "afternoon" is warm sunshine, "golden-hour" the
-   * low, glowing light of a summer evening, "night" a dark blue evening where lanterns
-   * glow. None by default. A region can have its own (see MapRegion).
+   * The light over the whole place: "afternoon" is warm sunshine, "sunny" the bright,
+   * clear light of a California day, "golden-hour" the low, glowing light of a summer
+   * evening, "sunset" the sun going down over the sea, "night" a dark blue evening where
+   * lanterns glow. None by default. A region can have its own (see MapRegion).
    */
   readonly light?: MapLight;
   /** Leaves drifting down on the breeze. */
@@ -72,7 +73,12 @@ export interface MapDefinition {
 export interface MapWalkway {
   readonly points: readonly MapPoint[];
   readonly width: number;
+  /** What it is paved with: red brick (the default) or pale concrete. */
+  readonly paving: WalkwayPaving;
 }
+
+export const WALKWAY_PAVINGS = ['brick', 'concrete'] as const;
+export type WalkwayPaving = (typeof WALKWAY_PAVINGS)[number];
 
 /** A named rectangle of tiles. */
 export interface MapRegion {
@@ -114,7 +120,7 @@ export const MAX_STUDENTS = 10;
 export const MAX_SQUIRRELS = 8;
 
 /** Kinds of light over a whole place. */
-export const MAP_LIGHTS = ['afternoon', 'golden-hour', 'night'] as const;
+export const MAP_LIGHTS = ['afternoon', 'sunny', 'golden-hour', 'sunset', 'night'] as const;
 export type MapLight = (typeof MAP_LIGHTS)[number];
 
 /** A tile, by its column and row. */

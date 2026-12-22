@@ -101,6 +101,7 @@ describe('walkways on the map', () => {
             { x: 4, y: 2.5 },
           ],
           width: 1,
+          paving: 'concrete',
         },
       ],
       students: 3,
@@ -114,6 +115,7 @@ describe('walkways on the map', () => {
           { x: 8, y: 2.5 },
         ],
         width: 2,
+        paving: 'brick',
       },
       {
         points: [
@@ -121,6 +123,7 @@ describe('walkways on the map', () => {
           { x: 4, y: 2.5 },
         ],
         width: 1,
+        paving: 'concrete',
       },
     ]);
     expect(map?.students).toBe(3);
@@ -152,6 +155,13 @@ describe('walkways on the map', () => {
           ],
           width: 5,
         },
+        {
+          points: [
+            { x: 3, y: 1 },
+            { x: 4, y: 1 },
+          ],
+          paving: 'marble',
+        },
       ],
     });
     expect(map?.walkways).toEqual([
@@ -161,6 +171,15 @@ describe('walkways on the map', () => {
           { x: 2, y: 1 },
         ],
         width: 2,
+        paving: 'brick',
+      },
+      {
+        points: [
+          { x: 3, y: 1 },
+          { x: 4, y: 1 },
+        ],
+        width: 2,
+        paving: 'brick',
       },
     ]);
     expect(messages(list)).toEqual([
@@ -170,6 +189,7 @@ describe('walkways on the map', () => {
       expect.stringMatching(/^error walkways\[2\]\.points\[0\]\.x: /),
       'error walkways[2]: A walkway needs at least two points to run between.',
       expect.stringMatching(/^error walkways\[3\]\.width: /),
+      'error walkways[4].paving: "marble" is not one of: brick, concrete.',
     ]);
     const lonely = parse({ ...quad, students: 2 });
     expect(messages(lonely.list)).toEqual([
@@ -189,6 +209,7 @@ describe('walkways on the map', () => {
           { x: 8, y: 2 },
         ],
         width: 2,
+        paving: 'brick',
       },
       {
         points: [
@@ -196,6 +217,7 @@ describe('walkways on the map', () => {
           { x: 4, y: 2 },
         ],
         width: 2,
+        paving: 'brick',
       },
     ]);
     expect(graph.map(({ x, y }) => [x / TILE, y / TILE])).toEqual([
@@ -216,6 +238,7 @@ describe('walkways on the map', () => {
           { x: 0, y: 0 },
         ],
         width: 2,
+        paving: 'brick',
       },
     ]);
     expect(walkwayDoors(ring)).toEqual([]);
@@ -232,6 +255,7 @@ describe('walkways on the map', () => {
             { x: 2, y: 1 },
           ],
           width: 1,
+          paving: 'brick',
         },
       ],
       32,
@@ -270,6 +294,7 @@ describe('students', () => {
         { x: 4, y: 0 },
       ],
       width: 2,
+      paving: 'brick',
     },
     {
       points: [
@@ -277,6 +302,7 @@ describe('students', () => {
         { x: 2, y: 2 },
       ],
       width: 2,
+      paving: 'brick',
     },
   ]);
 

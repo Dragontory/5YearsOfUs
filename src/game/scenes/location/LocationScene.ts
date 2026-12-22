@@ -60,6 +60,7 @@ import { IceReflections } from './IceReflections';
 import { Outdoors } from './Outdoors';
 import { Skaters } from './Skaters';
 import { Squirrels } from './Squirrels';
+import { Surf } from './Surf';
 import { Students } from './Students';
 import { Wildlife } from './Wildlife';
 import { Animals } from './Animals';
@@ -101,6 +102,7 @@ export class LocationScene extends Phaser.Scene {
   private animals!: Animals;
   private students!: Students;
   private squirrels!: Squirrels;
+  private surf!: Surf;
   private together!: Companion;
   /** Set while a walk together moves her instead of the controls. */
   private scripted = false;
@@ -199,6 +201,8 @@ export class LocationScene extends Phaser.Scene {
       ...this.cast.map(({ x, y }) => ({ x, y })),
       ...this.students.positions,
     ]);
+    // By the sea: waves washing up the beach.
+    this.surf = new Surf(this, map);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
@@ -307,6 +311,7 @@ export class LocationScene extends Phaser.Scene {
     this.animals.setReducedMotion(preferences.reducedMotion);
     this.students.setReducedMotion(preferences.reducedMotion);
     this.squirrels.setReducedMotion(preferences.reducedMotion);
+    this.surf.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
@@ -317,6 +322,7 @@ export class LocationScene extends Phaser.Scene {
       this.animals.setReducedMotion(preferences.reducedMotion);
       this.students.setReducedMotion(preferences.reducedMotion);
       this.squirrels.setReducedMotion(preferences.reducedMotion);
+      this.surf.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -346,6 +352,7 @@ export class LocationScene extends Phaser.Scene {
       this.animals.destroy();
       this.students.destroy();
       this.squirrels.destroy();
+      this.surf.destroy();
       this.outdoors.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
@@ -409,6 +416,7 @@ export class LocationScene extends Phaser.Scene {
     this.animals.update(delta);
     this.students.update(delta);
     this.squirrels.update(delta);
+    this.surf.update(delta);
     this.outdoors.update(delta);
     // Walking into another part of the place shows its name (once she can move).
     if (!this.leaving && !this.inputLock.isLocked) {

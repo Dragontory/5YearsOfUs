@@ -6,7 +6,8 @@ import { isSolidProp, propTiles } from './props';
 import { terrainTileIndices } from './tilesets';
 
 /**
- * Zoo animals (and the lion dancers on the festival stage): which kinds there are, how
+ * Zoo animals (and the lion dancers on the festival stage, and the sea lions on the rocks
+ * at La Jolla): which kinds there are, how
  * each moves, and where they may wander. The pure part, tested without a game running;
  * scenes/location/Animals.ts draws them.
  */
@@ -22,6 +23,7 @@ export const ANIMAL_KINDS = [
   'flamingo',
   'penguin',
   'lion-dancers',
+  'sea-lion',
 ] as const;
 
 export type AnimalKind = (typeof ANIMAL_KINDS)[number];
@@ -145,6 +147,16 @@ export const ANIMAL_SPECS: Readonly<Record<AnimalKind, AnimalSpec>> = {
     pauseMs: { min: 1500, max: 5000 },
     action: 0.4,
     reach: 40,
+    water: 'avoid',
+  },
+  'sea-lion': {
+    name: 'Sea lion',
+    plural: 'Sea lions',
+    speed: 9,
+    gait: 'waddle',
+    pauseMs: { min: 3500, max: 10000 },
+    action: 0.5,
+    reach: 36,
     water: 'avoid',
   },
   'lion-dancers': {

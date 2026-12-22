@@ -29,8 +29,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       also renames chapter 2's rink as Thornton Park Ice Arena, as requested)
 - [x] **12. Chapter 5: Cleveland Metroparks Zoo** (completed 2026-12-20, committed; with
       its lantern festival at night, as requested)
-- [x] **13. Chapter 6: Ohio State University** (completed 2026-12-21, awaiting review)
-- [ ] 14. Chapter 7: UCSD and San Diego
+- [x] **13. Chapter 6: Ohio State University** (completed 2026-12-21, committed)
+- [x] **14. Chapter 7: UCSD and San Diego** (completed 2026-12-21, awaiting review)
 - [ ] 15. Chapter 8: Disneyland
 - [ ] 16. Chapter 9: Newport Beach
 - [ ] 17. Chapter 10: Food adventure
@@ -739,6 +739,88 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - the real map (walkways all joined, every walkway ending at a door or the trees,
     squirrels on the grass, the areas, the way west).
 
+## Iteration 14: what was built
+
+- **Chapter 7: UC San Diego & San Diego** (`public/maps/ucsd-san-diego.json`, 100 × 62
+  tiles): two connected areas on one map, the campus on the right and the coast of La
+  Jolla (a neighborhood of the City of San Diego, next to campus) on the left. North is
+  up and the sea is west, as in life. It's all original art, with no university logos
+  or marks.
+  - **She arrives by trolley:** the red trolley waits at a stop at the bottom of
+    campus. Coming from chapter 6 she steps off there, and walking back onto the
+    platform flies her back to Ohio (the chapter 6 plane, reversed).
+  - **The campus** (bright sunshine, pale concrete):
+    - **Price Center**, the student center, on a plaza with patio tables, palms in
+      planters and terracotta bands.
+    - **Library Walk** runs north from it: club tables with flyers, lamps and benches,
+      jacarandas and eucalyptus on the lawns.
+    - **Geisel Library** stands at the head of Library Walk, by the canyon. It's a
+      Brutalist tower of five glass floors, each wider than the one below, held up by
+      angled concrete struts over a two-story base.
+    - **Center Hall** and a lecture hall on either side, campus signs ("Geisel
+      Library", "UC San Diego", "Library Walk"), and woods along the top and right.
+    - Students walk the walkways and go in and out of the buildings (and the trolley).
+      There are also squirrels and birds.
+  - **The eucalyptus grove:** a dirt trail runs west from campus through a belt of
+    blue-grey eucalyptus, which on this map have their own canopy colors. It comes out
+    on Coast Boulevard.
+  - **The coast**, where the light turns to **sunset** as she walks in:
+    - **La Jolla Shores:** a beach with a lifeguard tower, surfboards and dunes, and a
+      sign, "North to Anaheim", at the way on (up Coast Boulevard).
+    - **La Jolla Cove:** a park on the bluff with fan and date palms, benches, a
+      coin-operated viewer and a railing. Below it, **sea lions** lie on the sandstone
+      rocks: they shuffle about, now and then raise their heads to bark, and keep to the
+      rocks. A small cove beach is beside them.
+    - **La Jolla Village:** a taco shop, a coffee shop and a gelato shop with striped
+      awnings and patio tables, across the street from a lawn by the sea.
+    - **The sea** is deep blue going out to turquoise shallows, with foam, wet sand and
+      sun glints. Sets of waves wash up the sand in turns, and with reduced motion
+      the sea is calm.
+- **Interactions** (personal ones are placeholders): four memories (Geisel Library, a
+  bench on Library Walk, the coffee shop, the scenic viewpoint at the cove); him on
+  Price Center's plaza, who joins her and has a second line; short, general, true lines
+  on the Geisel sign, Price Center, a club table, the trolley stop, the sea lions, the
+  viewer, the taco and gelato shops; and the north sign (a placeholder line). The
+  counter shows 0/4.
+- **New features**, reusable by later chapters:
+  - two lights, `sunny` (bright, clear midday) and `sunset` (warm orange and pink);
+  - `paving` on walkways: `brick` (the default) or `concrete`, which joins concrete
+    plazas the way brick walkways join brick ones;
+  - an `ocean` terrain with animated surf, and a `rocks` terrain painted as boulders;
+  - canopy colors per tileset (the eucalyptus);
+  - the `california` tileset (21 tiles), 19 prop kinds and a `sea-lion` animal, all
+    original placeholder pixel art drawn in code, not professional artwork.
+- **About the real places** (from UC San Diego's library pages, Wikipedia, UC San Diego
+  news, the San Diego Reader and San Diego History Center, and La Jolla guides; see the
+  final report for links):
+  - Geisel Library (William L. Pereira & Associates, opened 1970) is concrete and
+    glass, eight stories. Its arches and floors are meant to look like hands holding up
+    a stack of books. It's at the center of campus, at the head of a canyon, north of
+    Price Center. It was named for Audrey and Theodor Seuss Geisel in 1995.
+  - Library Walk is the main walkway, running north and south between Price Center and
+    Geisel, with tables for student groups. Price Center has places to eat, a
+    bookstore, a theater and study rooms.
+  - Most of the campus's trees are eucalyptus, planted in San Diego's "blue gum boom"
+    of the early 1900s.
+  - The trolley's Blue Line has served campus since November 2021.
+  - Ellen Browning Scripps Park sits on the bluffs above La Jolla Cove, with palms and
+    sunsets. Sea lions haul out on the rocks nearby, and visitors are asked to keep
+    their distance.
+  - The layout is an interpretation, not a map: the coast is really a couple of miles
+    from Geisel, and only some buildings are here, in approximate places.
+- 535 unit tests (up from 510) in 34 files. New (`tests/california.test.ts`):
+  - the tileset (opaque tiles; concrete tiles that match concrete walkways; what is
+    solid and what props may stand on);
+  - the props (all painted; room for their words; cafes differing only in their
+    awnings) and the sea lion;
+  - the sea (walkway paving, concrete walkways leaving concrete plazas showing, the
+    ocean's depth, foam and boulders, the surf's sets, the waves' timing, the new
+    lights);
+  - the real map (walkways joined and ending at doors, the trolley, the trail or the
+    trees; Geisel and Price Center at either end of Library Walk; sunny campus and
+    sunset coast; the grove trail; sea lions on the rocks; the ways in and out; the
+    eucalyptus canopy's color).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -1111,6 +1193,27 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      public sources showed Orton and Hagerty Halls on the wrong side and the stadium in
      the wrong corner; the map was rearranged so that north is right and south is left
      throughout.
+106. **Chapter 7's two areas share one map.** The campus and the coast are joined by a
+     trail through a eucalyptus grove, rather than being two scenes with a door
+     between them. Walking between them is continuous, students and sea lions keep
+     going, and the place names and lights change by region (decision 91), so each
+     area still feels like its own place.
+107. **The sea is terrain, and its surf is a few pictures.** The `ocean` terrain is
+     painted once into the terrain picture, from two coverage fields: a near one for
+     the shore (wet sand, foam, surf) and a far one for depth and the swell lines. The
+     moving waves are three pictures of the strip of wet sand, each covering its own
+     stretches of shore, faded in and out in turn (`Surf`). There is no per-frame
+     drawing, so it costs almost nothing.
+108. **Rocks and woods are painted the same way.** Both are drawn as rounded crowns
+     with natural edges; the colors come from the tileset (eucalyptus for California,
+     sandstone for the rocks). Rock tiles are solid but count as ground, like the zoo's
+     exhibit ground, so she stays off them while props may stand on them.
+109. **Walkways say what they're paved with.** `paving` picks the paint (brick or
+     concrete) and the plaza tile that a walkway joins without a curb. Brick stays the
+     default, so older maps didn't change.
+110. **Sea lions are animals like the zoo's.** They use the same wandering system in a
+     rectangle of rocks, with a slow waddle and a bark as their action. This gives
+     the coast life without a new system.
 
 ## Known issues and limitations
 
@@ -1289,6 +1392,19 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - In development mode, a first visit in a fresh browser takes about 10 seconds to show
   the title card, while the dev server sends some 200 separate modules. The production
   build is bundled and isn't affected.
+
+- **Chapter 7:** the layout is an interpretation, not a map. The coast is really a
+  couple of miles from campus, and only some buildings are here. The trolley stop,
+  Center Hall and the lecture hall are in approximate places, and the lecture hall is
+  generic. The buildings are impressions drawn in code, not likenesses. Names, signs,
+  the cafes and the north sign can be changed in the map and content.
+- The waves fade in and out over the wet sand; they don't roll in or break.
+- The light changes by region over the whole screen (as at the zoo): from the edge of
+  the grove, the campus on screen turns to sunset as soon as she steps onto the coast.
+- Painting chapter 7's terrain takes about 0.6 s on arrival (twice the Ohio State map),
+  mostly for the sea. That is hidden behind the title card; Iteration 21 can look at
+  speeding it up.
+- Sea lions don't slip into the water, and they don't notice her.
 
 ## Verification log
 
@@ -1761,3 +1877,52 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - him, a bench and several trees moved out from behind lamps, signs and halls;
     - the journey's trail drawn without a second canvas;
     - the layout rearranged to the real compass (see decision 105).
+- **Iteration 14**: `npm run check` (type check, lint, format, 535 tests in 34 files,
+  content validation) passes, and `npm run build` passes.
+  - **Chapter 7 walkthrough (dev server, 68 checks):**
+    - the intro; she starts at the trolley stop; 0/4; "Trolley Stop" in sunshine; up
+      into "Price Center" and "Library Walk";
+    - Geisel Library stops her at its doors, the railing keeps her on the bluff, the sea
+      stops her at the cove beach, and the rocks stop her below the sea lions;
+    - on the coast the light turns to sunset ("La Jolla Cove"), and back on campus it is
+      sunny again; four sea lions stay on the rocks; three sets of waves rise and fall;
+    - the four memories, the signs, Price Center, the club table, the trolley stop, the
+      sea lions, the viewer, the three cafes and the north sign each play their steps;
+      him joining her; 4/4 and the chapter complete;
+    - eight students walk about, keeping to the walkways, going in and out of buildings
+      and never stopping her; three squirrels, and one dashes off as she comes close;
+    - reduced motion: students, squirrels and sea lions keep still and the sea is calm,
+      and all move again after;
+    - walking back onto the trolley platform plays the flight to Ohio; flying back
+      lands her at the trolley stop; up Coast Boulevard leads to chapter 8 with only the
+      title card, and coming back she arrives at the top of Coast Boulevard, at sunset;
+    - no console errors or warnings.
+  - **Phone (844×390 and 390×844, touch):** the intro closed by tapping; "Geisel
+    Library" and the dialogue fit on screen; the Geisel and viewpoint memories by the
+    touch button; sunset at the cove; the HUD fits.
+  - **Regressions:** the walkthroughs of chapters 6, 5, 4, 3, 2 and 1 pass.
+    Tests changed only for intended changes: two expected error messages now list the
+    new lights, and the walkways in the campus tests gained `paving`. The date palm
+    was narrowed to fit the one-tile tree limit that an existing test checks. The
+    chapter 6 and chapter 1 scripts now wait for the next chapter's intro after
+    travel; it can open after the title card on the dev server. The game itself
+    didn't change for them.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a save in chapter 7 with
+    three memories found continues to the title card, the intro, 3/4 and "Trolley
+    Stop"; walking along the platform and up Library Walk to Geisel and reading its
+    memory completes the chapter (4/4); walking down to the west walkway and along the
+    trail shows "Eucalyptus Grove", then "La Jolla Cove", where the screen warms to
+    sunset (red minus blue 38 → 80). No failed requests and no console errors occurred.
+  - **Screenshots** of every area, the coast at sunset and the phone layouts were
+    reviewed. They led to:
+    - the palms redrawn (the fan palm's crown read as a loop, the date palm's trunk as
+      bricks);
+    - the rocks painted as boulders (the tile pattern read as a brick wall);
+    - the sea brightened and its swell lines shortened to dashes (they read as streaks
+      under the sunset);
+    - the sunset softened, and the concrete warmed a little (too bright in the sun);
+    - the plaza broken up with planters, palms and terracotta bands, and the lamps on
+      Library Walk moved off the club tables;
+    - the dunes given an uneven edge, the grove an uneven edge, and the trolley platform
+      paved like the plaza;
+    - the east walkway extended to the trees (students vanished on open grass).

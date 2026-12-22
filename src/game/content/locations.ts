@@ -34,6 +34,7 @@ const BUILT_MAPS: ReadonlySet<string> = new Set([
   'cleveland',
   'zoo',
   'ohio-state',
+  'ucsd-san-diego',
 ]);
 
 export const CHAPTERS: readonly LocationEntry[] = CHAPTER_IDS.map((id, index) => ({

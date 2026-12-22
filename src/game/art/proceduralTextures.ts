@@ -123,6 +123,26 @@ import {
 import { paintSuburbTileset } from './suburbTileset';
 import { paintZooTileset } from './zooTileset';
 import { paintCampusTileset } from './campusTileset';
+import { paintCaliforniaTileset } from './californiaTileset';
+import {
+  paintCafe,
+  paintCampusBuilding,
+  paintCampusSign,
+  paintClubTable,
+  paintCoastRailing,
+  paintCoastSign,
+  paintDatePalm,
+  paintEucalyptus,
+  paintFanPalm,
+  paintGeiselLibrary,
+  paintJacaranda,
+  paintLifeguardTower,
+  paintPatioTable,
+  paintStudentCenter,
+  paintSurfboards,
+  paintTrolley,
+  paintTrolleyShelter,
+} from './californiaProps';
 import {
   paintBikeRack,
   paintBuckeye,
@@ -183,6 +203,7 @@ const TILESET_PAINTERS: Readonly<
   suburb: (ctx, tileSize) => putArt(ctx, paintSuburbTileset(tileSize)),
   zoo: (ctx, tileSize) => putArt(ctx, paintZooTileset(tileSize)),
   campus: (ctx, tileSize) => putArt(ctx, paintCampusTileset(tileSize)),
+  california: (ctx, tileSize) => putArt(ctx, paintCaliforniaTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -284,6 +305,17 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'campus-map': paintCampusMap,
   'lawn-blanket': paintLawnBlanket,
   'lake-fountain': paintLakeFountain,
+  'geisel-library': paintGeiselLibrary,
+  trolley: paintTrolley,
+  'patio-table': paintPatioTable,
+  'club-table': paintClubTable,
+  eucalyptus: paintEucalyptus,
+  'fan-palm': paintFanPalm,
+  'date-palm': paintDatePalm,
+  jacaranda: paintJacaranda,
+  'lifeguard-tower': paintLifeguardTower,
+  'coast-railing': paintCoastRailing,
+  surfboards: paintSurfboards,
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -327,6 +359,14 @@ export const LETTERED_PAINTERS: Partial<
   'building-sign': paintBuildingSign,
   'campus-gate': paintCampusGate,
   'direction-sign': paintDirectionSign,
+  'student-center': paintStudentCenter,
+  'campus-building': paintCampusBuilding,
+  'trolley-shelter': paintTrolleyShelter,
+  'cafe-coral': (lines) => paintCafe('coral', lines),
+  'cafe-teal': (lines) => paintCafe('teal', lines),
+  'cafe-yellow': (lines) => paintCafe('yellow', lines),
+  'campus-sign': paintCampusSign,
+  'coast-sign': paintCoastSign,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */

@@ -469,6 +469,80 @@ stadium by the river follow the real campus. The layout is an interpretation, no
 map: it is much smaller, only some buildings are there, and the buildings are
 impressions drawn in code, with no university logos or marks.
 
+### Chapter 7: what is where
+
+Chapter 7 has its real map: **UC San Diego and La Jolla**, two areas joined by a trail.
+North is up and the sea is on the left, as in life. She arrives at the **trolley stop**
+at the bottom of campus. The campus is in bright sunshine:
+
+- **Price Center**'s plaza is just above the trolley stop.
+- **Library Walk** runs up from it, with student clubs' tables, to **Geisel Library**
+  at the top.
+- **Center Hall** is on the left and a lecture hall on the right.
+
+A trail runs west through the **Eucalyptus Grove** to Coast Boulevard and the coast,
+where the light turns to sunset:
+
+- **La Jolla Shores** (the beach, top left);
+- **La Jolla Cove** (a park on the bluff, with sea lions on the rocks below);
+- **La Jolla Village** (three cafes, bottom left).
+
+Each area's name appears as she walks in. The way on to chapter 8 is at the top of Coast
+Boulevard, by the "North to Anaheim" sign. Walking back onto the trolley platform flies
+her back to Ohio. Its interactions:
+
+| Id                 | Type   | In the game                                                                       |
+| ------------------ | ------ | --------------------------------------------------------------------------------- |
+| `geisel-library`   | memory | The front of Geisel Library, at the top of Library Walk                           |
+| `campus-walkway`   | memory | A bench on Library Walk, on its left, near the bottom                             |
+| `cafe`             | memory | The coffee shop, the middle of the three cafes in La Jolla Village                |
+| `scenic-viewpoint` | memory | The bluff at the cove, by the railing, looking out to sea                         |
+| `companion`        | object | Him, on Price Center's plaza: he joins her, then a line                           |
+| `geisel-sign`      | object | The "Geisel Library" sign: two short facts about the building                     |
+| `price-center`     | object | Price Center's doors: what is inside                                              |
+| `club-table`       | object | A student club's table on Library Walk                                            |
+| `trolley-stop`     | object | The trolley shelter                                                               |
+| `sea-lions`        | object | The bluff above the sea lions (top of the cove)                                   |
+| `viewer`           | object | The coin-operated viewer on the bluff                                             |
+| `taco-shop`        | object | The taco shop (left cafe)                                                         |
+| `gelato`           | object | The gelato shop (right cafe)                                                      |
+| `north-sign`       | object | The "North to Anaheim" sign on the beach: "NORTH TO ANAHEIM.", then a placeholder |
+
+The four memories are required. The signs and shops have short, general, true lines
+(nothing personal); change them freely. If your memories were somewhere else in San
+Diego, rename the places (see below) and rewrite the lines.
+
+**Changing the map** is a map change, in `public/maps/ucsd-san-diego.json`:
+
+- **Names:** Price Center and the halls are lettered from their `text` (`"PRICE
+CENTER"`, `"CENTER HALL"`, `"LECTURE HALL"`), the campus signs from theirs
+  (`["GEISEL", "LIBRARY"]`, two lines of up to 10 letters) and the coast signs too
+  (`["NORTH TO", "ANAHEIM"]`, `["LA JOLLA", "COVE"]`). The three cafes say `"TACOS"`,
+  `"COFFEE"` and `"GELATO"` (up to about 10 letters); their awning colors are their
+  kinds (`cafe-coral`, `cafe-teal`, `cafe-yellow`). The names that appear on screen are
+  the map's `regions`.
+- **The light:** the map's `"light": "sunny"`, and each coast region's
+  `"light": "sunset"`. Change a region's light (or remove it) to change what she sees
+  there.
+- **Sea lions** are an animal group (`"kind": "sea-lion"`) on the cove's rocks; change
+  `count` (up to 6) or remove the group.
+- **Walkways** are concrete here: `"paving": "concrete"` on each.
+- **How lively it is:** `"students": 8` (up to 10), `"squirrels": 3` and `"birds": 4`.
+
+**About the real places:**
+
+- Geisel Library's tower of floors widening upward, with its angled supports, is the
+  real building's shape. It stands at the head of a canyon, north of Price Center, and
+  Library Walk runs between them.
+- The eucalyptus are the campus's most common tree.
+- The Blue Line trolley has a stop on campus.
+- La Jolla, the cove and its park on the bluff are part of the City of San Diego, next
+  to campus.
+
+The layout is an interpretation, not a map. The coast is really a couple of miles from
+Geisel, only some buildings are here, and they are impressions drawn in code, with no
+university logos or marks.
+
 **Talking to him.** An interaction with the id `companion` is what he says when she talks
 to him in that chapter. In temporary layouts he is given it automatically; real maps place
 it on him like any other interaction.
