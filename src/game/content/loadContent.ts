@@ -2,6 +2,7 @@ import { COMPANION_CHARACTER } from '../config/characters';
 import { ANIMAL_SPECS } from '../maps/animals';
 import { findUnreachable } from '../maps/collision';
 import { findBlockedRoutes } from '../maps/routes';
+import { PROP_SPECS } from '../maps/props';
 import { FIREWORKS_SPOT, SIT_HER_SPOT } from '../maps/spots';
 import { parseMap } from '../maps/parseMap';
 import type { MapDefinition } from '../maps/mapTypes';
@@ -186,6 +187,15 @@ export function checkMapReferences(
       contentIssues.warning(
         where,
         `${name} sits them down together, but ${mapIssues.file} has no "${SIT_HER_SPOT}" spot, so they sit wherever she is.`,
+      );
+    }
+    if (
+      steps.some((step) => step.type === 'light-the-way') &&
+      !map.props.some((prop) => PROP_SPECS[prop.kind].way)
+    ) {
+      contentIssues.warning(
+        where,
+        `${name} lights the way on, but ${mapIssues.file} has no lanterns along it (props such as "path-lantern" or "garden-gate"), so only its words show.`,
       );
     }
     if (

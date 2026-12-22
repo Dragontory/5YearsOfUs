@@ -29,4 +29,7 @@ export const TextureKeys = {
   Firefly: 'fx-firefly',
   /** A soft round light, tinted and stretched for each lantern's glow. */
   LightGlow: 'fx-light-glow',
+  /** A wisp of steam (or, grey, of smoke) rising from food (chapter 10). */
+  Steam: 'fx-steam',
+  Smoke: 'fx-smoke',
 } as const;

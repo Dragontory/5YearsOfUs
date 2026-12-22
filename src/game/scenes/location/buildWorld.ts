@@ -29,6 +29,8 @@ export interface GlowLight {
   readonly ry: number;
   readonly color: number;
   readonly strength: number;
+  /** A light along the way on (see PropSpec.way): which one, in map order; dark until lit. */
+  readonly way?: number;
 }
 
 export interface World {
@@ -95,6 +97,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     x: number,
     y: number,
     flip = false,
+    way?: number,
   ): void => {
     for (const spot of spots ?? []) {
       glows.push({
@@ -104,6 +107,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
         ry: spot.ry,
         color: spot.color,
         strength: spot.strength ?? 0.8,
+        ...(way !== undefined ? { way } : {}),
       });
     }
   };
@@ -132,6 +136,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
   // the tall part. Wall hangings are lifted onto the wall's face and never collide.
   const occlusion = new OcclusionFader();
   const props: PlacedProp[] = [];
+  let ways = 0;
   for (const prop of map.props) {
     const spec = PROP_SPECS[prop.kind];
     const x = (prop.x + propWidth(prop.kind) / 2) * tile;
@@ -144,7 +149,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     if (spec.tall) {
       occlusion.add(image);
     }
-    glowAt(spec.glow, x, y - (spec.lift ?? 0), prop.flip === true);
+    glowAt(spec.glow, x, y - (spec.lift ?? 0), prop.flip === true, spec.way ? ways++ : undefined);
     if (spec.shadow) {
       scene.add.image(x, y - 2, spec.shadow).setDepth(Depth.Shadows);
     }

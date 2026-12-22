@@ -32,6 +32,22 @@ export interface SitPresenter {
   play(action: SitAction): Promise<void>;
 }
 
+/** A `gallery` interaction step. */
+export type GalleryAction = Extract<InteractionAction, { readonly type: 'gallery' }>;
+
+/** Shows a grid of photos to pick from; resolves once the gallery is closed. */
+export interface GalleryPresenter {
+  show(action: GalleryAction): Promise<void>;
+}
+
+/** A `light-the-way` interaction step. */
+export type WayAction = Extract<InteractionAction, { readonly type: 'light-the-way' }>;
+
+/** Lights the lanterns along the way on; resolves once the camera is back with her. */
+export interface WayPresenter {
+  play(action: WayAction): Promise<void>;
+}
+
 export interface InteractionContext {
   readonly scene: Phaser.Scene;
   readonly interactable: Interactable;
@@ -53,12 +69,17 @@ export function createActionHandlers(
     readonly fireworks?: FireworksPresenter;
     /** Sits them down together; without it, sit steps show only their words. */
     readonly sitting?: SitPresenter;
+    /** Shows galleries; without it, a gallery's photos show one after another. */
+    readonly gallery?: GalleryPresenter;
+    /** Lights the way on; without it, those steps show only their words. */
+    readonly way?: WayPresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
 ): ActionHandlers<InteractionAction, InteractionContext> {
-  const { dialogue, photos, minigame, companion, spotting, fireworks, sitting } = presenters;
-  const words = (action: FireworksAction | SitAction): Promise<void> | undefined =>
+  const { dialogue, photos, minigame, companion, spotting, fireworks, sitting, gallery, way } =
+    presenters;
+  const words = (action: FireworksAction | SitAction | WayAction): Promise<void> | undefined =>
     action.pages.length > 0
       ? dialogue.show({ lines: toDialogueLines({ ...action, type: 'dialogue' }, characters) })
       : undefined;
@@ -71,6 +92,14 @@ export function createActionHandlers(
     spot: (action) => spotting?.spot(action),
     fireworks: (action) => (fireworks ? fireworks.play(action) : words(action)),
     sit: (action) => (sitting ? sitting.play(action) : words(action)),
+    gallery: (action) =>
+      gallery
+        ? gallery.show(action)
+        : photos.show({
+            ...(action.title !== undefined ? { title: action.title } : {}),
+            photos: action.photos,
+          }),
+    'light-the-way': (action) => (way ? way.play(action) : words(action)),
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

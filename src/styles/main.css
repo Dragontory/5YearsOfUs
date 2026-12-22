@@ -857,6 +857,39 @@ body {
   height: calc(13 * var(--px));
 }
 
+/* On to the last place: a lantern drifting on the air, a trail of gold, a heart ahead. */
+.journey[data-vehicle='lantern'] .journey__vehicle {
+  width: calc(11 * var(--px));
+  height: calc(15 * var(--px));
+  filter: drop-shadow(0 0 calc(4 * var(--px)) rgb(255 200 120 / 85%));
+}
+
+.journey[data-vehicle='lantern'] .journey__dot {
+  background: #f2c46a;
+}
+
+.journey[data-vehicle='lantern'] .journey__stop--to {
+  left: calc((var(--x) - 3) * var(--px));
+  top: calc((var(--y) - 3) * var(--px));
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-heart-rose) 0 0 / 100% 100%;
+  box-shadow: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 calc(3 * var(--px)) rgb(255 150 190 / 90%));
+  animation: journey-heart 1400ms ease-in-out infinite;
+}
+
+@keyframes journey-heart {
+  50% {
+    scale: 1.25;
+  }
+}
+
+.reduced-motion .journey[data-vehicle='lantern'] .journey__stop--to {
+  animation: none;
+}
+
 .journey__vehicle.is-flipped {
   transform: translate(-50%, -50%) scaleX(-1);
 }
@@ -1261,6 +1294,381 @@ body {
 
 .reduced-motion .skate-together__heart {
   transition: none;
+}
+
+/* ── Making a meal together (minigame) ────────────────────────────────────── */
+
+/* Over the game, a little dimmed; once the meal is ready, a tap anywhere carries on. */
+.meal {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: rgb(20 15 28 / 35%);
+  animation: ui-fade 160ms ease-out;
+}
+
+.meal__panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--px));
+  width: max-content;
+  min-width: calc(220 * var(--px));
+  max-width: calc(300 * var(--px));
+  padding: calc(2 * var(--px)) calc(8 * var(--px)) calc(4 * var(--px));
+  text-align: center;
+  translate: -50% -56%;
+  animation: ui-rise 200ms ease-out;
+}
+
+.meal p {
+  margin: 0;
+}
+
+.meal__title {
+  color: var(--ui-rose);
+}
+
+.meal__course {
+  color: var(--ui-ink-soft);
+}
+
+.meal.is-done .meal__course {
+  color: var(--ui-ink);
+}
+
+.meal__choices {
+  display: flex;
+  justify-content: center;
+  gap: calc(4 * var(--px));
+}
+
+.meal.is-done .meal__choices {
+  display: none;
+}
+
+.meal__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(62 * var(--px));
+  padding: calc(3 * var(--px)) calc(2 * var(--px)) calc(2 * var(--px));
+  border: 0;
+  border-radius: calc(3 * var(--px));
+  background: rgb(255 246 236 / 55%);
+  box-shadow: 0 0 0 var(--px) #dcc3b6;
+  color: var(--ui-ink);
+  font: inherit;
+  line-height: calc(12 * var(--px));
+  cursor: pointer;
+}
+
+.meal__choice.is-selected {
+  background: var(--ui-paper);
+  box-shadow:
+    0 0 0 var(--px) var(--ui-rose),
+    0 0 0 calc(2 * var(--px)) var(--ui-gold);
+  translate: 0 calc(-2 * var(--px));
+}
+
+.meal__dish {
+  display: block;
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+  image-rendering: pixelated;
+}
+
+.meal__name {
+  margin-top: var(--px);
+}
+
+.meal__says {
+  max-width: calc(260 * var(--px));
+  color: var(--ui-ink);
+}
+
+.meal__speaker {
+  margin-right: calc(4 * var(--px));
+  color: var(--ui-rose);
+}
+
+.meal__speaker:empty {
+  display: none;
+}
+
+/* The tray: a slot for each course, filled as dishes are picked. */
+.meal__tray {
+  display: flex;
+  justify-content: center;
+  gap: calc(3 * var(--px));
+  padding: calc(3 * var(--px)) calc(6 * var(--px));
+  border-radius: calc(3 * var(--px));
+  background: #c98a5a;
+  box-shadow:
+    inset 0 calc(2 * var(--px)) 0 #e0a878,
+    inset 0 calc(-2 * var(--px)) 0 #9e6438;
+}
+
+.meal__slot {
+  position: relative;
+  display: block;
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+  border-radius: 50%;
+  background: rgb(255 246 236 / 25%);
+}
+
+.meal__slot.is-filled {
+  background: none;
+  animation: meal-land 260ms ease-out;
+}
+
+.meal.is-done .meal__slot {
+  animation: meal-ready 600ms ease-out;
+}
+
+/* Hot dishes steam on the tray. */
+.meal__slot.is-hot::before,
+.meal__slot.is-hot::after {
+  content: '';
+  position: absolute;
+  top: calc(-2 * var(--px));
+  left: 40%;
+  width: calc(3 * var(--px));
+  height: calc(3 * var(--px));
+  border-radius: 50%;
+  background: rgb(255 255 255 / 80%);
+  opacity: 0;
+  animation: meal-steam 1600ms ease-out infinite;
+}
+
+.meal__slot.is-hot::after {
+  left: 58%;
+  animation-delay: 800ms;
+}
+
+.meal__hint,
+.meal__stop {
+  position: absolute;
+  bottom: calc(5 * var(--px));
+  padding: 0 calc(5 * var(--px));
+  color: var(--ui-ink);
+}
+
+.meal__hint {
+  left: calc(5 * var(--px));
+}
+
+.meal__stop {
+  right: calc(5 * var(--px));
+  font: inherit;
+  cursor: pointer;
+}
+
+.meal__stop:active {
+  transform: translateY(var(--px));
+}
+
+.meal__touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .meal__keys {
+    display: none;
+  }
+
+  .meal__touch {
+    display: inline;
+  }
+}
+
+@keyframes meal-land {
+  from {
+    translate: 0 calc(-10 * var(--px));
+    opacity: 0;
+  }
+}
+
+@keyframes meal-ready {
+  40% {
+    translate: 0 calc(-3 * var(--px));
+  }
+}
+
+@keyframes meal-steam {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    translate: calc(2 * var(--px)) calc(-12 * var(--px));
+    opacity: 0;
+  }
+}
+
+.reduced-motion .meal,
+.reduced-motion .meal__panel,
+.reduced-motion .meal__slot,
+.reduced-motion .meal.is-done .meal__slot {
+  animation: none;
+}
+
+.reduced-motion .meal__slot.is-hot::before,
+.reduced-motion .meal__slot.is-hot::after {
+  display: none;
+}
+
+/* ── Gallery: a grid of photographs ───────────────────────────────────────── */
+
+.gallery {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  animation: ui-fade 160ms ease-out;
+}
+
+.gallery__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(20 15 28 / 70%);
+}
+
+.gallery__panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--px));
+  width: max-content;
+  max-width: calc(380 * var(--px));
+  padding: calc(2 * var(--px)) calc(8 * var(--px)) calc(4 * var(--px));
+  translate: -50% -50%;
+}
+
+.gallery p {
+  margin: 0;
+}
+
+.gallery__title {
+  color: var(--ui-rose);
+}
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(4, calc(80 * var(--px)));
+  gap: calc(6 * var(--px)) calc(6 * var(--px));
+  max-height: calc(190 * var(--px));
+  overflow-y: auto;
+  padding: calc(3 * var(--px));
+}
+
+.gallery__grid[data-count='1'] {
+  grid-template-columns: calc(80 * var(--px));
+}
+
+.gallery__grid[data-count='2'] {
+  grid-template-columns: repeat(2, calc(80 * var(--px)));
+}
+
+.gallery__grid[data-count='3'] {
+  grid-template-columns: repeat(3, calc(80 * var(--px)));
+}
+
+.gallery__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--px));
+  padding: calc(4 * var(--px)) calc(3 * var(--px)) calc(2 * var(--px));
+  border: 0;
+  background: #fffdf9;
+  box-shadow: 0 0 0 var(--px) #dcc3b6;
+  color: var(--ui-ink);
+  font: inherit;
+  line-height: calc(12 * var(--px));
+  cursor: pointer;
+}
+
+.gallery__item:nth-child(odd) {
+  rotate: -1.5deg;
+}
+
+.gallery__item:nth-child(even) {
+  rotate: 1.2deg;
+}
+
+.gallery__item.is-selected {
+  rotate: 0deg;
+  box-shadow:
+    0 0 0 var(--px) var(--ui-rose),
+    0 0 0 calc(2 * var(--px)) var(--ui-gold);
+  translate: 0 calc(-2 * var(--px));
+}
+
+.gallery__thumb {
+  width: calc(66 * var(--px));
+  height: calc(48 * var(--px));
+}
+
+.gallery__caption {
+  display: -webkit-box;
+  overflow: hidden;
+  width: 100%;
+  min-height: calc(12 * var(--px));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--ui-ink-soft);
+  font-size: calc(var(--ui-font-size) * 0.85);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gallery__hint {
+  color: var(--ui-ink-soft);
+}
+
+.gallery__close {
+  position: absolute;
+  top: calc(6 * var(--px));
+  right: calc(6 * var(--px));
+  width: max(44px, calc(20 * var(--px)));
+  height: max(44px, calc(20 * var(--px)));
+  padding: 0;
+  color: var(--ui-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gallery__close:active {
+  transform: translateY(var(--px));
+}
+
+.gallery__touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .gallery__keys {
+    display: none;
+  }
+
+  .gallery__touch {
+    display: inline;
+  }
+}
+
+.reduced-motion .gallery {
+  animation: none;
 }
 
 /* ── Menus: title, pause, settings, credits, confirmation ─────────────────── */

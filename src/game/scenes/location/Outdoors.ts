@@ -42,7 +42,12 @@ interface Glow {
   readonly image: Phaser.GameObjects.Image;
   readonly strength: number;
   readonly phase: number;
+  /** A light along the way on: which one (dark until lit). */
+  readonly way?: number;
 }
+
+/** How long a way light takes to come on (ms). */
+const WAY_FADE_MS = 700;
 
 interface Leaf {
   readonly image: Phaser.GameObjects.Image;
@@ -78,6 +83,9 @@ export class Outdoors {
   private reducedMotion = false;
   /** Glows above this line are hidden (behind the fireworks' sky). */
   private glowCeiling = -Infinity;
+  /** How lit each way light is, 0–1, and which are coming on. */
+  private readonly wayLevels = new Map<number, number>();
+  private readonly wayLit = new Set<number>();
 
   /**
    * `light` is the light to start in (the map's, or that of the region she arrives in).
@@ -214,6 +222,20 @@ export class Outdoors {
     this.fireflies.length = 0;
   }
 
+  /** Lights one of the lights along the way on (see PropSpec.way): at once, or fading on. */
+  lightWay(way: number, instant = false): void {
+    this.wayLit.add(way);
+    if (instant) {
+      this.wayLevels.set(way, 1);
+      this.updateGlows();
+    }
+  }
+
+  /** How lit a way light is, 0 (dark) to 1. */
+  wayLevel(way: number): number {
+    return this.wayLevels.get(way) ?? 0;
+  }
+
   /** Hides the lanterns' glows above a line (behind something); none: shows them all again. */
   hideGlowsAbove(y: number | undefined): void {
     this.glowCeiling = y ?? -Infinity;
@@ -234,6 +256,13 @@ export class Outdoors {
       this.setAlpha(entry, alpha);
       changed = true;
     }
+    // Way lights coming on.
+    for (const way of this.wayLit) {
+      const level = this.wayLevels.get(way) ?? 0;
+      if (level >= 1) continue;
+      this.wayLevels.set(way, Math.min(1, level + Math.min(deltaMs, 50) / WAY_FADE_MS));
+      changed = true;
+    }
     if (changed || (!this.reducedMotion && this.nightness > 0)) this.updateGlows();
   }
 
@@ -251,7 +280,10 @@ export class Outdoors {
         ? 1
         : 0.9 + 0.06 * Math.sin(time * 1.9 + glow.phase) + 0.04 * Math.sin(time * 5.3 + glow.phase);
       const hidden = glow.image.y < this.glowCeiling;
-      glow.image.setAlpha(glow.strength * night * breath).setVisible(night > 0 && !hidden);
+      const lit = glow.way === undefined ? 1 : (this.wayLevels.get(glow.way) ?? 0);
+      glow.image
+        .setAlpha(glow.strength * night * breath * lit)
+        .setVisible(night > 0 && lit > 0 && !hidden);
     }
   }
 
@@ -329,7 +361,12 @@ export class Outdoors {
         .setBlendMode(Phaser.BlendModes.ADD)
         .setDepth(Depth.Overhead + 52)
         .setAlpha(0);
-      this.glows.push({ image, strength: glow.strength, phase: index * 1.7 });
+      this.glows.push({
+        image,
+        strength: glow.strength,
+        phase: index * 1.7,
+        ...(glow.way !== undefined ? { way: glow.way } : {}),
+      });
     });
   }
 
@@ -542,5 +579,25 @@ const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
     ],
     vignette: 'rgb(120, 110, 170)',
     lamps: 1,
+  },
+  // Indoors in the evening, under warm lamps: everything honey-gold and soft, the corners
+  // a little dim, and the lanterns and lamps glowing.
+  lamplight: {
+    glow: {
+      x: GAME_CONFIG.width * 0.5,
+      y: -30,
+      stops: [
+        [0, 'rgba(255, 196, 120, 0.28)'],
+        [0.5, 'rgba(255, 160, 96, 0.08)'],
+        [1, 'rgba(255, 140, 90, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(250, 222, 186)'],
+      [0.55, 'rgb(238, 204, 176)'],
+      [1, 'rgb(208, 172, 160)'],
+    ],
+    vignette: 'rgb(160, 118, 112)',
+    lamps: 0.85,
   },
 };

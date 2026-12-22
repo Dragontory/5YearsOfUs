@@ -5,7 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 16 of 22 (chapter 9: Newport Beach). The game opens on an
+> **Status:** Iteration 17 of 22 (chapter 10: the food adventure). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -44,9 +44,16 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > the dory fleet's boats, umbrellas, towels, a sandcastle, seashells and gulls, the
 > boardwalk, beach cottages and the street. Four memories, a walk with him along the
 > water, and, at their towel, an optional moment sitting together, her head on his
-> shoulder, while the sun sets and the sky turns to dusk. The other chapters are
-> playable in order on temporary layouts built from their content until their real
-> environments are made (Iterations 17–18). Finding a chapter's
+> shoulder, while the sun sets and the sky turns to dusk.
+> Chapter 10 is a night market: a ramen shop, a sushi bar with plates going round a
+> conveyor belt and a Korean barbecue with smoking grills, all warm with lamplight
+> inside; a brick street under strings of lanterns, with stalls for boba, sweets,
+> coffee and dumplings; steam rising from bowls and pots; a food photo wall; and an
+> optional "make a meal together" game, picking a dish from each course with him. The
+> restaurants and dishes are examples to replace. Four memories; finding the last
+> lights a path of lanterns through a garden to a gate, and a paper lantern drifts
+> across the map to the one place left. The last chapter is playable on a temporary
+> layout built from its content until its garden is made (Iteration 18). Finding a chapter's
 > memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
@@ -166,7 +173,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │                        ice-skating (chapter 2), beachwood-park (chapter 3),
 │   │                        cleveland (chapter 4), zoo (chapter 5),
 │   │                        ohio-state (chapter 6), ucsd-san-diego (chapter 7),
-│   │                        disneyland (chapter 8), newport-beach (chapter 9)
+│   │                        disneyland (chapter 8), newport-beach (chapter 9),
+│   │                        food (chapter 10)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -184,18 +192,19 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
 │       ├── scenes/          Phaser scenes (Boot, Title, Location: plays any map +
 │       │                    content, exits, travel, his following and walks, birds,
-│       │                    ducks, leaves and light, rides, the fireworks; Menu:
+│       │                    ducks, leaves and light, rides, the fireworks, steam,
+│       │                    lighting the way; Menu:
 │       │                    title/pause menus over them)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading,
 │       │                    preferences (applies the settings)
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map format, parser, temporary maps, tilesets, props,
-│       │                    decals, routes, wildlife rules, collision and
-│       │                    reachability checks
+│       │                    decals, routes, wildlife rules, rides, steam, collision
+│       │                    and reachability checks
 │       ├── companion/       What content can ask of him (follow, stay, walk)
-│       ├── minigames/       The tennis rally and skating together (rules are pure
-│       │                    and tested)
+│       ├── minigames/       The tennis rally, skating together and making a meal
+│       │                    (rules are pure and tested)
 │       ├── progress/        Progression rules (pure) and the Progress service
 │       ├── journal/         What the journal and map show (pure, from save + content)
 │       ├── save/            Versioned save data and settings, migrations, storage
@@ -203,9 +212,9 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       │                    scene, journey map, the tennis club, the ice rink, the
 │       │                    park, the suburb, painted paths/water/woods/curbs, birds,
 │       │                    ducks, leaves, fireflies, a pixel font, the skyline)
-│       ├── ui/              UI layer, dialogue box, photo viewer, title card, chapter
-│       │                    counter and notices, menus (title, pause, settings,
-│       │                    journal, map, credits), map layout, dev overlay
+│       ├── ui/              UI layer, dialogue box, photo viewer and gallery, title
+│       │                    card, chapter counter and notices, menus (title, pause,
+│       │                    settings, journal, map, credits), map layout, dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping,
 │                            ice physics, routes, following, fireworks)
 ├── tests/                   Vitest unit tests (also validate the real content)
@@ -265,8 +274,11 @@ automated GitHub Actions deployment is set up in Iteration 22.
   artwork), the beach (the sunset sky with its clouds, sun, glints, island and far
   gulls, the pier and its cafe and telescope, dories and the fish stall, umbrellas,
   chairs, towels, the sandcastle, shells, footprints, the volleyball net, beach
-  cruisers, cottages and the gulls; impressions too), the characters' sitting poses,
-  the plane and car of the journey to California, the small
+  cruisers, cottages and the gulls; impressions too), the night market (the restaurant
+  rooms and shopfronts, the sushi belt and its plates, grills, stalls, the 18 dishes,
+  the steam and smoke, string lights, the arch, the photo wall, the garden's lanterns
+  and gate; examples, with no restaurant names or logos), the characters' sitting poses,
+  the plane, car and paper lantern of the journeys, the small
   capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card
   (a generic silhouette, not traced from a photo) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not

@@ -31,11 +31,11 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       its lantern festival at night, as requested)
 - [x] **13. Chapter 6: Ohio State University** (completed 2026-12-21, committed)
 - [x] **14. Chapter 7: UCSD and San Diego** (completed 2026-12-21, committed)
-- [x] **15. Chapter 8: Disneyland and California Adventure** (completed 2026-12-21;
-      reworked after review into both parks, with the Geisel memory's heart fixed;
-      awaiting review)
-- [x] **16. Chapter 9: Newport Beach** (completed 2026-12-22; awaiting review)
-- [ ] 17. Chapter 10: Food adventure
+- [x] **15. Chapter 8: Disneyland and California Adventure** (completed 2026-12-21,
+      committed; reworked after review into both parks, with the Geisel memory's heart
+      fixed)
+- [x] **16. Chapter 9: Newport Beach** (completed 2026-12-22, committed)
+- [x] **17. Chapter 10: Food adventure** (completed 2026-12-22; awaiting review)
 - [ ] 18. Chapter 11: Anniversary garden and main ending
 - [ ] 19. Hidden collectibles and secret ending
 - [ ] 20. Audio and visual polish
@@ -1071,6 +1071,97 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - Elsewhere: the California tileset's pier tiles, cuffs on joggers when sitting, and
     the light lists in two error messages.
 
+## Iteration 17: what was built
+
+- **Chapter 10: the night market** (`public/maps/food.json`, 80 × 30 tiles), at night.
+  The restaurants and dishes are replaceable examples, not places the two of you went:
+  every name can be changed in the map and content.
+  - **Three restaurants** along the top, seen cut away like chapter 1's clubhouse (back
+    wall, floor, front wall with a doorway), each warm with lamplight inside:
+    - the **Ramen Shop:** plaster walls, a plank floor, a wall menu, steaming stock pots,
+      a counter of steaming bowls with five stools, and two tables;
+    - the **Sushi Bar:** slatted walls, pale wood, a conveyor belt with 12 plates going
+      round, wall scrolls, and a lucky cat on the host stand;
+    - **Korean BBQ:** brick walls, a slate floor, three tables with smoking grills, and
+      big kimchi jars.
+  - Their **shopfronts** face the street: curtains (noren) in the doorways, the signs
+    "RAMEN", "SUSHI" and a neon "BBQ", lit windows, red lanterns and chalk menu boards.
+  - **The Photo Wall:** a little courtyard with a "FOOD MEMORIES" board, which opens the
+    food photo gallery.
+  - **The street:** brick, under strings of lanterns and bulbs, with 12 visitors
+    strolling (no balloons here). The stalls face the seating: "BOBA", "SWEETS",
+    "CAFE", "MAKE A MEAL", "DUMPLINGS" and a skewer grill, with tables in front.
+  - **The way in:** a red "NIGHT MARKET" arch at the bottom left, where she arrives from
+    chapter 9.
+  - **The garden path:** to the east, grass, flowers and trees, and a path lined with
+    ten lanterns, all dark, up to a garden gate at the top, which is the way on.
+- **Steam and smoke.** Steam rises from the pots, the bowls, the dumpling steamers, the
+  coffee machine and the meal counter; smoke from the barbecue grills and the skewer
+  grill. Each is a few soft wisps that drift up, sway and fade. They only rise near the
+  view, and none rise with reduced motion.
+- **Make a meal together** (optional) at the "MAKE A MEAL" counter: his line, then a
+  panel with four courses ("Something warm", "Something to share", "Something to drink",
+  "Something sweet"), four dishes each. Pick with ← → and E, or by tapping. Each pick
+  lands on the tray (hot dishes steam) and he answers it (a placeholder per dish). Then
+  "Your meal is ready!", and E or a tap ends it, followed by his line about it. Escape
+  leaves at any time. There's nothing to get wrong, and it never counts as a memory.
+  18 dishes are drawn: ramen, sushi, dumplings, bibimbap, tteokbokki, fried chicken,
+  kimbap, onigiri, curry, boba, coffee, matcha, fruit tea, cake, mochi, ice cream,
+  taiyaki and bingsu.
+- **The food photo gallery:** a grid of up to 12 photos with captions (8 placeholders
+  here). Arrows choose and E opens, or tap a photo; it opens in the usual viewer and
+  returns to the grid. Escape or ✕ closes it.
+- **The ending: the way lights up.** When the last memory is found, his line plays (a
+  placeholder). Then the camera glides east to the garden, and the lanterns light one
+  by one from the nearest, then the bulbs along the gate's arch, while his hint that
+  there is one last place to go (a placeholder) shows. The camera comes back to her,
+  the chapter is complete, and the gate is open. Escape hurries it, and with reduced
+  motion everything lights at once. The way stays lit on every later visit.
+- **The journey on:** through the gate, a paper lantern drifts across the travel map to
+  a heart at the last stop, then chapter 11's title card.
+- **Interactions** (personal ones are placeholders):
+  - four memories: the ramen counter, the sushi belt, a barbecue table and the sweets
+    stall. The counter shows 0/4.
+  - him: he joins her, then a later line;
+  - the meal counter (optional) and the photo wall;
+  - general lines (nothing personal) on the three wall menus and three chalk boards,
+    the ramen table, the lucky cat, the kimchi jars, the boba, coffee and dumpling
+    stalls, the skewer grill and two street tables. The ramen menu and the boba stall
+    each have a placeholder page too.
+- **New features**, reusable by later chapters:
+  - the `market` tileset (21 tiles) and the `lamplight` light for rooms;
+  - 29 prop kinds (the fittings, the three restaurants' furniture, five stalls, the
+    skewer grill, tables, the arch, the photo wall, the garden gate and path lanterns);
+  - steam and smoke for props (`STEAM_SPECS`);
+  - the `gallery` step;
+  - the `meal` minigame, its courses written in the content;
+  - the `light-the-way` step, and props that light up along the way (`way`);
+  - the `lantern` journey;
+  - `"balloons": false` on maps, for visitors without balloons.
+- **Also fixed:** a place name could show on top of the photo wall's grid or the meal
+  panel if one had just appeared. Place names now wait while those are open, as they do
+  during the fireworks.
+- 636 unit tests (up from 607) in 37 files. New (`tests/food.test.ts`):
+  - the tileset (opaque; the street paved like the walkways; walls solid, floors open;
+    `lamplight`);
+  - the props (art at least as wide as they stand; room for every sign's words; walking
+    under the arch and through the gate; the sushi belt and its plates);
+  - the lights along the way (the lanterns and the gate, each with a lit look of the same
+    size; the gate's glows on its bulbs);
+  - steam and smoke (rising from places on the art; no wisp reused while still in the
+    air);
+  - the dishes (all drawn, different, named);
+  - the meal (picking course by course; wrapping the selection; reading courses, with
+    the usual names; every mistake explained);
+  - the gallery (title from its memory; up to 12; none; without the panel, the photos
+    one by one);
+  - lighting the way (the step; the warning on a map with no lanterns; without the
+    scene, just the words; the lantern journey);
+  - the real map (reachable; the restaurants in lamplight with their doors; what is in
+    each room and on the street; the lanterns to the gate at the way on; the arch;
+    every interaction placed and the finale).
+  - Elsewhere: the lists of lights, minigames and step types in five error messages.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -1542,6 +1633,40 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 128. **No visitors on the beach.** The park visitors carry balloons and walk paved
      walkways. A quiet beach suits the chapter; the gulls and the waves bring the life.
 
+129. **The market is one map, its restaurants cut-away rooms.** As with chapter 1's
+     clubhouse, each restaurant is a room on the same map (back wall, floor, front wall
+     with a doorway), so walking in is one step through a door, with no loading. Each
+     room is a region with its own name and the `lamplight` light (decision 115). The
+     street is brick like the walkways, so the visitors' walkways stay hidden
+     (decision 117).
+130. **Steam is per prop kind.** `STEAM_SPECS` lists where wisps rise from each kind (from
+     the middle of its base, like a glow). A small system (`Steam`) sends them up, only
+     near the view, from a fixed random seed. Each vent keeps as many wisps as fit in one
+     wisp's life, so none restarts while still visible. Reduced motion hides them all.
+131. **The sushi belt is a ride.** Its plates are riders (decision 116) on a flat ellipse,
+     with the belt's inner counter drawn on top, so plates pass behind the far side.
+132. **A gallery is a step that opens a grid.** Choosing a photo opens the usual viewer,
+     which returns to the grid. Without the panel (in tests), the photos show one after
+     another. Twelve fit on one screen, so a gallery holds up to 12; the parser warns
+     about more.
+133. **The meal's menu is content.** The meal game reads its courses from the step (1–5
+     courses of 2–4 dishes), so names, dishes and his answers change without code. Dishes
+     come from 18 drawn ones; the name shown defaults to the dish's usual name. There is no
+     score, it is never required, and nothing is saved: it's a moment, not a test (as
+     the spec asks for optional, easy mini-games).
+134. **Lights along the way are props that light up.** A prop with `way` starts dark and
+     has a lit picture (`prop-<kind>-lit`); its glows fade in only once lit. The
+     `light-the-way` step tours them nearest first, and completing the chapter lights
+     them all, on this and every later visit. The way on stays lit even if the finale is
+     changed or removed.
+135. **The last journey goes by lantern.** A third vehicle for the travel map: a paper
+     lantern on a gentle arc, slower than the plane, swaying, with a heart marking the
+     last stop instead of a dot.
+136. **`balloons` can be turned off.** Visitors (decision 117) carry balloons unless the
+     map says `"balloons": false`. The night market's crowd doesn't carry any.
+137. **Place names also wait under panels.** Decision 118 extends to the photo wall and the
+     meal: a name doesn't show over them, and one showing fades.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -1764,6 +1889,20 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - Most art is drawn onto its canvas a pixel at a time. That's fine for small sprites,
   but the horizon's wide skies stalled the graphics card, so they now go on in one go.
   Iteration 21 can move other large art the same way.
+
+- **Chapter 10:** the restaurants, stalls and dishes are examples to replace, not places
+  you went. Signs, region names, lines and the meal's menu can all be changed in the map
+  and content (see CONTENT_GUIDE). The fittings and food are drawn in code, simply.
+- The meal isn't remembered: each time starts with an empty tray, and the picks aren't
+  saved or shown later.
+- She can't sit at the tables or eat, and visitors keep to the street (they don't go into
+  the restaurants).
+- No sizzle or chatter yet: sounds come with audio in Iteration 20.
+- In portrait on a phone the game is letterboxed, so the meal and gallery panels are
+  small (dishes 50 px wide; the Stop button about 35 × 17 px). The game already suggests
+  turning the phone sideways, which makes them comfortable.
+- Arriving at chapter 11's temporary map marks that chapter complete at once, since it
+  has no memories yet. This goes away when Iteration 18 builds the garden.
 
 ## Verification log
 
@@ -2398,3 +2537,55 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - two palms in the square removed (one stood in front of another);
     - the beach cruisers redrawn from the side (from the front they looked like heads
       in hats).
+- **Iteration 17**: `npm run check` (type check, lint, format, 636 tests in 37 files,
+  content validation) passes, and `npm run build` passes.
+  - **Chapter 10 walkthrough (dev server, all checks pass):**
+    - the intro; she starts under the arch; 0/4; "The Night Market" at night; 19 steam
+      vents; 11 lights along the way, none lit; the sushi belt turning; 12 visitors,
+      none with balloons;
+    - him joining her and following;
+    - through each restaurant's door: "Ramen Shop", "Sushi Bar" and "Korean BBQ" in
+      lamplight; steam rising near the pots and bowls; the plates moving round the belt;
+      back out on the street, night again;
+    - every memory and line plays its steps, reached from where a player would stand;
+    - the meal: his line, the first course with four dishes and four places on the tray,
+      a pick filling a place with his answer, four picks making the meal ("Your meal is
+      ready!"), the picks kept in order, E ending it and his line after. It isn't counted
+      as a memory, and Escape leaves it partway;
+    - the photo wall: eight photos and the title; arrows move the choice; E and a tap open
+      a photo, closing returns to the grid; Escape closes it;
+    - the garden gate shut before the last memory ("Not yet…");
+    - the finale: the fourth memory (4/4), his line, the camera gliding east, the
+      lanterns lighting one by one with his hint showing, all 11 lit, the camera back with
+      her; the lit garden; through the gate, the lantern journey ("Food Adventure" →
+      "Somewhere Just for Us", heart at the end, moving) and chapter 11's title card;
+    - a later visit: the way still lit; reduced motion stops the steam and it rises again
+      after; no console errors or warnings.
+  - **Phone (844×390 and 390×844, touch) and desktop (1280×720):** the meal panel, its
+    four dish buttons and Stop fit the screen; four taps make the meal and a tap ends
+    it; the gallery, its eight photos and ✕ fit; tapping a photo opens it; ✕ closes the
+    gallery; no place name shows over the gallery (33 checks).
+  - **Regressions:** the walkthroughs of chapters 7, 8 and 9 pass.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only, touch controls on to see
+    when something is in reach):
+    - a save at chapter 10 with three memories found continues to the title card
+      ("Chapter 10", "Food Adventure"), the intro, 3/4 and "The Night Market";
+    - walking to the sweets stall: the last memory and its photo, 4/4, his line; the
+      view glides to the garden with his hint; the chapter completes;
+    - from the street, walking east into "The Garden Path" (lit), then up through the
+      gate: the lantern journey, then "Chapter 11", "Somewhere Just for Us", and the save
+      moves on to chapter 11;
+    - no failed requests and no console errors occurred.
+  - **Screenshots** of every room, the street and stalls, the photo wall, the dark and
+    lit garden, each stage of the lighting, the meal and gallery panels (desktop and
+    phones) and the journey were reviewed. They led to:
+    - the onigiri and dumplings redrawn (one looked like a cat's face, the other like
+      rice), and bowls and plates narrowed to fit their tile;
+    - the arch's lanterns moved off its name board, and two lamp posts behind the arch
+      removed (they seemed to stand on its roof);
+    - him moved out from behind the arch at the start;
+    - the brick wall tile (only half drawn), and the boba stall's cups and the dumpling
+      stall's steamers overlapping;
+    - place names held under the meal and gallery panels (one covered the meal's title).
+  - The new tests also caught smoke wisps restarting while still visible (each vent now
+    keeps enough wisps for one wisp's life).

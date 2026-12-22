@@ -318,6 +318,52 @@ export const TILESETS = {
       road: ['street', 'street-rail'],
     },
   },
+  /**
+   * The night market (chapter 10). See art/marketTileset.ts. Restaurants are rooms seen
+   * cut away, as in chapter 1: a wall's top (`roof`) over its face, each restaurant's
+   * own (`plaster`, `slats`, `brick-wall`) inside and the timber `facade` along the
+   * street, with a `threshold` in each doorway. The street is brick, so the visitors'
+   * walkways run unseen along it. Planters edge the market; a garden path leads on.
+   */
+  market: {
+    tiles: [
+      'roof',
+      'plaster',
+      'plaster-base',
+      'slats',
+      'slats-base',
+      'brick-wall',
+      'brick-wall-base',
+      'facade',
+      'facade-base',
+      'planks',
+      'pale-wood',
+      'slate',
+      'brick',
+      'pavers',
+      'threshold',
+      'planter',
+      'grass',
+      'grass-2',
+      'flowers',
+      'path',
+      'woods',
+    ],
+    solid: [
+      'roof',
+      'plaster',
+      'plaster-base',
+      'slats',
+      'slats-base',
+      'brick-wall',
+      'brick-wall-base',
+      'facade',
+      'facade-base',
+      'planter',
+      'woods',
+    ],
+    terrains: { path: ['path'], woods: ['woods'] },
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;

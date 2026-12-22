@@ -283,7 +283,7 @@ describe('location content.json', () => {
     expect(content.interactions.map((interaction) => interaction.id)).toEqual(['ok']);
     expect(content.interactions[0]?.visits[0]).toEqual([{ type: 'dialogue', pages: ['kept'] }]);
     expect(messages(list)).toEqual([
-      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame, companion, walk, spot, fireworks, sit. Did you mean "dialogue"?',
+      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame, companion, walk, spot, fireworks, sit, gallery, light-the-way. Did you mean "dialogue"?',
       'error interactions[1]: Duplicate interaction id "ok"; this one is skipped.',
       'error interactions[2].id: Id "Bad Id" should use lowercase letters, digits and dashes (like "tennis-racket").',
       'error interactions[3]: Interaction "empty" has no usable steps, so it is skipped.',
@@ -323,7 +323,7 @@ describe('location content.json', () => {
       { type: 'minigame', game: 'tennis' },
     ]);
     expect(messages(list)).toEqual([
-      'error interactions[0].steps[2].game: "golf" is not one of: tennis, skate-together.',
+      'error interactions[0].steps[2].game: "golf" is not one of: tennis, skate-together, meal.',
       'error interactions[0].steps[3].balls: 99 is out of range (1 to 10).',
       'error interactions[0].steps[6].laps: 9 is out of range (1 to 3).',
       'warning interactions[0].steps[7].laps: "laps" is not used by the "tennis" game, so it is ignored.',

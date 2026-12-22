@@ -205,6 +205,36 @@ export const PROP_KINDS = [
   'cottage-mint',
   'cottage-pink',
   'tower-viewer',
+  // Chapter 10: the night market.
+  'noren',
+  'noren-red',
+  'shop-sign',
+  'neon-sign',
+  'red-lantern',
+  'shop-window',
+  'menu-board',
+  'wall-menu',
+  'stock-pots',
+  'ramen-counter',
+  'stools',
+  'ramen-table',
+  'sushi-belt',
+  'wall-scroll',
+  'host-stand',
+  'bbq-table',
+  'kimchi-jars',
+  'boba-stall',
+  'sweets-stall',
+  'coffee-stall',
+  'dumpling-stall',
+  'meal-counter',
+  'skewer-grill',
+  'market-table',
+  'drinks-table',
+  'market-arch',
+  'gallery-wall',
+  'garden-gate',
+  'path-lantern',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -234,6 +264,11 @@ export interface PropSpec {
   readonly lettering?: PropLettering;
   /** Where it glows at night (lanterns). */
   readonly glow?: readonly GlowSpot[];
+  /**
+   * A light along the way on (chapter 10's garden lanterns and gate): dark until the
+   * chapter is done, then lit (its texture `prop-<kind>-lit`), its glow too.
+   */
+  readonly way?: boolean;
 }
 
 /** What a lettered prop can say: up to `lines` lines, each at most `width` pixels. */
@@ -328,6 +363,20 @@ const car = (kind: PropKind): PropSpec =>
 
 const hanging = (kind: PropKind, width: number, lift: number): PropSpec =>
   club(kind, { width, body: { width: width * 16 - 4, height: 4 }, solid: false, lift });
+
+/** A market stall, 4 or 5 tiles wide and 2 deep, its name on the board on top. */
+const stall = (kind: PropKind, tiles: 4 | 5, text: string): PropSpec =>
+  club(kind, {
+    width: tiles,
+    depth: 2,
+    body: { width: tiles * 16 - 2, height: 24 },
+    tall: true,
+    lettering: { lines: 1, width: tiles === 4 ? 50 : 66, text: [text] },
+    glow: [
+      { x: 0, y: -35, rx: tiles * 8, ry: 7, color: GLOW.gold, strength: 0.55 },
+      { x: 0, y: -24, rx: tiles * 7, ry: 12, color: GLOW.warm, strength: 0.45 },
+    ],
+  });
 
 export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   tree: {
@@ -1067,6 +1116,126 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
     shadow: TextureKeys.ShadowSmall,
     tall: true,
   }),
+  // The night market. Curtains, signs, lanterns and menus hang on the walls.
+  noren: hanging('noren', 2, 14),
+  'noren-red': hanging('noren-red', 2, 14),
+  'shop-sign': club('shop-sign', {
+    width: 3,
+    body: { width: 44, height: 4 },
+    solid: false,
+    lift: 18,
+    lettering: { lines: 1, width: 36, text: ['RAMEN'] },
+    glow: [{ x: 0, y: -13, rx: 14, ry: 8, color: GLOW.warm, strength: 0.5 }],
+  }),
+  'neon-sign': club('neon-sign', {
+    width: 3,
+    body: { width: 44, height: 4 },
+    solid: false,
+    lift: 18,
+    lettering: { lines: 1, width: 30, text: ['BBQ'] },
+    glow: [{ x: 0, y: -7, rx: 26, ry: 11, color: GLOW.pink, strength: 0.65 }],
+  }),
+  'red-lantern': club('red-lantern', {
+    body: { width: 8, height: 4 },
+    solid: false,
+    lift: 14,
+    glow: [{ x: 0, y: -8, rx: 13, ry: 13, color: GLOW.red, strength: 0.75 }],
+  }),
+  'shop-window': club('shop-window', {
+    width: 2,
+    body: { width: 28, height: 4 },
+    solid: false,
+    lift: 6,
+    glow: [{ x: 0, y: -9, rx: 17, ry: 11, color: GLOW.warm, strength: 0.55 }],
+  }),
+  'menu-board': club('menu-board', { body: { width: 10, height: 4 } }),
+  'wall-menu': hanging('wall-menu', 2, 10),
+  'stock-pots': club('stock-pots', { width: 2, body: { width: 32, height: 10 }, tall: true }),
+  'ramen-counter': club('ramen-counter', { width: 5, body: { width: 80, height: 12 } }),
+  stools: club('stools', { width: 5, body: { width: 76, height: 4 }, solid: false }),
+  'ramen-table': club('ramen-table', { width: 2, body: { width: 30, height: 8 } }),
+  // The plates go round it (maps/rides.ts).
+  'sushi-belt': club('sushi-belt', { width: 8, depth: 2, body: { width: 120, height: 24 } }),
+  'wall-scroll': hanging('wall-scroll', 1, 8),
+  'host-stand': club('host-stand', { body: { width: 12, height: 6 } }),
+  'bbq-table': club('bbq-table', {
+    width: 2,
+    body: { width: 30, height: 8 },
+    tall: true,
+    glow: [{ x: 0, y: -15, rx: 14, ry: 10, color: GLOW.red, strength: 0.6 }],
+  }),
+  'kimchi-jars': club('kimchi-jars', { width: 2, body: { width: 30, height: 8 } }),
+  'boba-stall': stall('boba-stall', 4, 'BOBA'),
+  'sweets-stall': stall('sweets-stall', 4, 'SWEETS'),
+  'coffee-stall': stall('coffee-stall', 4, 'CAFE'),
+  'dumpling-stall': stall('dumpling-stall', 4, 'DUMPLINGS'),
+  'meal-counter': stall('meal-counter', 5, 'MAKE A MEAL'),
+  'skewer-grill': club('skewer-grill', {
+    width: 2,
+    body: { width: 28, height: 8 },
+    tall: true,
+    glow: [{ x: 0, y: -12, rx: 18, ry: 10, color: GLOW.red, strength: 0.6 }],
+  }),
+  'market-table': club('market-table', { width: 2, body: { width: 26, height: 8 } }),
+  'drinks-table': club('drinks-table', { width: 2, body: { width: 26, height: 8 } }),
+  // Walked under.
+  'market-arch': club('market-arch', {
+    width: 6,
+    body: { width: 92, height: 4 },
+    solid: false,
+    tall: true,
+    lettering: { lines: 2, width: 40, text: ['NIGHT', 'MARKET'] },
+    glow: [-30, 30].map((x) => ({
+      x,
+      y: -43,
+      rx: 12,
+      ry: 12,
+      color: GLOW.red,
+      strength: 0.7,
+    })),
+  }),
+  'gallery-wall': club('gallery-wall', {
+    width: 6,
+    body: { width: 94, height: 8 },
+    tall: true,
+    lettering: { lines: 1, width: 60, text: ['FOOD MEMORIES'] },
+    glow: [
+      ...[-37, -31, 32, 38].map((x) => ({
+        x,
+        y: -49,
+        rx: 8,
+        ry: 8,
+        color: GLOW.gold,
+        strength: 0.6,
+      })),
+      { x: 0, y: -28, rx: 46, ry: 18, color: GLOW.warm, strength: 0.3 },
+    ],
+  }),
+  // The way on: dark until the chapter is done. The gate is walked under.
+  'garden-gate': club('garden-gate', {
+    width: 3,
+    body: { width: 44, height: 4 },
+    solid: false,
+    tall: true,
+    way: true,
+    glow: [5, 11, 18, 24, 30, 36, 43, 49].map((x) => {
+      const t = (x - 27) / 25;
+      return {
+        x: x - 27,
+        y: Math.round(10 + 12 * t * t) - 62,
+        rx: 7,
+        ry: 7,
+        color: GLOW.gold,
+        strength: 0.75,
+      };
+    }),
+  }),
+  'path-lantern': club('path-lantern', {
+    body: { width: 6, height: 4 },
+    tall: true,
+    way: true,
+    glow: [{ x: 0, y: -19, rx: 15, ry: 13, color: GLOW.gold, strength: 0.85 }],
+  }),
 };
 
 /** Footprint width in tiles. */
@@ -1096,6 +1265,11 @@ export function propTiles(prop: {
 /** Texture key of a lettered prop saying something other than its default. */
 export function letteredTextureKey(kind: PropKind, lines: readonly string[]): string {
   return `${propTextureKey(kind)}:${lines.join('|')}`;
+}
+
+/** Texture key of a way light once it is lit (see PropSpec.way). */
+export function litTextureKey(kind: PropKind): string {
+  return `${propTextureKey(kind)}-lit`;
 }
 
 export function isSolidProp(kind: PropKind): boolean {

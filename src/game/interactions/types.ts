@@ -1,5 +1,6 @@
 import type { Expression } from '../characters/expressions';
 import type { AnimalKind } from '../maps/animals';
+import type { DishKind } from '../minigames/meal/dishes';
 import type { PhotoItem } from '../ui/photos';
 import type { Facing } from '../utils/facing';
 
@@ -18,10 +19,10 @@ export interface DialoguePageDefinition {
 export type InteractionEffect = 'shake' | 'sparkle';
 
 /**
- * Short optional games an interaction can start: a tennis rally, or skating around the
- * rink together (on a map with ice).
+ * Short optional games an interaction can start: a tennis rally, skating around the
+ * rink together (on a map with ice), or making a meal together from a menu.
  */
-export const MINIGAMES = ['tennis', 'skate-together'] as const;
+export const MINIGAMES = ['tennis', 'skate-together', 'meal'] as const;
 export type MinigameId = (typeof MINIGAMES)[number];
 
 /** Tennis rally: how many balls he feeds (each can be returned or missed). */
@@ -29,6 +30,24 @@ export const RALLY_BALLS = { default: 5, min: 1, max: 10 } as const;
 
 /** Skating together: how many laps of the rink. */
 export const SKATE_LAPS = { default: 1, min: 1, max: 3 } as const;
+
+/** One dish to choose in the meal game. */
+export interface MealChoice {
+  readonly dish: DishKind;
+  /** What it's called on the menu (default: the dish's own name, like "Ramen"). */
+  readonly name: string;
+  /** What he says when she picks it (optional). */
+  readonly says?: string;
+}
+
+/** One course of the meal game: a name ("Something warm") and 2–4 dishes to choose from. */
+export interface MealCourse {
+  readonly name: string;
+  readonly choices: readonly MealChoice[];
+}
+
+/** Most photos a gallery shows (a grid of 4 × 3). */
+export const GALLERY_PHOTOS = 12;
 
 /** What a `companion` step tells him to do. */
 export const COMPANION_ACTIONS = ['follow', 'stay'] as const;
@@ -74,6 +93,10 @@ export type InteractionAction =
       readonly balls?: number;
       /** Skating together: how many laps (default 1). */
       readonly laps?: number;
+      /** The meal game: its title (default "Make a meal together"). */
+      readonly title?: string;
+      /** The meal game: the courses, one dish chosen from each. */
+      readonly courses?: readonly MealCourse[];
     }
   | {
       /**
@@ -113,6 +136,27 @@ export type InteractionAction =
        * pages, if any, turn by themselves during the show. Escape ends it early.
        */
       readonly type: 'fireworks';
+      readonly speaker?: string;
+      readonly expression?: Expression;
+      readonly pages: readonly (string | DialoguePageDefinition)[];
+    }
+  | {
+      /**
+       * A gallery: a grid of photographs to pick from, each opening in the photo viewer
+       * (and back to the grid when it's closed). Escape closes the gallery.
+       */
+      readonly type: 'gallery';
+      readonly title?: string;
+      readonly photos: readonly PhotoItem[];
+    }
+  | {
+      /**
+       * Lighting the way on: the lanterns along it (the map's way lights, such as chapter
+       * 10's garden lanterns and gate) light up one by one, nearest first, the camera
+       * following them to the end and back. The pages, if any, turn by themselves while
+       * it does. Escape lights them all at once. They stay lit.
+       */
+      readonly type: 'light-the-way';
       readonly speaker?: string;
       readonly expression?: Expression;
       readonly pages: readonly (string | DialoguePageDefinition)[];

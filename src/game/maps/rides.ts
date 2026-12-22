@@ -8,12 +8,12 @@ export function rideTopTextureKey(kind: PropKind): string {
 /**
  * Rides that move: the carousel's horses, the teacups and the rockets go round on an
  * ellipse (a circle seen from above at an angle), and the Ferris wheel's gondolas round
- * its rim. The ride's prop is drawn as usual;
+ * its rim. The sushi belt (chapter 10) is one too: plates go slowly round its oval. The ride's prop is drawn as usual;
  * scenes/location/Rides.ts adds the riders, and the part of the ride in the middle
  * (its column and canopy) over the riders behind it.
  */
 
-export const RIDERS = ['horse', 'teacup', 'rocket', 'gondola'] as const;
+export const RIDERS = ['horse', 'teacup', 'rocket', 'gondola', 'plate'] as const;
 export type RiderKind = (typeof RIDERS)[number];
 
 export interface RideSpec {
@@ -102,6 +102,20 @@ export const RIDE_SPECS: Readonly<Partial<Record<PropKind, RideSpec>>> = {
     lift: 44,
     spin: 0,
     arm: -89,
+  },
+  // Plates going slowly round the belt, past the stools; the chef's island in the middle.
+  'sushi-belt': {
+    rider: 'plate',
+    riders: 12,
+    cx: 0,
+    cy: -20,
+    rx: 50,
+    ry: 8,
+    turns: 0.02,
+    bob: 0,
+    bobs: 0,
+    lift: 0,
+    spin: 0,
   },
 };
 

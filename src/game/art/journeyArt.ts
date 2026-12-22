@@ -3,7 +3,8 @@ import { PixelBuffer } from './pixelBuffer';
 /**
  * Little vehicles for the journey across the chapter map: a plane seen from above (nose
  * to the left; it is turned to follow its course), a car from the side with suitcases
- * on its roof (nose to the left; mirrored to drive right), and an arrow for the caption.
+ * on its roof (nose to the left; mirrored to drive right), a glowing paper lantern
+ * floating on the air, and an arrow for the caption.
  */
 
 const OUTLINE = '#2a1c22';
@@ -50,6 +51,21 @@ export function paintRoadTripCar(): PixelBuffer {
     art.fillEllipse(x, 11, 2.2, 2.2, '#2f2b33');
     art.set(x, 11, '#a3a7ae');
   }
+  art.outline(OUTLINE);
+  return art;
+}
+
+/** A paper lantern lit from inside, floating up, a little flame showing at its base. */
+export function paintPaperLantern(): PixelBuffer {
+  const art = new PixelBuffer(11, 15);
+  art.fillRect(3, 0, 5, 1, '#c98a5a');
+  art.fillEllipse(5.5, 6.5, 4.5, 5.5, (x) => (x <= 3 ? '#fff1c4' : x >= 8 ? '#f0b060' : '#ffd78a'));
+  art.fillRect(1, 4, 9, 1, '#f3c27a');
+  art.fillRect(1, 9, 9, 1, '#f3c27a');
+  art.fillRect(4, 3, 2, 3, '#fffbe8');
+  art.fillRect(3, 12, 5, 1, '#c98a5a');
+  art.fillRect(5, 13, 1, 2, '#ff9f43');
+  art.set(5, 13, '#fff1a8');
   art.outline(OUTLINE);
   return art;
 }

@@ -212,7 +212,7 @@ describe('night: a region with its own light', () => {
       regions: [{ name: 'Festival', x: 0, y: 0, width: 8, height: 2, light: 'nite' }],
     });
     expect(messages(list)[0]).toBe(
-      'error regions[0].light: "nite" is not one of: afternoon, sunny, golden-hour, sunset, sundown, dusk, night.',
+      'error regions[0].light: "nite" is not one of: afternoon, sunny, golden-hour, sunset, sundown, dusk, night, lamplight.',
     );
   });
 });

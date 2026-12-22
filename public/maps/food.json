@@ -1,0 +1,257 @@
+{
+  "id": "food",
+  "tileset": "market",
+  "legend": {
+    "#": "roof",
+    "P": "plaster",
+    "p": "plaster-base",
+    "S": "slats",
+    "s": "slats-base",
+    "K": "brick-wall",
+    "k": "brick-wall-base",
+    "F": "facade",
+    "f": "facade-base",
+    "=": "planks",
+    ":": "pale-wood",
+    "%": "slate",
+    ".": "brick",
+    ",": "pavers",
+    "_": "threshold",
+    "H": "planter",
+    "g": "grass",
+    "G": "grass-2",
+    "*": "flowers",
+    "-": "path",
+    "W": "woods"
+  },
+  "ground": [
+    "###########################################################WWWWWWWWWW---WWWWWWWW",
+    "#PPPPPPPPPPPPP#SSSSSSSSSSSSSSSS#KKKKKKKKKKKKKK#############WWWWWWWWWW---WWWWWWWW",
+    "#ppppppppppppp#ssssssssssssssss#kkkkkkkkkkkkkk#############WWW*****gg---gggggWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#############WWW*****gg---g***gWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#############WWW*****gg---g***gWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#############WWW*****gg---g***gWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#KKKKKKKKKKKKWWWggggggg---g***gWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#kkkkkkkkkkkkWWWGgggGGg---gggggWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#,,,,,,,,,,,,WWWggggggg---gGGggWWW",
+    "#=============#::::::::::::::::#%%%%%%%%%%%%%%#,,,,,,,,,,,,WWWg***ggg---gggggWWW",
+    "######__##############__##############__#######,,,,,,,,,,,,WWWg***ggg---g***gWWW",
+    "FFFFFF..FFFFFFFFFFFFFF..FFFFFFFFFFFFFF..FFFFFFF,,,,,,,,,,,,WWWg***ggg---g***gWWW",
+    "ffffff..ffffffffffffff..ffffffffffffff..fffffff,,,,,,,,,,,,WWWggggggg---g***gWWW",
+    "H...........................................................ggggGGggg---gggggWWW",
+    "H...........................................................ggggggggg---gggggWWW",
+    "H...........................................................------------ggGGgWWW",
+    "H...........................................................------------gggggWWW",
+    "H...........................................................------------gggggWWW",
+    "H...........................................................gggggggggggggggggWWW",
+    "H..........................................................HggGGggggggg*****gWWW",
+    "H..........................................................Hg******gGGg*****gWWW",
+    "H..........................................................Hg******gggg*****gWWW",
+    "H..........................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H..........................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H......H...................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H......H...................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H......H...................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H......H...................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H......H...................................................HWWWWWWWWWWWWWWWWWWWW",
+    "H......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "props": [
+    { "kind": "wall-menu", "x": 2, "y": 2, "interaction": "ramen-menu", "from": ["up"] },
+    { "kind": "red-lantern", "x": 9, "y": 2 },
+    { "kind": "red-lantern", "x": 12, "y": 2 },
+    { "kind": "stock-pots", "x": 3, "y": 3 },
+    { "kind": "plant", "x": 13, "y": 3 },
+    { "kind": "ramen-counter", "x": 2, "y": 5, "interaction": "ramen-counter", "from": ["up"] },
+    { "kind": "stools", "x": 2, "y": 6 },
+    { "kind": "ramen-table", "x": 9, "y": 4, "interaction": "ramen-table" },
+    { "kind": "ramen-table", "x": 9, "y": 7 },
+    { "kind": "plant", "x": 1, "y": 9 },
+    { "kind": "noren-red", "x": 6, "y": 12 },
+    { "kind": "shop-sign", "x": 2, "y": 12, "text": ["RAMEN"] },
+    { "kind": "red-lantern", "x": 5, "y": 12 },
+    { "kind": "red-lantern", "x": 8, "y": 12 },
+    { "kind": "shop-window", "x": 10, "y": 12 },
+    { "kind": "menu-board", "x": 11, "y": 13, "interaction": "ramen-board" },
+    { "kind": "wall-scroll", "x": 16, "y": 2 },
+    { "kind": "wall-menu", "x": 21, "y": 2, "interaction": "sushi-menu", "from": ["up"] },
+    { "kind": "wall-scroll", "x": 29, "y": 2 },
+    { "kind": "plant", "x": 15, "y": 3 },
+    { "kind": "plant", "x": 30, "y": 3 },
+    { "kind": "sushi-belt", "x": 19, "y": 6, "interaction": "sushi-belt", "from": ["up"] },
+    { "kind": "host-stand", "x": 25, "y": 9, "interaction": "lucky-cat" },
+    { "kind": "noren", "x": 22, "y": 12 },
+    { "kind": "shop-sign", "x": 17, "y": 12, "text": ["SUSHI"] },
+    { "kind": "red-lantern", "x": 21, "y": 12 },
+    { "kind": "red-lantern", "x": 24, "y": 12 },
+    { "kind": "shop-window", "x": 27, "y": 12 },
+    { "kind": "menu-board", "x": 26, "y": 13, "interaction": "sushi-board" },
+    { "kind": "wall-menu", "x": 33, "y": 2, "interaction": "bbq-menu", "from": ["up"] },
+    { "kind": "kimchi-jars", "x": 43, "y": 3, "interaction": "kimchi-jars" },
+    { "kind": "bbq-table", "x": 34, "y": 5, "interaction": "bbq-table" },
+    { "kind": "bbq-table", "x": 40, "y": 5 },
+    { "kind": "bbq-table", "x": 37, "y": 8 },
+    { "kind": "plant", "x": 32, "y": 9 },
+    { "kind": "plant", "x": 45, "y": 9 },
+    { "kind": "noren-red", "x": 38, "y": 12 },
+    { "kind": "neon-sign", "x": 33, "y": 12, "text": ["BBQ"] },
+    { "kind": "red-lantern", "x": 37, "y": 12 },
+    { "kind": "red-lantern", "x": 40, "y": 12 },
+    { "kind": "shop-window", "x": 42, "y": 12 },
+    { "kind": "menu-board", "x": 36, "y": 13, "interaction": "bbq-board" },
+    { "kind": "gallery-wall", "x": 50, "y": 9, "interaction": "food-gallery", "from": ["up"] },
+    { "kind": "plant", "x": 48, "y": 8 },
+    { "kind": "plant", "x": 57, "y": 8 },
+    { "kind": "lantern-post", "x": 47, "y": 12 },
+    { "kind": "lantern-post", "x": 58, "y": 12 },
+    { "kind": "boba-stall", "x": 9, "y": 23, "interaction": "boba-stall", "from": ["up"] },
+    { "kind": "sweets-stall", "x": 15, "y": 23, "interaction": "sweets-stall", "from": ["up"] },
+    { "kind": "coffee-stall", "x": 21, "y": 23, "interaction": "coffee-stall", "from": ["up"] },
+    { "kind": "meal-counter", "x": 27, "y": 23, "interaction": "meal-counter", "from": ["up"] },
+    { "kind": "dumpling-stall", "x": 34, "y": 23, "interaction": "dumpling-stall", "from": ["up"] },
+    { "kind": "skewer-grill", "x": 40, "y": 23, "interaction": "skewer-grill", "from": ["up"] },
+    { "kind": "lantern-post", "x": 8, "y": 22 },
+    { "kind": "lantern-post", "x": 26, "y": 22 },
+    { "kind": "lantern-post", "x": 44, "y": 22 },
+    { "kind": "market-table", "x": 10, "y": 28, "interaction": "street-table" },
+    { "kind": "drinks-table", "x": 16, "y": 27, "interaction": "drinks-table" },
+    { "kind": "market-table", "x": 22, "y": 28 },
+    { "kind": "drinks-table", "x": 29, "y": 28 },
+    { "kind": "market-table", "x": 35, "y": 27 },
+    { "kind": "drinks-table", "x": 41, "y": 28 },
+    { "kind": "market-table", "x": 47, "y": 27 },
+    { "kind": "drinks-table", "x": 53, "y": 28 },
+    { "kind": "market-table", "x": 49, "y": 21 },
+    { "kind": "drinks-table", "x": 54, "y": 21 },
+    { "kind": "trash-bin", "x": 46, "y": 22 },
+    { "kind": "trash-bin", "x": 13, "y": 28 },
+    { "kind": "plant", "x": 58, "y": 20 },
+    { "kind": "plant", "x": 58, "y": 28 },
+    { "kind": "market-arch", "x": 1, "y": 25, "text": ["NIGHT", "MARKET"] },
+    { "kind": "path-lantern", "x": 62, "y": 14 },
+    { "kind": "path-lantern", "x": 66, "y": 14 },
+    { "kind": "path-lantern", "x": 62, "y": 18 },
+    { "kind": "path-lantern", "x": 66, "y": 18 },
+    { "kind": "path-lantern", "x": 68, "y": 12 },
+    { "kind": "path-lantern", "x": 72, "y": 12 },
+    { "kind": "path-lantern", "x": 68, "y": 8 },
+    { "kind": "path-lantern", "x": 72, "y": 8 },
+    { "kind": "path-lantern", "x": 68, "y": 4 },
+    { "kind": "path-lantern", "x": 72, "y": 4 },
+    { "kind": "garden-gate", "x": 69, "y": 3 },
+    { "kind": "park-bench", "x": 74, "y": 16 }
+  ],
+  "decals": [
+    { "kind": "lantern-garland", "x": 3, "y": 14 },
+    { "kind": "lantern-garland", "x": 15, "y": 14 },
+    { "kind": "lantern-garland", "x": 27, "y": 14 },
+    { "kind": "lantern-garland", "x": 39, "y": 14 },
+    { "kind": "lantern-garland", "x": 51, "y": 14 },
+    { "kind": "bulb-garland", "x": 8, "y": 24 },
+    { "kind": "bulb-garland", "x": 16, "y": 24 },
+    { "kind": "bulb-garland", "x": 24, "y": 24 },
+    { "kind": "bulb-garland", "x": 32, "y": 24 },
+    { "kind": "bulb-garland", "x": 40, "y": 24 },
+    { "kind": "bulb-garland", "x": 48, "y": 24 },
+    { "kind": "bulb-garland", "x": 48, "y": 8 }
+  ],
+  "areas": [],
+  "walkways": [
+    {
+      "points": [
+        { "x": 4, "y": 30 },
+        { "x": 4, "y": 16.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 4, "y": 16.5 },
+        { "x": 7, "y": 16.5 },
+        { "x": 14, "y": 16.5 },
+        { "x": 23, "y": 16.5 },
+        { "x": 39, "y": 16.5 },
+        { "x": 43, "y": 16.5 },
+        { "x": 58, "y": 16.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 7, "y": 16.5 },
+        { "x": 7, "y": 12.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 23, "y": 16.5 },
+        { "x": 23, "y": 12.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 39, "y": 16.5 },
+        { "x": 39, "y": 12.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 14, "y": 16.5 },
+        { "x": 14, "y": 25.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 14, "y": 25.5 },
+        { "x": 33, "y": 25.5 },
+        { "x": 43, "y": 25.5 },
+        { "x": 57, "y": 25.5 }
+      ],
+      "width": 2
+    },
+    {
+      "points": [
+        { "x": 43, "y": 16.5 },
+        { "x": 43, "y": 25.5 }
+      ],
+      "width": 2
+    }
+  ],
+  "player": { "x": 3, "y": 27, "facing": "up" },
+  "characters": [
+    { "character": "him", "x": 5, "y": 27, "facing": "left", "interaction": "companion" }
+  ],
+  "exits": [
+    {
+      "to": "previous",
+      "x": 2,
+      "y": 29,
+      "width": 4,
+      "height": 1,
+      "arrive": { "x": 4, "y": 28, "facing": "up" }
+    },
+    {
+      "to": "next",
+      "x": 69,
+      "y": 0,
+      "width": 3,
+      "height": 1,
+      "arrive": { "x": 70, "y": 1, "facing": "down" }
+    }
+  ],
+  "light": "night",
+  "regions": [
+    { "name": "Ramen Shop", "x": 1, "y": 1, "width": 13, "height": 10, "light": "lamplight" },
+    { "name": "Sushi Bar", "x": 15, "y": 1, "width": 16, "height": 10, "light": "lamplight" },
+    { "name": "Korean BBQ", "x": 32, "y": 1, "width": 14, "height": 10, "light": "lamplight" },
+    { "name": "The Photo Wall", "x": 47, "y": 6, "width": 12, "height": 7 },
+    { "name": "The Garden Path", "x": 60, "y": 0, "width": 20, "height": 30 },
+    { "name": "The Night Market", "x": 0, "y": 11, "width": 60, "height": 19 }
+  ],
+  "visitors": 12,
+  "balloons": false
+}

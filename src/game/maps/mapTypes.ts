@@ -78,6 +78,8 @@ export interface MapDefinition {
   readonly students: number;
   /** How many visitors stroll along the walkways too (a theme park's crowd). */
   readonly visitors: number;
+  /** False: the visitors carry no balloons (a night market's crowd). Default true. */
+  readonly balloons?: boolean;
   /** How many squirrels forage on the grass (they dash off when she comes). */
   readonly squirrels: number;
 }
@@ -159,6 +161,7 @@ export const MAP_LIGHTS = [
   'sundown',
   'dusk',
   'night',
+  'lamplight',
 ] as const;
 export type MapLight = (typeof MAP_LIGHTS)[number];
 

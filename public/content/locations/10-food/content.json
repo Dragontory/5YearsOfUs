@@ -3,22 +3,86 @@
   "chapter": 10,
   "displayName": "Food Adventure",
   "intro": ["[INSERT INTRODUCTION TO FOOD CHAPTER]"],
+  "journeyOn": "lantern",
   "interactions": [
     {
-      "id": "food-table",
+      "id": "ramen-counter",
       "type": "memory",
       "title": "[INSERT MEMORY TITLE]",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT FOOD MEMORY]"]
+          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE AT A RAMEN SHOP]"]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO OF FOOD WE ATE]",
+              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sushi-belt",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE AT A SUSHI BAR]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bbq-table",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE AT A KOREAN BARBECUE]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sweets-stall",
+      "type": "memory",
+      "title": "[INSERT MEMORY TITLE]",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE A FAVORITE DESSERT]"]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -27,13 +91,367 @@
     },
     {
       "id": "companion",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "expression": "happy",
+            "pages": ["[INSERT WHAT HE SAYS AT THE FOOD CHAPTER]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "speaker": "him",
+            "pages": ["[INSERT WHAT HE SAYS WHILE YOU LOOK FOR SOMETHING TO EAT]"]
+          },
+          {
+            "type": "companion",
+            "action": "follow"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "food-gallery",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "gallery",
+          "title": "[INSERT GALLERY TITLE]",
+          "photos": [
+            {
+              "src": "[INSERT FOOD PHOTO 1]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 2]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 3]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 4]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 5]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 6]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 7]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 8]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-counter",
       "steps": [
         {
           "type": "dialogue",
           "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT THE FOOD CHAPTER]"]
+          "pages": ["[INSERT WHAT HE SAYS BEFORE YOU MAKE A MEAL TOGETHER]"]
+        },
+        {
+          "type": "minigame",
+          "game": "meal",
+          "title": "Make a meal together",
+          "courses": [
+            {
+              "name": "Something warm",
+              "choices": [
+                {
+                  "dish": "ramen",
+                  "name": "Ramen",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK RAMEN]"
+                },
+                {
+                  "dish": "curry",
+                  "name": "Curry rice",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK CURRY RICE]"
+                },
+                {
+                  "dish": "bibimbap",
+                  "name": "Bibimbap",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK BIBIMBAP]"
+                },
+                {
+                  "dish": "dumplings",
+                  "name": "Dumplings",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK DUMPLINGS]"
+                }
+              ]
+            },
+            {
+              "name": "Something to share",
+              "choices": [
+                {
+                  "dish": "sushi",
+                  "name": "Sushi",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK SUSHI]"
+                },
+                {
+                  "dish": "fried-chicken",
+                  "name": "Fried chicken",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK FRIED CHICKEN]"
+                },
+                {
+                  "dish": "tteokbokki",
+                  "name": "Tteokbokki",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK TTEOKBOKKI]"
+                },
+                {
+                  "dish": "kimbap",
+                  "name": "Kimbap",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK KIMBAP]"
+                }
+              ]
+            },
+            {
+              "name": "Something to drink",
+              "choices": [
+                {
+                  "dish": "boba",
+                  "name": "Boba tea",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK BOBA TEA]"
+                },
+                {
+                  "dish": "matcha",
+                  "name": "Matcha latte",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK MATCHA LATTE]"
+                },
+                {
+                  "dish": "fruit-tea",
+                  "name": "Fruit tea",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK FRUIT TEA]"
+                },
+                {
+                  "dish": "coffee",
+                  "name": "Latte",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK LATTE]"
+                }
+              ]
+            },
+            {
+              "name": "Something sweet",
+              "choices": [
+                {
+                  "dish": "cake",
+                  "name": "Strawberry cake",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK STRAWBERRY CAKE]"
+                },
+                {
+                  "dish": "mochi",
+                  "name": "Mochi",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK MOCHI]"
+                },
+                {
+                  "dish": "ice-cream",
+                  "name": "Ice cream",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK ICE CREAM]"
+                },
+                {
+                  "dish": "taiyaki",
+                  "name": "Taiyaki",
+                  "says": "[INSERT WHAT HE SAYS IF YOU PICK TAIYAKI]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "speaker": "him",
+          "expression": "happy",
+          "pages": ["[INSERT WHAT HE SAYS ABOUT THE MEAL YOU MADE]"]
         }
       ]
+    },
+    {
+      "id": "ramen-menu",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "The menu: wooden plaques, one dish on each.",
+            "[INSERT A DISH FROM A MENU YOU REMEMBER]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ramen-table",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Two bowls of noodles, still steaming, chopsticks laid across."]
+        }
+      ]
+    },
+    {
+      "id": "ramen-board",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["\"Tonight's specials\", in chalk, with a little drawing of a bowl."]
+        }
+      ]
+    },
+    {
+      "id": "sushi-menu",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["The menu, one plate color for each price."]
+        }
+      ]
+    },
+    {
+      "id": "lucky-cat",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A lucky cat on the host stand, waving its paw at everyone who comes in."]
+        }
+      ]
+    },
+    {
+      "id": "sushi-board",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["\"Fresh tonight\", in chalk."]
+        }
+      ]
+    },
+    {
+      "id": "bbq-menu",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["The menu: cuts for the grill, and side dishes that keep coming."]
+        }
+      ]
+    },
+    {
+      "id": "kimchi-jars",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Big earthenware jars of kimchi, lids on."]
+        }
+      ]
+    },
+    {
+      "id": "bbq-board",
+      "icon": "read",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["\"Grill at your table\", in chalk."]
+        }
+      ]
+    },
+    {
+      "id": "boba-stall",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "Milk tea, fruit tea, and a big jar of chewy pearls.",
+            "[INSERT YOUR BOBA ORDER, OR REMOVE THIS PAGE]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coffee-stall",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["The espresso machine hisses; something sweet is warming in the basket."]
+        }
+      ]
+    },
+    {
+      "id": "dumpling-stall",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Bamboo steamers stacked high, steam curling out of every one."]
+        }
+      ]
+    },
+    {
+      "id": "skewer-grill",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Skewers sizzling over glowing coals."]
+        }
+      ]
+    },
+    {
+      "id": "street-table",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A little table under the lights, bowls and chopsticks set out."]
+        }
+      ]
+    },
+    {
+      "id": "drinks-table",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["Two drinks and a slice of cake, waiting for someone to sit down."]
+        }
+      ]
+    }
+  ],
+  "finale": [
+    {
+      "type": "dialogue",
+      "speaker": "him",
+      "expression": "happy",
+      "pages": ["[INSERT WHAT HE SAYS WHEN YOU HAVE FOUND EVERY FOOD MEMORY]"]
+    },
+    {
+      "type": "light-the-way",
+      "speaker": "him",
+      "pages": ["[INSERT A HINT THAT THERE IS ONE LAST PLACE TO GO]"]
     }
   ]
 }

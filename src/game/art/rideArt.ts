@@ -1,4 +1,5 @@
 import type { RiderKind } from '../maps/rides';
+import { SUSHI_PLATES, paintSushiPlate } from './dishArt';
 import { PixelBuffer } from './pixelBuffer';
 import { GONDOLA_COLORS, paintGondola } from './resortProps';
 
@@ -122,6 +123,7 @@ export const RIDER_LOOKS: Readonly<Record<RiderKind, number>> = {
   teacup: TEACUP_COLORS.length,
   rocket: ROCKET_COLORS.length,
   gondola: GONDOLA_COLORS.length,
+  plate: SUSHI_PLATES.length,
 };
 export const TEACUP_FRAME = { width: 20, height: 16 } as const;
 
@@ -140,6 +142,8 @@ export function paintRider(kind: RiderKind, look: number): PixelBuffer {
       return paintRocket(ROCKET_COLORS[look % ROCKET_COLORS.length]!);
     case 'gondola':
       return paintGondola(GONDOLA_COLORS[look % GONDOLA_COLORS.length]!);
+    case 'plate':
+      return paintSushiPlate(look);
   }
 }
 

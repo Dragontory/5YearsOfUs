@@ -2,15 +2,20 @@ import { JOURNEY_VEHICLES } from '../ui/map/journeyPath';
 import { EXPRESSIONS } from '../characters/expressions';
 import {
   COMPANION_ACTIONS,
+  GALLERY_PHOTOS,
   MINIGAMES,
   RALLY_BALLS,
   SKATE_LAPS,
   type DialoguePageDefinition,
+  type MealChoice,
+  type MealCourse,
+  type MinigameId,
   type IndicatorIcon,
   type InteractionAction,
   type InteractionEffect,
 } from '../interactions/types';
 import { ANIMAL_KINDS, ANIMAL_SPECS } from '../maps/animals';
+import { DISH_KINDS, DISH_NAMES, MEAL_CHOICES, MEAL_COURSES } from '../minigames/meal/dishes';
 import type { PhotoItem } from '../ui/photos';
 import type { IssueList } from './issues';
 import { resolveContentPath } from './paths';
@@ -40,6 +45,8 @@ const STEP_TYPES = [
   'spot',
   'fireworks',
   'sit',
+  'gallery',
+  'light-the-way',
 ] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -283,19 +290,31 @@ function parseStep(
       return effect ? { type, effect } : undefined;
     }
     case 'minigame': {
-      const object = readObject(value, context, ['type', 'game', 'balls', 'laps']);
+      const object = readObject(value, context, ['type', 'game', ...MINIGAME_KEYS]);
       if (!object) return undefined;
       const game = readChoice(object, 'game', MINIGAMES, context, { required: true });
       if (!game) return undefined;
-      // Each game has its own setting; the other is ignored.
-      const setting = game === 'tennis' ? 'balls' : 'laps';
-      const unused = game === 'tennis' ? 'laps' : 'balls';
-      if (object[unused] !== undefined) {
+      // Each game has its own settings; the others' are ignored.
+      for (const key of MINIGAME_KEYS) {
+        if (object[key] === undefined || MINIGAME_SETTINGS[game].includes(key)) continue;
         context.issues.warning(
-          at(context, unused).path,
-          `"${unused}" is not used by the "${game}" game, so it is ignored.`,
+          at(context, key).path,
+          `"${key}" is not used by the "${game}" game, so it is ignored.`,
         );
       }
+      if (game === 'meal') {
+        const courses = parseCourses(object, context);
+        if (courses.length === 0) {
+          context.issues.error(
+            context.path,
+            'The meal game needs "courses" to choose from, so it is skipped.',
+          );
+          return undefined;
+        }
+        const title = readText(object, 'title', context, { required: false });
+        return { type, game, ...(title !== undefined ? { title } : {}), courses };
+      }
+      const setting = game === 'tennis' ? 'balls' : 'laps';
       const limits = game === 'tennis' ? RALLY_BALLS : SKATE_LAPS;
       const count = readInteger(object, setting, context, {
         required: false,
@@ -344,6 +363,31 @@ function parseStep(
       if (!animal) return undefined;
       return { type, animal, name: name?.trim() || ANIMAL_SPECS[animal].plural };
     }
+    case 'gallery': {
+      const object = readObject(value, context, ['type', 'title', 'photos']);
+      if (!object) return undefined;
+      const photos = (readList(object, 'photos', context) ?? []).flatMap((item) => {
+        const photo = parsePhoto(item.value, item.context, scope);
+        return photo ? [photo] : [];
+      });
+      if (photos.length === 0) {
+        context.issues.error(context.path, 'This gallery has no photos, so it is skipped.');
+        return undefined;
+      }
+      if (photos.length > GALLERY_PHOTOS) {
+        context.issues.warning(
+          at(context, 'photos').path,
+          `A gallery shows up to ${GALLERY_PHOTOS} photos; the other ${photos.length - GALLERY_PHOTOS} are left out. Put them in a second gallery, or in a photos step.`,
+        );
+      }
+      const title = readText(object, 'title', context, { required: false }) ?? memory?.title;
+      return {
+        type,
+        ...(title !== undefined ? { title } : {}),
+        photos: photos.slice(0, GALLERY_PHOTOS),
+      };
+    }
+    case 'light-the-way':
     case 'fireworks':
     case 'sit': {
       const object = readObject(value, context, ['type', 'speaker', 'expression', 'pages']);
@@ -363,6 +407,65 @@ function parseStep(
     default:
       return undefined;
   }
+}
+
+/** Settings a minigame step may have, and which game uses each. */
+const MINIGAME_KEYS = ['balls', 'laps', 'title', 'courses'] as const;
+const MINIGAME_SETTINGS: Readonly<Record<MinigameId, readonly string[]>> = {
+  tennis: ['balls'],
+  'skate-together': ['laps'],
+  meal: ['title', 'courses'],
+};
+
+/** The meal game's courses: each a name and 2–4 dishes, each a dish with a name. */
+function parseCourses(
+  object: Readonly<Record<string, unknown>>,
+  context: ReadContext,
+): MealCourse[] {
+  if (object.courses === undefined) return [];
+  const items = readList(object, 'courses', context) ?? [];
+  if (items.length > MEAL_COURSES.max) {
+    context.issues.warning(
+      at(context, 'courses').path,
+      `The meal game has up to ${MEAL_COURSES.max} courses; the rest are left out.`,
+    );
+  }
+  return items.slice(0, MEAL_COURSES.max).flatMap((item): MealCourse[] => {
+    const course = readObject(item.value, item.context, ['name', 'choices'], 'a course');
+    if (!course) return [];
+    const name = readText(course, 'name', item.context) ?? '';
+    const choices = (readList(course, 'choices', item.context) ?? []).flatMap(
+      (entry): MealChoice[] => {
+        const choice = readObject(entry.value, entry.context, ['dish', 'name', 'says'], 'a dish');
+        if (!choice) return [];
+        const dish = readChoice(choice, 'dish', DISH_KINDS, entry.context, { required: true });
+        if (!dish) return [];
+        const label = readText(choice, 'name', entry.context, { required: false });
+        const says = readText(choice, 'says', entry.context, { required: false });
+        return [
+          {
+            dish,
+            name: label?.trim() || DISH_NAMES[dish],
+            ...(says !== undefined && says.trim() !== '' ? { says } : {}),
+          },
+        ];
+      },
+    );
+    if (choices.length < MEAL_CHOICES.min) {
+      item.context.issues.warning(
+        item.context.path,
+        `A course needs at least ${MEAL_CHOICES.min} dishes to choose from, so "${name}" is left out.`,
+      );
+      return [];
+    }
+    if (choices.length > MEAL_CHOICES.max) {
+      item.context.issues.warning(
+        at(item.context, 'choices').path,
+        `A course shows up to ${MEAL_CHOICES.max} dishes; the rest are left out.`,
+      );
+    }
+    return [{ name, choices: choices.slice(0, MEAL_CHOICES.max) }];
+  });
 }
 
 /** Pages are text, or { "speaker", "expression", "text" } for conversations. */

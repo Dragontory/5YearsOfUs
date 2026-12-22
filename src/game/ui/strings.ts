@@ -65,4 +65,25 @@ export const UI_TEXT = {
     stop: 'Stop',
     stopKey: ' (Esc)',
   },
+  meal: {
+    title: 'Make a meal together',
+    course: (index: number, total: number, name: string): string =>
+      total === 1 ? name : `${index} of ${total} · ${name}`,
+    hintKeys: '← → choose · E pick',
+    hintTouch: 'Tap a dish to pick it',
+    stop: 'Stop',
+    stopKey: ' (Esc)',
+    ready: 'Your meal is ready!',
+    enjoy: 'Enjoy!',
+    continueKeys: 'Press E to continue',
+    continueTouch: 'Tap to continue',
+    tray: 'Your tray',
+  },
+  gallery: {
+    title: 'Photos',
+    photo: (number: number): string => `Photo ${number}`,
+    hintKeys: '← → choose · E open · Esc close',
+    hintTouch: 'Tap a photo to open it',
+    close: 'Close gallery',
+  },
 } as const;

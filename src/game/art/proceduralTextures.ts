@@ -1,7 +1,13 @@
 import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { DECAL_KINDS, decalTextureKey, type DecalKind } from '../maps/decals';
-import { PROP_SPECS, letteredTextureKey, propTextureKey, type PropKind } from '../maps/props';
+import {
+  PROP_SPECS,
+  letteredTextureKey,
+  litTextureKey,
+  propTextureKey,
+  type PropKind,
+} from '../maps/props';
 import { TILESET_IDS, TILESETS, tilesetTextureKey, type TilesetId } from '../maps/tilesets';
 import { paintCourtLines, paintLightPool, paintLightShaft, paintLooseBalls } from './clubDecals';
 import {
@@ -124,6 +130,39 @@ import { paintSuburbTileset } from './suburbTileset';
 import { paintZooTileset } from './zooTileset';
 import { paintCampusTileset } from './campusTileset';
 import { paintCaliforniaTileset } from './californiaTileset';
+import {
+  NOREN_COLORS,
+  paintBbqTable,
+  paintBobaStall,
+  paintCoffeeStall,
+  paintDumplingStall,
+  paintGalleryWall,
+  paintGardenGate,
+  paintHostStand,
+  paintKimchiJars,
+  paintMarketArch,
+  paintMarketTable,
+  paintMealCounter,
+  paintMenuBoard,
+  paintNeonSign,
+  paintNoren,
+  paintPathLantern,
+  paintRamenCounter,
+  paintRamenTable,
+  paintRedLantern,
+  paintShopSign,
+  paintShopWindow,
+  paintSkewerGrill,
+  paintStockPots,
+  paintStools,
+  paintSushiBelt,
+  paintSushiBeltTop,
+  paintSweetsStall,
+  paintWallMenu,
+  paintWallScroll,
+} from './marketProps';
+import { paintMarketTileset } from './marketTileset';
+import { paintSmokePuff, paintSteamPuff } from './dishArt';
 import { paintThemeparkTileset } from './themeparkTileset';
 import {
   paintBalloonCart,
@@ -276,6 +315,7 @@ const TILESET_PAINTERS: Readonly<
   campus: (ctx, tileSize) => putArt(ctx, paintCampusTileset(tileSize)),
   california: (ctx, tileSize) => putArt(ctx, paintCaliforniaTileset(tileSize)),
   themepark: (ctx, tileSize) => putArt(ctx, paintThemeparkTileset(tileSize)),
+  market: (ctx, tileSize) => putArt(ctx, paintMarketTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -426,6 +466,32 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'cottage-mint': () => paintBeachCottage('mint'),
   'cottage-pink': () => paintBeachCottage('pink'),
   'tower-viewer': paintTowerViewer,
+  noren: () => paintNoren(NOREN_COLORS.indigo),
+  'noren-red': () => paintNoren(NOREN_COLORS.red),
+  'red-lantern': paintRedLantern,
+  'shop-window': paintShopWindow,
+  'menu-board': paintMenuBoard,
+  'wall-menu': paintWallMenu,
+  'stock-pots': paintStockPots,
+  'ramen-counter': paintRamenCounter,
+  stools: paintStools,
+  'ramen-table': paintRamenTable,
+  'sushi-belt': paintSushiBelt,
+  'wall-scroll': paintWallScroll,
+  'host-stand': paintHostStand,
+  'bbq-table': paintBbqTable,
+  'kimchi-jars': paintKimchiJars,
+  'skewer-grill': paintSkewerGrill,
+  'market-table': () => paintMarketTable('food'),
+  'drinks-table': () => paintMarketTable('drinks'),
+  'garden-gate': () => paintGardenGate(false),
+  'path-lantern': () => paintPathLantern(false),
+};
+
+/** Way lights once lit (see PropSpec.way), by kind. */
+export const LIT_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
+  'garden-gate': () => paintGardenGate(true),
+  'path-lantern': () => paintPathLantern(true),
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -495,6 +561,15 @@ export const LETTERED_PAINTERS: Partial<
   'park-gate': paintParkGate,
   'carthay-theatre': paintCarthayTheatre,
   'pier-shack': paintPierShack,
+  'shop-sign': paintShopSign,
+  'neon-sign': paintNeonSign,
+  'boba-stall': paintBobaStall,
+  'sweets-stall': paintSweetsStall,
+  'coffee-stall': paintCoffeeStall,
+  'dumpling-stall': paintDumplingStall,
+  'meal-counter': paintMealCounter,
+  'market-arch': paintMarketArch,
+  'gallery-wall': paintGalleryWall,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */
@@ -559,6 +634,8 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Mote, () => paintMote()],
     [TextureKeys.Heart, () => paintFloatingHeart()],
     [TextureKeys.Firefly, () => paintFirefly()],
+    [TextureKeys.Steam, paintSteamPuff],
+    [TextureKeys.Smoke, paintSmokePuff],
     ...Object.entries(PROP_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
       propTextureKey(kind as PropKind),
       paint,
@@ -576,6 +653,11 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [rideTopTextureKey('teacups'), paintTeacupsTop],
     [rideTopTextureKey('rocket-spinner'), paintRocketSpinnerTop],
     [rideTopTextureKey('ferris-wheel'), paintFerrisWheelTop],
+    [rideTopTextureKey('sushi-belt'), paintSushiBeltTop],
+    ...Object.entries(LIT_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
+      litTextureKey(kind as PropKind),
+      paint,
+    ]),
     ...RIDERS.filter((kind) => kind !== 'teacup').flatMap((kind) =>
       Array.from({ length: RIDER_LOOKS[kind] }, (_, look): [string, () => PixelBuffer] => [
         riderTextureKey(kind, look),

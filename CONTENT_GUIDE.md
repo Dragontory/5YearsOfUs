@@ -67,10 +67,10 @@ the validator warns if a folder doesn't match.
   the game starts, so editing them in an already built `dist/` folder works too, without
   rebuilding.
 
-All eleven chapters are playable in order already. Chapters 1 and 2 have their real
-environments. Until a chapter's real environment is built (Iterations 10–18), it uses a
-**temporary layout**: a grassy path with a board for
-each memory, a sign for each object, and him standing near the start. It's plain, but it
+All eleven chapters are playable in order already. Chapters 1 to 10 have their real
+environments. Until chapter 11's is built (Iteration 18), it uses a **temporary layout**:
+a grassy path with a board for each memory, a sign for each object, and him standing near
+the start. It's plain, but it
 shows exactly what your text and photos look like in the game. You can also try things
 out in `public/content/sandbox/content.json`, which is not part of the story.
 
@@ -235,7 +235,8 @@ Each chapter's `content.json` looks like this:
 - **`interactions`**: everything the player can examine or talk to in this place.
 - **`journeyOn`** (optional): how she travels on to the next chapter, shown as a short
   trip across the chapter map instead of going straight to the next title card:
-  `"plane"` or `"car"`. Chapter 6 has `"journeyOn": "plane"` (Ohio to California). See
+  `"plane"`, `"car"` or `"lantern"`. Chapter 6 has `"journeyOn": "plane"` (Ohio to
+  California) and chapter 10 `"lantern"`. See
   [The journey to California](#the-journey-to-california).
 
 ### Interactions
@@ -742,6 +743,82 @@ personal); change them freely.
 The layout is an interpretation: a short stretch of the beach, with the sun and Catalina
 placed for the view. The buildings are impressions drawn in code.
 
+### Chapter 10: what is where
+
+Chapter 10 has its real map: a **night market**. The restaurants, stalls and dishes are
+examples, not places you went: rename them, reword them, or make them yours (see
+**Changing the map** below). She arrives under the red "NIGHT MARKET" arch at the bottom
+left, coming from chapter 9. Along the top, left to right:
+
+- **Ramen Shop:** a counter with stools and steaming bowls, stock pots, two tables and
+  a wall menu.
+- **Sushi Bar:** a conveyor belt with plates going round, wall scrolls and a lucky cat
+  on the host stand.
+- **Korean BBQ:** three tables with grills, kimchi jars and a wall menu.
+- **The Photo Wall:** a courtyard with the "FOOD MEMORIES" board.
+
+Each restaurant is walked into through the doorway under its curtain, and is warm with
+lamplight inside. Below them, **The Night Market**'s street: chalk menu boards outside
+each restaurant, then the stalls ("BOBA", "SWEETS", "CAFE", "MAKE A MEAL", "DUMPLINGS"
+and a skewer grill) and tables in front of them. To the east is **The Garden Path**,
+dark, with lanterns along it up to a garden gate: the way on to chapter 11. The way back
+to chapter 9 is under the arch. Its interactions:
+
+| Id               | Type   | In the game                                                         |
+| ---------------- | ------ | ------------------------------------------------------------------- |
+| `ramen-counter`  | memory | The counter in the Ramen Shop (standing at the stools)              |
+| `sushi-belt`     | memory | The conveyor belt in the Sushi Bar (from in front of it)            |
+| `bbq-table`      | memory | The top-left table in Korean BBQ                                    |
+| `sweets-stall`   | memory | The "SWEETS" stall, second along the street                         |
+| `companion`      | object | Him, beside her at the arch: he joins her; then a line              |
+| `meal-counter`   | object | The "MAKE A MEAL" counter: his line, the meal game, his line after  |
+| `food-gallery`   | object | The "FOOD MEMORIES" board on the photo wall: the food photo gallery |
+| `ramen-menu`     | object | The wall menu in the Ramen Shop: a line, then a placeholder         |
+| `ramen-table`    | object | The upper table in the Ramen Shop                                   |
+| `ramen-board`    | object | The chalk board outside the Ramen Shop                              |
+| `sushi-menu`     | object | The wall menu in the Sushi Bar                                      |
+| `lucky-cat`      | object | The lucky cat on the host stand in the Sushi Bar                    |
+| `sushi-board`    | object | The chalk board outside the Sushi Bar                               |
+| `bbq-menu`       | object | The wall menu in Korean BBQ                                         |
+| `kimchi-jars`    | object | The kimchi jars in Korean BBQ                                       |
+| `bbq-board`      | object | The chalk board outside Korean BBQ                                  |
+| `boba-stall`     | object | The "BOBA" stall: a line, then a placeholder                        |
+| `coffee-stall`   | object | The "CAFE" stall                                                    |
+| `dumpling-stall` | object | The "DUMPLINGS" stall                                               |
+| `skewer-grill`   | object | The skewer grill at the end of the stalls                           |
+| `street-table`   | object | The table in front of the boba stall                                |
+| `drinks-table`   | object | The table with drinks in front of the sweets stall                  |
+
+The four memories are required; put a food memory in each (the placeholders suggest the
+kind of place, but any memory fits anywhere). The meal and the photo wall are optional.
+The meal's courses, dishes and his answers are in the `meal-counter` interaction (see
+[Making a meal together](#steps)); the photo wall's photos are in `food-gallery` (see
+[A photo gallery](#steps)). The menus, boards and stalls have short, general lines
+(nothing personal); change them freely.
+
+When the last memory is found, the chapter's `finale` plays: his line, then the
+lanterns along the garden path light one by one while his hint at one last place shows
+(a [light-the-way step](#steps)). Through the gate, a paper lantern drifts across the
+chapter map to the last stop (`"journeyOn": "lantern"`, see
+[The journey to California](#the-journey-to-california)).
+
+**Changing the map** is a map change, in `public/maps/food.json`:
+
+- **Restaurant names:** the names that appear as she walks in are the map's `regions`
+  (`"Ramen Shop"`, `"Sushi Bar"`, `"Korean BBQ"`, and `"The Photo Wall"`, `"The Night
+Market"`, `"The Garden Path"`). The signs over the doors are the `text` of the
+  `shop-sign` props (`["RAMEN"]`, about 9 letters) and the `neon-sign` (`["BBQ"]`, about
+  7).
+- **Stalls:** each stall's `text` (`["BOBA"]`, about 12 letters; the meal counter about
+  16). The arch is two lines of about 10 letters (`["NIGHT", "MARKET"]`), the photo wall
+  one line of about 15 (`["FOOD MEMORIES"]`). The check warns if a name doesn't fit.
+- **The light:** `"light": "night"` outside; each restaurant's region has
+  `"light": "lamplight"`.
+- **The crowd:** `"visitors": 12` (up to 16), and `"balloons": false` so they don't carry
+  balloons here.
+- Swapping what a room or stall is (sushi for tacos, say) means changing its props; see
+  [docs/maps.md](docs/maps.md) for the kinds.
+
 ### Steps
 
 **Dialogue:**
@@ -861,6 +938,75 @@ sitting and turn by themselves; the last one waits to be closed. Then they get u
 walks with her. `speaker` and `expression` work like a dialogue step; leave out `pages`
 to sit without words. Escape gets them up early.
 
+**Making a meal together** (a mini-game):
+
+```json
+{
+  "type": "minigame",
+  "game": "meal",
+  "title": "Make a meal together",
+  "courses": [
+    {
+      "name": "Something warm",
+      "choices": [
+        { "dish": "ramen", "name": "Ramen", "says": "[INSERT WHAT HE SAYS IF YOU PICK RAMEN]" },
+        { "dish": "curry", "name": "Curry rice" }
+      ]
+    }
+  ]
+}
+```
+
+A panel shows one course at a time; she picks a dish (← → and E, or a tap) and it lands
+on the tray, and his `says` line for that dish appears. After the last course: "Your meal
+is ready!", and E or a tap ends it, so the next step (his line about it, say) follows.
+There's nothing to get wrong, and Escape or Stop leaves at any time.
+
+- `courses`: 1–5 courses, each with a `name` and 2–4 `choices`.
+- Each choice: a `dish` (the picture), and optionally a `name` (default: the dish's usual
+  name) and `says` (his answer; leave it out for none).
+- The dishes: `ramen`, `sushi`, `dumplings`, `bibimbap`, `tteokbokki`, `fried-chicken`,
+  `kimbap`, `onigiri`, `curry`, `boba`, `coffee`, `matcha`, `fruit-tea`, `cake`, `mochi`,
+  `ice-cream`, `taiyaki`, `bingsu`. A dish's picture stays the same whatever you call it,
+  so "Tonkotsu" can be a `ramen`, "Iced latte" a `coffee`.
+- `title` (optional): the panel's heading.
+
+**A photo gallery:**
+
+```json
+{
+  "type": "gallery",
+  "title": "[INSERT GALLERY TITLE]",
+  "photos": [
+    { "src": "photos/dinner.jpg", "caption": "[INSERT CAPTION]" },
+    { "src": "photos/dessert.jpg", "caption": "[INSERT CAPTION]" }
+  ]
+}
+```
+
+A grid of up to 12 photos with their captions. She picks one (arrows and E, or a tap) to
+see it full size in the photo viewer, then comes back to the grid; Escape or ✕ closes it.
+Photos are written like a [photos step](#steps)'s. Inside a memory, the title defaults
+to the memory's. For more than 12, use a second gallery.
+
+**Lighting the way:**
+
+```json
+{
+  "type": "light-the-way",
+  "speaker": "him",
+  "pages": ["[INSERT A HINT THAT THERE IS ONE LAST PLACE TO GO]"]
+}
+```
+
+The camera glides to the lanterns along the way on (`path-lantern` and `garden-gate`
+props on the map) and lights them one by one, nearest first, while the pages show; then
+it comes back to her. With reduced motion they all light at once, and Escape hurries it.
+Once the chapter is complete, those lanterns are lit on every visit anyway. It's meant
+for a [finale](#the-finale) (chapter 10's), and needs the lanterns on the map (the check
+warns otherwise); `speaker` and `expression` work like a dialogue step, and `pages` can
+be left out.
+
 ### Animal spotting
 
 **Spotting:** `{ "type": "spot", "animal": "giraffe" }` ticks an animal off the chapter's
@@ -944,9 +1090,20 @@ before **Chapter complete!** appears. Chapter 8's is the fireworks:
 ]
 ```
 
-Any steps work here (dialogue, photos, fireworks…). It plays once, when the chapter is
-finished; remove `finale` for none. A map can also change its light once its chapter is
-finished, with `"completedLight"` (chapter 8's parks turn to night); see
+Chapter 10's is his line, then the lanterns lighting the way on:
+
+```json
+"finale": [
+  { "type": "dialogue", "speaker": "him", "expression": "happy",
+    "pages": ["[INSERT WHAT HE SAYS WHEN YOU HAVE FOUND EVERY FOOD MEMORY]"] },
+  { "type": "light-the-way", "speaker": "him",
+    "pages": ["[INSERT A HINT THAT THERE IS ONE LAST PLACE TO GO]"] }
+]
+```
+
+Any steps work here (dialogue, photos, fireworks, lighting the way…). It plays once, when
+the chapter is finished; remove `finale` for none. A map can also change its light once
+its chapter is finished, with `"completedLight"` (chapter 8's parks turn to night); see
 [docs/maps.md](docs/maps.md).
 
 ### The journey to California
@@ -962,6 +1119,8 @@ It is set in the chapter you leave from, in its `content.json`:
 - `"journeyOn": "plane"`: the flight (chapter 6 has it).
 - `"journeyOn": "car"`: a road trip instead, a little car with suitcases on its roof,
   on a lower path.
+- `"journeyOn": "lantern"`: a paper lantern drifting gently, swaying, to a heart at the
+  next stop (chapter 10 has it, on to the last chapter).
 - Remove `journeyOn` for no trip: just the title card, as between the other chapters.
 
 Any chapter can have one on to the next, as long as both are stops on the chapter map.

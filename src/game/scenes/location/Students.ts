@@ -68,7 +68,10 @@ export class Students {
     this.rng = createRng(6607 + map.width * 13 + map.height);
     const people: { definition: CharacterDefinition; balloon?: number }[] = [
       ...STUDENTS.slice(0, map.students).map((definition) => ({ definition })),
-      ...VISITORS.slice(0, map.visitors),
+      ...VISITORS.slice(0, map.visitors).map(({ definition, balloon }) =>
+        // At a night market, no balloons.
+        map.balloons === false || balloon === undefined ? { definition } : { definition, balloon },
+      ),
     ];
     this.graph = people.length > 0 ? walkwayGraph(map.walkways) : [];
     this.doors = walkwayDoors(this.graph);

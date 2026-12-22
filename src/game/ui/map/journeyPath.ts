@@ -2,15 +2,20 @@ import type { MapPoint } from './mapLayout';
 
 /**
  * The way a journey crosses the chapter map (Ohio to California): a plane flies a high
- * arc, a car keeps lower, nearer the ground. Pure, so it can be tested; the overlay that
- * plays it is ui/progress/Journey.ts.
+ * arc, a car keeps lower, nearer the ground, and a paper lantern drifts slowly between
+ * the two (on to the last place, from chapter 10). Pure, so it can be tested; the overlay
+ * that plays it is ui/progress/Journey.ts.
  */
 
-export const JOURNEY_VEHICLES = ['plane', 'car'] as const;
+export const JOURNEY_VEHICLES = ['plane', 'car', 'lantern'] as const;
 export type JourneyVehicle = (typeof JOURNEY_VEHICLES)[number];
 
 /** How long the trip takes on screen (ms), before the next chapter's title card. */
-export const JOURNEY_MS: Readonly<Record<JourneyVehicle, number>> = { plane: 3400, car: 3800 };
+export const JOURNEY_MS: Readonly<Record<JourneyVehicle, number>> = {
+  plane: 3400,
+  car: 3800,
+  lantern: 4600,
+};
 
 /** A gentle curve from one stop to the next: a quadratic Bézier through `control`. */
 export interface JourneyPath {
@@ -20,7 +25,7 @@ export interface JourneyPath {
 }
 
 /** How high the curve rises, as a share of the distance (upward on the map). */
-const ARC: Readonly<Record<JourneyVehicle, number>> = { plane: 0.28, car: 0.08 };
+const ARC: Readonly<Record<JourneyVehicle, number>> = { plane: 0.28, car: 0.08, lantern: 0.22 };
 
 export function journeyPath(from: MapPoint, to: MapPoint, vehicle: JourneyVehicle): JourneyPath {
   const distance = Math.hypot(to.x - from.x, to.y - from.y);

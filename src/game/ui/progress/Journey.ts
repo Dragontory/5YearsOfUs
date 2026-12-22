@@ -1,4 +1,9 @@
-import { paintJourneyArrow, paintPlane, paintRoadTripCar } from '../../art/journeyArt';
+import {
+  paintJourneyArrow,
+  paintPaperLantern,
+  paintPlane,
+  paintRoadTripCar,
+} from '../../art/journeyArt';
 import { toDataUrl } from '../../art/toDataUrl';
 import { element } from '../dom';
 import { journeyMapUrl } from '../map/journeyMapUrl';
@@ -35,8 +40,8 @@ export interface JourneyOptions {
 
 /**
  * The journey between two far-apart chapters (Ohio to California), played on the chapter
- * map between leaving one and the next one's title card: a plane flies (or a car drives)
- * from one stop to the other, leaving a dotted trail. Interact, Escape or a tap skips to
+ * map between leaving one and the next one's title card: a plane flies (or a car drives,
+ * or a lantern drifts) from one stop to the other, leaving a dotted trail. Interact, Escape or a tap skips to
  * the end. It lives as long as the game, under the title card.
  */
 export class Journey {
@@ -63,6 +68,7 @@ export class Journey {
     this.shadow.alt = '';
     this.vehicle.className = 'journey__vehicle';
     this.vehicle.alt = '';
+    this.stops[1]!.classList.add('journey__stop--to');
     this.view.append(this.map, this.trail, ...this.stops, this.shadow, this.vehicle);
     const arrow = document.createElement('img');
     arrow.className = 'journey__arrow';
@@ -115,6 +121,13 @@ export class Journey {
         const climb = Math.sin(Math.PI * t) * 10;
         place(this.vehicle, { x: at.x, y: at.y - climb });
         place(this.shadow, { x: at.x + 3, y: at.y + 4 });
+      } else if (options.vehicle === 'lantern') {
+        // Drifting on the air: swaying gently, bobbing as it floats.
+        this.vehicle.style.setProperty('--turn', `${Math.sin(t * Math.PI * 5) * 0.12}rad`);
+        this.vehicle.classList.remove('is-flipped');
+        const sway = Math.sin(t * Math.PI * 6) * 1.5;
+        const bob = 7 + Math.sin(t * Math.PI * 4) * 2;
+        place(this.vehicle, { x: at.x + sway, y: at.y - bob });
       } else {
         this.vehicle.style.setProperty('--turn', '0rad');
         this.vehicle.classList.toggle('is-flipped', Math.cos(heading) > 0);
@@ -195,7 +208,13 @@ export class Journey {
   private picture(vehicle: JourneyVehicle): string {
     let url = this.pictures.get(vehicle);
     if (!url) {
-      url = toDataUrl(vehicle === 'plane' ? paintPlane() : paintRoadTripCar());
+      url = toDataUrl(
+        vehicle === 'plane'
+          ? paintPlane()
+          : vehicle === 'lantern'
+            ? paintPaperLantern()
+            : paintRoadTripCar(),
+      );
       this.pictures.set(vehicle, url);
     }
     return url;

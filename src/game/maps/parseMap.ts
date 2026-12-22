@@ -96,6 +96,7 @@ export function parseMap(
     'walkways',
     'students',
     'visitors',
+    'balloons',
     'squirrels',
   ]);
   if (!object) return undefined;
@@ -219,6 +220,7 @@ export function parseMap(
   if (visitors > 0 && walkways.length === 0) {
     issues.warning('visitors', 'Visitors walk along walkways, and this map has none.');
   }
+  const balloons = readBoolean(object, 'balloons', root);
   const squirrels =
     readInteger(object, 'squirrels', root, { required: false, min: 0, max: MAX_SQUIRRELS }) ?? 0;
 
@@ -250,6 +252,7 @@ export function parseMap(
     walkways,
     students,
     visitors,
+    ...(balloons === false ? { balloons } : {}),
     squirrels,
   };
 }
