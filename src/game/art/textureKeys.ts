@@ -27,6 +27,8 @@ export const TextureKeys = {
   Leaf: 'fx-leaf',
   /** A firefly's glow (chapter 4's summer evening). */
   Firefly: 'fx-firefly',
+  /** A glint of light on a pond or pool. */
+  WaterGlint: 'fx-water-glint',
   /** A soft round light, tinted and stretched for each lantern's glow. */
   LightGlow: 'fx-light-glow',
   /** A wisp of steam (or, grey, of smoke) rising from food (chapter 10). */

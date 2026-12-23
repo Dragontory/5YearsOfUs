@@ -1,4 +1,6 @@
 import type * as Phaser from 'phaser';
+import { musicFor } from '../../audio/catalog';
+import { playSound } from '../../audio/soundBoard';
 import type { ContentIssue } from '../../content/issues';
 import { loadLetter, loadLocationData, type LocationData } from '../../content/loadContent';
 import type { AnniversaryLetter } from '../../content/types';
@@ -46,7 +48,7 @@ export async function travelTo(
   arrival: Arrival,
   origin?: TravelOrigin,
 ): Promise<void> {
-  const { content, titleCard, journey, preferences } = getServices(scene);
+  const { content, titleCard, journey, preferences, audio } = getServices(scene);
   const issues: ContentIssue[] = [];
   const data = await loadLocationData(content.read, location, content.characters, issues);
   const letter = data.content.ending
@@ -88,6 +90,9 @@ export async function travelTo(
     : location.chapter === undefined
       ? null
       : UI_TEXT.chapterLabel(location.chapter);
+  // The next place's music begins under its title.
+  audio.playMusic(musicFor(location.id), 2.5);
+  playSound('title-card');
   await titleCard.show(kicker, data.content.displayName, location.id);
   if (journey.isPlaying) journey.hide();
   await wait(TITLE_CARD_MS);

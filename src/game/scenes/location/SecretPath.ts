@@ -7,6 +7,7 @@ import type { MapPoint } from '../../maps/mapTypes';
 import type { ActionInput } from '../../systems/ActionInput';
 import { Depth } from '../../systems/depth';
 import type { Point } from '../../utils/geometry';
+import { playSound } from '../../audio/soundBoard';
 
 const TILE = 16;
 const STEP_GLOW = 0x9cc4ff;
@@ -142,6 +143,7 @@ export class SecretPath {
     const her = this.stage.her();
     try {
       if (this.stage.reducedMotion()) {
+        playSound('secret');
         this.showOpen();
         await this.pause(900);
         return;
@@ -149,8 +151,9 @@ export class SecretPath {
       const camera = { x: her.x, y: her.y };
       this.stage.focus(camera);
       await this.glide(camera, { x: this.gate.x, y: this.gate.y - 24 }, TO_GATE_MS);
-      for (const socket of this.sockets) {
+      for (const [index, socket] of this.sockets.entries()) {
         if (this.cut) break;
+        playSound('star', { pitch: 1 + index * 0.12, volume: 0.8 });
         socket.setVisible(true).setScale(2.2);
         this.stage.scene.tweens.add({
           targets: socket,
@@ -161,6 +164,7 @@ export class SecretPath {
         sparkle(this.stage.scene, { x: socket.x - 5, y: socket.y - 5, width: 10, height: 10 });
         await this.pause(STAR_MS);
       }
+      playSound('secret');
       if (!this.cut) {
         this.flash.setVisible(true).setScale(1);
         this.stage.scene.tweens.add({
@@ -194,8 +198,9 @@ export class SecretPath {
           STEP_MS * this.steps.length + 600,
         );
       }
-      for (const step of this.steps) {
+      for (const [index, step] of this.steps.entries()) {
         if (this.cut) break;
+        playSound('stair', { pitch: 1 + index * 0.06 });
         this.stage.scene.tweens.add({ targets: step.image, alpha: 1, duration: 360 });
         this.stage.scene.tweens.add({ targets: step.glow, alpha: 0.45, duration: 360 });
         sparkle(this.stage.scene, {

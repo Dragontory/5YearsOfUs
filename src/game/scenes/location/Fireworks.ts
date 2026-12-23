@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/textureKeys';
+import { duckMusic, playSound } from '../../audio/soundBoard';
 import { Depth } from '../../systems/depth';
 import {
   FIREWORKS,
@@ -28,6 +29,8 @@ interface Burst {
   glow: Phaser.GameObjects.Image | null;
   /** Its flash has been (or is being) shown. */
   flashed: boolean;
+  /** Its rocket has gone up (and been heard). */
+  launched: boolean;
 }
 
 interface Show {
@@ -75,12 +78,14 @@ export class Fireworks {
           sparks: burstSparks(launch, rng),
           glow: null,
           flashed: false,
+          launched: false,
         })),
         length: showLength(launches) + (options.reduced ? STILL.out : 0),
         reduced: options.reduced,
         clock: 0,
         finish,
       };
+      duckMusic(0.35);
     });
   }
 
@@ -89,6 +94,7 @@ export class Fireworks {
     const show = this.show;
     if (!show) return;
     this.show = null;
+    duckMusic(1);
     for (const burst of show.bursts) burst.glow?.destroy();
     this.graphics.clear();
     show.finish();
@@ -117,6 +123,10 @@ export class Fireworks {
     if (phase < 0) return;
     const x = show.center.x + launch.x;
     const y = show.center.y + launch.y;
+    if (!burst.launched) {
+      burst.launched = true;
+      playSound('firework-launch', { pan: panOf(launch), volume: 0.7 });
+    }
     if (phase < FIREWORKS.rocketMs) {
       // The rocket: a bright point with a short fading tail.
       const progress = phase / FIREWORKS.rocketMs;
@@ -182,6 +192,9 @@ export class Fireworks {
     if (!burst.glow) {
       if (burst.flashed) return;
       burst.flashed = true;
+      // Bigger bursts are louder; with reduced motion, all of them a little softer.
+      const volume = Math.min(1, 0.45 + burst.launch.size / 60) * (strength < 0.3 ? 0.6 : 1);
+      playSound('firework-burst', { pan: panOf(burst.launch), volume });
       burst.glow = this.scene.add
         .image(x, y, TextureKeys.LightGlow)
         .setBlendMode(Phaser.BlendModes.ADD)
@@ -200,4 +213,9 @@ export class Fireworks {
 
 function burstLife(burst: Burst): number {
   return burst.sparks.reduce((longest, spark) => Math.max(longest, spark.life), 0);
+}
+
+/** Left or right of the show's middle, as a stereo position. */
+function panOf(launch: Launch): number {
+  return Math.max(-0.8, Math.min(0.8, launch.x / 120));
 }

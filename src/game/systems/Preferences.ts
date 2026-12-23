@@ -1,4 +1,3 @@
-import type * as Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { Progress } from '../progress/Progress';
 import { TEXT_SPEED_FACTORS, type Settings } from '../save/settings';
@@ -15,7 +14,6 @@ const REDUCED_MOTION_CLASS = 'reduced-motion';
  */
 export class Preferences {
   private readonly progress: Progress;
-  private readonly game: Phaser.Game;
   private readonly touch: TouchControls;
   private readonly touchOverride: TouchControlsMode | undefined;
   private readonly systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,12 +21,10 @@ export class Preferences {
   private readonly unsubscribe: () => void;
 
   constructor(
-    game: Phaser.Game,
     progress: Progress,
     touch: TouchControls,
     touchOverride: TouchControlsMode | undefined,
   ) {
-    this.game = game;
     this.progress = progress;
     this.touch = touch;
     this.touchOverride = touchOverride;
@@ -69,8 +65,6 @@ export class Preferences {
   private apply(): void {
     document.documentElement.classList.toggle(REDUCED_MOTION_CLASS, this.reducedMotion);
     this.touch.setMode(this.touchOverride ?? this.settings.touchControls);
-    // Volumes are used by the audio of Iteration 20; mute already applies everywhere.
-    this.game.sound.mute = this.settings.muted;
   }
 
   private readonly changed = (): void => {

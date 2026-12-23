@@ -13,6 +13,9 @@ export class ChapterHud {
   private readonly spottedCount = element('span', 'chapter-hud__count');
   private memoryLabel = '';
   private spottingLabel = '';
+  /** The counts last shown (-1: none yet), so a new find can bump its counter. */
+  private lastDone = -1;
+  private lastSpotted = -1;
 
   constructor(parent: HTMLElement) {
     this.root.hidden = true;
@@ -26,6 +29,8 @@ export class ChapterHud {
   update(done: number, total: number): void {
     this.memories.hidden = total === 0;
     this.count.textContent = `${done}/${total}`;
+    if (this.lastDone >= 0 && done > this.lastDone) bump(this.memories);
+    this.lastDone = done;
     this.memoryLabel = total > 0 ? UI_TEXT.hudLabel(done, total) : '';
     // The plate itself says whether the chapter's memories are all found.
     this.memories.classList.toggle('is-complete', total > 0 && done >= total);
@@ -37,6 +42,8 @@ export class ChapterHud {
   updateSpotting(done: number, total: number): void {
     this.spotting.hidden = total === 0;
     this.spottedCount.textContent = `${done}/${total}`;
+    if (this.lastSpotted >= 0 && done > this.lastSpotted) bump(this.spotting);
+    this.lastSpotted = done;
     this.spottingLabel = total > 0 ? UI_TEXT.spottingLabel(done, total) : '';
     this.spotting.classList.toggle('is-complete', total > 0 && done >= total);
     this.refresh();
@@ -65,4 +72,11 @@ export class ChapterHud {
   destroy(): void {
     this.root.remove();
   }
+}
+
+/** A little hop of the counter's icon: one more found. */
+function bump(group: HTMLElement): void {
+  group.classList.remove('is-bumped');
+  void group.offsetWidth;
+  group.classList.add('is-bumped');
 }

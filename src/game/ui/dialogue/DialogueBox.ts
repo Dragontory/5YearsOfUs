@@ -1,5 +1,7 @@
 import { toDataUrl } from '../../art/toDataUrl';
+import { playSound } from '../../audio/soundBoard';
 import { composePortrait } from '../../characters/portrait';
+import { COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
 import type { ActionInput } from '../../systems/ActionInput';
 import { resolveAssetUrl } from '../../utils/assetUrl';
 import {
@@ -12,9 +14,21 @@ import { element } from '../dom';
 import { paginate } from './paginate';
 import { Typewriter } from './Typewriter';
 
+/** Letters between two blips of the speaker's voice. */
+const BLIP_EVERY = 3;
+
+/** Everyone else has a voice of their own, a little higher or lower. */
+function voicePitch(id: string): number {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) % 997;
+  return 0.85 + (hash % 8) * 0.05;
+}
+
 export interface DialogueBoxOptions {
   /** Typewriter speed; 0 shows each page instantly. */
   readonly charactersPerSecond: number;
+  /** Hears each line as it begins (an emote over the speaker), and null once closed. */
+  readonly onLine?: (line: DialogueLine | null) => void;
 }
 
 const MOUTH_FRAME_MS = 110;
@@ -48,6 +62,8 @@ export class DialogueBox implements DialoguePresenter {
   private pageIndex = 0;
   private resolveClosed: (() => void) | null = null;
   private renderedLength = -1;
+  /** Letters shown since the last voice blip (-1: none yet on this page). */
+  private sinceBlip = -1;
   /** How long the current page has been fully shown (for pages that turn by themselves). */
   private readMs = 0;
 
@@ -59,8 +75,11 @@ export class DialogueBox implements DialoguePresenter {
   private readonly brokenPortraitFiles = new Set<string>();
   private portraitFile: string | null = null;
 
+  private readonly onLine: ((line: DialogueLine | null) => void) | undefined;
+
   constructor(layer: HTMLElement, options: DialogueBoxOptions) {
     this.typewriter = new Typewriter(options.charactersPerSecond);
+    this.onLine = options.onLine;
 
     this.root.hidden = true;
     this.text.setAttribute('aria-hidden', 'true');
@@ -140,7 +159,10 @@ export class DialogueBox implements DialoguePresenter {
     if (!this.typewriter.done) {
       this.typewriter.finish();
       this.render();
-    } else if (this.pageIndex < this.pages.length - 1) {
+      return;
+    }
+    playSound('menu-move', { volume: 0.45 });
+    if (this.pageIndex < this.pages.length - 1) {
       this.pageIndex++;
       this.startPage();
     } else if (this.lineIndex < this.request.lines.length - 1) {
@@ -151,6 +173,7 @@ export class DialogueBox implements DialoguePresenter {
   }
 
   close(): void {
+    if (this.request) this.onLine?.(null);
     this.request = null;
     this.root.hidden = true;
     const resolve = this.resolveClosed;
@@ -185,12 +208,14 @@ export class DialogueBox implements DialoguePresenter {
     this.pages = paginate(line.text, (page) => this.fits(page));
     this.pageIndex = 0;
     this.startPage();
+    this.onLine?.(line);
   }
 
   private startPage(): void {
     const page = this.pages[this.pageIndex] ?? '';
     this.typewriter.start(page);
     this.renderedLength = -1;
+    this.sinceBlip = -1;
     this.readMs = 0;
     const speaker = this.line?.speaker;
     this.announcer.textContent = speaker ? `${speaker}: ${page}` : page;
@@ -207,6 +232,9 @@ export class DialogueBox implements DialoguePresenter {
   private render(): void {
     const visible = this.typewriter.visibleText;
     if (visible.length !== this.renderedLength) {
+      if (this.renderedLength >= 0 && !this.typewriter.done) {
+        this.blip(visible.slice(Math.max(0, this.renderedLength)));
+      }
       this.renderedLength = visible.length;
       // The unrevealed rest stays in place (invisible) so words never jump lines.
       this.revealed.textContent = visible;
@@ -215,6 +243,23 @@ export class DialogueBox implements DialoguePresenter {
     const finished = this.typewriter.done;
     this.more.hidden = !finished;
     this.root.classList.toggle('is-finished', finished);
+  }
+
+  /** The speaker's voice: a little blip every few letters as the words appear. */
+  private blip(added: string): void {
+    const letters = added.replace(/[^\p{L}\p{N}]/gu, '').length;
+    if (letters === 0) return;
+    // The first letters of a page are always heard; then one blip every few letters.
+    const first = this.sinceBlip < 0;
+    this.sinceBlip = Math.max(0, this.sinceBlip) + letters;
+    if (!first && this.sinceBlip < BLIP_EVERY) return;
+    this.sinceBlip = 0;
+    const line = this.line;
+    const id = line?.portrait?.character.id;
+    if (id === PLAYER_CHARACTER) playSound('talk-her');
+    else if (id === COMPANION_CHARACTER) playSound('talk-him');
+    else if (id) playSound('talk', { pitch: voicePitch(id) });
+    else playSound('talk', { volume: line?.speaker ? 0.8 : 0.45 });
   }
 
   private animatePortrait(deltaMs: number): void {

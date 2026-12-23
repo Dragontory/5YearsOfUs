@@ -4,6 +4,7 @@ import { sparkle } from '../../interactions/effects';
 import type { MapDefinition, MapStar } from '../../maps/mapTypes';
 import { Depth } from '../../systems/depth';
 import type { Point } from '../../utils/geometry';
+import { playSound } from '../../audio/soundBoard';
 
 const TILE = 16;
 /** A star begins to brighten when she comes within this distance (px, 4 tiles). */
@@ -121,6 +122,7 @@ export class HiddenStars {
     const placed = this.placed[index];
     if (!placed) return Promise.resolve();
     this.placed.splice(index, 1);
+    playSound('star');
     const { image, glow } = placed;
     image.setAlpha(1).setDepth(Depth.Overhead + 53);
     glow.setVisible(true).setAlpha(0.7);

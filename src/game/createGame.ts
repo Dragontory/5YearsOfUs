@@ -1,4 +1,6 @@
 import * as Phaser from 'phaser';
+import { AudioDirector } from './audio/AudioDirector';
+import { setSoundPlayer } from './audio/soundBoard';
 import { GAME_CONFIG } from './config/gameConfig';
 import { BootScene } from './scenes/BootScene';
 import { LocationScene } from './scenes/location/LocationScene';
@@ -58,6 +60,8 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
       arcade: { debug: false, fixedStep: false },
     },
     disableContextMenu: true,
+    // The game's own AudioDirector plays everything; Phaser's sound system isn't used.
+    audio: { noAudio: true },
     // In drawing order: the menus go over the title screen or the paused game.
     scene: [BootScene, TitleScene, LocationScene, MenuScene],
   });
@@ -66,11 +70,17 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
   const progress = new Progress(new SaveStore(SaveStore.browserStorage()));
   const touchControls = new TouchControls(overlayRoot, progress.settings.touchControls);
   const preferences = new Preferences(
-    game,
     progress,
     touchControls,
     touchControlsModeFromQuery(location.search),
   );
+  const audio = new AudioDirector({
+    manifest: content.audioManifest,
+    settings: () => progress.settings,
+    onSettingsChange: (listener) => progress.onSettingsChange(listener),
+    baseUrl: import.meta.env.BASE_URL,
+  });
+  setSoundPlayer(audio);
   const uiLayer = new UiLayer(gameFrame, elements.uiLayer, scaler);
   // The journey goes under the title card, which fades in over it.
   const journey = new Journey(uiLayer.element);
@@ -84,8 +94,11 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
     titleCard,
     journey,
     preferences,
+    audio,
   });
   game.events.once(Phaser.Core.Events.DESTROY, () => {
+    setSoundPlayer(null);
+    audio.destroy();
     preferences.destroy();
     touchControls.destroy();
     titleCard.destroy();

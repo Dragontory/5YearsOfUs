@@ -85,3 +85,34 @@ export function paintExitArrow(): PixelBuffer {
   );
   return art;
 }
+
+/** Feelings shown in a bubble over whoever is speaking (from the line's expression). */
+export const EMOTES = ['happy', 'blush', 'surprised', 'thinking', 'sad'] as const;
+export type Emote = (typeof EMOTES)[number];
+
+/** 7×5 glyphs for the emote bubbles, and their colors. */
+export const EMOTE_GLYPHS: Readonly<Record<Emote, { grid: readonly string[]; ink: string }>> = {
+  // A little musical note.
+  happy: { grid: ['...ii..', '...i.i.', '...i...', '.iii...', '.ii....'], ink: INK },
+  blush: { grid: GLYPHS.memory, ink: HEART },
+  surprised: { grid: GLYPHS.inspect, ink: '#c2413f' },
+  thinking: { grid: ['..iii..', '.....i.', '...ii..', '.......', '...i...'], ink: INK },
+  // A teardrop.
+  sad: { grid: ['...i...', '..iii..', '.iiiii.', '.iiiii.', '..iii..'], ink: '#5f8fc9' },
+};
+
+/** An emote bubble: the speech bubble with a feeling inside. */
+export function paintEmote(emote: Emote): PixelBuffer {
+  const { grid, ink } = EMOTE_GLYPHS[emote];
+  const art = new PixelBuffer(9, 9);
+  art.stamp(parsePixelGrid(BUBBLE, BUBBLE_PALETTE), 0, 0);
+  art.stamp(parsePixelGrid(grid, { i: ink }), 1, 1);
+  return art;
+}
+
+/** A glint of light on water: a short bright dash, brightest in the middle. */
+export function paintWaterGlint(): PixelBuffer {
+  const art = new PixelBuffer(5, 1);
+  art.stamp(parsePixelGrid(['bwWwb'], { b: '#bfe6ef', w: '#e6f7fa', W: '#ffffff' }), 0, 0);
+  return art;
+}

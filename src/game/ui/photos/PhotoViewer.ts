@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import type { ActionInput } from '../../systems/ActionInput';
 import { resolveAssetUrl } from '../../utils/assetUrl';
 import { element, pointerButton } from '../dom';
@@ -123,6 +124,7 @@ export class PhotoViewer implements PhotoPresenter {
     );
 
     this.root.hidden = false;
+    playSound('photo');
     this.showPhoto(Math.min(Math.max(0, request.start ?? 0), request.photos.length - 1));
     return new Promise((resolve) => {
       this.resolveClosed = resolve;
@@ -167,11 +169,13 @@ export class PhotoViewer implements PhotoPresenter {
     const count = this.request?.photos.length ?? 0;
     const target = this.index + step;
     if (target >= 0 && target < count) {
+      playSound('page');
       this.showPhoto(target);
     }
   }
 
   private close(): void {
+    if (this.request) playSound('menu-back', { volume: 0.6 });
     this.loadToken++;
     window.clearTimeout(this.pendingTimer);
     this.request = null;

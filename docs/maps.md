@@ -503,6 +503,21 @@ is off, so a route can't get them stuck, but it can make them walk through a fen
 None of them block anyone. With reduced motion there are no falling leaves or
 fireflies, and birds and ducks stay still.
 
+**Things that come from the map by themselves** (nothing to add):
+
+- **Footsteps** sound like the ground tile under her feet: grass, gravel (`path`,
+  `dirt`), sand, boards, stone or floor, carpet, the stair of starlight, and skates on
+  ice. Each tileset's walkable tiles are listed with their sound in
+  `src/game/audio/surfaces.ts` (a test fails if a new walkable tile has none). Gravel and
+  sand also kick up a little dust.
+- **Glints of light** come and go on `water` and `pool` tiles with water all round
+  (not the sea, which has its own waves).
+- **The night sounds**: where a place has evening ambience (the zoo's festival,
+  Disneyland after its show, Newport after sunset), it plays whenever the light has its
+  lamps mostly lit (`dusk`, `night`, `lamplight`, `starlight`, `enchanted`).
+- **The music and ambience** are chosen by the place's id; see CONTENT_GUIDE, "Music and
+  sounds".
+
 ### The sky over the sea (horizon)
 
 A beach map with the sea along its top can show the sky above it:

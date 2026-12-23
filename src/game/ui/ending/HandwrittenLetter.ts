@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import {
   ENVELOPE,
   paintEnvelopeBack,
@@ -78,6 +79,8 @@ export class HandwrittenLetter {
   private firstPage: Promise<HTMLImageElement | HTMLCanvasElement> | null = null;
   private frame = 0;
   private startedAt = 0;
+  /** The opening's sounds heard so far (the paper rising, then opening out). */
+  private cues = 0;
   private resolveClosed: (() => void) | null = null;
   private scrollCarry = 0;
   private zoomed = false;
@@ -194,6 +197,7 @@ export class HandwrittenLetter {
 
   close(): void {
     if (this.state === 'closed') return;
+    if (this.state === 'reading') playSound('page', { volume: 0.7 });
     cancelAnimationFrame(this.frame);
     this.state = 'closed';
     this.root.hidden = true;
@@ -253,8 +257,10 @@ export class HandwrittenLetter {
 
   private startOpening(): void {
     if (this.state !== 'envelope') return;
+    playSound('envelope');
     this.renderer ??= this.reducedMotion ? undefined : PaperRenderer.create(this.canvas);
     if (this.reducedMotion || !this.renderer) {
+      playSound('unfold', { volume: 0.7 });
       this.finishOpening();
       return;
     }
@@ -262,6 +268,7 @@ export class HandwrittenLetter {
     this.root.classList.add('is-opening');
     this.setHint('', '');
     this.startedAt = performance.now();
+    this.cues = 0;
     void this.firstPage?.then((page) => {
       if (this.state !== 'opening' || !this.renderer) return;
       this.renderer.setPage(page);
@@ -280,6 +287,13 @@ export class HandwrittenLetter {
     if (this.state !== 'opening' || !this.renderer || !this.mesh) return;
     const elapsed = now - this.startedAt;
     this.root.classList.toggle('is-away', elapsed >= T.away);
+    if (this.cues === 0 && elapsed >= T.rise[0]) {
+      this.cues = 1;
+      playSound('crumple');
+    } else if (this.cues === 1 && elapsed >= T.unfold[0]) {
+      this.cues = 2;
+      playSound('unfold');
+    }
     this.renderer.resize();
 
     const box = this.root.getBoundingClientRect();
@@ -355,6 +369,7 @@ export class HandwrittenLetter {
       if (top <= current) index = i;
     });
     const next = Math.max(0, Math.min(tops.length - 1, index + step));
+    if (next !== index) playSound('page');
     this.reader.scrollTo({ top: tops[next] ?? 0 });
   }
 

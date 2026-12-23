@@ -1,5 +1,6 @@
-// Checks everything in public/content/ and public/maps/ without starting the game:
-// JSON syntax, required fields, duplicate ids, broken references and missing photos.
+// Checks everything in public/content/, public/maps/ and public/assets/audio/audio.json
+// without starting the game: JSON syntax, required fields, duplicate ids, broken
+// references and missing photos or recordings.
 //
 //   npm run validate
 //
@@ -13,7 +14,7 @@ import { runnerImport } from 'vite';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const publicDir = join(root, 'public');
 
-/** Every file under public/content and public/maps → its size in bytes. */
+/** Every file under public/content, public/maps and public/assets/audio → its size in bytes. */
 async function listFiles() {
   const files = new Map();
   async function walk(dir) {
@@ -31,6 +32,7 @@ async function listFiles() {
   }
   await walk(join(publicDir, 'content'));
   await walk(join(publicDir, 'maps'));
+  await walk(join(publicDir, 'assets', 'audio'));
   return files;
 }
 

@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import type { ActionInput } from '../../systems/ActionInput';
 import { element, pointerButton } from '../dom';
 import { photoThumbnail } from '../menu/screens/photoThumbnail';
@@ -159,9 +160,13 @@ export class AnniversaryCard {
     this.root.classList.remove('is-opening', 'is-open', 'is-leaving');
     this.root.hidden = false;
     if (options.reducedMotion) {
+      playSound('card');
       this.root.classList.add('is-open');
     } else {
-      this.later(COVER_WAIT_MS, () => this.root.classList.add('is-opening'));
+      this.later(COVER_WAIT_MS, () => {
+        playSound('card');
+        this.root.classList.add('is-opening');
+      });
       this.later(COVER_WAIT_MS + COVER_OPEN_MS, () => this.root.classList.add('is-open'));
     }
     return new Promise((resolve) => {
@@ -201,6 +206,7 @@ export class AnniversaryCard {
     for (const timer of this.timers) window.clearTimeout(timer);
     this.timers = [];
     if (!this.content) return;
+    playSound('page', { volume: 0.7 });
     this.content = null;
     this.root.hidden = true;
     this.photoButtons = [];
@@ -219,10 +225,12 @@ export class AnniversaryCard {
   private openNow(): void {
     for (const timer of this.timers) window.clearTimeout(timer);
     this.timers = [];
+    if (!this.root.classList.contains('is-opening')) playSound('card');
     this.root.classList.add('is-opening', 'is-open');
   }
 
   private select(index: number): void {
+    if (index !== this.selected) playSound('menu-move');
     this.selected = index;
     this.photoButtons.forEach((button, i) => button.classList.toggle('is-selected', i === index));
   }

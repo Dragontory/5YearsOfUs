@@ -8,6 +8,10 @@ import { createPanel } from '../panel';
 export const TECHNICAL_CREDITS: readonly CreditSection[] = [
   { heading: 'Pixel art', lines: ['Drawn in code for this game'] },
   {
+    heading: 'Music and sounds',
+    lines: ['Written for this game', 'Played by its own synthesizer'],
+  },
+  {
     heading: 'Lettering',
     lines: [
       'Jersey 10 by The Soft Type Project Authors',

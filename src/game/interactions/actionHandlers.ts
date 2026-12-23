@@ -10,6 +10,7 @@ import { shake, sparkle } from './effects';
 import type { Interactable } from './Interactable';
 import type { ActionHandlers } from './runActions';
 import type { InteractionAction } from './types';
+import { playSound } from '../audio/soundBoard';
 
 /** Animal spotting: records the animal and shows the card. */
 export interface SpottingPresenter {
@@ -162,6 +163,7 @@ export function createActionHandlers(
           return interactable.visual ? shake(scene, interactable.visual) : undefined;
         case 'sparkle':
           sparkle(scene, interactable.area());
+          playSound('sparkle');
           return undefined;
       }
     },

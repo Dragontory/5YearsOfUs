@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import { element } from '../dom';
 import type { MenuKey } from './menuKeys';
 
@@ -36,7 +37,10 @@ export class MenuList {
       }
       button.addEventListener('click', () => this.choose(index));
       button.addEventListener('pointermove', () => {
-        if (!item.disabled && index !== this.index) this.select(index);
+        if (!item.disabled && index !== this.index) {
+          this.select(index);
+          playSound('menu-move', { volume: 0.6 });
+        }
       });
       button.addEventListener('focus', () => this.mark(index));
       this.buttons.push(button);
@@ -58,10 +62,10 @@ export class MenuList {
   handleKey(key: MenuKey): boolean {
     switch (key) {
       case 'up':
-        this.select(this.firstEnabled(this.index - 1, -1));
+        this.move(this.firstEnabled(this.index - 1, -1));
         return true;
       case 'down':
-        this.select(this.firstEnabled(this.index + 1, 1));
+        this.move(this.firstEnabled(this.index + 1, 1));
         return true;
       case 'confirm':
         this.choose(this.index);
@@ -73,9 +77,18 @@ export class MenuList {
 
   private choose(index: number): void {
     const item = this.items[index];
-    if (!item || item.disabled) return;
+    if (!item || item.disabled) {
+      if (item) playSound('blocked', { volume: 0.6 });
+      return;
+    }
     this.select(index);
+    playSound('menu-select');
     item.onSelect();
+  }
+
+  private move(index: number): void {
+    if (index >= 0 && index !== this.index) playSound('menu-move');
+    this.select(index);
   }
 
   private select(index: number): void {

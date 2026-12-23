@@ -22,6 +22,7 @@ import {
   ringRadius,
   type BallPoint,
 } from './rally';
+import { playSound } from '../../audio/soundBoard';
 
 /** Map spots where she and he stand for the rally (with a fallback if missing). */
 export const RALLY_SPOTS = { her: 'rally-her', him: 'rally-him' } as const;
@@ -160,6 +161,7 @@ export class TennisRally implements MinigamePresenter {
         }
         if (phase.elapsed > phase.flight + RALLY_TIMING.late) {
           this.phase = { kind: 'miss', elapsed: phase.elapsed, flight: phase.flight };
+          playSound('tennis-bounce', { pan: -0.3, volume: 0.8 });
           const last = this.ball + 1 >= this.total;
           this.say(last ? UI_TEXT.rally.lastMissed : UI_TEXT.rally.missed);
         } else {
@@ -255,11 +257,13 @@ export class TennisRally implements MinigamePresenter {
     this.phase = { kind: 'feed', elapsed: 0, flight };
     this.updateProgress();
     if (this.objects?.himRacket) this.swingRacket(this.objects.himRacket, -25, -70, 55);
+    playSound('tennis-hit', { pitch: 0.92, pan: 0.3, volume: 0.8 });
     this.showBall(feedArc(this.feedFrom, this.hitAt, 0));
   }
 
   private hit(judgement: 'great' | 'good'): void {
     this.returned++;
+    playSound('tennis-hit', { pitch: judgement === 'great' ? 1.12 : 1.04, pan: -0.2 });
     this.say(judgement === 'great' ? UI_TEXT.rally.great : UI_TEXT.rally.good);
     this.updateProgress();
     this.drawRing(0);

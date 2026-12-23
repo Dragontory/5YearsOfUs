@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import type { ActionInput } from '../../systems/ActionInput';
 import { createRng } from '../../utils/random';
 import { element, pointerButton } from '../dom';
@@ -80,6 +81,7 @@ export class TelescopeView {
     this.root.classList.toggle('is-still', options.reducedMotion);
     this.root.classList.remove('is-shown');
     this.root.hidden = false;
+    playSound('telescope');
     this.opened = performance.now();
     requestAnimationFrame(() => this.root.classList.add('is-shown'));
     return new Promise((resolve) => {

@@ -1,4 +1,7 @@
 import * as Phaser from 'phaser';
+import { ambienceFor, musicFor } from '../../audio/catalog';
+import { playSound } from '../../audio/soundBoard';
+import { isDusty, stepSound, surfaceAt } from '../../audio/surfaces';
 import type { CharacterDefinition } from '../../characters/types';
 import { COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
@@ -84,6 +87,10 @@ import type { MenuChoice, MenuSceneData } from '../MenuScene';
 import { SceneKeys } from '../sceneKeys';
 import { buildWorld, tileRect, type World } from './buildWorld';
 import { ExitGates, type ExitGate } from './ExitGates';
+import { heartWipe } from '../../ui/HeartWipe';
+import { Dust } from './Dust';
+import { Emotes } from './Emotes';
+import { WaterGlints } from './WaterGlints';
 import { Companion } from './Companion';
 import { FireworksShow } from './FireworksShow';
 import { Rides } from './Rides';
@@ -111,6 +118,8 @@ import { travelTo, type LocationSceneData } from './travel';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
 const FADE_COLOR = [27, 20, 36] as const;
+/** Leaving through an exit: how long the heart takes to close (ms). */
+const HEART_WIPE_MS = 650;
 
 /**
  * Plays one place: builds its map, places the characters, connects every interaction on
@@ -156,6 +165,9 @@ export class LocationScene extends Phaser.Scene {
   private steam!: Steam;
   private wayLights!: WayLights;
   private lightingWay!: LightTheWay;
+  private dust!: Dust;
+  private emotes!: Emotes;
+  private waterGlints!: WaterGlints;
   /** The anniversary garden: the night sky, drifting motes of light, and the ending. */
   private sky!: StarrySky;
   private motes!: Motes;
@@ -237,6 +249,7 @@ export class LocationScene extends Phaser.Scene {
     const tracked = this.location.chapter !== undefined;
 
     this.world = buildWorld(this, map);
+    this.dust = new Dust(this, () => this.services.preferences.reducedMotion);
     const spot = startPosition(map, start.arrival);
     const player = this.addCharacter(characters[PLAYER_CHARACTER], spot, false);
     if (!player) {
@@ -276,6 +289,12 @@ export class LocationScene extends Phaser.Scene {
     this.horizon = new Horizon(this, map);
     this.outdoors = new Outdoors(this, map, this.lightFor(startRegion), this.world.glows);
     this.wildlife = new Wildlife(this, map, () => this.cast);
+    this.waterGlints = new WaterGlints(
+      this,
+      map,
+      () => this.services.preferences.reducedMotion,
+      () => this.outdoors.nightness,
+    );
     this.animals = new Animals(this, map);
     // On campus: students on the walkways, squirrels on the lawns.
     this.students = new Students(this, map, () => this.cast.map(({ x, y }) => ({ x, y })));
@@ -317,7 +336,16 @@ export class LocationScene extends Phaser.Scene {
     this.movementInput = new MovementInput(this);
     this.actions = new ActionInput(this, this.touch);
     this.inputLock = new InputLock();
-    this.dialogue = new DialogueBox(ui, { charactersPerSecond: preferences.charactersPerSecond });
+    this.emotes = new Emotes(this, () => preferences.reducedMotion);
+    this.dialogue = new DialogueBox(ui, {
+      charactersPerSecond: preferences.charactersPerSecond,
+      onLine: (line) => {
+        if (!line) return this.emotes.reset();
+        const id = line.portrait?.character.id;
+        const speaker = id ? this.cast.find((one) => one.definition.id === id) : undefined;
+        this.emotes.line(speaker, line.portrait?.expression);
+      },
+    });
     this.photos = new PhotoViewer(ui, this.services.overlayRoot);
     this.gallery = new PhotoGallery(ui, this.photos);
     // The ending's pieces: the memories, the title, the card, and the choice after it.
@@ -561,6 +589,7 @@ export class LocationScene extends Phaser.Scene {
     });
     this.addInteractables(map);
     this.interactions.events.on(InteractionEvents.Finished, this.onInteractionFinished);
+    this.interactions.events.on(InteractionEvents.Started, () => playSound('interact'));
 
     this.exits = new ExitGates(
       this,
@@ -636,6 +665,7 @@ export class LocationScene extends Phaser.Scene {
       unsubscribePreferences();
       this.interactions.destroy();
       this.dialogue.destroy();
+      this.emotes.destroy();
       this.gallery.destroy();
       this.photos.destroy();
       this.rally.destroy();
@@ -683,6 +713,10 @@ export class LocationScene extends Phaser.Scene {
     const revealing = map.reveal === true && firstVisit;
     if (revealing) this.reveal.prepare();
     else if (map.reveal) this.reveal.showLit();
+
+    // The place's music and its sounds (by night, if it's night here).
+    this.services.audio.playMusic(musicFor(this.location.id), 2);
+    this.services.audio.setAmbience(ambienceFor(this.location.id), this.isNight());
 
     // Arrive: fade in from under the title card, then the intro on a first visit.
     const releaseArrival = this.inputLock.acquire('arrival');
@@ -762,7 +796,10 @@ export class LocationScene extends Phaser.Scene {
     this.sky.update(delta);
     this.motes.update(delta);
     this.outdoors.update(delta);
+    this.waterGlints.update(delta);
+    this.services.audio.setNight(this.isNight());
     this.pets.update(delta, this.controlled, this.controlled.facing);
+    this.emotes.update();
     const free =
       !this.leaving &&
       !this.inputLock.isLocked &&
@@ -855,8 +892,27 @@ export class LocationScene extends Phaser.Scene {
       facing: spot.facing,
       immovable,
     });
+    character.onStep = this.footstep;
     this.cast.push(character);
     return character;
+  }
+
+  /** A footstep, by what's underfoot: hers clear, everyone else's softer and to the side. */
+  private readonly footstep = (character: Character): void => {
+    const surface = character.isOnIce ? 'ice' : surfaceAt(this.map, character.x, character.y);
+    const hers = character === this.controlled;
+    const offset = character.x - this.controlled.x;
+    if (!hers && Math.abs(offset) > 160) return;
+    playSound(stepSound(surface), {
+      volume: hers ? 0.6 : 0.3,
+      pan: hers ? 0 : Math.max(-0.7, Math.min(0.7, offset / 120)),
+    });
+    if (isDusty(surface)) this.dust.puff(character.x, character.y, character.facing, surface);
+  };
+
+  /** Night here, or dusk (the evening sounds: crickets, a quieter crowd). */
+  private isNight(): boolean {
+    return this.outdoors.nightness >= 0.5;
   }
 
   /** Connects map objects to their interactions. Unknown ids were reported while loading. */
@@ -1156,6 +1212,7 @@ export class LocationScene extends Phaser.Scene {
     );
     const release = this.inputLock.acquire('exit-closed');
     this.controlled.stop();
+    playSound('blocked');
     this.hud.pulse();
     try {
       await this.dialogue.show({
@@ -1169,13 +1226,21 @@ export class LocationScene extends Phaser.Scene {
     }
   }
 
-  /** Walks out through an exit while the screen fades, then travels on. */
+  /**
+   * Walks out through an exit while the screen closes down to a heart around her (a
+   * plain fade with reduced motion), then travels on.
+   */
   private leave(gate: ExitGate): void {
     // The scene restarts for the next place, which releases this lock.
     this.inputLock.acquire('travel');
+    playSound('travel');
+    this.services.audio.setAmbience(null);
     this.leaving = FACING_VECTORS[exitDirection(this.map, gate.exit)];
-    this.cameras.main.fadeOut(450, ...FADE_COLOR);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+    const camera = this.cameras.main;
+    let wipe: Element | null = null;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      // The camera has faded to the same color underneath; the travel takes it from here.
+      wipe?.remove();
       void travelTo(
         this,
         gate.target,
@@ -1187,6 +1252,18 @@ export class LocationScene extends Phaser.Scene {
         },
       );
     });
+    if (this.services.preferences.reducedMotion) {
+      camera.fadeOut(450, ...FADE_COLOR);
+      return;
+    }
+    const view = camera.worldView;
+    wipe = heartWipe(
+      this.services.uiLayer.element,
+      { x: this.controlled.x - view.x, y: this.controlled.y - 10 - view.y },
+      HEART_WIPE_MS,
+      FADE_COLOR,
+      () => camera.fadeOut(1, ...FADE_COLOR),
+    );
   }
 
   /** The fireworks, sitting together, the way or the garden lighting up, or the ending. */
@@ -1210,6 +1287,7 @@ export class LocationScene extends Phaser.Scene {
   private openMenu(): void {
     if (!this.canOpenMenu()) return;
     this.menuOpen = true;
+    playSound('menu-open');
     this.savePosition();
     this.controlled.stop();
     this.touch.setInteractHint(null);
@@ -1252,6 +1330,7 @@ export class LocationScene extends Phaser.Scene {
   /** Fades out, then moves on. Nothing is saved after this (the save may be fresh). */
   private leaveScene(next: () => void): void {
     this.inputLock.acquire('leaving');
+    this.services.audio.setAmbience(null);
     this.leaving = STANDING_STILL;
     this.cameras.main.fadeOut(450, ...FADE_COLOR);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, next);

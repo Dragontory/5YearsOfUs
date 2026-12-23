@@ -6,6 +6,7 @@ import type { ExitTarget, MapDefinition, MapExit } from '../../maps/mapTypes';
 import { exitDirection } from '../../maps/placement';
 import { rectsOverlap, type Rect } from '../../utils/geometry';
 import { tileRect } from './buildWorld';
+import { playSound } from '../../audio/soundBoard';
 
 export interface ExitGate {
   readonly exit: MapExit;
@@ -104,6 +105,7 @@ export class ExitGates {
       gate.isOpen = true;
       gate.arrow.setVisible(true);
       sparkle(this.scene, gate.area);
+      playSound('sparkle', { volume: 0.6 });
     }
   }
 }

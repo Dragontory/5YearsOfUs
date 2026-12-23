@@ -38,9 +38,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **17. Chapter 10: Food adventure** (completed 2026-12-22, committed)
 - [x] **18. Chapter 11: Anniversary garden and main ending** (completed 2026-12-22,
       committed)
-- [x] **19. Hidden collectibles and secret ending** (completed 2026-12-22; awaiting
-      review; with the handwritten letter in an envelope, as requested)
-- [ ] 20. Audio and visual polish
+- [x] **19. Hidden collectibles and secret ending** (completed 2026-12-22, committed;
+      with the handwritten letter in an envelope, as requested)
+- [x] **20. Audio and visual polish** (completed 2026-12-23; awaiting review)
 - [ ] 21. Testing, accessibility and performance
 - [ ] 22. GitHub Pages deployment and documentation
 
@@ -1327,6 +1327,87 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - Elsewhere: the exits, step types, save version and location lists in five test
     files.
 
+## Iteration 20: what was built
+
+- **Sound everywhere, all of it original and made in code.** Nothing is downloaded or
+  licensed: the music, ambience and sound effects are played by a small synthesizer
+  built on the browser's Web Audio API (`src/game/audio/`), so there are no audio files
+  to ship and nothing copyrighted.
+- **Music**: one piece per place, plus the title screen and the ending (14 in all),
+  each written for this game, arranged from chord charts and melodies
+  (`audio/songs.ts`):
+  - **the game's theme, "Our Little World"** (a gentle waltz), on a music box on the
+    title screen; it comes back on piano in the anniversary garden, and in full (strings
+    and bells) for the ending. The secret ending brings back the title's music box under
+    the stars;
+  - the racquet club upbeat, the rink a skating waltz, the park a flute in the breeze,
+    Cleveland a lo-fi evening, the zoo a marimba bossa, Ohio State a brass march, San
+    Diego a breezy bossa, Disneyland bells and strings, Newport a slow piano, the food
+    street a swinging vibraphone jazz, and the secret place a slow, starry pad.
+  - Music crossfades between places, starting under each title card; the fireworks
+    lower it while the show plays.
+- **Ambience** for every place (`audio/ambiences.ts`): wind and birdsong in the park,
+  ball and shoe squeaks at the club, blade scrapes at the rink, the crowd and chatter at
+  Disneyland and the food street, gulls and waves at Newport and San Diego, a wind chime
+  and a passing car in Cleveland, crickets and an owl in the garden, twinkles above the
+  clouds. **By night it changes**: the zoo's lantern festival, Disneyland after the
+  fireworks and Newport after sunset get their evening sounds.
+- **41 sound effects** (`audio/sounds.ts`):
+  - **footsteps** on each stride, by what's underfoot: grass, gravel, sand, boards,
+    stone, carpet, the stair of starlight, and skates on the ice. His steps are softer
+    and placed to the side;
+  - **dialogue voices**: a blip every few letters, higher for her, lower for him, and
+    a voice of its own for anyone else; a soft tick turning a page;
+  - interacting, **a memory collected** (a rising chime), chapter complete (a fanfare),
+    an animal spotted, the way out opening, walking into a closed way, travelling, the
+    title card;
+  - menus (move, choose, back, open), the settings (each volume step plays a sound at
+    the new level), photos (open, turn), the meal's dishes;
+  - **fireworks** (each rocket whistling up, then a boom and crackle, left or right
+    where it bursts), the lanterns lighting along the way, the tennis rally (his feed,
+    her hits, a missed ball), the kitten's mew;
+  - **the secret**: a star found, the gate's stars lighting, the reveal, each step of
+    the stair; the telescope; the card opening; **the letter**: the seal popping, the
+    paper crumpling as it rises and rustling open.
+- **Sound starts only after her first key press or tap** (as browsers require); until
+  then the game remembers what should play. It pauses while the tab is hidden. The
+  settings' music and sound volumes (0–10) and Mute now work, and a limiter keeps
+  everything together from ever clipping.
+- **Replaceable without touching code**: `public/assets/audio/audio.json` lists every
+  music, ambience and sound id as `"built-in"`. Any of them can be `"none"` (silence) or
+  a recording put in that folder (`"our-song.mp3"`, or `{ "src": "our-song.mp3",
+"volume": 0.8 }`). A recording that's missing or won't play falls back to the built-in
+  sound; a missing or broken audio.json means everything built in. `npm run validate`
+  checks the file: unknown ids (with "did you mean"), missing recordings and wrong
+  capitalization, formats some iPhones can't play, and big files.
+- **Visual polish:**
+  - **emotes**: a little bubble over whoever is speaking when their expression changes
+    (a note for happy, a heart for blush, "!" for surprised, "?" for thinking, a tear
+    for sad), so the world shows it as well as the portrait;
+  - **a heart-shaped wipe** when she walks out through an exit: the screen closes down
+    to a heart around her, then the title card (a plain fade with reduced motion);
+  - **dust puffs** behind the heels on gravel paths and sand;
+  - **glints of light on ponds and pools**, fainter at night;
+  - **the heart counter hops** (and flashes gold) when a memory is found, as does the
+    paw counter at the zoo;
+  - consistency pass: every chapter and the secret place were screenshotted and reviewed
+    together (palette, outlines, light, interface); no debug shapes or geometric
+    placeholders were left in the game's code.
+- **A sound board for development**: `npm run dev`, then `/dev/audio.html`. It plays
+  every piece, ambience (day or night) and sound through the game's own audio code, with
+  volume sliders, and **Check levels** renders each one offline and reports how loud it
+  peaks. It is not part of the build.
+- 773 unit tests (up from 754) in 40 files. New (`tests/audio.test.ts`, 19 tests):
+  - reading notes, chords and melody grids;
+  - every song arranges, loops in 30 seconds to 3 minutes, keeps its notes in range,
+    and **puts a chord note under every strong beat of every melody** (a check on the
+    harmony, since I can't listen);
+  - chord voicing, drum patterns, the theme's return;
+  - music and ambience for every place, a recipe for every sound, and **a footstep
+    sound for every walkable tile** of every tileset;
+  - audio.json: missing (all built in), recordings, silence, volumes, mistakes, the real
+    file; the validator's missing, misspelled and oversized recordings; the volume curve.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -1908,25 +1989,52 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      interaction used once, which the save already records), then follows a step behind
      her, teleporting if left far behind. Nothing new is saved.
 
+158. **All built-in audio is synthesized at runtime with Web Audio.** No audio files ship,
+     so there is nothing to license or download and the build stays small; the cost is a
+     synthesizer's sound (music box, bells, simple instruments) rather than recordings.
+     Real recordings can replace any piece through audio.json.
+159. **Music is written as chord charts and melody grids** (`songs.ts`), arranged at
+     runtime into notes (`arrange.ts`: voice-led chords, bass and drum patterns, swing,
+     a little variation in loudness). Songs are data, so tests can check every one
+     arranges and that melodies sit on their chords.
+160. **One AudioDirector owns all sound** (`AudioDirector.ts`): created with the game,
+     it waits for the first pointerdown, keydown or touchend to make the AudioContext,
+     schedules music 0.3 s ahead on a 50 ms timer, crossfades tracks, and suspends while
+     the tab is hidden. Phaser's own sound system is turned off (`audio: { noAudio: true }`).
+161. **Buses:** master (mute) → limiter; music = (musicVolume/10)² × level × duck; sounds
+     and ambience = (soundVolume/10)². The squared curve makes each step sound even.
+162. **Levels were set by measurement**, not by ear: each sound has a trim in decibels
+     (`SOUND_TRIM_DB`), and the music and ambience levels were chosen from offline
+     renders (music about −20 dB RMS, ambience about −35 dB under it, sounds peaking
+     −20 to −6 dB, nothing clipping).
+163. **A tiny sound board module** (`soundBoard.ts`: `playSound`, `playMusic`,
+     `duckMusic`) lets the interface and the cinematics play sounds without being handed
+     the audio; it is silent until the director is set (so tests need nothing).
+164. **audio.json is read at startup alongside the core content**, never required: a
+     missing file is a warning and everything is built in. Recordings load on first use
+     (sound effects are preloaded once sound starts) and fall back to the built-in
+     sound if they fail.
+165. **Footsteps come from the walk animation** (`Character.onStep`, on the stride
+     frames), and the ground from the tile under her feet (`surfaces.ts` maps every
+     walkable tile name to a surface; a test keeps it complete).
+166. **Night ambience follows the light**: when the lamps are mostly lit
+     (`Outdoors.nightness` ≥ 0.5), a place with a night variant switches to it.
+167. **Emotes come from the dialogue's expressions**, shown only when the speaker is in
+     the world and their expression changes, so repeated lines don't keep popping.
+168. **The heart wipe is an SVG mask over the canvas**, drawn in the game's pixels and
+     closing in whole pixels; once covered, the camera fades instantly underneath and the
+     wipe is removed, so the journey and the title card work exactly as before.
+
 ## Known issues and limitations
 
-- **All art is still placeholder-quality**, drawn in code for this project (original, no
-  third-party assets). The characters are a solid, consistent base, but they are not
-  professional final art. Their default colors and hairstyles are generic. Adjust them
-  in `public/content/characters.json` to resemble you both (preview with the dev
-  character viewer). The tennis club is the first real environment; it too is code-drawn
-  placeholder art, not professional artwork.
+- **All art is drawn in code for this project** (original, no third-party assets): a
+  consistent pixel-art style, but not professional final art. The characters' default
+  colors and hairstyles are generic. Adjust them in `public/content/characters.json` to
+  resemble you both (preview with the dev character viewer).
 - The sandbox map is still test terrain with hard grass/path edges, stored as
   `public/maps/sandbox.json`.
-- **Chapters 2–11 use temporary layouts** (a path with boards and signs) until their real
-  environments are built in Iterations 9–18. They are functional, not pretty. The letter
-  and secrets are used in Iterations 18 and 19.
-- **Chapter 11 is a dead end for now**: it has no way forward and nothing required
-  (only his line). Its garden and the main ending arrive in Iteration 18.
 - **Every transition takes about 3 seconds** (fade out, title card at least 1.5 s, fade
   in). This is deliberate, but `TITLE_CARD_MS` in `scenes/location/travel.ts` tunes it.
-- **Volume settings are stored but not heard yet**: the game has no audio until
-  Iteration 20. Mute already applies to the (silent) sound system.
 - **Map stop positions are approximate**, placed by hand to tell the story (Ohio in the
   east, the California coast in the west) rather than to scale. The order of the Ohio
   stops is a guess; move them in `src/game/ui/map/mapLayout.ts` if you like.
@@ -1937,8 +2045,8 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   chosen place (arriving at its start), which is the point of a chapter-select screen.
 - **Fullscreen** is offered only where the browser supports it (not on iPhone Safari).
   Leaving fullscreen with the browser's own Escape also updates the setting's label.
-- **The title screen's characters stand still**; they are idle sprites without
-  animation beyond the scene around them. Iteration 20 can add more life.
+- **The title screen's characters stand still**: they breathe and blink, but don't move
+  about.
 - In development builds the dev overlay covers part of the title (press `` ` `` to hide
   it). Release builds have no overlay.
 - The position is saved on arrival, after each interaction and when the tab is hidden or
@@ -1955,7 +2063,7 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   tennis rally. Following her around is not planned so far.
 - **The tennis rally is deliberately simple**: one button, no aiming, no scoring beyond
   "returned". Returned balls fly back to him and he doesn't hit them again; it is a
-  feeding drill, not a match. The rally's sounds come with audio in Iteration 20.
+  feeding drill, not a match.
 - **The rally's ring is the timing cue.** The ball's shadow helps judge its height,
   but players who find the ring hard to read can still return most balls by swinging
   as the ball reaches her racket, thanks to the wide window. The accessibility pass in
@@ -1969,13 +2077,11 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - The muscular build is drawn for the `male` body only. On the `female` body the
   validator warns and the character is drawn as usual.
 - Arcade physics has no corner nudging: walking straight into the corner of an obstacle
-  stops you, while moving diagonally slides along it. This can be revisited during polish
-  (Iteration 20).
+  stops you, while moving diagonally slides along it. It was left as is in Iteration 20;
+  Iteration 21 can revisit it if it gets in the way.
 - With the variable time step, a very low frame rate (under ~12 FPS) makes each movement
   step bigger. Thin obstacles still hold at normal frame rates; performance is reviewed
   in Iteration 21.
-- **No sound yet**: dialogue blips and interface sounds come with audio in
-  Iteration 20, along with richer screen transitions (today the box and viewer fade in).
 - **Portraits are placeholder art**, like the sprites: consistent and expressive, but
   not final artwork. They follow the character config, or can be replaced with
   hand-made images per expression.
@@ -2111,7 +2217,6 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - She can't ride the rides; they turn on their own, with painted riders.
 - The fireworks play once, when the chapter is completed. Coming back later, the park
   is at night but there is no show. A way to watch it again could be added later.
-- The fireworks are silent until audio comes in Iteration 20.
 - The dialogue box covers the lower part of the castle during the show (the spires and
   the bursts are above it). This holds in landscape and portrait.
 - Visitors don't queue at rides or carts, and they can pass through each other at a
@@ -2126,7 +2231,6 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - The sun sets only while they sit. Without sitting, it stays low over the sea the whole
   visit.
 - She can't swim, surf or play volleyball, and the gulls don't fly off the beach.
-- No sound of the sea yet: ocean sounds come with audio in Iteration 20.
 - Most art is drawn onto its canvas a pixel at a time. That's fine for small sprites,
   but the horizon's wide skies stalled the graphics card, so they now go on in one go.
   Iteration 21 can move other large art the same way.
@@ -2138,7 +2242,6 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   saved or shown later.
 - She can't sit at the tables or eat, and visitors keep to the street (they don't go into
   the restaurants).
-- No sizzle or chatter yet: sounds come with audio in Iteration 20.
 - In portrait on a phone the game is letterboxed, so the meal and gallery panels are
   small (dishes 50 px wide; the Stop button about 35 × 17 px). The game already suggests
   turning the phone sideways, which makes them comfortable.
@@ -2152,7 +2255,6 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   of them in the viewer). Memories with no photo show the "photo coming soon" picture.
 - In portrait on a phone the game is letterboxed, so the card is small; its text is
   readable but the letter needs more scrolling. Turning the phone sideways is better.
-- No music or sound yet: the ending is silent until audio comes in Iteration 20.
 
 - **Iteration 19:** the handwritten letter takes **images only**, not a PDF (decision
   148). Converting is a one-time step (CONTENT_GUIDE explains it); pdf.js could be added
@@ -2167,7 +2269,29 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   can pass through things while catching up.
 - The constellation and the telescope's heart are fixed shapes; changing them means code
   (`SecretEnding.ts`, `TelescopeView.ts`).
-- No sound yet for the stars, the gate or the letter: Iteration 20.
+
+- **Iteration 20: I can't hear the audio.** The music was checked as written (every
+  melody's strong beats sit on its chords) and every sound's level was measured, but
+  none of it was listened to. Listen with the sound board (`/dev/audio.html`) and say
+  what to change: a piece's tempo, instrument or mood, a sound too loud or too soft.
+- The built-in music and sounds are synthesized: a music box, bells, soft keys and
+  simple instruments, not recorded ones, and the crowds, wind and sea are shaped noise,
+  impressions rather than recordings. Any of them can be replaced with a recording
+  through `audio.json` (CONTENT_GUIDE, "Music and sounds").
+- Each piece loops after 30 seconds to 3 minutes; on a long visit the loop is noticeable.
+- Nothing sounds until the first key press or tap (a browser rule), so the title theme
+  begins with her first press, not when the page appears.
+- **On iPhone, the ring/silent switch silences the game** (Safari treats web audio like
+  other sounds); with the switch on silent, there is no sound even at full volume.
+- Music is scheduled a third of a second ahead on the main thread; if the page stalls
+  longer (painting a big map on arrival), a note or two can be skipped rather than
+  played late.
+- Footsteps go by the ground tile: a rug or plank drawn as a decal or prop over grass
+  still sounds like grass.
+- The heart wipe plays only when walking out through a way out; travelling from the
+  chapter map or returning to the title keeps the plain fade.
+- Emotes show only for characters standing in the place (not narration, and not in the
+  ending's montage), and only when the expression changes.
 
 ## Verification log
 
@@ -2937,3 +3061,26 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - the telescope's caption set in the handwriting font, and the placeholder page's
       heading waiting for the bold handwriting font (it was drawn in a plain one, too
       wide for the page).
+- **Iteration 20**: `npm run check` (type check, lint, format, 773 tests in 40 files,
+  content validation: valid, no warnings) passes, and `npm run build` passes (the dev
+  sound board is not in the build).
+  - **Levels (dev sound board, offline renders):** every piece, ambience (day and night)
+    and sound was rendered and measured. The first pass found the ambience at about
+    −45 dB and some footsteps and paper sounds near −30 dB (too quiet to hear on a
+    phone), so per-sound trims, higher music and ambience levels and a limiter were
+    added. After: music −22 to −20 dB RMS (peaks −10 to −2 dB), ambience −43 to −30 dB
+    RMS, sounds peaking −22 to −6 dB; none clip, none silent.
+  - **In the game (dev server, 18 checks, all pass):** on the title screen the audio is
+    locked until a key press, then running with the theme playing and notes scheduling;
+    the menu moved with a sound. The zoo plays its music and day ambience; walking the
+    gravel path plays gravel footsteps and leaves dust; at the lantern festival the
+    ambience turns to night. The pause menu opens, moves and closes with sounds. The rink
+    plays its own music and ambience; the secret place too. No errors or audio warnings.
+  - **Visual polish (dev server, all pass):** glints on the park's pond; a note over him
+    on a happy line and a "?" on a thinking one; the heart counter hops; walking out
+    plays the heart wipe, which is gone once the screen is covered, and travel carries
+    on. **With reduced motion:** no glints and no wipe (the plain fade), travel works.
+  - **Production** (`/5YearsOfUs/` subpath): audio.json loads from the subpath, a new
+    game starts at the club, no console errors.
+  - **Screenshots** of all eleven chapters, the secret place, the emote, the wipe, the
+    glints and the sound board were reviewed for consistency.

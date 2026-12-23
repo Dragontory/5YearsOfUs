@@ -70,6 +70,9 @@ export class TitleScene extends Phaser.Scene {
     this.leaving = false;
     services.touchControls.setSuppressed(true);
     services.titleCard.hide();
+    // The game's theme (heard from her first key press or tap; browsers wait for one).
+    services.audio.playMusic('title', 1.5);
+    services.audio.setAmbience(null);
     createTitleTextures(this.textures);
 
     this.add.image(0, 0, TitleTextures.Sky).setOrigin(0, 0);

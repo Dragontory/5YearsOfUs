@@ -10,6 +10,7 @@ import type { DialoguePresenter } from '../../ui/dialogue';
 import type { Point } from '../../utils/geometry';
 import type { PlacedProp } from './buildWorld';
 import type { Companion } from './Companion';
+import { playSound } from '../../audio/soundBoard';
 
 /** One light along the way on, in map order (its glow is Outdoors' way light `index`). */
 interface WayLight {
@@ -78,6 +79,7 @@ export class WayLights {
     if (this.scene.textures.exists(key)) light.image.setTexture(key);
     this.glows.lightWay(index, quietly);
     if (!quietly) {
+      playSound('lights', { pitch: 1 + (index % 6) * 0.06 });
       const { x, y, width, height } = light.image.getBounds();
       sparkle(this.scene, { x, y, width, height: Math.min(height, 28) });
     }

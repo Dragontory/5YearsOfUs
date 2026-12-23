@@ -15,6 +15,7 @@ import type { TitleReveal } from '../../ui/ending/TitleReveal';
 import type { Point } from '../../utils/geometry';
 import type { Companion } from './Companion';
 import { fade } from './fade';
+import { currentMusic, playMusic, playSound } from '../../audio/soundBoard';
 
 /** The map's spots for the five stars of the constellation, in the order they light. */
 export const CONSTELLATION_SPOTS = [1, 2, 3, 4, 5].map((n) => `constellation-${n}`);
@@ -121,6 +122,9 @@ export class SecretEnding implements SecretEndingPresenter {
     const wasFollowing = this.stage.companion.hold();
     this.stage.setScripted(true);
     her.stop();
+    // The game's theme, as on the title screen, under the stars.
+    const music = currentMusic();
+    playMusic('title', 3);
     let seated = false;
     try {
       if (first) {
@@ -146,6 +150,7 @@ export class SecretEnding implements SecretEndingPresenter {
         for (let index = 0; index < this.stars.length; index++) {
           if (this.cut) break;
           this.lightStar(index, !reduced);
+          playSound('star', { pitch: 1 + index * 0.12, volume: reduced ? 0.6 : 0.9 });
           this.drawLines(index + 1);
           await this.pause(reduced ? 150 : STAR_MS);
         }
@@ -181,6 +186,7 @@ export class SecretEnding implements SecretEndingPresenter {
       this.stage.focus(her.sprite);
       this.stage.setScripted(false);
       this.stage.companion.resume(wasFollowing);
+      playMusic(music, 3);
       this.playing = false;
     }
   }

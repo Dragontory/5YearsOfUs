@@ -1,3 +1,9 @@
+import {
+  AUDIO_FOLDER,
+  AUDIO_MANIFEST_FILE,
+  loadAudioManifest,
+  recordingsOf,
+} from '../audio/manifest';
 import type { InteractionAction } from '../interactions/types';
 import type { PhotoItem } from '../ui/photos';
 import { IssueList, type ContentIssue } from './issues';
@@ -135,6 +141,12 @@ export async function validateContent(source: ContentSource): Promise<Validation
   );
   checkStars(secrets.stars, starMaps, secretPath, secretIssues);
 
+  const audioIssues = new IssueList(AUDIO_MANIFEST_FILE, sink);
+  const audio = await loadAudioManifest(source.read, audioIssues);
+  for (const { where, path } of recordingsOf(audio)) {
+    checkAudioFile(path, source.files, audioIssues, where);
+  }
+
   checkFolders(source.files, used, new IssueList('content/locations', sink));
   return { issues: sink, locations, placeholders: await countPlaceholders(source) };
 }
@@ -228,6 +240,44 @@ export function checkPhotoFile(
     issues.warning(
       path,
       `"${src}" is ${(size / 1024 / 1024).toFixed(1)} MB, which loads slowly on phones. Resizing to about 2000 pixels on the long side keeps it sharp and much smaller.`,
+    );
+  }
+}
+
+/** Recordings above this size take a while to load on phones (sounds should be tiny). */
+export const LARGE_MUSIC_BYTES = 8 * 1024 * 1024;
+export const LARGE_SOUND_BYTES = 512 * 1024;
+
+/** Checks that a recording named in audio.json exists (exactly) and isn't huge. */
+export function checkAudioFile(
+  path: string,
+  files: ReadonlyMap<string, number | undefined>,
+  issues: IssueList,
+  where: string,
+): void {
+  // As written in audio.json: from the audio folder.
+  const shown = (file: string): string =>
+    file.startsWith(`${AUDIO_FOLDER}/`) ? file.slice(AUDIO_FOLDER.length + 1) : file;
+  if (!files.has(path)) {
+    const lower = path.toLowerCase();
+    const nearly = [...files.keys()].find((file) => file.toLowerCase() === lower);
+    issues.error(
+      where,
+      nearly
+        ? `Recording not found: "${shown(path)}". The file is called "${shown(nearly)}"; capitalization must match exactly (the published site cares, even if your computer doesn't). The built-in sound plays until it's fixed.`
+        : `Recording not found: public/${path}. The built-in sound plays until it's there.`,
+    );
+    return;
+  }
+  const size = files.get(path);
+  const limit = where.startsWith('sounds.') ? LARGE_SOUND_BYTES : LARGE_MUSIC_BYTES;
+  if (size !== undefined && size > limit) {
+    issues.warning(
+      where,
+      `"${shown(path)}" is ${(size / 1024 / 1024).toFixed(1)} MB, which loads slowly on phones. ` +
+        (where.startsWith('sounds.')
+          ? 'A sound effect should be a second or two, well under half a megabyte.'
+          : 'Saving it as an MP3 at 128–160 kbps usually makes it a few megabytes.'),
     );
   }
 }

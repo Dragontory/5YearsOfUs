@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import { moveSelection } from '../../minigames/meal/meal';
 import type { ActionInput } from '../../systems/ActionInput';
 import { element, pointerButton } from '../dom';
@@ -90,7 +91,9 @@ export class EndingChoice {
   }
 
   private select(index: number): void {
+    const before = this.selected;
     this.selected = moveSelection(this.offered.length, index, 0);
+    if (this.resolveChoice && this.selected !== before) playSound('menu-move');
     const chosen = this.offered[this.selected];
     CHOICES.forEach((choice, i) =>
       this.buttons[i]?.classList.toggle('is-selected', choice.id === chosen),
@@ -100,6 +103,7 @@ export class EndingChoice {
   private choose(choice: EndingChoiceId): void {
     const resolve = this.resolveChoice;
     if (!resolve) return;
+    playSound(choice === 'stay' ? 'menu-back' : 'menu-select');
     this.resolveChoice = null;
     this.root.hidden = true;
     resolve(choice);

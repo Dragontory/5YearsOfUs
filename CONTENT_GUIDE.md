@@ -20,6 +20,7 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [The handwritten letter](#the-handwritten-letter)
 - [Hidden stars and the secret ending](#hidden-stars-and-the-secret-ending)
 - [Easter eggs](#easter-eggs)
+- [Music and sounds](#music-and-sounds)
 - [Checking your content](#checking-your-content)
 - [Saved progress](#saved-progress)
 - [The journal and the chapter map](#the-journal-and-the-chapter-map)
@@ -54,6 +55,9 @@ public/content/
 │   ├── content.json             The secret place, The Next Chapter (its lines)
 │   └── photos/
 └── sandbox/                     The development test area (not part of the story)
+
+public/assets/audio/
+└── audio.json                   Which music and sounds play (built in, off, or yours)
 ```
 
 **Don't rename the chapter folders.** The game finds each chapter by its folder name, and
@@ -1435,6 +1439,102 @@ change in the chapter's `content.json`:
   something new each time she comes back. Any interaction can, with `"visits"` (see
   [Different text on repeat visits](#different-text-on-repeat-visits)).
 
+## Music and sounds
+
+Every place has its own music and ambience, and the game has sounds for footsteps,
+dialogue, menus, memories, fireworks and more. **All of it is built in**: written for
+this game and played by its own synthesizer, so nothing needs adding. You can still turn
+any of it off, or swap in a recording of your own, in **`public/assets/audio/audio.json`**,
+without touching any code.
+
+The file lists every id in three groups, each set to `"built-in"`:
+
+```json
+{
+  "music": { "title": "built-in", "anniversary": "built-in", "…": "…" },
+  "ambience": { "zoo": "built-in", "…": "…" },
+  "sounds": { "memory": "built-in", "talk-her": "built-in", "…": "…" }
+}
+```
+
+Each id can be:
+
+| Value                                      | What plays                                                 |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| `"built-in"`                               | The game's own (the default)                               |
+| `"none"`                                   | Nothing                                                    |
+| `"our-song.mp3"`                           | Your recording, from `public/assets/audio/`                |
+| `{ "src": "our-song.mp3", "volume": 0.8 }` | Your recording, quieter (0 silent, 1 as recorded, up to 2) |
+
+A file in a subfolder works too: `"songs/our-song.mp3"`.
+
+### What plays where
+
+**Music** (loops):
+
+| Id              | Where                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | The title screen (the game's theme, on a music box), and the secret ending                                                                                  |
+| `mvrc` … `food` | Each chapter, by its id: `mvrc`, `ice-skating`, `beachwood-park`, `cleveland`, `zoo`, `ohio-state`, `ucsd-san-diego`, `disneyland`, `newport-beach`, `food` |
+| `anniversary`   | The anniversary garden (the theme, on piano)                                                                                                                |
+| `ending`        | The main ending, from when she walks to him (the theme, in full)                                                                                            |
+| `next-chapter`  | The secret place                                                                                                                                            |
+
+**Ambience** (loops quietly under the music): one per place, by the same ids as the
+chapters, plus `anniversary` and `next-chapter`. Built-in ambience changes at night (the
+zoo's lantern festival, Disneyland after the fireworks, Newport after sunset); a
+recording you use plays day and night.
+
+**Sounds** (each plays once):
+
+- footsteps: `step-grass`, `step-dirt` (gravel paths), `step-sand`, `step-wood`,
+  `step-hard` (stone, pavement, floors), `step-carpet`, `step-star` (the stair of
+  starlight), `skate` (on the ice);
+- voices in dialogue: `talk-her`, `talk-him`, `talk` (everyone else, and narration);
+- moments: `interact`, `memory`, `chapter-complete`, `spotted`, `sparkle`, `hearts`,
+  `star`, `secret`, `stair`, `lights` (the lanterns along the way), `title-card`,
+  `travel`, `blocked` (a way that's still closed);
+- menus and screens: `menu-move`, `menu-select`, `menu-back`, `menu-open`, `photo`,
+  `page`, `card`, `envelope`, `crumple`, `unfold`, `telescope`;
+- the rest: `firework-launch`, `firework-burst`, `tennis-hit`, `tennis-bounce`, `dish`,
+  `kitten`.
+
+To hear them all, run `npm run dev` and open **<http://localhost:5173/dev/audio.html>**:
+a sound board that plays each one exactly as the game would, your recordings included.
+
+### Using your own recording
+
+1. Put the file in `public/assets/audio/`, for example `our-song.mp3`.
+2. In `audio.json`, change the id's value: `"anniversary": "our-song.mp3"`.
+3. Run `npm run validate`, then listen in the game or on the sound board.
+
+- **MP3 is the safest format** (every browser, every phone). M4A/AAC also works
+  everywhere. WAV works but is large. OGG, Opus and WebM don't play on some iPhones and
+  Macs (`npm run validate` warns).
+- **Keep files small**: music as MP3 at 128–160 kbps is a few megabytes; a sound effect
+  should be a second or two, well under half a megabyte. The validator warns about big
+  ones.
+- **Music and ambience loop**, so trim the silence at both ends and, if you can, end
+  where it can start again smoothly. Sound effects play once each time.
+- **If a recording is missing or won't play, the built-in sound plays instead** (the
+  browser console says why), so a mistake never leaves the game silent.
+
+> **Only use recordings you made or have permission to use.** The published site is
+> public, so a copied song, film score or game soundtrack would be shared with anyone
+> who visits. Your own voice memo or playing, a piece you've licensed, or a Creative
+> Commons track (credit it in [Credits](#credits)) are fine. A recording of you two is
+> also downloadable by anyone with the address; see [Privacy](#privacy).
+
+### Good to know
+
+- **Browsers allow sound only after the first key press or tap**, so the title music
+  begins then, not when the page opens.
+- The settings' **Music** and **Sound effects** volumes and **Mute** apply to recordings
+  too (ambience follows the sound effects volume).
+- **On an iPhone, the ring/silent switch silences the game.** If there's no sound, check
+  that first.
+- Sound pauses while the game's tab is in the background.
+
 ## Checking your content
 
 ```bash
@@ -1516,6 +1616,7 @@ is also readable on GitHub.
   off _Location_; when exporting from Photos on a Mac, turn off the location information
   option in the Export dialog; or use any "remove EXIF data" tool.
 - Avoid addresses, phone numbers and other identifying details in text and captions.
+- The same goes for recordings in `public/assets/audio/`: anyone can download them.
 
 Deployment options, including keeping things more private, are covered in Iteration 22.
 
@@ -1535,3 +1636,6 @@ Deployment options, including keeping things more private, are covered in Iterat
 | A "photo coming soon" card instead of my photo | The `src` is still a placeholder or the path is wrong. Run `npm run validate`.         |
 | A name shows as `[HER NAME]`                   | Set `name` in `characters.json`.                                                       |
 | `is a PDF, which phone browsers can't show`    | Save each page as a JPG or PNG; see [The handwritten letter](#the-handwritten-letter). |
+| `Recording not found`                          | Check the file is in `public/assets/audio/` and the name matches exactly.              |
+| `may not play on some iPhones and Macs`        | Convert the recording to MP3 (or M4A).                                                 |
+| No sound at all                                | Press a key or tap first; check Mute and the volumes; on iPhone, the silent switch.    |

@@ -1,3 +1,4 @@
+import { playSound } from '../../../audio/soundBoard';
 import type { Progress } from '../../../progress/Progress';
 import { VOLUME_STEPS, type Settings } from '../../../save/settings';
 import { element } from '../../dom';
@@ -240,6 +241,8 @@ export class SettingsScreen implements MenuScreen {
       const current = this.progress.settings[row.key];
       const next = Math.min(VOLUME_STEPS, Math.max(0, current + step));
       if (next !== current) this.progress.updateSettings({ [row.key]: next });
+      // A sound at the new level (the music she hears already).
+      playSound(next === current ? 'blocked' : 'menu-move', { volume: 0.8 });
     } else if (row.kind === 'choice') {
       const current = row.choices.findIndex(
         (choice) => choice.value === this.progress.settings[row.key],
@@ -250,6 +253,7 @@ export class SettingsScreen implements MenuScreen {
         : Math.min(count - 1, Math.max(0, current + step));
       const choice = row.choices[target];
       if (choice && target !== current) this.progress.updateSettings({ [row.key]: choice.value });
+      playSound(target === current ? 'blocked' : 'menu-move', { volume: 0.8 });
     } else if (row.kind === 'fullscreen') {
       toggleFullscreen();
     }

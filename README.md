@@ -5,8 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 19 of 22 (hidden stars, the secret ending and the handwritten
-> letter). The game opens on an
+> **Status:** Iteration 20 of 22 (audio and visual polish). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -69,7 +68,14 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > and the ending seen, a stair of starlight opens in the garden, up to a secret place
 > with a telescope, a book and one more ending. A kitten, initials carved in a tree and
 > a tucked-away photo are there to be found too; none of it is needed to finish the
-> game. Finding a chapter's memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
+> game. Every place has its own original music and sounds (made in code, no recordings
+> needed): the game's theme on the title screen, in the garden and at the ending; wind,
+> birds, crowds, the sea or crickets by place and time of day; footsteps by the ground
+> underfoot, voices in dialogue, fireworks, chimes and fanfares. Any of it can be
+> swapped for your own recordings in `public/assets/audio/audio.json`. Emotes pop up over
+> whoever is speaking, the screen closes to a heart as she walks on to the next place,
+> and dust, glints and little hops bring the world and interface to life. Finding a
+> chapter's memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
 > save automatically in the browser. All personal content lives in JSON under
@@ -105,8 +111,13 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | `npm run format:check` | Verify formatting without changing files.                     |
 | `npm test`             | Run the Vitest unit tests once.                               |
 | `npm run test:watch`   | Run tests in watch mode.                                      |
-| `npm run validate`     | Check all content files, photos and maps (see the guide).     |
+| `npm run validate`     | Check all content files, photos, maps and audio.json.         |
 | `npm run check`        | Type check + lint + format check + tests + content check.     |
+
+Development pages (served by `npm run dev` only, not part of the build):
+`/dev/characters.html` previews the characters, and `/dev/audio.html` is a sound board
+that plays every piece of music, ambience and sound, with a **Check levels** button that
+measures how loud each one is.
 
 ## Controls (so far)
 
@@ -186,6 +197,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 5YearsOfUs/
 ├── index.html               Page shell; the game mounts into #game-root
 ├── dev/characters.html      Dev-only character viewer (not in the build)
+├── dev/audio.html           Dev-only sound board and level check (not in the build)
 ├── public/                  Copied as-is into the build
 │   ├── favicon.svg
 │   ├── content/             ✏️ All personal content (see CONTENT_GUIDE.md)
@@ -200,18 +212,22 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │                        disneyland (chapter 8), newport-beach (chapter 9),
 │   │                        food (chapter 10), anniversary (chapter 11),
 │   │                        next-chapter (the secret place)
-│   └── assets/              Hand-placed art, audio and fonts (empty for now)
+│   └── assets/              Hand-placed files
+│       ├── audio/audio.json  ✏️ Which music and sounds play (built-in, none, or yours)
 │       ├── characters/  portraits/  tilesets/  environments/
-│       └── objects/     ui/         audio/     fonts/
+│       └── objects/     ui/         fonts/   (empty for now)
 ├── scripts/validate-content.mjs   `npm run validate`
 ├── docs/maps.md             Map file format
 ├── src/
 │   ├── main.ts              Entry point
 │   ├── styles/main.css      Page layout, touch controls, dialogue, photos, menus, journal
-│   ├── dev/                 Dev-only tools (character viewer script)
+│   ├── dev/                 Dev-only tools (character viewer, sound board)
 │   └── game/
 │       ├── createGame.ts    Phaser game configuration
 │       ├── services.ts      Long-lived helpers shared by all scenes
+│       ├── audio/           Music (songs as chord charts and melodies, arranged and
+│       │                    played by a Web Audio synthesizer), ambience, sounds,
+│       │                    footstep surfaces, audio.json, the AudioDirector
 │       ├── config/          Code settings; fallback characters if the JSON is broken
 │       ├── content/         Content types, loading, checking (shared with validate)
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
@@ -314,8 +330,17 @@ automated GitHub Actions deployment is set up in Iteration 22.
   the plane, car and paper lantern of the journeys, the small
   capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card
-  (a generic silhouette, not traced from a photo) and the characters' outfits and skates. They are placeholder-quality pixel art made for this project, not
-  professional artwork. No third-party art or audio is used yet. The in-game credits list the same.
+  (a generic silhouette, not traced from a photo), the characters' outfits and skates,
+  the emote bubbles, the heart wipe, dust and water glints. They are pixel art made for
+  this project, not professional artwork. No third-party art is used. The in-game
+  credits list the same.
+- **All music, ambience and sound effects are original**, written for this project and
+  played by its own synthesizer in code (`src/game/audio/`): the songs are chord charts
+  and melodies in `songs.ts`, and the instruments, sounds and ambience are built from
+  oscillators and noise with the browser's Web Audio API. No recordings, samples or
+  third-party audio are used, and no existing songs or game soundtracks are imitated.
+  Recordings you add through `public/assets/audio/audio.json` must be your own or
+  licensed for this use (see CONTENT_GUIDE.md).
 - The sample photos in `public/content/sandbox/photos/` are original images made for
   this project and labeled "SAMPLE PHOTO".
 - **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type

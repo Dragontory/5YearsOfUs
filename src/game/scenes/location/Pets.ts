@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import type * as Phaser from 'phaser';
 import { KITTEN_FRAME } from '../../art/secretArt';
 import { TextureKeys } from '../../art/textureKeys';
@@ -96,7 +97,9 @@ export class Pets {
   /** She has made friends with the pet whose interaction this is: it follows her now. */
   befriend(interaction: string): void {
     for (const pet of this.pets) {
-      if (pet.spec.interaction === interaction) pet.following = true;
+      if (pet.spec.interaction !== interaction) continue;
+      if (!pet.following) playSound('kitten');
+      pet.following = true;
     }
   }
 

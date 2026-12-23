@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import { menuKeyFor, type MenuKey } from './menuKeys';
 
 /** One screen of the menus: the title menu, settings, the journal… */
@@ -85,6 +86,7 @@ export class MenuStack {
     if (event.repeat && (key === 'confirm' || key === 'back')) return;
     if (screen.handleKey(key)) return;
     if (key === 'back') {
+      playSound('menu-back');
       if (this.screens.length > 1) this.pop();
       else this.onBackFromRoot();
     }

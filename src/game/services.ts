@@ -1,4 +1,6 @@
 import type * as Phaser from 'phaser';
+import type { AudioDirector } from './audio/AudioDirector';
+import type { AudioManifest } from './audio/manifest';
 import { RegistryKeys } from './config/registryKeys';
 import type { ChapterContent } from './content/ChapterContent';
 import type { ContentLog } from './content/ContentLog';
@@ -26,6 +28,8 @@ export interface GameServices {
   readonly journey: Journey;
   /** The settings as they apply right now (text speed, reduced motion…). */
   readonly preferences: Preferences;
+  /** Music, ambience and sounds. */
+  readonly audio: AudioDirector;
 }
 
 /** Personal content loaded at startup, and what is needed to load the rest. */
@@ -35,6 +39,8 @@ export interface ContentServices extends CoreContent {
   readonly log: ContentLog;
   /** Every chapter's content, for the journal and the chapter map. */
   readonly chapters: ChapterContent;
+  /** What public/assets/audio/audio.json says to play (built-in sounds or recordings). */
+  readonly audioManifest: AudioManifest;
 }
 
 export function provideServices(game: Phaser.Game, services: GameServices): void {

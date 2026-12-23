@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sound board (dev)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #1b1424;
+        color: #f6e7d8;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2 {
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      h2 {
+        margin-top: 24px;
+        font-size: 16px;
+        color: #f2b8c6;
+      }
+      p {
+        margin: 0 0 12px;
+        color: #c9b8c4;
+        max-width: 70ch;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      button {
+        font: inherit;
+        padding: 6px 10px;
+        border: 1px solid #6b4a6e;
+        border-radius: 6px;
+        background: #2c2036;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:hover,
+      button.is-playing {
+        background: #5a3557;
+        border-color: #f2b8c6;
+      }
+      label {
+        margin-right: 18px;
+      }
+      #status,
+      #levels {
+        color: #c9b8c4;
+        white-space: pre-wrap;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sound board</h1>
+    <p>
+      Every piece of music, ambience and sound in the game, as it plays there: the built-in one, or
+      the recording named in <code>public/assets/audio/audio.json</code>. Click anything to start
+      sound (browsers need a click first). Development only; not part of the build.
+    </p>
+    <div>
+      <label>Music <input id="music-volume" type="range" min="0" max="10" value="7" /></label>
+      <label>Sounds <input id="sound-volume" type="range" min="0" max="10" value="7" /></label>
+      <label><input id="night" type="checkbox" /> Night</label>
+      <button id="stop">Stop music and ambience</button>
+    </div>
+    <div id="status"></div>
+    <h2>Music</h2>
+    <div class="grid" id="music"></div>
+    <h2>Ambience</h2>
+    <div class="grid" id="ambience"></div>
+    <h2>Sounds</h2>
+    <div class="grid" id="sounds"></div>
+    <h2>Levels</h2>
+    <p>Renders each built-in sound offline, at full volume, and shows how loud it peaks.</p>
+    <button id="check">Check levels</button>
+    <div id="levels"></div>
+    <script type="module" src="/src/dev/audioBoard.ts"></script>
+  </body>
+</html>

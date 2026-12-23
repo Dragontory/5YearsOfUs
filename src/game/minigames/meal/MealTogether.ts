@@ -1,3 +1,4 @@
+import { playSound } from '../../audio/soundBoard';
 import { paintDish } from '../../art/dishArt';
 import { toDataUrl } from '../../art/toDataUrl';
 import type { MealChoice, MealCourse } from '../../interactions/types';
@@ -160,7 +161,9 @@ export class MealTogether implements MinigamePresenter {
   private select(index: number): void {
     const buttons = this.panel?.choices.children;
     if (!buttons) return;
+    const before = this.selected;
     this.selected = moveSelection(buttons.length, index, 0);
+    if (this.selected !== before) playSound('menu-move');
     [...buttons].forEach((button, i) =>
       button.classList.toggle('is-selected', i === this.selected),
     );
@@ -173,6 +176,7 @@ export class MealTogether implements MinigamePresenter {
     this.progress = pickDish(this.courses, this.progress, index);
     const picked = this.progress.picks[before];
     if (!picked) return;
+    playSound('dish');
     // Onto the tray.
     const slot = panel.slots[before];
     if (slot) {

@@ -5,7 +5,8 @@ import './styles/main.css';
 import { ChapterContent } from './game/content/ChapterContent';
 import { ContentLog } from './game/content/ContentLog';
 import { createFetchReader } from './game/content/fetchContent';
-import type { ContentIssue } from './game/content/issues';
+import { AUDIO_MANIFEST_FILE, loadAudioManifest } from './game/audio/manifest';
+import { IssueList, type ContentIssue } from './game/content/issues';
 import { loadCoreContent } from './game/content/loadContent';
 import { createGame } from './game/createGame';
 
@@ -23,7 +24,10 @@ async function start(): Promise<void> {
   const read = createFetchReader();
   const log = new ContentLog();
   const issues: ContentIssue[] = [];
-  const core = await loadCoreContent(read, issues);
+  const [core, audioManifest] = await Promise.all([
+    loadCoreContent(read, issues),
+    loadAudioManifest(read, new IssueList(AUDIO_MANIFEST_FILE, issues)),
+  ]);
   log.report('startup', issues);
 
   document.title = core.config.title;
@@ -34,7 +38,7 @@ async function start(): Promise<void> {
       uiLayer: required('ui-layer'),
       overlayRoot: required('app'),
     },
-    { ...core, read, log, chapters: new ChapterContent(read, core.characters) },
+    { ...core, read, log, audioManifest, chapters: new ChapterContent(read, core.characters) },
   );
 
   if (import.meta.env.DEV) {

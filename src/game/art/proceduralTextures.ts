@@ -96,7 +96,16 @@ import {
   paintFirefly,
 } from './wildlifeArt';
 import type { IndicatorIcon } from '../interactions/types';
-import { GLYPHS, paintExitArrow, paintIndicator, paintSparkle } from './indicatorArt';
+import {
+  EMOTES,
+  GLYPHS,
+  paintEmote,
+  paintExitArrow,
+  paintIndicator,
+  paintSparkle,
+  paintWaterGlint,
+  type Emote,
+} from './indicatorArt';
 import type { PixelBuffer } from './pixelBuffer';
 import {
   paintBush,
@@ -325,6 +334,10 @@ import { paintFloatingHeart } from './titleArt';
 import { ANIMAL_KINDS } from '../maps/animals';
 import { ANIMAL_FRAMES, animalTextureKey, paintAnimalSheet } from './zooAnimals';
 import { TextureKeys } from './textureKeys';
+
+export function emoteTextureKey(emote: Emote): string {
+  return `emote-${emote}`;
+}
 
 export function indicatorTextureKey(icon: IndicatorIcon): string {
   return `indicator-${icon}`;
@@ -683,10 +696,15 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Sign, () => paintSign()],
     [TextureKeys.MemoryBoard, () => paintMemoryBoard()],
     [TextureKeys.Sparkle, () => paintSparkle()],
+    [TextureKeys.WaterGlint, () => paintWaterGlint()],
     [TextureKeys.ExitArrow, () => paintExitArrow()],
     ...INDICATOR_ICONS.map((icon): [string, () => PixelBuffer] => [
       indicatorTextureKey(icon),
       () => paintIndicator(icon),
+    ]),
+    ...EMOTES.map((emote): [string, () => PixelBuffer] => [
+      emoteTextureKey(emote),
+      () => paintEmote(emote),
     ]),
     [TextureKeys.ShadowCharacter, () => paintShadow(12, 4)],
     [TextureKeys.ShadowSmall, () => paintShadow(14, 4)],

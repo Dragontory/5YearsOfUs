@@ -4,12 +4,17 @@ import type { ContentSource } from '../../src/game/content/validateContent';
  * The real files in public/content and public/maps, as the validator sees them. Tests
  * run without Node file APIs, so Vite's import.meta.glob reads them at transform time.
  */
-const texts = import.meta.glob<string>('/public/{content,maps}/**/*.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const paths = Object.keys(import.meta.glob('/public/{content,maps}/**/*'));
+const texts = import.meta.glob<string>(
+  ['/public/{content,maps}/**/*.json', '/public/assets/audio/*.json'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
+const paths = Object.keys(
+  import.meta.glob(['/public/{content,maps}/**/*', '/public/assets/audio/*']),
+);
 
 const strip = (path: string): string => path.slice('/public/'.length);
 

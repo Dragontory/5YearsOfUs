@@ -1,3 +1,5 @@
+import type { SoundId } from '../../audio/catalog';
+import { playSound } from '../../audio/soundBoard';
 import { element } from '../dom';
 import { UI_TEXT } from '../strings';
 
@@ -12,6 +14,8 @@ interface Notice {
    * replaces any still waiting its turn.
    */
   readonly replaces?: string;
+  /** Played as it appears. */
+  readonly sound?: SoundId;
 }
 
 /** One animal on the spotting card: its picture, and whether it has been spotted. */
@@ -47,7 +51,12 @@ export class Notices {
   }
 
   memory(title: string): void {
-    this.push({ className: 'notice', lines: [UI_TEXT.memoryCollected, title], durationMs: 2600 });
+    this.push({
+      className: 'notice',
+      lines: [UI_TEXT.memoryCollected, title],
+      durationMs: 2600,
+      sound: 'memory',
+    });
   }
 
   /** He has started walking with her. */
@@ -56,6 +65,7 @@ export class Notices {
       className: 'notice',
       lines: [UI_TEXT.walkingTogether, UI_TEXT.walkingWith(name)],
       durationMs: 2600,
+      sound: 'hearts',
     });
   }
 
@@ -68,12 +78,14 @@ export class Notices {
       durationMs: 3000,
       extra: () => spottingRow(icons),
       replaces: 'spotting',
+      sound: 'spotted',
     });
     if (done === icons.length) {
       this.push({
         className: 'notice notice--gold',
         lines: [UI_TEXT.allSpotted, UI_TEXT.allSpottedDetail(icons.length)],
         durationMs: 3000,
+        sound: 'sparkle',
       });
     }
   }
@@ -83,6 +95,7 @@ export class Notices {
       className: 'banner',
       lines: [UI_TEXT.chapterComplete, UI_TEXT.wayForward],
       durationMs: 3200,
+      sound: 'chapter-complete',
     });
   }
 
@@ -119,6 +132,7 @@ export class Notices {
     );
     if (notice.extra) root.append(notice.extra());
     this.parent.append(root);
+    if (notice.sound) playSound(notice.sound);
     this.current = root;
     this.timer = window.setTimeout(() => {
       root.classList.add('is-leaving');

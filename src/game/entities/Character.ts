@@ -66,6 +66,8 @@ export class Character {
   private seat: Seat | null = null;
   /** Holding someone, or not. */
   private holding: Embrace | null = null;
+  /** Called as each foot comes down, walking or skating (footsteps). */
+  onStep: ((character: Character) => void) | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -95,6 +97,13 @@ export class Character {
 
     this.play('idle', { randomStart: true });
     this.syncVisuals();
+    this.sprite.on(
+      Phaser.Animations.Events.ANIMATION_UPDATE,
+      (_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
+        // The 1st and 3rd frames of a walk or skate are the strides.
+        if (frame.index % 2 === 1) this.stepped();
+      },
+    );
   }
 
   get facing(): Facing {
@@ -298,6 +307,13 @@ export class Character {
     // AnimationFrame.index is 1-based; startFrame is 0-based.
     const startFrame = options.keepPhase && current ? current.index - 1 : 0;
     this.sprite.anims.play({ key, startFrame, randomFrame: options.randomStart ?? false });
+    // Setting off: the first stride is heard at once.
+    if (!options.keepPhase) this.stepped();
+  }
+
+  private stepped(): void {
+    if (this.motion !== 'stride' || this.seat !== null || this.holding !== null) return;
+    this.onStep?.(this);
   }
 }
 

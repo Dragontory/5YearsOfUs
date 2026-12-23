@@ -20,6 +20,7 @@ import type { MemoryMontage } from '../../ui/ending/MemoryMontage';
 import type { TitleReveal } from '../../ui/ending/TitleReveal';
 import type { Point } from '../../utils/geometry';
 import type { Companion } from './Companion';
+import { currentMusic, playMusic, playSound } from '../../audio/soundBoard';
 
 /** She comes this close to him (pixels, feet to feet), and the ending begins. */
 export const REUNION_RADIUS = 44;
@@ -153,6 +154,9 @@ export class Reunion implements EndingPresenter {
     const reduced = this.stage.reducedMotion();
     const wasFollowing = this.stage.companion.hold();
     const camera = scene.cameras.main;
+    // The ending's own music: the theme again, fuller, as she walks to him.
+    const music = currentMusic();
+    playMusic('ending', 3);
     this.stage.setScripted(true);
     this.stage.setCompanionCollision(false);
     her.stop();
@@ -255,6 +259,7 @@ export class Reunion implements EndingPresenter {
       this.stage.setCompanionCollision(true);
       this.stage.setScripted(false);
       this.stage.companion.resume(wasFollowing);
+      playMusic(music, 4);
       this.playing = false;
     }
   }
@@ -429,6 +434,7 @@ export class Reunion implements EndingPresenter {
   /** Little hearts float up over them. */
   private hearts(at: Point, count: number): void {
     const { scene } = this.stage;
+    playSound('hearts', { volume: count > 1 ? 1 : 0.7 });
     for (let i = 0; i < count; i++) {
       const heart = scene.add
         .image(at.x + (Math.random() - 0.5) * 14, at.y - 30, TextureKeys.Heart)
