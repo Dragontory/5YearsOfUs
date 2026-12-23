@@ -11,10 +11,10 @@ import { IssueList, type ContentIssue } from './issues';
 import { ContentFiles, locationContentFile, mapFile, type LocationEntry } from './locations';
 import { parseCharacters } from './parseCharacters';
 import { parseLocation } from './parseLocation';
-import { parseGameConfig } from './parseSpecial';
+import { parseGameConfig, parseLetter } from './parseSpecial';
 import { folderOf } from './paths';
 import { parseJson } from './read';
-import type { CharacterRegistry, GameConfig, LocationContent } from './types';
+import type { AnniversaryLetter, CharacterRegistry, GameConfig, LocationContent } from './types';
 
 /**
  * Reads a text file by its path inside `public/`; undefined when the file is missing.
@@ -51,6 +51,19 @@ export async function loadCoreContent(
     config: parseGameConfig(configJson, configIssues),
     characters: parseCharacters(characterJson, characterIssues, folderOf(ContentFiles.characters)),
   };
+}
+
+/** The anniversary card (letter.json), for the ending; its problems go to `sink`. */
+export async function loadLetter(
+  read: TextReader,
+  characters: CharacterRegistry,
+  sink: ContentIssue[],
+): Promise<AnniversaryLetter> {
+  const issues = new IssueList(ContentFiles.letter, sink);
+  return parseLetter(await readJson(read, issues), issues, {
+    folder: folderOf(ContentFiles.letter),
+    characterIds: Object.keys(characters),
+  });
 }
 
 /** Everything a location scene needs. */
@@ -207,6 +220,29 @@ export function checkMapReferences(
         `${name} has fireworks, but ${mapIssues.file} has no "${FIREWORKS_SPOT}" spot to set them off over, so they go off just above her.`,
       );
     }
+  }
+  // The ending happens when she reaches him, and its step offers it again afterwards.
+  const endingSteps = content.interactions.filter((interaction) =>
+    interaction.visits.flat().some((step) => step.type === 'ending'),
+  );
+  if (content.ending && !himHere) {
+    contentIssues.warning(
+      'ending',
+      `The ending happens when she reaches him, but he is not on ${mapIssues.file}, so it can't begin.`,
+    );
+  }
+  for (const interaction of endingSteps) {
+    if (content.ending) continue;
+    contentIssues.warning(
+      `interactions › ${interaction.id}`,
+      `"${interaction.id}" has an "ending" step, but ${contentIssues.file} has no "ending", so that step does nothing.`,
+    );
+  }
+  if (content.ending && endingSteps.length === 0) {
+    contentIssues.warning(
+      'ending',
+      'No interaction has an "ending" step, so once the ending has been seen it can\'t be watched again. Add { "type": "ending" } to his interaction.',
+    );
   }
   content.interactions.forEach((interaction) => {
     if (placed.has(interaction.id)) return;

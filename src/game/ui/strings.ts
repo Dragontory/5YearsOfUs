@@ -86,4 +86,21 @@ export const UI_TEXT = {
     hintTouch: 'Tap a photo to open it',
     close: 'Close gallery',
   },
+  /** A chapter's memories, shown from its keepsake in the anniversary garden. */
+  noMemoriesYet: 'No memories from here yet.',
+  ending: {
+    skip: 'Skip',
+    card: 'Anniversary card',
+    cardHintKeys: '↑ ↓ read · ← → photos · E view · Esc close',
+    cardHintTouch: 'Scroll to read · tap a photo',
+    close: 'Close',
+    closeCard: 'Close the card',
+    open: 'Open the card',
+    photo: (number: number): string => `Photo ${number}`,
+    choiceTitle: 'What would you like to do?',
+    watchAgain: 'Watch it again',
+    readCard: 'Read the card',
+    stay: 'Stay a while',
+    choiceHint: '← → choose · E pick · Esc stay',
+  },
 } as const;

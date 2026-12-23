@@ -195,15 +195,17 @@ describe('market props', () => {
 describe('lights along the way on', () => {
   const wayKinds = (Object.keys(PROP_SPECS) as PropKind[]).filter((kind) => PROP_SPECS[kind].way);
 
-  it('are the path lanterns and the garden gate, each with a lit look the same size', () => {
-    expect(wayKinds.sort()).toEqual(['garden-gate', 'path-lantern']);
+  it('include the path lanterns and the garden gate; each glows, and a lit look is the same size', () => {
+    expect(wayKinds).toEqual(expect.arrayContaining(['garden-gate', 'path-lantern']));
     for (const kind of wayKinds) {
+      expect(PROP_SPECS[kind].glow?.length, kind).toBeGreaterThan(0);
+      const paint = LIT_PAINTERS[kind];
+      if (!paint) continue;
       const dark = artOf(kind);
-      const lit = LIT_PAINTERS[kind]!();
+      const lit = paint();
       expect([lit.width, lit.height], kind).toEqual([dark.width, dark.height]);
       expect(lit.toRgba(), kind).not.toEqual(dark.toRgba());
       expect(litTextureKey(kind)).toBe(`prop-${kind}-lit`);
-      expect(PROP_SPECS[kind].glow?.length, kind).toBeGreaterThan(0);
     }
   });
 

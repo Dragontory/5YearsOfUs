@@ -364,6 +364,30 @@ export const TILESETS = {
     ],
     terrains: { path: ['path'], woods: ['woods'] },
   },
+  /**
+   * The anniversary garden (chapter 11). See art/gardenTileset.ts. Along the top, a stone
+   * balustrade with the night sky beyond it (`sky`, solid: the starry sky is painted over
+   * it). Grass, moss, flower beds and flagstones to walk on; clipped hedges and the woods
+   * around it are solid, and so is the pond.
+   */
+  garden: {
+    tiles: [
+      'sky',
+      'balustrade',
+      'flagstone',
+      'flagstone-2',
+      'grass',
+      'grass-2',
+      'moss',
+      'bed',
+      'hedge',
+      'path',
+      'water',
+      'woods',
+    ],
+    solid: ['sky', 'balustrade', 'hedge', 'water', 'woods'],
+    terrains: { path: ['path'], water: ['water'], woods: ['woods'] },
+  },
 } as const satisfies Record<string, TilesetSpec>;
 
 export type TilesetId = keyof typeof TILESETS;

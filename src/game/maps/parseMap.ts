@@ -31,6 +31,7 @@ import {
   MAX_BIRDS,
   MAX_DUCKS,
   MAX_FIREFLIES,
+  MAX_MOTES,
   MAX_SKATERS,
   MAX_SQUIRRELS,
   MAX_STUDENTS,
@@ -91,6 +92,9 @@ export function parseMap(
     'gulls',
     'ducks',
     'fireflies',
+    'starrySky',
+    'motes',
+    'reveal',
     'regions',
     'animals',
     'walkways',
@@ -195,6 +199,20 @@ export function parseMap(
   }
   const fireflies =
     readInteger(object, 'fireflies', root, { required: false, min: 0, max: MAX_FIREFLIES }) ?? 0;
+  const starrySky = readInteger(object, 'starrySky', root, {
+    required: false,
+    min: 1,
+    max: Math.max(1, height - 2),
+  });
+  if (starrySky !== undefined && !skyIsSolid(tiles, tileset, starrySky)) {
+    issues.warning(
+      'starrySky',
+      `The sky covers rows 0 to ${starrySky - 1}; every tile there should be solid (such as "sky"), or she could walk in the sky.`,
+    );
+  }
+  const motes =
+    readInteger(object, 'motes', root, { required: false, min: 0, max: MAX_MOTES }) ?? 0;
+  const reveal = readBoolean(object, 'reveal', root);
   const regions =
     readList(object, 'regions', root, { required: false })?.flatMap(({ value, context }) => {
       const region = parseRegion(value, context, width, height);
@@ -247,6 +265,9 @@ export function parseMap(
     gulls,
     ducks,
     fireflies,
+    ...(starrySky !== undefined ? { starrySky } : {}),
+    motes,
+    ...(reveal === true ? { reveal } : {}),
     regions,
     animals,
     walkways,
@@ -255,6 +276,16 @@ export function parseMap(
     ...(balloons === false ? { balloons } : {}),
     squirrels,
   };
+}
+
+/** True when every tile of the top `rows` rows is solid (nobody walks in the sky). */
+function skyIsSolid(
+  tiles: readonly (readonly number[])[],
+  tileset: TilesetId,
+  rows: number,
+): boolean {
+  const solid = solidTileIndices(tileset);
+  return tiles.slice(0, rows).every((row) => row.every((index) => solid.has(index)));
 }
 
 /**

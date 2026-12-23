@@ -38,8 +38,10 @@ export interface MapDefinition {
    * clear light of a California day, "golden-hour" the low, glowing light of a summer
    * evening, "sunset" the sun going down over the sea to the left, "sundown" the sun
    * going down over the sea ahead (at the top of the map), "dusk" the moment after it has
-   * gone, with the lamps coming on, and "night" a dark blue evening where lanterns glow.
-   * None by default. A region can have its own (see MapRegion).
+   * gone, with the lamps coming on, "night" a dark blue evening where lanterns glow,
+   * "lamplight" indoors under warm lamps, "starlight" a clear, starry night, violet and
+   * rose, and "enchanted" the same night grown brighter and warmer (the anniversary
+   * garden, after the ending). None by default. A region can have its own (see MapRegion).
    */
   readonly light?: MapLight;
   /**
@@ -62,6 +64,19 @@ export interface MapDefinition {
   readonly ducks: number;
   /** How many fireflies blink over the grass at dusk. */
   readonly fireflies: number;
+  /**
+   * A night full of stars over the top rows of the map (0 … starrySky − 1), which should
+   * be solid: nobody walks in the sky. The anniversary garden's sky, above its balustrade.
+   */
+  readonly starrySky?: number;
+  /** How many motes of light drift up from the flowers (the anniversary garden). */
+  readonly motes: number;
+  /**
+   * The place lights up as she first arrives: its lights along the way (see PropSpec.way)
+   * coming on one after another from where she stands, and the stars coming out. On
+   * later visits it is already lit.
+   */
+  readonly reveal?: boolean;
   /**
    * Named parts of a place, like the two towns of chapter 4. Walking into one shows its
    * name. Where regions overlap, the first in the list wins.
@@ -145,8 +160,9 @@ export const MAX_SKATERS = 6;
 /** At most this many birds and ducks. */
 export const MAX_BIRDS = 8;
 export const MAX_DUCKS = 5;
-/** At most this many fireflies. */
+/** At most this many fireflies, and motes of light. */
 export const MAX_FIREFLIES = 24;
+export const MAX_MOTES = 40;
 /** At most this many students and squirrels. */
 export const MAX_STUDENTS = 10;
 export const MAX_VISITORS = 16;
@@ -162,6 +178,8 @@ export const MAP_LIGHTS = [
   'dusk',
   'night',
   'lamplight',
+  'starlight',
+  'enchanted',
 ] as const;
 export type MapLight = (typeof MAP_LIGHTS)[number];
 

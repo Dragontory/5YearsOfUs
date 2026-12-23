@@ -162,6 +162,18 @@ import {
   paintWallScroll,
 } from './marketProps';
 import { paintMarketTileset } from './marketTileset';
+import { paintGardenTileset } from './gardenTileset';
+import {
+  paintBlossomTree,
+  paintFairyLights,
+  paintFloatingCandles,
+  paintGazebo,
+  paintGlowFlowers,
+  paintHeartPlaza,
+  paintKeepsake,
+  paintMemoryLine,
+  paintRoseArch,
+} from './gardenProps';
 import { paintSmokePuff, paintSteamPuff } from './dishArt';
 import { paintThemeparkTileset } from './themeparkTileset';
 import {
@@ -316,6 +328,7 @@ const TILESET_PAINTERS: Readonly<
   california: (ctx, tileSize) => putArt(ctx, paintCaliforniaTileset(tileSize)),
   themepark: (ctx, tileSize) => putArt(ctx, paintThemeparkTileset(tileSize)),
   market: (ctx, tileSize) => putArt(ctx, paintMarketTileset(tileSize)),
+  garden: (ctx, tileSize) => putArt(ctx, paintGardenTileset(tileSize)),
 };
 
 /** Painted props of the chapter locations, by kind (sandbox props are listed below). */
@@ -486,12 +499,39 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'drinks-table': () => paintMarketTable('drinks'),
   'garden-gate': () => paintGardenGate(false),
   'path-lantern': () => paintPathLantern(false),
+  gazebo: () => paintGazebo(false),
+  'rose-arch': () => paintRoseArch(false),
+  glowbells: () => paintGlowFlowers('glowbells', false),
+  'glow-roses': () => paintGlowFlowers('glow-roses', false),
+  moonflowers: () => paintGlowFlowers('moonflowers', false),
+  'fairy-lights': () => paintFairyLights(false),
+  'memory-line': () => paintMemoryLine(false),
+  'floating-candles': () => paintFloatingCandles(false),
+  'blossom-tree': paintBlossomTree,
+  'keepsake-racket': () => paintKeepsake('keepsake-racket'),
+  'keepsake-skate': () => paintKeepsake('keepsake-skate'),
+  'keepsake-leaf': () => paintKeepsake('keepsake-leaf'),
+  'keepsake-house': () => paintKeepsake('keepsake-house'),
+  'keepsake-giraffe': () => paintKeepsake('keepsake-giraffe'),
+  'keepsake-buckeye': () => paintKeepsake('keepsake-buckeye'),
+  'keepsake-palm': () => paintKeepsake('keepsake-palm'),
+  'keepsake-castle': () => paintKeepsake('keepsake-castle'),
+  'keepsake-shell': () => paintKeepsake('keepsake-shell'),
+  'keepsake-boba': () => paintKeepsake('keepsake-boba'),
 };
 
 /** Way lights once lit (see PropSpec.way), by kind. */
 export const LIT_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'garden-gate': () => paintGardenGate(true),
   'path-lantern': () => paintPathLantern(true),
+  gazebo: () => paintGazebo(true),
+  'rose-arch': () => paintRoseArch(true),
+  glowbells: () => paintGlowFlowers('glowbells', true),
+  'glow-roses': () => paintGlowFlowers('glow-roses', true),
+  moonflowers: () => paintGlowFlowers('moonflowers', true),
+  'fairy-lights': () => paintFairyLights(true),
+  'memory-line': () => paintMemoryLine(true),
+  'floating-candles': () => paintFloatingCandles(true),
 };
 
 export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
@@ -515,6 +555,7 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   'beach-towel-blue': paintBeachTowelBlue,
   shells: paintShells,
   footprints: paintFootprints,
+  'heart-plaza': paintHeartPlaza,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];

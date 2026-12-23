@@ -9,12 +9,15 @@ import { mirrorRows, repeatRow } from './gridTransforms';
  * The torso grid's last row holds only the hands' bottom outline and overlaps the
  * first leg row.
  */
+/** A view's upper body in every arm pose. */
+type TorsoSet = Readonly<Record<ArmPose, readonly string[]>>;
+
 export interface BodyArt {
   /** Frame row where the head starts (hair adds one row above). */
   readonly headTop: number;
   readonly torsoTop: number;
   readonly legsTop: number;
-  readonly torso: Readonly<Record<View, Readonly<Record<ArmPose, readonly string[]>>>>;
+  readonly torso: Readonly<Record<View, TorsoSet>>;
   readonly legs: Readonly<Record<View, Readonly<Record<LegPose, readonly string[]>>>>;
   /** Drawn over the hips when the bottom style is a skirt; placed at `legsTop`. */
   readonly skirt: Readonly<Record<View, readonly string[]>>;
@@ -50,6 +53,18 @@ const FEMALE_TORSO_FRONT_SWING = [
   '..osSttttttFfo..',
   '...oottttttSso..',
   '...........oo...',
+];
+
+/** The arm on the right of the picture reaching out a pixel, to hold a hand. */
+const FEMALE_TORSO_FRONT_REACH = [
+  '......oSSo......',
+  '....ootTTtoo....',
+  '...oattttttao...',
+  '..oaAttttttAao..',
+  '..ofFttttttoFfo.',
+  '..ofFttttttoFfo.',
+  '..osSttttttoSso.',
+  '...oo.......oo..',
 ];
 
 const FEMALE_LEGS_FRONT = [
@@ -116,6 +131,18 @@ const FEMALE_TORSO_SIDE_BACK = [
   '................',
 ];
 
+/** Facing right: the near arm reaching forward at the chest, around whoever is there. */
+const FEMALE_TORSO_SIDE_HUG = [
+  '......oSSo......',
+  '.....ottTToooo..',
+  '....ottaAAAFFso.',
+  '....oTtaAAAFFSo.',
+  '....oTtoooooooo.',
+  '....oTtttto.....',
+  '....oTtttto.....',
+  '................',
+];
+
 const FEMALE_LEGS_SIDE = [
   '.....oppppo.....',
   '.....oppppo.....',
@@ -167,11 +194,36 @@ const FEMALE_SIT_FRONT = [
 /** Facing right: the legs stretched out in front, toes up. */
 const SIT_SIDE = ['.....oppppo..oo.', '....oPppppooooxo', '....oPpppplllxxo', '....ooooooooooo.'];
 
-const FEMALE_FRONT_TORSO = {
-  stand: FEMALE_TORSO_FRONT,
-  swingA: FEMALE_TORSO_FRONT_SWING,
-  swingB: mirrorRows(FEMALE_TORSO_FRONT_SWING),
-};
+/** The poses for holding hands (from the front or behind); a hug shows only from the side. */
+const facingTorso = (
+  rows: Pick<TorsoSet, 'stand' | 'swingA' | 'swingB'>,
+  reach: readonly string[],
+): TorsoSet => ({
+  ...rows,
+  hug: rows.stand,
+  'reach-right': reach,
+  'reach-left': mirrorRows(reach),
+});
+
+/** A hug, from the side; holding hands shows only from the front or behind. */
+const sideTorso = (
+  rows: Pick<TorsoSet, 'stand' | 'swingA' | 'swingB'>,
+  hug: readonly string[],
+): TorsoSet => ({
+  ...rows,
+  hug,
+  'reach-right': rows.stand,
+  'reach-left': rows.stand,
+});
+
+const FEMALE_FRONT_TORSO = facingTorso(
+  {
+    stand: FEMALE_TORSO_FRONT,
+    swingA: FEMALE_TORSO_FRONT_SWING,
+    swingB: mirrorRows(FEMALE_TORSO_FRONT_SWING),
+  },
+  FEMALE_TORSO_FRONT_REACH,
+);
 
 const FEMALE_FRONT_LEGS = {
   stand: FEMALE_LEGS_FRONT,
@@ -181,11 +233,14 @@ const FEMALE_FRONT_LEGS = {
 
 // In the side view, swingA (arm forward) pairs with stepB, swingB (arm back) with stepA,
 // so arms and legs always move in opposition.
-const FEMALE_SIDE_TORSO = {
-  stand: FEMALE_TORSO_SIDE,
-  swingA: FEMALE_TORSO_SIDE_FORWARD,
-  swingB: FEMALE_TORSO_SIDE_BACK,
-};
+const FEMALE_SIDE_TORSO = sideTorso(
+  {
+    stand: FEMALE_TORSO_SIDE,
+    swingA: FEMALE_TORSO_SIDE_FORWARD,
+    swingB: FEMALE_TORSO_SIDE_BACK,
+  },
+  FEMALE_TORSO_SIDE_HUG,
+);
 
 const FEMALE_SIDE_LEGS = {
   stand: FEMALE_LEGS_SIDE,
@@ -230,6 +285,19 @@ const MALE_TORSO_FRONT_SWING = [
   '............oo..',
 ];
 
+/** The arm on the right of the picture reaching out a pixel, to hold a hand. */
+const MALE_TORSO_FRONT_REACH = [
+  '......oSSo......',
+  '...oootTTtooo...',
+  '..oaattttttaao..',
+  '.oaAttttttttAao.',
+  '.oaAttttttttAao.',
+  '.ofFttttttttoFfo',
+  '.ofFttttttttoFfo',
+  '.osSttttttttoSso',
+  '..oo.........oo.',
+];
+
 const MALE_LEGS_FRONT = [
   '...oppppppppo...',
   '...opppPPpppo...',
@@ -268,11 +336,14 @@ const MALE_SIT_FRONT = [
   '...oooo..oooo...',
 ];
 
-const MALE_FRONT_TORSO = {
-  stand: MALE_TORSO_FRONT,
-  swingA: MALE_TORSO_FRONT_SWING,
-  swingB: mirrorRows(MALE_TORSO_FRONT_SWING),
-};
+const MALE_FRONT_TORSO = facingTorso(
+  {
+    stand: MALE_TORSO_FRONT,
+    swingA: MALE_TORSO_FRONT_SWING,
+    swingB: mirrorRows(MALE_TORSO_FRONT_SWING),
+  },
+  MALE_TORSO_FRONT_REACH,
+);
 
 const MALE_FRONT_LEGS = {
   stand: MALE_LEGS_FRONT,
@@ -284,11 +355,14 @@ const MALE_FRONT_LEGS = {
 const stretchTorso = (rows: readonly string[]): string[] => repeatRow(rows, 3);
 const stretchLegs = (rows: readonly string[]): string[] => repeatRow(rows, 3);
 
-const MALE_SIDE_TORSO = {
-  stand: stretchTorso(FEMALE_TORSO_SIDE),
-  swingA: stretchTorso(FEMALE_TORSO_SIDE_FORWARD),
-  swingB: stretchTorso(FEMALE_TORSO_SIDE_BACK),
-};
+const MALE_SIDE_TORSO = sideTorso(
+  {
+    stand: stretchTorso(FEMALE_TORSO_SIDE),
+    swingA: stretchTorso(FEMALE_TORSO_SIDE_FORWARD),
+    swingB: stretchTorso(FEMALE_TORSO_SIDE_BACK),
+  },
+  stretchTorso(FEMALE_TORSO_SIDE_HUG),
+);
 
 const MALE_SIDE_LEGS = {
   stand: stretchLegs(FEMALE_LEGS_SIDE),
@@ -332,6 +406,19 @@ const MUSCULAR_TORSO_FRONT_SWING = [
   '............oo..',
 ];
 
+/** The arm on the right of the picture reaching out a pixel, to hold a hand. */
+const MUSCULAR_TORSO_FRONT_REACH = [
+  '.....oSSSSo.....',
+  '..oootTTTTtooo..',
+  '.oaaattttttaaao.',
+  'oaaATttttttTAaao',
+  'oaaAtTttttTtAaao',
+  '.ofFttttttttoFfo',
+  '.ofFttttttttoFfo',
+  '.osSttttttttoSso',
+  '..oo.........oo.',
+];
+
 // Side view faces right: the back is on the left, the chest pushes forward.
 const MUSCULAR_TORSO_SIDE = [
   '.....oSSSo......',
@@ -369,24 +456,41 @@ const MUSCULAR_TORSO_SIDE_BACK = [
   '................',
 ];
 
+/** Facing right: the near arm reaching forward at the chest, around whoever is there. */
+const MUSCULAR_TORSO_SIDE_HUG = [
+  '.....oSSSo......',
+  '....otttTToooo..',
+  '...oTtaaAAAFFso.',
+  '...oTaaaAAAFFSo.',
+  '...oTtaoooooooo.',
+  '....oTttttto....',
+  '....oTtttto.....',
+  '....oTtttto.....',
+  '................',
+];
+
+const MUSCULAR_FRONT_TORSO = facingTorso(
+  {
+    stand: MUSCULAR_TORSO_FRONT,
+    swingA: MUSCULAR_TORSO_FRONT_SWING,
+    swingB: mirrorRows(MUSCULAR_TORSO_FRONT_SWING),
+  },
+  MUSCULAR_TORSO_FRONT_REACH,
+);
+
 const MUSCULAR: BodyArt = {
   ...MALE,
   torso: {
-    front: {
-      stand: MUSCULAR_TORSO_FRONT,
-      swingA: MUSCULAR_TORSO_FRONT_SWING,
-      swingB: mirrorRows(MUSCULAR_TORSO_FRONT_SWING),
-    },
-    back: {
-      stand: MUSCULAR_TORSO_FRONT,
-      swingA: MUSCULAR_TORSO_FRONT_SWING,
-      swingB: mirrorRows(MUSCULAR_TORSO_FRONT_SWING),
-    },
-    side: {
-      stand: MUSCULAR_TORSO_SIDE,
-      swingA: MUSCULAR_TORSO_SIDE_FORWARD,
-      swingB: MUSCULAR_TORSO_SIDE_BACK,
-    },
+    front: MUSCULAR_FRONT_TORSO,
+    back: MUSCULAR_FRONT_TORSO,
+    side: sideTorso(
+      {
+        stand: MUSCULAR_TORSO_SIDE,
+        swingA: MUSCULAR_TORSO_SIDE_FORWARD,
+        swingB: MUSCULAR_TORSO_SIDE_BACK,
+      },
+      MUSCULAR_TORSO_SIDE_HUG,
+    ),
   },
 };
 

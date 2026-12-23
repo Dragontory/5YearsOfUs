@@ -67,11 +67,11 @@ the validator warns if a folder doesn't match.
   the game starts, so editing them in an already built `dist/` folder works too, without
   rebuilding.
 
-All eleven chapters are playable in order already. Chapters 1 to 10 have their real
-environments. Until chapter 11's is built (Iteration 18), it uses a **temporary layout**:
-a grassy path with a board for each memory, a sign for each object, and him standing near
-the start. It's plain, but it
-shows exactly what your text and photos look like in the game. You can also try things
+All eleven chapters have their real environments, from the tennis club to the
+anniversary garden. If a chapter's map ever fails to load, the game falls back to a
+**temporary layout** built from its content: a grassy path with a board for each memory,
+a sign for each object, and him standing near the start. It's plain, but it still shows
+your text and photos. You can also try things
 out in `public/content/sandbox/content.json`, which is not part of the story.
 
 ## JSON in two minutes
@@ -114,7 +114,8 @@ and `npm run validate` tells you exactly where the problem is.
 - `title` appears in the browser tab and, large, on the title screen. Keep it short
   enough for one line (about 20 characters).
 - `anniversaryDate` is written however you like ("June 1, 2021", "1.6.2021", "five years
-  ago today") and appears on the anniversary card.
+  ago today") and appears on the anniversary card and under "Happy 5 Years!" at the end
+  (never on the title screen). Make it `""` to show no date.
 
 ## Credits
 
@@ -819,6 +820,57 @@ Market"`, `"The Garden Path"`). The signs over the doors are the `text` of the
 - Swapping what a room or stall is (sushi for tacos, say) means changing its props; see
   [docs/maps.md](docs/maps.md) for the kinds.
 
+### Chapter 11: what is where
+
+Chapter 11 has its real map: **an anniversary garden** at night, "Somewhere Just for Us".
+She arrives at the bottom of **The Rose Walk**, coming from chapter 10's garden gate. The
+first time, the garden is dark: then its lights come on one after another, nearest her
+first (the lanterns, the glowing flowers, the rose arches, the fairy lights, the gazebo),
+the stars come out, and the camera goes to see him waiting before coming back to her
+(Escape lights everything at once). Then the intro. On later visits it is lit already.
+
+- **The Rose Walk:** a path between hedges and glowing flower beds, under three rose
+  arches, up to the plaza.
+- **The Heart of the Garden:** a round stone plaza with a heart at its middle, where he
+  waits; a gazebo behind it; and around it **ten keepsakes on pedestals**, one from each
+  chapter, numbered 1 to 10: a tennis racket, an ice skate, an autumn leaf, a little
+  house, a giraffe, a buckeye, a palm tree, a castle, a seashell and a cup of boba.
+- **The Starlit Terrace:** along the top, under the night sky, with fairy lights on the
+  balustrade and two benches.
+- **The Memory Line:** to the west, photos pegged on a string between two posts (the
+  final photo gallery), blossom trees and a bench.
+- **The Lantern Pond:** to the east, candles floating on the water, roses round it and a
+  bench.
+
+There is no way forward (it is the last chapter); the way back to chapter 10 is at the
+bottom. Its interactions:
+
+| Id                           | Type   | In the game                                                       |
+| ---------------------------- | ------ | ----------------------------------------------------------------- |
+| `companion`                  | object | Him, after the ending: his line, then the ending again (a choice) |
+| `keepsake-1` … `keepsake-10` | object | The keepsakes: a line, then that chapter's memories she found     |
+| `memory-line`                | object | The photos on the string: a line, then the final photo gallery    |
+| `gazebo`                     | object | The gazebo                                                        |
+| `pond`                       | object | The candles on the pond (from the bank below them)                |
+| `terrace-bench`              | object | The left bench on the terrace                                     |
+| `blossom-bench`              | object | The bench under the blossom trees                                 |
+| `pond-bench`                 | object | The bench by the pond                                             |
+
+**Nothing here is required**, so there's no heart counter: the chapter is finished by
+the ending (below). The keepsakes' lines just describe them; add a page of your own to any
+of them, or change the chapter number in its `memories` step. The memory line's photos
+are a [gallery step](#steps) (up to 12): put your favourite photos there, in
+`11-anniversary/photos/`.
+
+**The ending** is the chapter's `"ending"`: what they say when she reaches him, while
+they look at the stars, and after the card. See [The ending](#the-ending).
+
+**Changing the map** (`public/maps/anniversary.json`): the region names are the map's
+`regions`; the light is `"starlight"`, turning `"enchanted"` (brighter, rose-gold) once
+the ending has been seen (`"completedLight"`). `"starrySky": 8` is how many rows of sky
+there are at the top, `"motes": 26` the motes of light drifting up, `"fireflies": 18`, and
+`"reveal": true` makes it light up the first time. See [docs/maps.md](docs/maps.md).
+
 ### Steps
 
 **Dialogue:**
@@ -1007,6 +1059,24 @@ for a [finale](#the-finale) (chapter 10's), and needs the lanterns on the map (t
 warns otherwise); `speaker` and `expression` work like a dialogue step, and `pages` can
 be left out.
 
+**A chapter's memories:**
+
+```json
+{ "type": "memories", "chapter": 3 }
+```
+
+The memories she has found in that chapter (1–10), as a [gallery](#steps): each memory's
+photos, captioned with its title (a memory without photos shows the "photo coming soon"
+picture). Memories not found yet stay hidden; with none found, a line says so. `title`
+(optional) is the gallery's heading; by default it's the chapter's name. The keepsakes in
+chapter 11 use it.
+
+**The ending:** `{ "type": "ending" }` (nothing else to set). It belongs to the chapter
+that has an `"ending"` (chapter 11), on his interaction. Before the ending has been seen
+it plays it; afterwards it asks: **Watch it again**, **Read the card** or **Stay a
+while**. The check warns if a chapter has the step but no ending, or an ending but no
+step (it couldn't be watched again).
+
 ### Animal spotting
 
 **Spotting:** `{ "type": "spot", "animal": "giraffe" }` ticks an animal off the chapter's
@@ -1070,7 +1140,9 @@ validator reports it as an error) is treated as optional until it is placed, and
 with nothing required is complete as soon as she arrives. If you add a new required memory
 to a chapter she has already finished, the chapter stays finished.
 
-Chapter 11 has no way forward: the main ending arrives with it in Iteration 18.
+**Chapter 11 is different:** it has nothing required, and it is finished by its ending,
+not on arrival. Seeing the ending (once the title has shown) marks the game's main ending
+as seen and chapter 11 complete. It has no way forward.
 
 ### The finale
 
@@ -1151,10 +1223,60 @@ Travelling from the chapter map in the pause menu goes straight to the title car
 - **A photo used in several places** can live in one spot and be referenced from the
   `public/` folder with a leading slash: `"/content/shared/us.jpg"`.
 
+## The ending
+
+When she walks up to him in chapter 11 the first time, the ending plays:
+
+1. They walk to each other, and the camera comes in close.
+2. They talk: the `conversation`.
+3. They hug, then turn hand in hand to the gazebo and the sky.
+4. The camera draws back as every light in the garden grows brighter and lanterns drift
+   up into the stars, then rises to the sky: the `together` words, turning by themselves.
+5. The memories she found, one after another, each photo with its title and chapter,
+   settling into a collage (at most 24, picked evenly from first to last).
+6. "Happy 5 Years!" (the card's `title`) with the anniversary date under it.
+7. The anniversary card opens.
+8. After she closes the card, the camera comes back to them: the `afterwards` words.
+
+Then she can stay as long as she likes: walk the garden (he walks with her), look at the
+keepsakes and the memory line, and talk to him to watch it again or read the card again.
+**Escape** skips ahead: past the garden part to the memories, past the memories (or tap
+**Skip**) to the title, past the title to the card. With reduced motion there's no zoom,
+no lanterns, and the memories and title simply fade in.
+
+The words are in `public/content/locations/11-anniversary/content.json`:
+
+```json
+"ending": {
+  "conversation": {
+    "pages": [
+      { "speaker": "him", "text": "[INSERT WHAT HE SAYS WHEN YOU FINALLY REACH HIM]" },
+      { "speaker": "her", "text": "[INSERT WHAT SHE SAYS BACK]" },
+      { "speaker": "him", "text": "[INSERT A SHORT LINE BEFORE THE HUG]" }
+    ]
+  },
+  "together": {
+    "speaker": "him",
+    "pages": ["[INSERT A LINE FOR WHILE YOU LOOK AT THE STARS TOGETHER]"]
+  },
+  "afterwards": {
+    "speaker": "him",
+    "pages": ["[INSERT WHAT HE SAYS AFTER YOU READ THE CARD]"]
+  }
+}
+```
+
+Each part is written like a [dialogue step](#steps): `speaker`, `expression` and
+`pages`, and each page can switch speaker. `conversation` is required; `together` and
+`afterwards` can be left out. Keep `together` short (a page or two): it turns by itself
+while they look at the stars. The ending needs him on the map (the check warns
+otherwise).
+
 ## The anniversary card
 
-`public/content/locations/11-anniversary/letter.json`. The card itself is built in
-Iteration 18; its content can be written now.
+`public/content/locations/11-anniversary/letter.json`. It opens at the end of the game,
+as a big card: its cover (the title and a heart) swings open onto photos on the left and,
+on the right, the date, the headline, the letter in a handwritten font, and the signature.
 
 ```json
 {
@@ -1166,9 +1288,18 @@ Iteration 18; its content can be written now.
 }
 ```
 
-Each entry in `letter` is one paragraph; the card will scroll for long letters. Photos go in the
-`11-anniversary/photos/` folder. The date on the card is `anniversaryDate` from
-`game-config.json`.
+- `title`: the big title before the card, and on its cover ("Happy 5 Years!").
+- `headline`: the first line inside, large.
+- `letter`: one entry per paragraph, as long as you like: the card scrolls (↑ ↓, the
+  mouse wheel, or a finger). A line break inside a paragraph (`\n`) is kept.
+- `photos`: up to 4 show on the card; a tap or E opens them full size, with any more,
+  in the photo viewer (← → to choose on the card). Leave the list empty for a card
+  without photos, the letter then fills it. Photos go in the `11-anniversary/photos/`
+  folder.
+- `signature`: at the end, with a little heart.
+- The date at the top is `anniversaryDate` from `game-config.json` (`""`: no date).
+
+She can read the card again any time after the ending by talking to him.
 
 ## Hidden stars and the secret ending
 

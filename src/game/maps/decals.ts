@@ -25,6 +25,7 @@ export const DECAL_KINDS = [
   'beach-towel-blue',
   'shells',
   'footprints',
+  'heart-plaza',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -94,6 +95,8 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
   'beach-towel-blue': { layer: 'ground' },
   shells: { layer: 'ground' },
   footprints: { layer: 'ground' },
+  // The round plaza at the heart of the garden (9 × 9 tiles), with a heart in the middle.
+  'heart-plaza': { layer: 'ground' },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

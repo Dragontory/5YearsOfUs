@@ -1,5 +1,15 @@
 import { GLOW, type GlowSpot } from './glow';
 import { TextureKeys } from '../art/textureKeys';
+import {
+  CANDLES_ART,
+  FLOATING_CANDLES,
+  GAZEBO_ART,
+  GAZEBO_LIGHTS,
+  MEMORY_LINE_ART,
+  ROSE_ARCH_ART,
+  ROSE_ARCH_LIGHTS,
+  fairyLightGlows,
+} from '../art/gardenProps';
 
 /** Kinds of props a map can place. Each has art, a footprint and (usually) collision. */
 export const PROP_KINDS = [
@@ -235,6 +245,26 @@ export const PROP_KINDS = [
   'gallery-wall',
   'garden-gate',
   'path-lantern',
+  // Chapter 11: the anniversary garden.
+  'gazebo',
+  'rose-arch',
+  'glowbells',
+  'glow-roses',
+  'moonflowers',
+  'fairy-lights',
+  'memory-line',
+  'floating-candles',
+  'blossom-tree',
+  'keepsake-racket',
+  'keepsake-skate',
+  'keepsake-leaf',
+  'keepsake-house',
+  'keepsake-giraffe',
+  'keepsake-buckeye',
+  'keepsake-palm',
+  'keepsake-castle',
+  'keepsake-shell',
+  'keepsake-boba',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -266,7 +296,8 @@ export interface PropSpec {
   readonly glow?: readonly GlowSpot[];
   /**
    * A light along the way on (chapter 10's garden lanterns and gate): dark until the
-   * chapter is done, then lit (its texture `prop-<kind>-lit`), its glow too.
+   * chapter is done, then lit (its texture `prop-<kind>-lit`, if it has one), its glow
+   * too. In a garden that lights up as she arrives (chapter 11), the lights come on then.
    */
   readonly way?: boolean;
 }
@@ -363,6 +394,23 @@ const car = (kind: PropKind): PropSpec =>
 
 const hanging = (kind: PropKind, width: number, lift: number): PropSpec =>
   club(kind, { width, body: { width: width * 16 - 4, height: 4 }, solid: false, lift });
+
+/** Flowers that glow at night (dark until the garden lights up). */
+const glowFlowers = (kind: PropKind, color: number): PropSpec =>
+  club(kind, {
+    body: { width: 10, height: 4 },
+    solid: false,
+    way: true,
+    glow: [{ x: 0, y: -8, rx: 13, ry: 10, color, strength: 0.75 }],
+  });
+
+/** A keepsake on a stone pedestal, glowing softly once the garden lights up. */
+const keepsake = (kind: PropKind): PropSpec =>
+  club(kind, {
+    body: { width: 12, height: 6 },
+    way: true,
+    glow: [{ x: 0, y: -24, rx: 10, ry: 9, color: GLOW.gold, strength: 0.5 }],
+  });
 
 /** A market stall, 4 or 5 tiles wide and 2 deep, its name on the board on top. */
 const stall = (kind: PropKind, tiles: 4 | 5, text: string): PropSpec =>
@@ -1236,6 +1284,100 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
     way: true,
     glow: [{ x: 0, y: -19, rx: 15, ry: 13, color: GLOW.gold, strength: 0.85 }],
   }),
+  // Chapter 11: the anniversary garden. Its lights are dark until the garden lights up.
+  gazebo: club('gazebo', {
+    width: 5,
+    depth: 3,
+    body: { width: 78, height: 40 },
+    tall: true,
+    way: true,
+    glow: [
+      ...GAZEBO_LIGHTS.map((x, i) => ({
+        x: x - GAZEBO_ART.width / 2,
+        y: 38 + (i % 2 === 0 ? 4 : 3) - GAZEBO_ART.height,
+        rx: 8,
+        ry: 7,
+        color: i % 2 === 0 ? GLOW.gold : GLOW.pink,
+        strength: 0.7,
+      })),
+      { x: 0, y: -36, rx: 30, ry: 22, color: GLOW.warm, strength: 0.5 },
+    ],
+  }),
+  'rose-arch': club('rose-arch', {
+    width: 3,
+    body: { width: 44, height: 4 },
+    solid: false,
+    tall: true,
+    way: true,
+    glow: ROSE_ARCH_LIGHTS.map(([x, y], i) => ({
+      x: x - ROSE_ARCH_ART.width / 2,
+      y: y - ROSE_ARCH_ART.height,
+      rx: 7,
+      ry: 7,
+      color: i % 2 === 0 ? GLOW.pink : GLOW.gold,
+      strength: 0.7,
+    })),
+  }),
+  glowbells: glowFlowers('glowbells', GLOW.blue),
+  'glow-roses': glowFlowers('glow-roses', GLOW.pink),
+  moonflowers: glowFlowers('moonflowers', GLOW.violet),
+  'fairy-lights': club('fairy-lights', {
+    width: 3,
+    body: { width: 44, height: 4 },
+    solid: false,
+    way: true,
+    glow: fairyLightGlows().map(({ x, y }, i) => ({
+      x,
+      y,
+      rx: 7,
+      ry: 7,
+      color: i % 2 === 0 ? GLOW.gold : GLOW.pink,
+      strength: 0.7,
+    })),
+  }),
+  'memory-line': club('memory-line', {
+    width: 4,
+    body: { width: 60, height: 4 },
+    way: true,
+    glow: [10, 22, 34, 46, 58].map((x, i) => ({
+      x: x - MEMORY_LINE_ART.width / 2,
+      y: 8 - MEMORY_LINE_ART.height,
+      rx: 8,
+      ry: 7,
+      color: i % 2 === 0 ? GLOW.gold : GLOW.pink,
+      strength: 0.6,
+    })),
+  }),
+  'floating-candles': club('floating-candles', {
+    width: 3,
+    body: { width: 36, height: 4 },
+    solid: false,
+    way: true,
+    glow: FLOATING_CANDLES.map(([x, y]) => ({
+      x: x - CANDLES_ART.width / 2,
+      y: y - 3 - CANDLES_ART.height,
+      rx: 8,
+      ry: 7,
+      color: GLOW.warm,
+      strength: 0.8,
+    })),
+  }),
+  'blossom-tree': club('blossom-tree', {
+    width: 3,
+    body: { width: 10, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+  }),
+  'keepsake-racket': keepsake('keepsake-racket'),
+  'keepsake-skate': keepsake('keepsake-skate'),
+  'keepsake-leaf': keepsake('keepsake-leaf'),
+  'keepsake-house': keepsake('keepsake-house'),
+  'keepsake-giraffe': keepsake('keepsake-giraffe'),
+  'keepsake-buckeye': keepsake('keepsake-buckeye'),
+  'keepsake-palm': keepsake('keepsake-palm'),
+  'keepsake-castle': keepsake('keepsake-castle'),
+  'keepsake-shell': keepsake('keepsake-shell'),
+  'keepsake-boba': keepsake('keepsake-boba'),
 };
 
 /** Footprint width in tiles. */

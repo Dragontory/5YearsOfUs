@@ -38,6 +38,7 @@ const BUILT_MAPS: ReadonlySet<string> = new Set([
   'disneyland',
   'newport-beach',
   'food',
+  'anniversary',
 ]);
 
 export const CHAPTERS: readonly LocationEntry[] = CHAPTER_IDS.map((id, index) => ({

@@ -11,6 +11,7 @@ import {
   isUnlocked,
   recordInteraction,
   resolveStart,
+  seeMainEnding,
   spotAnimal,
   spottedIn,
   storePosition,
@@ -126,6 +127,18 @@ export class Progress {
     );
     this.commit(save);
     return result;
+  }
+
+  /** True once the main ending (the anniversary card) has been seen. */
+  get mainEndingSeen(): boolean {
+    return this.current.endings.main;
+  }
+
+  /** Records the main ending as seen (completing the last chapter). Outside the story, nothing. */
+  seeMainEnding(location: LocationEntry): void {
+    if (location.chapter === undefined) return;
+    const save = seeMainEnding(this.current, location);
+    if (save !== this.current) this.commit(save);
   }
 
   /** Records spotting an animal; true the first time. */

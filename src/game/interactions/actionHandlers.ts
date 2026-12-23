@@ -48,6 +48,19 @@ export interface WayPresenter {
   play(action: WayAction): Promise<void>;
 }
 
+/** A `memories` interaction step. */
+export type MemoriesAction = Extract<InteractionAction, { readonly type: 'memories' }>;
+
+/** Shows the memories found in a chapter; resolves once they are closed. */
+export interface MemoriesPresenter {
+  show(action: MemoriesAction): Promise<void>;
+}
+
+/** Plays the ending (or offers it again); resolves once it is over. */
+export interface EndingPresenter {
+  offer(): Promise<void>;
+}
+
 export interface InteractionContext {
   readonly scene: Phaser.Scene;
   readonly interactable: Interactable;
@@ -73,12 +86,27 @@ export function createActionHandlers(
     readonly gallery?: GalleryPresenter;
     /** Lights the way on; without it, those steps show only their words. */
     readonly way?: WayPresenter;
+    /** Shows a chapter's memories; without it, those steps are skipped. */
+    readonly memories?: MemoriesPresenter;
+    /** Plays the ending; without it, those steps are skipped. */
+    readonly ending?: EndingPresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
 ): ActionHandlers<InteractionAction, InteractionContext> {
-  const { dialogue, photos, minigame, companion, spotting, fireworks, sitting, gallery, way } =
-    presenters;
+  const {
+    dialogue,
+    photos,
+    minigame,
+    companion,
+    spotting,
+    fireworks,
+    sitting,
+    gallery,
+    way,
+    memories,
+    ending,
+  } = presenters;
   const words = (action: FireworksAction | SitAction | WayAction): Promise<void> | undefined =>
     action.pages.length > 0
       ? dialogue.show({ lines: toDialogueLines({ ...action, type: 'dialogue' }, characters) })
@@ -100,6 +128,8 @@ export function createActionHandlers(
             photos: action.photos,
           }),
     'light-the-way': (action) => (way ? way.play(action) : words(action)),
+    memories: (action) => memories?.show(action),
+    ending: () => ending?.offer(),
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

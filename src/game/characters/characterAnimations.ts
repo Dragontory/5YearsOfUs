@@ -17,7 +17,10 @@ export type CharacterAnimationName =
   | 'crouch'
   | 'sit'
   | 'sit-lean-left'
-  | 'sit-lean-right';
+  | 'sit-lean-right'
+  | 'hug'
+  | 'hold-left'
+  | 'hold-right';
 
 export const CHARACTER_ANIMATIONS: Readonly<
   Record<CharacterAnimationName, readonly AnimationStep[]>
@@ -71,5 +74,19 @@ export const CHARACTER_ANIMATIONS: Readonly<
   'sit-lean-left': [
     { column: 15, duration: 1500 },
     { column: 16, duration: 1200 },
+  ],
+  // Holding each other, breathing slowly, eyes closed.
+  hug: [
+    { column: 18, duration: 1500 },
+    { column: 19, duration: 1200 },
+  ],
+  // Holding hands with whoever stands to the right (or left) of her in the picture.
+  'hold-right': [
+    { column: 20, duration: 1300 },
+    { column: 21, duration: 1000 },
+  ],
+  'hold-left': [
+    { column: 22, duration: 1300 },
+    { column: 23, duration: 1000 },
   ],
 };

@@ -9,7 +9,11 @@ export const TECHNICAL_CREDITS: readonly CreditSection[] = [
   { heading: 'Pixel art', lines: ['Drawn in code for this game'] },
   {
     heading: 'Lettering',
-    lines: ['Jersey 10 by The Soft Type Project Authors', 'SIL Open Font License 1.1'],
+    lines: [
+      'Jersey 10 by The Soft Type Project Authors',
+      'Caveat by The Caveat Project Authors',
+      'SIL Open Font License 1.1',
+    ],
   },
   { heading: 'Built with', lines: ['Phaser 3 (MIT License)', 'TypeScript and Vite'] },
 ];

@@ -173,6 +173,25 @@ export type InteractionAction =
       readonly speaker?: string;
       readonly expression?: Expression;
       readonly pages: readonly (string | DialoguePageDefinition)[];
+    }
+  | {
+      /**
+       * The memories found in one chapter, as a gallery: each memory's photos with its
+       * title. Memories not found yet stay hidden; with none found, a line says so.
+       */
+      readonly type: 'memories';
+      /** Which chapter (1–10). */
+      readonly chapter: number;
+      /** The gallery's title (default: the chapter's name). */
+      readonly title?: string;
+    }
+  | {
+      /**
+       * The ending (the location's `ending`): the first time, the whole of it, from the
+       * two of them meeting to the anniversary card; afterwards, a choice to watch it
+       * again, read the card again, or stay a while.
+       */
+      readonly type: 'ending';
     };
 
 export interface InteractionDefinition {

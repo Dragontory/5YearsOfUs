@@ -4,10 +4,11 @@ import { COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
 import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
-import { buildMemories } from '../../content/memories';
+import { buildMemories, foundMemoryPhotos, montageCards } from '../../content/memories';
+import { DEFAULT_LETTER } from '../../content/parseSpecial';
 import { spottingCard, type SpottingEntry } from '../../content/spotting';
 import { toInteractionDefinition } from '../../content/toInteraction';
-import type { InteractionContent, LocationContent } from '../../content/types';
+import type { AnniversaryLetter, InteractionContent, LocationContent } from '../../content/types';
 import { Character } from '../../entities/Character';
 import { createActionHandlers, type InteractionContext } from '../../interactions/actionHandlers';
 import { toDialogueLines } from '../../interactions/dialogueLines';
@@ -18,7 +19,7 @@ import {
 } from '../../interactions/Interactable';
 import { InteractionLog } from '../../interactions/InteractionLog';
 import { runActions, type ActionHandlers } from '../../interactions/runActions';
-import type { InteractionAction } from '../../interactions/types';
+import { GALLERY_PHOTOS, type InteractionAction } from '../../interactions/types';
 import {
   InteractionEvents,
   InteractionSystem,
@@ -42,6 +43,10 @@ import { MovementInput } from '../../systems/MovementInput';
 import type { TouchControls } from '../../systems/TouchControls';
 import type { DialoguePresenter } from '../../ui/dialogue';
 import { DialogueBox } from '../../ui/dialogue/DialogueBox';
+import { AnniversaryCard, type CardContent } from '../../ui/ending/AnniversaryCard';
+import { EndingChoice } from '../../ui/ending/EndingChoice';
+import { MemoryMontage } from '../../ui/ending/MemoryMontage';
+import { TitleReveal } from '../../ui/ending/TitleReveal';
 import { PauseButton } from '../../ui/menu/PauseButton';
 import type { PhotoPresenter } from '../../ui/photos';
 import { PhotoGallery } from '../../ui/photos/PhotoGallery';
@@ -55,6 +60,7 @@ import { UI_TEXT } from '../../ui/strings';
 import { FACING_VECTORS } from '../../utils/facing';
 import { getMovementVector, type Vector2Like } from '../../utils/movement';
 import { skateVelocity } from '../../utils/skating';
+import type { MemoriesAction } from '../../interactions/actionHandlers';
 import type { MenuChoice, MenuSceneData } from '../MenuScene';
 import { SceneKeys } from '../sceneKeys';
 import { buildWorld, tileRect, type World } from './buildWorld';
@@ -74,6 +80,10 @@ import { Students } from './Students';
 import { Wildlife } from './Wildlife';
 import { LightTheWay, WayLights } from './WayLights';
 import { Animals } from './Animals';
+import { GardenReveal } from './GardenReveal';
+import { Motes } from './Motes';
+import { REUNION_RADIUS, Reunion } from './Reunion';
+import { StarrySky } from './StarrySky';
 import { travelTo, type LocationSceneData } from './travel';
 
 const STANDING_STILL = { x: 0, y: 0 } as const;
@@ -123,6 +133,17 @@ export class LocationScene extends Phaser.Scene {
   private steam!: Steam;
   private wayLights!: WayLights;
   private lightingWay!: LightTheWay;
+  /** The anniversary garden: the night sky, drifting motes of light, and the ending. */
+  private sky!: StarrySky;
+  private motes!: Motes;
+  private reveal!: GardenReveal;
+  private reunion!: Reunion;
+  private montage!: MemoryMontage;
+  private titleReveal!: TitleReveal;
+  private card!: AnniversaryCard;
+  private endingChoice!: EndingChoice;
+  /** The anniversary card's words (for a place with an ending). */
+  private letter: AnniversaryLetter = DEFAULT_LETTER;
   /**
    * A notice has the top of the screen, or a show (the fireworks, sitting together, the
    * way lighting up) or a panel over the screen (the photo wall, the meal): place names wait.
@@ -168,6 +189,7 @@ export class LocationScene extends Phaser.Scene {
     this.location = data.location;
     this.content = data.content;
     this.map = map;
+    this.letter = start.letter ?? DEFAULT_LETTER;
     this.cast = [];
     this.leaving = null;
     this.freeMovement = false;
@@ -239,13 +261,17 @@ export class LocationScene extends Phaser.Scene {
     // lanterns along the way on (lit once the chapter is done).
     this.steam = new Steam(this, this.world.props);
     this.wayLights = new WayLights(this, this.world.props, this.outdoors);
+    // In the anniversary garden: the night sky over it, and motes of light drifting up.
+    this.sky = new StarrySky(this, map);
+    this.motes = new Motes(this, map);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
     this.spottingCard = tracked ? spottingCard(this.content, placedInteractions(map)) : [];
     const firstVisit = this.progress.arrive(this.location, spot);
-    // A chapter with nothing (reachable) left to do is complete: never block the way.
-    this.progress.completeIfDone(this.location, this.required);
+    // A chapter with nothing (reachable) left to do is complete: never block the way. (The
+    // last chapter is finished by its ending instead.)
+    if (!this.content.ending) this.progress.completeIfDone(this.location, this.required);
     if (this.location.chapter !== undefined && this.progress.isCompleted(this.location)) {
       this.wayLights.lightAll();
     }
@@ -261,6 +287,11 @@ export class LocationScene extends Phaser.Scene {
     this.dialogue = new DialogueBox(ui, { charactersPerSecond: preferences.charactersPerSecond });
     this.photos = new PhotoViewer(ui, this.services.overlayRoot);
     this.gallery = new PhotoGallery(ui, this.photos);
+    // The ending's pieces: the memories, the title, the card, and the choice after it.
+    this.montage = new MemoryMontage(ui);
+    this.titleReveal = new TitleReveal(ui);
+    this.card = new AnniversaryCard(ui, this.photos);
+    this.endingChoice = new EndingChoice(ui);
     this.rally = new TennisRally({
       scene: this,
       ui,
@@ -370,6 +401,54 @@ export class LocationScene extends Phaser.Scene {
       reducedMotion: () => preferences.reducedMotion,
     });
 
+    this.reveal = new GardenReveal({
+      scene: this,
+      actions: this.actions,
+      lights: this.wayLights,
+      sky: this.sky,
+      motes: this.motes,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      focus: (target) => this.cameraFollow.follow(target),
+      setLight: (light, fadeMs) => this.outdoors.setLight(light, fadeMs),
+      light: () => this.lightFor(this.regionHere()),
+      reducedMotion: () => preferences.reducedMotion,
+    });
+    this.reunion = new Reunion({
+      scene: this,
+      actions: this.actions,
+      dialogue: this.dialogue,
+      characters,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      companion: this.together,
+      setScripted: (scripted) => {
+        this.scripted = scripted;
+      },
+      setCompanionCollision: (on) => {
+        if (this.companionCollider) this.companionCollider.active = on;
+      },
+      focus: (target) => this.cameraFollow.follow(target),
+      setLight: (light, fadeMs) => this.outdoors.setLight(light, fadeMs),
+      restoreLight: () => this.outdoors.setLight(this.lightFor(this.regionHere()), 1200),
+      brightLight: map.completedLight ?? 'enchanted',
+      sky: this.sky,
+      motes: this.motes,
+      lightAll: () => this.wayLights.lightAll(),
+      montage: this.montage,
+      title: this.titleReveal,
+      card: this.card,
+      choice: this.endingChoice,
+      ending: this.content.ending,
+      cardContent: () => this.cardContent(),
+      montageCards: async () =>
+        montageCards(this.progress.save.memories, await this.services.content.chapters.all()),
+      seen: () => this.progress.mainEndingSeen,
+      markSeen: () => {
+        this.progress.seeMainEnding(this.location);
+        this.updateHud();
+      },
+      reducedMotion: () => preferences.reducedMotion,
+    });
+
     // Mini-games: the tennis rally, skating around the rink together, or making a meal.
     const { rally, skating, meal } = this;
     const minigames = {
@@ -394,6 +473,8 @@ export class LocationScene extends Phaser.Scene {
         sitting: this.sitting,
         gallery: this.gallery,
         way: this.lightingWay,
+        memories: { show: (action) => this.showMemories(action) },
+        ending: this.reunion,
       },
       characters,
     );
@@ -424,6 +505,8 @@ export class LocationScene extends Phaser.Scene {
     this.horizon.setReducedMotion(preferences.reducedMotion);
     this.rides.setReducedMotion(preferences.reducedMotion);
     this.steam.setReducedMotion(preferences.reducedMotion);
+    this.sky.setReducedMotion(preferences.reducedMotion);
+    this.motes.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
@@ -438,6 +521,8 @@ export class LocationScene extends Phaser.Scene {
       this.horizon.setReducedMotion(preferences.reducedMotion);
       this.rides.setReducedMotion(preferences.reducedMotion);
       this.steam.setReducedMotion(preferences.reducedMotion);
+      this.sky.setReducedMotion(preferences.reducedMotion);
+      this.motes.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -473,6 +558,13 @@ export class LocationScene extends Phaser.Scene {
       this.horizon.destroy();
       this.rides.destroy();
       this.steam.destroy();
+      this.reunion.destroy();
+      this.montage.destroy();
+      this.titleReveal.destroy();
+      this.card.destroy();
+      this.endingChoice.destroy();
+      this.sky.destroy();
+      this.motes.destroy();
       this.outdoors.destroy();
       this.hud.destroy();
       this.pauseButton.destroy();
@@ -487,13 +579,18 @@ export class LocationScene extends Phaser.Scene {
       this.input.keyboard?.on('keydown-C', () => this.swapControlledCharacter());
     }
 
+    // A garden that lights up as she arrives starts dark the first time (lit after).
+    const revealing = map.reveal === true && firstVisit;
+    if (revealing) this.reveal.prepare();
+    else if (map.reveal) this.reveal.showLit();
+
     // Arrive: fade in from under the title card, then the intro on a first visit.
     const releaseArrival = this.inputLock.acquire('arrival');
     this.services.titleCard.hide();
     this.cameras.main.fadeIn(600, ...FADE_COLOR);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => {
       releaseArrival();
-      if (firstVisit && this.content.intro.length > 0) void this.playIntro();
+      void this.arrive(firstVisit, revealing);
     });
   }
 
@@ -505,6 +602,8 @@ export class LocationScene extends Phaser.Scene {
     this.fireworks.update(delta);
     this.sitting.update();
     this.lightingWay.update();
+    this.reveal.update();
+    this.reunion.update(delta);
     const showOn = this.showPlaying || this.gallery.isOpen || this.meal.isOpen;
     if (showOn !== this.showOn) {
       this.showOn = showOn;
@@ -513,6 +612,7 @@ export class LocationScene extends Phaser.Scene {
     // Open interfaces get first claim on button presses.
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
+    this.reunion.updateCard();
     this.gallery.update(this.actions);
     this.meal.update();
     this.rally.update(delta);
@@ -530,6 +630,8 @@ export class LocationScene extends Phaser.Scene {
     const keys =
       this.leaving || held ? STANDING_STILL : getMovementVector(this.movementInput.read());
     this.pushing = keys;
+    // The card's letter scrolls with ↑ ↓ held.
+    if (this.card.isOpen) this.card.scroll(getMovementVector(this.movementInput.read()).y, delta);
     if (this.scripted) {
       // A walk together moves her.
     } else if (this.leaving) {
@@ -551,7 +653,10 @@ export class LocationScene extends Phaser.Scene {
     this.horizon.update(delta);
     this.rides.update(delta);
     this.steam.update(delta);
+    this.sky.update(delta);
+    this.motes.update(delta);
     this.outdoors.update(delta);
+    this.maybeBeginEnding();
     // Walking into another part of the place shows its name (once she can move).
     if (!this.leaving && !this.inputLock.isLocked && !this.showPlaying) {
       const tile = GAME_CONFIG.tileSize;
@@ -594,6 +699,8 @@ export class LocationScene extends Phaser.Scene {
       this.meal.isOpen ||
       this.rally.isOpen ||
       this.together.isWalking ||
+      this.card.isOpen ||
+      this.endingChoice.isOpen ||
       this.showPlaying;
     // Skating together keeps the touch controls (she steers), but nothing else.
     const busy = interfaceOpen || this.skating.isOpen;
@@ -758,6 +865,74 @@ export class LocationScene extends Phaser.Scene {
     this.updateHud();
   }
 
+  /** After the fade in: the garden lighting up (first time), then the intro (first visit). */
+  private async arrive(firstVisit: boolean, revealing: boolean): Promise<void> {
+    if (revealing) {
+      const release = this.inputLock.acquire('reveal');
+      this.controlled.stop();
+      try {
+        await this.reveal.play();
+      } finally {
+        release();
+      }
+    }
+    if (firstVisit && this.content.intro.length > 0) await this.playIntro();
+  }
+
+  /**
+   * The first time she comes up to him in a place with an ending, it begins (later, it
+   * is his interaction's `ending` step that offers it again).
+   */
+  private maybeBeginEnding(): void {
+    if (!this.content.ending || this.progress.mainEndingSeen || this.reunion.isPlaying) return;
+    if (this.leaving || this.inputLock.isLocked || this.showPlaying || this.menuOpen) return;
+    const { him } = this.companion();
+    if (!him || this.controlled === him) return;
+    const distance = Math.hypot(this.controlled.x - him.x, this.controlled.y - him.y);
+    if (distance > REUNION_RADIUS) return;
+    void this.playEnding();
+  }
+
+  private async playEnding(): Promise<void> {
+    const release = this.inputLock.acquire('ending');
+    this.controlled.stop();
+    try {
+      await this.reunion.play();
+    } catch (error) {
+      console.error('The ending stopped early:', error);
+    } finally {
+      this.savePosition();
+      release();
+    }
+  }
+
+  /** What the anniversary card says: letter.json, and the date from game-config.json. */
+  private cardContent(): CardContent {
+    const date = this.services.content.config.anniversaryDate;
+    return { ...this.letter, date };
+  }
+
+  /**
+   * A `memories` step: the memories she found in one chapter, as a gallery (each with its
+   * title), or a line saying there are none yet.
+   */
+  private async showMemories(action: MemoriesAction): Promise<void> {
+    const chapters = await this.services.content.chapters.all();
+    const chapter = chapters.find((location) => location.chapter === action.chapter);
+    const photos = chapter
+      ? foundMemoryPhotos(this.progress.save.memories, chapter, GALLERY_PHOTOS)
+      : [];
+    if (photos.length === 0) {
+      await this.dialogue.show({ lines: [{ text: UI_TEXT.noMemoriesYet }] });
+      return;
+    }
+    await this.gallery.show({
+      type: 'gallery',
+      title: action.title ?? chapter?.displayName ?? '',
+      photos,
+    });
+  }
+
   private async playIntro(): Promise<void> {
     const release = this.inputLock.acquire('intro');
     try {
@@ -816,9 +991,15 @@ export class LocationScene extends Phaser.Scene {
     });
   }
 
-  /** The fireworks, or the two of them sitting together watching the view. */
+  /** The fireworks, sitting together, the way or the garden lighting up, or the ending. */
   private get showPlaying(): boolean {
-    return this.fireworks.isPlaying || this.sitting.isPlaying || this.lightingWay.isPlaying;
+    return (
+      this.fireworks.isPlaying ||
+      this.sitting.isPlaying ||
+      this.lightingWay.isPlaying ||
+      this.reveal.isPlaying ||
+      this.reunion.isPlaying
+    );
   }
 
   private canOpenMenu(): boolean {

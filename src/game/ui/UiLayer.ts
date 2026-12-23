@@ -2,6 +2,7 @@ import { toDataUrl } from '../art/toDataUrl';
 import {
   UI_COLORS,
   paintIcon,
+  paintCardFrame,
   paintPanel,
   paintPhotoPlaceholder,
   paintPlate,
@@ -43,6 +44,7 @@ export class UiLayer {
 function installUiArt(root: HTMLElement): void {
   const art: Record<string, string> = {
     '--ui-panel': toDataUrl(paintPanel()),
+    '--ui-card-frame': toDataUrl(paintCardFrame()),
     '--ui-plate': toDataUrl(paintPlate()),
     '--ui-portrait-frame': toDataUrl(paintPortraitFrame()),
     '--ui-photo-placeholder': toDataUrl(paintPhotoPlaceholder()),

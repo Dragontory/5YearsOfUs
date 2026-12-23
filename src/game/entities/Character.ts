@@ -35,6 +35,12 @@ const SEAT_ANIMATIONS: Readonly<Record<Seat, CharacterAnimationName>> = {
   'lean-right': 'sit-lean-right',
 };
 
+/**
+ * Holding someone: a hug (facing them, from the side), or holding hands with whoever
+ * stands to the left or right of her in the picture (from the front or behind).
+ */
+export type Embrace = 'hug' | 'hold-left' | 'hold-right';
+
 export interface CharacterOptions {
   readonly facing?: Facing;
   /** Immovable characters can't be pushed (e.g. a standing NPC). */
@@ -58,6 +64,8 @@ export class Character {
   private motion: Motion = 'still';
   /** Sitting on the ground, or not. */
   private seat: Seat | null = null;
+  /** Holding someone, or not. */
+  private holding: Embrace | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -164,6 +172,19 @@ export class Character {
     this.play(this.animationName(), { randomStart: false });
   }
 
+  /** Holds someone (stopping first): a hug, or holding hands; null lets go. Walking off lets go. */
+  embrace(embrace: Embrace | null): void {
+    if (embrace !== null) this.stop();
+    if (embrace === this.holding) return;
+    this.holding = embrace;
+    this.play(this.animationName(), { randomStart: false });
+  }
+
+  /** How she is holding someone, or null. */
+  get embracing(): Embrace | null {
+    return this.holding;
+  }
+
   /**
    * Puts the character exactly on a point of a path it follows (a background skater),
    * animated as if skating there with `velocity`, pushing or gliding.
@@ -240,8 +261,9 @@ export class Character {
 
   private setMotion(motion: Motion, direction: Vector2Like): void {
     const moving = direction.x !== 0 || direction.y !== 0;
-    if (moving && this.seat !== null) {
+    if (moving && (this.seat !== null || this.holding !== null)) {
       this.seat = null;
+      this.holding = null;
       this.motion = 'still';
     }
     const facing = moving ? resolveFacing(direction, this.currentFacing) : this.currentFacing;
@@ -256,6 +278,7 @@ export class Character {
 
   private animationName(): CharacterAnimationName {
     if (this.seat !== null) return SEAT_ANIMATIONS[this.seat];
+    if (this.holding !== null) return this.holding;
     if (this.onIce) {
       return this.motion === 'stride'
         ? 'skate'

@@ -69,6 +69,25 @@ export interface LocationContent {
    * Disneyland), before "Chapter complete".
    */
   readonly finale?: readonly InteractionAction[];
+  /**
+   * The ending (the anniversary garden): when she comes up to him, they meet, talk, hug
+   * and look up at the stars; then the memories, the title and the anniversary card
+   * (letter.json). A step `{ "type": "ending" }` offers it again afterwards.
+   */
+  readonly ending?: EndingContent;
+}
+
+/** A dialogue step: who speaks, and the pages. */
+export type DialogueAction = Extract<InteractionAction, { readonly type: 'dialogue' }>;
+
+/** What they say in the ending. Each part is optional here (problems were reported). */
+export interface EndingContent {
+  /** When they meet, before the hug. */
+  readonly conversation?: DialogueAction;
+  /** While they look up at the stars together: the pages turn by themselves. */
+  readonly together?: DialogueAction;
+  /** After the anniversary card is closed. */
+  readonly afterwards?: DialogueAction;
 }
 
 /** `content/locations/11-anniversary/letter.json`: the anniversary card (Iteration 18). */

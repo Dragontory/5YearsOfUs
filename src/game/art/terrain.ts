@@ -143,6 +143,17 @@ export type CanopyColors = (typeof TERRAIN_COLORS)['canopy'];
  * leaves and pale, peeling trunks.
  */
 const CANOPIES: Partial<Record<TilesetId, CanopyColors>> = {
+  // The anniversary garden: deep, cool greens that hold their color at night.
+  garden: {
+    outline: rgb('#132a24'),
+    under: rgb('#17302a'),
+    trunk: rgb('#3e2f2c'),
+    trunkLight: rgb('#5c4640'),
+    dark: rgb('#1f4a3c'),
+    mid: rgb('#2d6450'),
+    light: rgb('#3f7f62'),
+    sun: rgb('#5a9c78'),
+  },
   california: {
     outline: rgb('#1f2e2a'),
     under: rgb('#2a3a33'),

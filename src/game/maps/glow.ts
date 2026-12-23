@@ -23,4 +23,5 @@ export const GLOW = {
   pink: 0xff8ad0,
   blue: 0x7ab8ff,
   green: 0x8cff9a,
+  violet: 0xd2bcff,
 } as const;

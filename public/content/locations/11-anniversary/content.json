@@ -3,6 +3,33 @@
   "chapter": 11,
   "displayName": "Somewhere Just for Us",
   "intro": ["[INSERT INTRODUCTION TO ANNIVERSARY GARDEN]"],
+  "ending": {
+    "_help": "The ending, when she reaches him. See CONTENT_GUIDE.md, section The ending.",
+    "conversation": {
+      "pages": [
+        {
+          "speaker": "him",
+          "text": "[INSERT WHAT HE SAYS WHEN YOU FINALLY REACH HIM]"
+        },
+        {
+          "speaker": "her",
+          "text": "[INSERT WHAT SHE SAYS BACK]"
+        },
+        {
+          "speaker": "him",
+          "text": "[INSERT A SHORT LINE BEFORE THE HUG]"
+        }
+      ]
+    },
+    "together": {
+      "speaker": "him",
+      "pages": ["[INSERT A LINE FOR WHILE YOU LOOK AT THE STARS TOGETHER]"]
+    },
+    "afterwards": {
+      "speaker": "him",
+      "pages": ["[INSERT WHAT HE SAYS AFTER YOU READ THE CARD]"]
+    }
+  },
   "interactions": [
     {
       "id": "companion",
@@ -10,7 +37,236 @@
         {
           "type": "dialogue",
           "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS AT THE ANNIVERSARY GARDEN]"]
+          "pages": ["[INSERT WHAT HE SAYS WHEN YOU TALK TO HIM AFTER THE ENDING]"]
+        },
+        {
+          "type": "ending"
+        }
+      ]
+    },
+    {
+      "id": "keepsake-1",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "A little tennis racket on a stone pedestal, glowing softly. The plaque says 1."
+          ]
+        },
+        {
+          "type": "memories",
+          "chapter": 1
+        }
+      ]
+    },
+    {
+      "id": "keepsake-2",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A tiny ice skate on a stone pedestal, glowing softly. The plaque says 2."]
+        },
+        {
+          "type": "memories",
+          "chapter": 2
+        }
+      ]
+    },
+    {
+      "id": "keepsake-3",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A golden autumn leaf on a stone pedestal, glowing softly. The plaque says 3."]
+        },
+        {
+          "type": "memories",
+          "chapter": 3
+        }
+      ]
+    },
+    {
+      "id": "keepsake-4",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "A little house with a lit window on a stone pedestal, glowing softly. The plaque says 4."
+          ]
+        },
+        {
+          "type": "memories",
+          "chapter": 4
+        }
+      ]
+    },
+    {
+      "id": "keepsake-5",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A small giraffe on a stone pedestal, glowing softly. The plaque says 5."]
+        },
+        {
+          "type": "memories",
+          "chapter": 5
+        }
+      ]
+    },
+    {
+      "id": "keepsake-6",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A buckeye on a stone pedestal, glowing softly. The plaque says 6."]
+        },
+        {
+          "type": "memories",
+          "chapter": 6
+        }
+      ]
+    },
+    {
+      "id": "keepsake-7",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A little palm tree on a stone pedestal, glowing softly. The plaque says 7."]
+        },
+        {
+          "type": "memories",
+          "chapter": 7
+        }
+      ]
+    },
+    {
+      "id": "keepsake-8",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A tiny castle on a stone pedestal, glowing softly. The plaque says 8."]
+        },
+        {
+          "type": "memories",
+          "chapter": 8
+        }
+      ]
+    },
+    {
+      "id": "keepsake-9",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A seashell on a stone pedestal, glowing softly. The plaque says 9."]
+        },
+        {
+          "type": "memories",
+          "chapter": 9
+        }
+      ]
+    },
+    {
+      "id": "keepsake-10",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["A cup of boba tea on a stone pedestal, glowing softly. The plaque says 10."]
+        },
+        {
+          "type": "memories",
+          "chapter": 10
+        }
+      ]
+    },
+    {
+      "id": "memory-line",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE PHOTOS ON THE MEMORY LINE]"]
+        },
+        {
+          "type": "gallery",
+          "title": "[INSERT FINAL GALLERY TITLE]",
+          "photos": [
+            {
+              "src": "[INSERT FINAL PHOTO 1]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 2]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 3]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 4]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 5]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 6]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 7]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FINAL PHOTO 8]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gazebo",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE GAZEBO]"]
+        }
+      ]
+    },
+    {
+      "id": "pond",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE CANDLES ON THE POND]"]
+        }
+      ]
+    },
+    {
+      "id": "terrace-bench",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE VIEW FROM THE TERRACE]"]
+        }
+      ]
+    },
+    {
+      "id": "blossom-bench",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT THE BLOSSOM TREES]"]
+        }
+      ]
+    },
+    {
+      "id": "pond-bench",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": ["[INSERT A LINE ABOUT SITTING BY THE POND]"]
         }
       ]
     }

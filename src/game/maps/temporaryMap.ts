@@ -103,6 +103,7 @@ export function buildTemporaryMap(
     gulls: 0,
     ducks: 0,
     fireflies: 0,
+    motes: 0,
     regions: [],
     animals: [],
     walkways: [],

@@ -5,7 +5,7 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 17 of 22 (chapter 10: the food adventure). The game opens on an
+> **Status:** Iteration 18 of 22 (chapter 11: the anniversary garden and the ending). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -52,9 +52,17 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > optional "make a meal together" game, picking a dish from each course with him. The
 > restaurants and dishes are examples to replace. Four memories; finding the last
 > lights a path of lanterns through a garden to a gate, and a paper lantern drifts
-> across the map to the one place left. The last chapter is playable on a temporary
-> layout built from its content until its garden is made (Iteration 18). Finding a chapter's
-> memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
+> across the map to the one place left.
+> Chapter 11, "Somewhere Just for Us", is a garden at night under a sky full of stars,
+> and it lights up around her as she arrives: lanterns, glowing flowers, rose arches,
+> fairy lights along a terrace, candles floating on a pond, and a gazebo. He waits at
+> the middle of a heart-shaped plaza, ringed by a keepsake from every chapter (each shows
+> that chapter's memories). Reaching him begins the ending: they walk to each other,
+> talk, hug, and turn hand in hand to the stars while the garden grows brighter and
+> lanterns drift up; then the memories she found, "Happy 5 Years!", and an anniversary
+> card with a letter, photos and a signature. Afterwards she can stay in the garden as
+> long as she likes, look at a final photo gallery, and watch the ending or read the card
+> again. Finding a chapter's memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
 > save automatically in the browser. All personal content lives in JSON under
@@ -116,6 +124,8 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 | Skating together    | Skate a lap any way you like; Escape or Stop ends it                        |
 | Walking together    | Pages turn by themselves; interact turns one sooner; Escape ends the walk   |
 | Fireworks           | Pages turn by themselves during the show; Escape ends it early              |
+| The ending          | Escape skips ahead: to the memories, the title, the card; Skip (touch)      |
+| Anniversary card    | ↑ ↓ read, ← → choose a photo, E view it, Escape or ✕ close; touch: scroll   |
 | C                   | Swap which character you control (development only)                         |
 | `` ` `` (backtick)  | Show/hide the dev overlay (development only)                                |
 | Shift+R             | Reset all progress, after a confirmation (development only)                 |
@@ -139,12 +149,15 @@ progress, for example `?location=sandbox` for the test area or `?location=zoo`.
 
 Everything personal is plain JSON under `public/content/`, read when the game starts:
 
-- `game-config.json`: the title and the anniversary date;
+- `game-config.json`: the title and the anniversary date (shown on the anniversary
+  card and under "Happy 5 Years!", never on the title screen);
 - `characters.json`: names, looks (body, hairstyle, clothes, colors) and optional
   hand-made portrait images;
 - `locations/NN-name/content.json` + `photos/`: each chapter's intro, dialogue,
   conversations, memories and photos;
-- `locations/11-anniversary/letter.json`: the anniversary card;
+- `locations/11-anniversary/letter.json`: the anniversary card (title, headline, letter,
+  photos, signature); the ending's words are in that chapter's `content.json`
+  (`"ending"`);
 - `secrets/secrets.json`: the five hidden star messages and the secret ending.
 
 [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains every field with examples. Mistakes never
@@ -277,7 +290,11 @@ automated GitHub Actions deployment is set up in Iteration 22.
   cruisers, cottages and the gulls; impressions too), the night market (the restaurant
   rooms and shopfronts, the sushi belt and its plates, grills, stalls, the 18 dishes,
   the steam and smoke, string lights, the arch, the photo wall, the garden's lanterns
-  and gate; examples, with no restaurant names or logos), the characters' sitting poses,
+  and gate; examples, with no restaurant names or logos), the anniversary garden (its
+  tiles, the night sky with its stars, moon and shooting stars, the gazebo, rose arches,
+  glowing flowers, fairy lights, floating candles, blossom trees, the heart plaza, the
+  ten keepsakes, the photo line, the sky lanterns and motes of light), the characters'
+  hug and hand-holding poses, the anniversary card's frame, the characters' sitting poses,
   the plane, car and paper lantern of the journeys, the small
   capital letters on signs (a 3 × 5
   pixel font made for this project), the Cleveland skyline on the chapter 4 title card
@@ -288,6 +305,10 @@ automated GitHub Actions deployment is set up in Iteration 22.
 - **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type
   Project Authors, SIL Open Font License 1.1, bundled via the `@fontsource/jersey-10`
   package (the license ships in `node_modules/@fontsource/jersey-10/LICENSE`).
+- **Handwriting font (the anniversary card):** [Caveat](https://github.com/googlefonts/caveat)
+  by The Caveat Project Authors, SIL Open Font License 1.1, bundled via the
+  `@fontsource/caveat` package (the license ships in
+  `node_modules/@fontsource/caveat/LICENSE`). Only its Latin files are downloaded.
 - [Phaser](https://phaser.io) is MIT-licensed.
 
 Any third-party asset added later will be listed here with its license.

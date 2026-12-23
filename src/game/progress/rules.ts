@@ -80,7 +80,10 @@ export function recordInteraction(
     interactions: { ...save.interactions, [key]: (save.interactions[key] ?? 0) + 1 },
     memories: firstMemory ? [...save.memories, key] : save.memories,
   };
-  const completion = completeIfDone(updated, location, required);
+  // A chapter with an ending (the last one) is finished by seeing it, not by its objects.
+  const completion = content.ending
+    ? { save: updated, completed: false }
+    : completeIfDone(updated, location, required);
   return {
     save: completion.save,
     ...(firstMemory ? { memoryCollected: firstMemory } : {}),
@@ -186,4 +189,17 @@ export function spottedIn(
   list: readonly string[],
 ): readonly string[] {
   return list.filter((animal) => save.spotted.includes(spottedKey(locationId, animal)));
+}
+
+/**
+ * Records the main ending as seen. In a chapter (the last one), that also completes it:
+ * the ending is what finishes the game.
+ */
+export function seeMainEnding(save: SaveData, location: LocationEntry): SaveData {
+  const completed =
+    location.chapter === undefined || save.completedChapters.includes(location.id)
+      ? save.completedChapters
+      : [...save.completedChapters, location.id];
+  if (save.endings.main && completed === save.completedChapters) return save;
+  return { ...save, endings: { ...save.endings, main: true }, completedChapters: completed };
 }

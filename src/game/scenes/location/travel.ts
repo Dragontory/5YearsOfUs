@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { ContentIssue } from '../../content/issues';
-import { loadLocationData, type LocationData } from '../../content/loadContent';
+import { loadLetter, loadLocationData, type LocationData } from '../../content/loadContent';
+import type { AnniversaryLetter } from '../../content/types';
 import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
 import type { MapDefinition } from '../../maps/mapTypes';
 import type { Arrival } from '../../maps/placement';
@@ -19,6 +20,8 @@ export interface LocationSceneData {
   /** True when the map was built from the content (no real map yet, or it failed). */
   readonly temporaryMap: boolean;
   readonly arrival: Arrival;
+  /** The anniversary card, for a place with an ending. */
+  readonly letter?: AnniversaryLetter;
 }
 
 /** The chapter being left through an exit, for a journey between far-apart chapters. */
@@ -46,6 +49,9 @@ export async function travelTo(
   const { content, titleCard, journey, preferences } = getServices(scene);
   const issues: ContentIssue[] = [];
   const data = await loadLocationData(content.read, location, content.characters, issues);
+  const letter = data.content.ending
+    ? await loadLetter(content.read, content.characters, issues)
+    : undefined;
   content.log.report(location.id, issues);
 
   const map =
@@ -86,5 +92,6 @@ export async function travelTo(
     map,
     temporaryMap: data.map === undefined,
     arrival,
+    ...(letter ? { letter } : {}),
   } satisfies LocationSceneData);
 }

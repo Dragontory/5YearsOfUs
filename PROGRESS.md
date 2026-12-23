@@ -35,8 +35,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       committed; reworked after review into both parks, with the Geisel memory's heart
       fixed)
 - [x] **16. Chapter 9: Newport Beach** (completed 2026-12-22, committed)
-- [x] **17. Chapter 10: Food adventure** (completed 2026-12-22; awaiting review)
-- [ ] 18. Chapter 11: Anniversary garden and main ending
+- [x] **17. Chapter 10: Food adventure** (completed 2026-12-22, committed)
+- [x] **18. Chapter 11: Anniversary garden and main ending** (completed 2026-12-22;
+      awaiting review)
 - [ ] 19. Hidden collectibles and secret ending
 - [ ] 20. Audio and visual polish
 - [ ] 21. Testing, accessibility and performance
@@ -1162,6 +1163,93 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     every interaction placed and the finale).
   - Elsewhere: the lists of lights, minigames and step types in five error messages.
 
+## Iteration 18: what was built
+
+- **Chapter 11: the anniversary garden** (`public/maps/anniversary.json`, 46 × 38 tiles),
+  "Somewhere Just for Us", on a hilltop at night under the `starlight` light:
+  - **The Rose Walk:** she arrives at the bottom, from chapter 10's garden gate, on a
+    path between clipped hedges and beds of glowing flowers (blue glowbells, pink glow
+    roses, violet moonflowers), under three rose arches with bulbs among the roses.
+  - **The Heart of the Garden:** a round plaza of pale stone with a rose-colored heart in
+    the middle, where he waits; a white gazebo with lanterns behind it; and around the
+    plaza **ten keepsakes on pedestals**, one per chapter, numbered: a tennis racket, an
+    ice skate, an autumn leaf, a little house, a giraffe, a buckeye, a palm tree, a
+    castle, a seashell and a cup of boba.
+  - **The Starlit Terrace:** along the top, a stone balustrade hung with fairy lights,
+    flagstones, two benches, and the **starry sky** beyond: the milky way, a crescent
+    moon, far hills, twinkling stars and now and then a shooting star.
+  - **The Memory Line:** to the west, photos pegged on a string between posts (the final
+    photo gallery), blossom trees and a bench.
+  - **The Lantern Pond:** to the east, candles floating on lily pads, roses round the
+    water and a bench.
+  - Fireflies, and **motes of light** rising slowly from the ground all over the view.
+- **The garden lights up as she arrives** (the first time): it starts dark, with no
+  stars. The stars come out, the light warms from night to starlight, and all 82 lights
+  come on one after another, nearest her first, with sparkles; then the camera glides to
+  him waiting in the plaza and back to her, and the intro plays. Escape lights it all at
+  once; reduced motion fades it in. On later visits it is lit already.
+- **The ending**, when she walks up to him the first time:
+  1. She walks to his side and they walk to meet; hearts rise and the camera comes in
+     close (2×).
+  2. **The conversation** (placeholders: him, her, him).
+  3. **They hug** (new hug poses for both, his arms around her, both leaning in), with
+     hearts and a sparkle, then **turn hand in hand** toward the gazebo.
+  4. The camera draws back while every light in the garden grows brighter, the light
+     turns `enchanted` (rose and gold), the stars brighten, shooting stars come more
+     often and 14 **sky lanterns** drift up from beside them. The camera rises to the
+     sky as **his words while they look at the stars** turn by themselves.
+  5. **The memory montage:** each memory she found, in story order, as a photo card
+     (photo, title, "Chapter N · place") that arrives in the middle and settles into a
+     collage spiralling out around it (at most 24, picked evenly; 1.1–1.8 s each, about
+     28 s in all).
+  6. **"Happy 5 Years!"**: the title letter by letter, gently floating, with a beating
+     heart and the anniversary date under it.
+  7. **The anniversary card** opens: a cover with the title and a heart swings open onto
+     up to 4 photos (tap or E for the viewer, ← → to choose) and a scrolling page with the
+     date, the headline, the letter in a handwritten font (Caveat), and the signature,
+     inside a gold-lined frame with corner hearts and sparkles.
+  8. Closing the card returns the camera to them for **his words afterwards**.
+
+  Escape skips ahead at every stage (the garden part, the montage, the title), and
+  touch has a Skip button. With reduced motion: no zoom, no sky lanterns, and the
+  montage and title fade instead of moving. The ending is saved (`endings.main`) once
+  the title has shown, and that completes chapter 11.
+
+- **After the ending: staying in the garden.** He walks with her; the garden stays
+  enchanted (also on later visits); talking to him gives his line and then a choice:
+  **Watch it again**, **Read the card** or **Stay a while**.
+- **The keepsakes** each describe themselves, then show that chapter's memories she has
+  found as a gallery (each memory's first photos, captioned with its title); with none
+  found, "No memories from here yet." **The memory line** is the final photo gallery
+  (8 placeholders). Lines for the gazebo, the pond and three benches.
+- **Content** (`11-anniversary/content.json`): a new `"ending"` with `conversation`
+  (required), `together` and `afterwards`, written like dialogue steps. The card is
+  `letter.json` as before, its date `anniversaryDate`. All personal text is placeholders.
+- **New features**, reusable:
+  - the `garden` tileset (12 tiles, two flagstone layouts), 19 prop kinds (gazebo, rose
+    arch, three glowing flowers, fairy lights, memory line, floating candles, blossom
+    tree, ten keepsakes), the `heart-plaza` decal, the `violet` glow;
+  - the `starlight` and `enchanted` lights;
+  - map fields `starrySky`, `motes` and `reveal`;
+  - steps `memories` (a chapter's found memories as a gallery) and `ending`;
+  - poses `hug`, `reach-left` and `reach-right` in every body, with animations `hug`,
+    `hold-left` and `hold-right`;
+  - the `"ending"` content and its checks (him on the map; an ending step without an
+    ending; an ending nobody can watch again).
+- **Also:** the Caveat font (OFL) for the card; its credit in README and the in-game
+  credits.
+- 712 unit tests (up from 636) in 38 files. New (`tests/anniversary.test.ts`):
+  - the tileset (opaque, solid sky and walls, two flagstone layouts) and the props (lit
+    looks the same size as dark ones, glows on the art, keepsakes all different);
+  - the sky (rows must be solid), `motes` and `reveal` read and checked;
+  - the real map (reachable, him in the plaza, every interaction placed and usable, the
+    keepsakes around him, the lights);
+  - the ending's content (reading and every mistake), the map checks, the letter;
+  - the montage cards (story order, first photo, sampling over 24) and keepsake
+    memories (found only, captions, none);
+  - finishing (the ending completes the chapter, nothing else does) and the new poses.
+  - Elsewhere: the lists of lights, way kinds and step types in four test files.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -1667,6 +1755,41 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 137. **Place names also wait under panels.** Decision 118 extends to the photo wall and the
      meal: a name doesn't show over them, and one showing fades.
 
+138. **The ending finishes the last chapter.** Chapter 11 has nothing required. It is
+     not completed on arrival (as an empty chapter would be) nor by its objects: seeing
+     the ending, once the title has shown, saves `endings.main` and completes the
+     chapter. Escaping out before the title leaves both unsaved, so it plays again.
+139. **The ending is two stages and four DOM components.** `GardenReveal` (lighting up
+     as she arrives) and `Reunion` (the ending) script the scene like the fireworks and
+     sitting together, holding the input lock and him (`hold`/`resume`). The montage,
+     title, card and choice are DOM in the UI layer (`ui/ending/`), so text stays sharp
+     and the letter can scroll and use a handwriting font. Each component only takes
+     input while it is open.
+140. **It begins by walking up to him.** The ending starts when she comes within
+     44 px of him in a chapter with an `"ending"`, the first time; nothing to press. After
+     that it is his interaction's `ending` step that offers it again, with the card on
+     its own, so the most important scene can always be rewatched.
+141. **Keepsakes reuse the gallery.** The `memories` step builds a gallery from the
+     memories found in a chapter (their first photos, or the "photo coming soon" picture),
+     so photos added to earlier chapters appear in the garden with no extra content.
+142. **The montage is built from the save.** Its cards are the memories found, in story
+     order, each with its first photo; over 24 they are sampled evenly, so the length
+     stays about 28 seconds however much content there is.
+143. **The letter is loaded on the way.** `letter.json` is read with the chapter's
+     content when travelling to a chapter with an `"ending"`, so the card opens
+     instantly. A missing or broken letter, or any field of it, falls back to the
+     placeholder text, and the problem is reported like any other content problem.
+144. **Garden lights are lights along the way.** The gazebo, arches, flowers, candles and
+     keepsakes are `way` props (decision 134). `reveal` lights them on arrival instead
+     of a step; the keepsakes are `way` only for their glow, with no lit picture.
+145. **The sky is a picture with live stars on top.** The starry sky is painted once (the
+     map's width × `starrySky` rows), under the night's light; twinkles and shooting stars
+     are drawn over the light so they shine. Motes are a small pool of sprites reused as
+     they fade.
+146. **The poses are in every sheet.** The hug and hand-holding frames (columns 18–23)
+     are painted for every character, visitors too: one sheet takes about 11 ms, so
+     drawing them only for the two of them wasn't worth the special case.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -1901,8 +2024,18 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - In portrait on a phone the game is letterboxed, so the meal and gallery panels are
   small (dishes 50 px wide; the Stop button about 35 × 17 px). The game already suggests
   turning the phone sideways, which makes them comfortable.
-- Arriving at chapter 11's temporary map marks that chapter complete at once, since it
-  has no memories yet. This goes away when Iteration 18 builds the garden.
+
+- **Chapter 11:** the garden is imagined, not a real place; its region names and lines
+  can be changed in the map and content. The keepsakes are generic symbols of each
+  chapter; changing one's picture means a different prop kind.
+- The ending's hug and hand-holding are small pixel poses (16 × 32 sprites), simple by
+  nature: a lean and arms around each other, not an animated embrace.
+- The montage shows each memory's first photo only; the card shows up to 4 photos (all
+  of them in the viewer). Memories with no photo show the "photo coming soon" picture.
+- In portrait on a phone the game is letterboxed, so the card is small; its text is
+  readable but the letter needs more scrolling. Turning the phone sideways is better.
+- No music or sound yet: the ending is silent until audio comes in Iteration 20.
+- The five hidden stars and the garden's secret area are Iteration 19.
 
 ## Verification log
 
@@ -2589,3 +2722,46 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - place names held under the meal and gallery panels (one covered the meal's title).
   - The new tests also caught smoke wisps restarting while still visible (each vent now
     keeps enough wisps for one wisp's life).
+- **Iteration 18**: `npm run check` (type check, lint, format, 712 tests in 38 files,
+  content validation: valid, no warnings) passes, and `npm run build` passes (only the
+  Latin files of the Caveat font are downloaded).
+  - **Chapter 11 walkthrough (dev server, all checks pass):**
+    - the first arrival: dark, then the stars, the light and all 82 lights coming on
+      nearest first, the camera visiting him and returning, then the intro; Escape
+      during it lights everything at once;
+    - the region names; the keepsakes (keepsake 3 shows "Beachwood Park" with the three
+      memories found; a chapter with none says so); the memory line's gallery; the
+      other lines;
+    - the ending in order: the walk to meet, all five lines, the close-up (zoom 2) for
+      the hug and the hand-holding, the enchanted light, the sky lanterns in the sky
+      view, the montage, the title, the card (its photo opens in the viewer with the card
+      hidden, and returns to it), closing it, his words afterwards; the ending saved and
+      chapter 11 complete; he follows her afterwards;
+    - talking to him afterwards: his line, then the choice; "Read the card" opens the card
+      alone; "Watch it again" replays it; no console errors.
+  - **Phone and desktop** (844×390 touch with reduced motion, 390×844 touch, 1280×720):
+    the card, its ✕ (44 px) and photos fit; a long letter scrolls by touch and keys;
+    the handwriting font is loaded; Skip works; tapping a photo opens it; the save and
+    the enchanted light afterwards (63 checks).
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a save at chapter 10 travels
+    through the gate to chapter 11's title card; the garden lights up (measured brighter
+    after); the intro, no heart counter, "The Rose Walk"; walking up to him plays the
+    whole ending with the card's text from `letter.json`; the save records the ending
+    and the chapter; the choice and "Read the card"; a later visit is lit at once; no
+    failed requests or console errors.
+  - **Regressions:** the walkthroughs of chapters 1, 7, 8, 9 and 10 pass. The chapter 8
+    script first failed meeting him: its six quick presses to close the intro could fall
+    into one slow frame on this machine (presses within one frame count once), so the
+    intro was still open. The same script fails a step at the last commit too. With the
+    script waiting until the intro closes, chapter 8 passes from start to finish. A
+    side-by-side timing of both versions found no slower startup or frames from this
+    iteration (the garden's art paints in 3 ms; a character sheet in 11 ms).
+  - **Screenshots** of the dark and lit garden, each stage of the ending, the montage,
+    the title and the card (desktop and phones) were reviewed. They led to:
+    - the terrace's paving redrawn (it looked like a brick wall): two layouts of softer,
+      warmer flagstones mixed on the map;
+    - a darker glow behind the title, and a shadow under the date (hard to read);
+    - the card hidden while one of its photos is open (the viewer opened behind it);
+    - the montage's collage spread wider (a sunflower spiral), with smaller settled
+      cards whose captions fold away (it was crowded);
+    - a bigger Skip button on a portrait phone.

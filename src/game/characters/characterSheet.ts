@@ -64,6 +64,14 @@ export const FRAME_POSES: readonly FramePose[] = [
   { legs: 'stand', arms: 'stand', bob: 0, blink: false, seat: 'sit', tilt: -1 }, //  15 leaning left
   { legs: 'stand', arms: 'stand', bob: 1, blink: false, seat: 'sit', tilt: -1 }, //  16 breathing out
   { legs: 'stand', arms: 'stand', bob: 0, blink: false, seat: 'crouch' }, //          17 halfway down
+  // Together: a hug (from the side, eyes closed), and holding hands (from the front or
+  // behind) with the arm on the right or left of the picture.
+  { legs: 'stand', arms: 'hug', bob: 0, blink: true, lean: true }, //                18 hug
+  { legs: 'stand', arms: 'hug', bob: 1, blink: true, lean: true }, //                19 breathing out
+  { legs: 'stand', arms: 'reach-right', bob: 0, blink: false }, //                   20 hand right
+  { legs: 'stand', arms: 'reach-right', bob: 1, blink: false }, //                   21 breathing out
+  { legs: 'stand', arms: 'reach-left', bob: 0, blink: false }, //                    22 hand left
+  { legs: 'stand', arms: 'reach-left', bob: 1, blink: false }, //                    23 breathing out
 ];
 
 export const SHEET_WIDTH = FRAME_WIDTH * FRAME_POSES.length;

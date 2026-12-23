@@ -1,4 +1,6 @@
 import '@fontsource/jersey-10/400.css';
+import '@fontsource/caveat/400.css';
+import '@fontsource/caveat/600.css';
 import './styles/main.css';
 import { ChapterContent } from './game/content/ChapterContent';
 import { ContentLog } from './game/content/ContentLog';

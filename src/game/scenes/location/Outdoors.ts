@@ -600,4 +600,44 @@ const LIGHTS: Readonly<Record<MapLight, LightPreset>> = {
     vignette: 'rgb(160, 118, 112)',
     lamps: 0.85,
   },
+  // A clear night full of stars, on a hilltop: violet-blue, lighter than plain night, a
+  // soft rose glow from the sky at the top of the screen. The lights glow at full.
+  starlight: {
+    glow: {
+      x: GAME_CONFIG.width * 0.5,
+      y: -80,
+      stops: [
+        [0, 'rgba(255, 150, 210, 0.2)'],
+        [0.45, 'rgba(170, 130, 255, 0.08)'],
+        [1, 'rgba(120, 110, 240, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(132, 128, 198)'],
+      [0.55, 'rgb(116, 112, 188)'],
+      [1, 'rgb(96, 92, 170)'],
+    ],
+    vignette: 'rgb(128, 110, 176)',
+    lamps: 1,
+  },
+  // The starry night grown brighter and warmer: rose and gold over everything, as if the
+  // whole garden were glowing.
+  enchanted: {
+    glow: {
+      x: GAME_CONFIG.width * 0.5,
+      y: -40,
+      stops: [
+        [0, 'rgba(255, 186, 214, 0.32)'],
+        [0.5, 'rgba(255, 160, 200, 0.12)'],
+        [1, 'rgba(220, 140, 255, 0)'],
+      ],
+    },
+    tone: [
+      [0, 'rgb(186, 166, 222)'],
+      [0.55, 'rgb(168, 150, 212)'],
+      [1, 'rgb(140, 126, 196)'],
+    ],
+    vignette: 'rgb(150, 124, 184)',
+    lamps: 1,
+  },
 };

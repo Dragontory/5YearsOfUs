@@ -1,7 +1,13 @@
 import type { InteractionAction } from '../interactions/types';
 import type { PhotoItem } from '../ui/photos';
 import { IssueList, type ContentIssue } from './issues';
-import { loadCoreContent, loadLocationData, readJson, type TextReader } from './loadContent';
+import {
+  loadCoreContent,
+  loadLetter,
+  loadLocationData,
+  readJson,
+  type TextReader,
+} from './loadContent';
 import {
   CHAPTERS,
   ContentFiles,
@@ -10,7 +16,7 @@ import {
   type LocationEntry,
 } from './locations';
 import { buildMemories } from './memories';
-import { parseLetter, parseSecrets } from './parseSpecial';
+import { parseSecrets } from './parseSpecial';
 import { findPlaceholders, folderOf, isPlaceholderLabel } from './paths';
 
 /** What the validator can see: every file under public/ and a way to read them. */
@@ -99,11 +105,8 @@ export async function validateContent(source: ContentSource): Promise<Validation
     });
   }
 
+  const letter = await loadLetter(source.read, characters, sink);
   const letterIssues = new IssueList(ContentFiles.letter, sink);
-  const letter = parseLetter(await readJson(source.read, letterIssues), letterIssues, {
-    folder: folderOf(ContentFiles.letter),
-    characterIds: Object.keys(characters),
-  });
   letter.photos.forEach((photo, i) => checkPhoto(photo, letterIssues, `photos[${i}]`));
 
   const secretIssues = new IssueList(ContentFiles.secrets, sink);
@@ -120,7 +123,9 @@ export async function validateContent(source: ContentSource): Promise<Validation
 }
 
 function photosOf(steps: readonly InteractionAction[]): PhotoItem[] {
-  return steps.flatMap((step) => (step.type === 'photos' ? step.photos : []));
+  return steps.flatMap((step) =>
+    step.type === 'photos' || step.type === 'gallery' ? step.photos : [],
+  );
 }
 
 export function checkPhotoFile(

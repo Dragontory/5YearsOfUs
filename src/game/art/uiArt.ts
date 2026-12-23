@@ -53,6 +53,26 @@ export function paintPanel(): PixelBuffer {
   );
 }
 
+/**
+ * 18×18 nine-slice frame for the anniversary card (6 px border): an outlined rose frame,
+ * a gold line inside it and a light rim around the paper.
+ */
+export function paintCardFrame(): PixelBuffer {
+  const edge = 'ofFgr' + 'p'.repeat(8) + 'rgFfo';
+  const rim = 'ofFg' + 'r'.repeat(10) + 'gFfo';
+  const gold = 'ofF' + 'g'.repeat(12) + 'Ffo';
+  const light = 'off' + 'F'.repeat(12) + 'ffo';
+  const top = ['..' + 'o'.repeat(14) + '..', '.o' + 'f'.repeat(14) + 'o.', light, gold, rim];
+  return grid([...top, ...Array.from({ length: 8 }, () => edge), ...[...top].reverse()], {
+    o: UI_COLORS.outline,
+    f: UI_COLORS.frame,
+    F: UI_COLORS.frameLight,
+    g: UI_COLORS.gold,
+    r: UI_COLORS.rim,
+    p: UI_COLORS.paper,
+  });
+}
+
 /** 8×8 nine-slice name plate (3 px border): a rose plate with a highlight edge. */
 export function paintPlate(): PixelBuffer {
   return grid(

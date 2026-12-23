@@ -38,7 +38,7 @@ function readCredits(object: JsonObject, context: ReadContext): CreditSection[] 
   });
 }
 
-const DEFAULT_LETTER: AnniversaryLetter = {
+export const DEFAULT_LETTER: AnniversaryLetter = {
   title: 'Happy 5 Years!',
   headline: '[INSERT CARD HEADLINE]',
   letter: ['[INSERT PERSONAL ANNIVERSARY MESSAGE]'],

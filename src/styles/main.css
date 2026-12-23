@@ -2688,3 +2688,799 @@ body {
   animation: none;
   transition: none;
 }
+
+/* ══ The ending: memories, the title, the anniversary card ══════════════════ */
+
+/* ── Memory montage: each photo to the middle, then out among the others ──── */
+
+.montage {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  transition: opacity 700ms ease;
+  animation: ui-fade 500ms ease-out;
+}
+
+.montage.is-leaving {
+  opacity: 0;
+}
+
+.montage__backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgb(46 28 58 / 62%) 0%,
+    rgb(18 12 30 / 82%) 70%,
+    rgb(12 8 22 / 90%) 100%
+  );
+}
+
+.montage__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.montage__card {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--px));
+  width: calc(132 * var(--px));
+  margin: calc(-62 * var(--px)) 0 0 calc(-66 * var(--px));
+  padding: calc(6 * var(--px)) calc(6 * var(--px)) calc(4 * var(--px));
+  background: #fffdf9;
+  box-shadow:
+    0 0 0 var(--px) #dcc3b6,
+    0 calc(3 * var(--px)) 0 calc(var(--px) * -1) rgb(0 0 0 / 35%),
+    0 0 calc(18 * var(--px)) rgb(255 214 160 / 35%);
+  transform: rotate(var(--arrive-tilt));
+  transition: transform 1100ms cubic-bezier(0.45, 0, 0.25, 1);
+  animation: montage-arrive 800ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.montage__card.is-settled {
+  transform: translate(calc(var(--x) * 480 * var(--px)), calc(var(--y) * 270 * var(--px)))
+    scale(0.34) rotate(var(--tilt));
+}
+
+.montage__photo {
+  width: calc(120 * var(--px));
+  height: calc(88 * var(--px));
+}
+
+.montage__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-height: calc(64 * var(--px));
+  overflow: hidden;
+  line-height: calc(12 * var(--px));
+  text-align: center;
+  transition:
+    opacity 400ms ease,
+    max-height 900ms ease;
+}
+
+.montage__card.is-settled .montage__caption {
+  max-height: 0;
+  opacity: 0;
+}
+
+.montage__title {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--ui-ink);
+  overflow-wrap: anywhere;
+}
+
+.montage__place {
+  color: var(--ui-ink-soft);
+  font-size: calc(var(--ui-font-size) * 0.85);
+}
+
+.montage__skip,
+.anniversary__done {
+  padding: 0 calc(6 * var(--px));
+  color: var(--ui-paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.montage__skip {
+  position: absolute;
+  right: calc(8 * var(--px));
+  bottom: calc(8 * var(--px));
+  min-width: 44px;
+  min-height: max(calc(16 * var(--px)), 40px);
+}
+
+.montage__skip:active,
+.anniversary__done:active,
+.anniversary__close:active,
+.ending-choice__button:active {
+  transform: translateY(var(--px));
+}
+
+@keyframes montage-arrive {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    translate: 0 calc(14 * var(--px));
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+.montage.is-still,
+.montage.is-still .montage__card {
+  animation: ui-fade 300ms ease-out both;
+}
+
+.montage.is-still .montage__card {
+  transition: opacity 300ms ease;
+}
+
+.montage.is-still .montage__card.is-settled {
+  opacity: 0;
+  transform: rotate(var(--arrive-tilt));
+}
+
+/* ── "Happy 5 Years!": letter by letter, with a glow ──────────────────────── */
+
+.title-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--px));
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+
+.title-reveal.is-leaving {
+  opacity: 0;
+}
+
+.title-reveal__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 50%,
+    rgb(255 196 150 / 16%) 0%,
+    rgb(60 30 70 / 48%) 45%,
+    rgb(14 10 26 / 80%) 100%
+  );
+  animation: ui-fade 900ms ease-out both;
+}
+
+.title-reveal__heart {
+  position: relative;
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+  background: var(--icon-heart-gold) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation:
+    title-heart-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both,
+    title-heartbeat 1.6s ease-in-out 900ms infinite;
+}
+
+.title-reveal__title {
+  position: relative;
+  margin: 0;
+  color: var(--ui-gold);
+  font-size: calc(var(--ui-font-size) * 3);
+  font-weight: normal;
+  line-height: calc(48 * var(--px));
+  white-space: nowrap;
+  text-shadow:
+    0 calc(3 * var(--px)) 0 #a8667a,
+    0 calc(6 * var(--px)) 0 #4a2c45,
+    0 0 calc(16 * var(--px)) rgb(255 206 140 / 70%);
+}
+
+.title-reveal__letter {
+  display: inline-block;
+  animation:
+    title-letter 650ms cubic-bezier(0.2, 0.9, 0.3, 1.4) calc(var(--i) * 70ms) both,
+    title-float 2.6s ease-in-out calc(var(--i) * 90ms + 1200ms) infinite;
+}
+
+.title-reveal__date {
+  position: relative;
+  margin: 0;
+  color: var(--ui-cream);
+  font-size: calc(var(--ui-font-size) * 1);
+  letter-spacing: var(--px);
+  text-shadow:
+    0 var(--px) 0 #4a2c45,
+    0 0 calc(6 * var(--px)) rgb(20 10 30 / 90%);
+  animation: ui-fade 900ms ease-out calc(var(--i) * 70ms + 300ms) both;
+}
+
+.title-reveal.is-whole .title-reveal__letter,
+.title-reveal.is-whole .title-reveal__date {
+  opacity: 1;
+}
+
+.title-reveal.is-still *,
+.title-reveal.is-whole .title-reveal__date {
+  animation: none;
+}
+
+.title-reveal.is-whole .title-reveal__letter {
+  animation: title-float 2.6s ease-in-out calc(var(--i) * 90ms) infinite;
+}
+
+.title-reveal.is-still .title-reveal__letter {
+  animation: none;
+}
+
+@keyframes title-letter {
+  from {
+    opacity: 0;
+    scale: 1.6;
+    translate: 0 calc(-10 * var(--px));
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes title-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 calc(-2 * var(--px));
+  }
+}
+
+@keyframes title-heart-in {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes title-heartbeat {
+  0%,
+  60%,
+  100% {
+    scale: 1;
+  }
+
+  20% {
+    scale: 1.15;
+  }
+
+  40% {
+    scale: 0.95;
+  }
+}
+
+/* ── The anniversary card ─────────────────────────────────────────────────── */
+
+.anniversary {
+  --card-font: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  --card-ink: #4a2f48;
+  --card-rose: #a8506a;
+
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  animation: ui-fade 400ms ease-out;
+}
+
+.anniversary__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 10 26 / 66%);
+}
+
+.anniversary__card {
+  position: absolute;
+  top: calc(50% - 7 * var(--px));
+  left: 50%;
+  width: min(calc(404 * var(--px)), calc(100% - 12 * var(--px)));
+  height: min(calc(232 * var(--px)), calc(100% - 34 * var(--px)));
+  border: calc(6 * var(--px)) solid transparent;
+  border-image: var(--ui-card-frame) 6 fill / calc(6 * var(--px)) stretch;
+  image-rendering: pixelated;
+  translate: -50% -50%;
+  filter: drop-shadow(0 calc(4 * var(--px)) 0 rgb(0 0 0 / 35%));
+  animation: anniversary-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.anniversary__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(17 * var(--px)),
+      rgb(201 123 144 / 12%) calc(17 * var(--px)),
+      rgb(201 123 144 / 12%) calc(18 * var(--px))
+    ),
+    #fff8ef;
+  opacity: 0;
+  transition: opacity 700ms ease 500ms;
+}
+
+.anniversary__card.has-photos .anniversary__inside {
+  grid-template-columns: calc(122 * var(--px)) 1fr;
+}
+
+.anniversary.is-opening .anniversary__inside,
+.anniversary.is-open .anniversary__inside {
+  opacity: 1;
+}
+
+.anniversary__photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: center;
+  gap: calc(10 * var(--px)) calc(6 * var(--px));
+  padding: calc(8 * var(--px)) calc(6 * var(--px)) calc(8 * var(--px)) calc(8 * var(--px));
+  border-right: var(--px) dashed rgb(168 102 122 / 45%);
+}
+
+.anniversary__photos[hidden] {
+  display: none;
+}
+
+.anniversary__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2 * var(--px));
+  padding: calc(3 * var(--px)) calc(3 * var(--px)) calc(2 * var(--px));
+  border: 0;
+  background: #fffdf9;
+  box-shadow:
+    0 0 0 var(--px) #dcc3b6,
+    0 calc(2 * var(--px)) 0 rgb(0 0 0 / 12%);
+  color: var(--ui-ink-soft);
+  font: inherit;
+  font-size: calc(var(--ui-font-size) * 0.75);
+  line-height: calc(10 * var(--px));
+  cursor: pointer;
+  rotate: calc((var(--i) - 1.5) * 2.2deg);
+  transition:
+    rotate 160ms ease,
+    translate 160ms ease;
+}
+
+.anniversary__photo:only-child {
+  grid-column: 1 / 3;
+  justify-self: center;
+}
+
+.anniversary__photo.is-selected,
+.anniversary__photo:hover {
+  rotate: 0deg;
+  box-shadow:
+    0 0 0 var(--px) var(--ui-rose),
+    0 0 0 calc(2 * var(--px)) var(--ui-gold);
+  translate: 0 calc(-2 * var(--px));
+}
+
+.anniversary__thumb {
+  width: calc(44 * var(--px));
+  height: calc(34 * var(--px));
+}
+
+.anniversary__photo:only-child .anniversary__thumb {
+  width: calc(88 * var(--px));
+  height: calc(66 * var(--px));
+}
+
+.anniversary__caption {
+  overflow: hidden;
+  max-width: calc(46 * var(--px));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.anniversary__photo:only-child .anniversary__caption {
+  max-width: calc(90 * var(--px));
+}
+
+.anniversary__page {
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(8 * var(--px)) calc(14 * var(--px)) calc(10 * var(--px));
+  color: var(--card-ink);
+  font-family: var(--card-font);
+  font-size: calc(13 * var(--px));
+  line-height: 1.3;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ui-rose) transparent;
+  scrollbar-width: thin;
+  outline: none;
+}
+
+.anniversary__date {
+  margin: 0;
+  color: var(--ui-ink-soft);
+  font-family: var(--ui-font);
+  font-size: var(--ui-font-size);
+  line-height: var(--ui-line);
+  text-align: right;
+}
+
+.anniversary__headline {
+  margin: calc(2 * var(--px)) 0 calc(6 * var(--px));
+  color: var(--card-rose);
+  font-size: calc(22 * var(--px));
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.anniversary__body p {
+  margin: 0 0 calc(6 * var(--px));
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.anniversary__sign {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(8 * var(--px));
+}
+
+.anniversary__signature {
+  position: relative;
+  margin: 0;
+  padding-right: calc(14 * var(--px));
+  color: var(--card-rose);
+  font-size: calc(17 * var(--px));
+  font-weight: 600;
+  white-space: pre-line;
+  text-align: right;
+}
+
+.anniversary__signature::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: calc(4 * var(--px));
+  width: calc(10 * var(--px));
+  height: calc(10 * var(--px));
+  background: var(--icon-heart-rose) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.anniversary__done {
+  display: block;
+  margin: calc(10 * var(--px)) auto 0;
+  min-height: max(calc(16 * var(--px)), 32px);
+  font-family: var(--ui-font);
+  font-size: var(--ui-font-size);
+}
+
+/* The cover: swings open from its left edge like a card. */
+.anniversary__cover {
+  position: absolute;
+  inset: calc(-1 * var(--px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--px));
+  background:
+    radial-gradient(circle at 50% 42%, rgb(255 224 138 / 30%) 0%, transparent 55%),
+    repeating-linear-gradient(
+      45deg,
+      #c97b90 0,
+      #c97b90 calc(6 * var(--px)),
+      #c27389 calc(6 * var(--px)),
+      #c27389 calc(12 * var(--px))
+    );
+  box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--ui-gold);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition:
+    transform 1400ms cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 500ms ease 950ms;
+}
+
+.anniversary.is-opening .anniversary__cover {
+  opacity: 0;
+  transform: perspective(calc(900 * var(--px))) rotateY(-165deg);
+}
+
+.anniversary.is-open .anniversary__cover {
+  visibility: hidden;
+}
+
+.anniversary__cover-heart {
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+  background: var(--icon-heart-gold) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: title-heartbeat 1.6s ease-in-out infinite;
+}
+
+.anniversary__cover-title {
+  margin: 0;
+  color: var(--ui-paper);
+  font-size: calc(var(--ui-font-size) * 2);
+  line-height: calc(32 * var(--px));
+  text-shadow: 0 calc(2 * var(--px)) 0 #7d3f55;
+}
+
+.anniversary__cover-line {
+  width: calc(80 * var(--px));
+  height: var(--px);
+  background: var(--ui-gold);
+  box-shadow: 0 var(--px) 0 #7d3f55;
+}
+
+/* Hearts in the corners, and sparkles round the edge. */
+.anniversary__corner {
+  position: absolute;
+  width: calc(12 * var(--px));
+  height: calc(12 * var(--px));
+  background: var(--icon-heart-gold) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.anniversary__corner--tl {
+  top: calc(-11 * var(--px));
+  left: calc(-11 * var(--px));
+}
+
+.anniversary__corner--tr {
+  top: calc(-11 * var(--px));
+  right: calc(-11 * var(--px));
+}
+
+.anniversary__corner--bl {
+  bottom: calc(-11 * var(--px));
+  left: calc(-11 * var(--px));
+}
+
+.anniversary__corner--br {
+  right: calc(-11 * var(--px));
+  bottom: calc(-11 * var(--px));
+}
+
+.anniversary__sparkles {
+  position: absolute;
+  inset: calc(-14 * var(--px));
+  pointer-events: none;
+}
+
+.anniversary__sparkle {
+  position: absolute;
+  width: calc(5 * var(--px));
+  height: calc(5 * var(--px));
+  background: var(--ui-gold);
+  clip-path: polygon(
+    40% 0,
+    60% 0,
+    60% 40%,
+    100% 40%,
+    100% 60%,
+    60% 60%,
+    60% 100%,
+    40% 100%,
+    40% 60%,
+    0 60%,
+    0 40%,
+    40% 40%
+  );
+  opacity: 0;
+  animation: card-twinkle 2.8s ease-in-out calc(var(--i) * 470ms + 1600ms) infinite;
+}
+
+.anniversary__sparkle:nth-child(1) {
+  top: 8%;
+  left: 30%;
+}
+
+.anniversary__sparkle:nth-child(2) {
+  top: 2%;
+  right: 18%;
+}
+
+.anniversary__sparkle:nth-child(3) {
+  top: 48%;
+  right: 0;
+}
+
+.anniversary__sparkle:nth-child(4) {
+  right: 36%;
+  bottom: 1%;
+}
+
+.anniversary__sparkle:nth-child(5) {
+  bottom: 12%;
+  left: 6%;
+}
+
+.anniversary__sparkle:nth-child(6) {
+  top: 30%;
+  left: 0;
+}
+
+@keyframes card-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes anniversary-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+    translate: -50% calc(-50% + 18 * var(--px));
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: -50% -50%;
+  }
+}
+
+.anniversary__hint {
+  position: absolute;
+  bottom: calc(3 * var(--px));
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: var(--ui-cream);
+  text-align: center;
+  text-shadow: 0 var(--px) 0 rgb(0 0 0 / 60%);
+}
+
+.anniversary__touch {
+  display: none;
+}
+
+.anniversary__close {
+  position: absolute;
+  top: calc(4 * var(--px));
+  right: calc(4 * var(--px));
+  width: max(44px, calc(18 * var(--px)));
+  height: max(44px, calc(18 * var(--px)));
+  padding: 0;
+  color: var(--ui-paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .anniversary__keys {
+    display: none;
+  }
+
+  .anniversary__touch {
+    display: inline;
+  }
+}
+
+/* A photo opened from the card shows in the photo viewer, over the game: the card waits. */
+.anniversary.is-viewing {
+  visibility: hidden;
+}
+
+.anniversary.is-still,
+.anniversary.is-still .anniversary__card,
+.anniversary.is-still .anniversary__sparkle,
+.anniversary.is-still .anniversary__cover-heart {
+  animation: none;
+}
+
+.anniversary.is-still .anniversary__inside,
+.anniversary.is-still .anniversary__photo {
+  transition: none;
+}
+
+/* ── After the ending: watch again, read the card, or stay ────────────────── */
+
+.ending-choice {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10 * var(--px));
+  pointer-events: auto;
+  translate: -50% 0;
+  animation: ui-rise 160ms ease-out;
+}
+
+.ending-choice__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--px));
+  padding: calc(2 * var(--px)) calc(8 * var(--px)) calc(3 * var(--px));
+}
+
+.ending-choice__title,
+.ending-choice__hint {
+  margin: 0;
+}
+
+.ending-choice__title {
+  color: var(--ui-rose);
+}
+
+.ending-choice__hint {
+  color: var(--ui-ink-soft);
+}
+
+.ending-choice__row {
+  display: flex;
+  gap: calc(6 * var(--px));
+}
+
+.ending-choice__button {
+  min-height: max(calc(18 * var(--px)), 32px);
+  padding: 0 calc(6 * var(--px));
+  border: calc(3 * var(--px)) solid transparent;
+  border-image: var(--ui-plate) 3 fill / calc(3 * var(--px)) stretch;
+  background: none;
+  image-rendering: pixelated;
+  color: var(--ui-paper);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ending-choice__button.is-selected {
+  border-image-source: var(--ui-plate-selected);
+  color: var(--ui-ink);
+}
+
+@media (pointer: coarse) {
+  .ending-choice__hint {
+    display: none;
+  }
+}
+
+.reduced-motion .ending-choice,
+.reduced-motion .montage,
+.reduced-motion .anniversary {
+  animation: none;
+}

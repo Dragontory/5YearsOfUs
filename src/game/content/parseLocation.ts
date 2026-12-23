@@ -31,7 +31,7 @@ import {
   readText,
   type ReadContext,
 } from './read';
-import type { InteractionContent, LocationContent } from './types';
+import type { DialogueAction, EndingContent, InteractionContent, LocationContent } from './types';
 
 const ICONS: readonly IndicatorIcon[] = ['talk', 'read', 'inspect', 'memory'];
 const EFFECTS: readonly InteractionEffect[] = ['shake', 'sparkle'];
@@ -47,6 +47,8 @@ const STEP_TYPES = [
   'sit',
   'gallery',
   'light-the-way',
+  'memories',
+  'ending',
 ] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -87,6 +89,7 @@ export function parseLocation(
     'interactions',
     'journeyOn',
     'finale',
+    'ending',
   ]);
   if (!object) return fallback;
 
@@ -126,6 +129,8 @@ export function parseLocation(
     object.finale === undefined
       ? []
       : parseSteps(object.finale, at(root, 'finale'), scope, undefined);
+  const ending =
+    object.ending === undefined ? undefined : parseEnding(object.ending, at(root, 'ending'), scope);
   return {
     ...fallback,
     displayName: readText(object, 'displayName', root) ?? fallback.displayName,
@@ -133,6 +138,50 @@ export function parseLocation(
     interactions,
     ...(journeyOn ? { journeyOn } : {}),
     ...(finale.length > 0 ? { finale } : {}),
+    ...(ending ? { ending } : {}),
+  };
+}
+
+/**
+ * The ending's words: what they say when they meet (required), while they look at the
+ * stars together, and after the card. Each is like a dialogue step without its type.
+ */
+function parseEnding(
+  value: unknown,
+  context: ReadContext,
+  scope: ContentScope,
+): EndingContent | undefined {
+  const object = readObject(value, context, ['conversation', 'together', 'afterwards']);
+  if (!object) return undefined;
+  const words = (key: string, required: boolean): DialogueAction | undefined => {
+    const here = at(context, key);
+    if (object[key] === undefined) {
+      if (required) here.issues.error(here.path, `The ending needs "${key}": what they say.`);
+      return undefined;
+    }
+    const part = readObject(object[key], here, ['speaker', 'expression', 'pages']);
+    if (!part) return undefined;
+    const speaker = readSpeaker(part, here, scope);
+    const expression = readChoice(part, 'expression', EXPRESSIONS, here);
+    const pages = parsePages(part.pages, at(here, 'pages'), scope);
+    if (pages.length === 0) {
+      here.issues.error(here.path, 'These words have no pages, so they are left out.');
+      return undefined;
+    }
+    return {
+      type: 'dialogue',
+      ...(speaker !== undefined ? { speaker } : {}),
+      ...(expression ? { expression } : {}),
+      pages,
+    };
+  };
+  const conversation = words('conversation', true);
+  const together = words('together', false);
+  const afterwards = words('afterwards', false);
+  return {
+    ...(conversation ? { conversation } : {}),
+    ...(together ? { together } : {}),
+    ...(afterwards ? { afterwards } : {}),
   };
 }
 
@@ -386,6 +435,18 @@ function parseStep(
         ...(title !== undefined ? { title } : {}),
         photos: photos.slice(0, GALLERY_PHOTOS),
       };
+    }
+    case 'memories': {
+      const object = readObject(value, context, ['type', 'chapter', 'title']);
+      if (!object) return undefined;
+      const chapter = readInteger(object, 'chapter', context, { min: 1, max: 10 });
+      const title = readText(object, 'title', context, { required: false });
+      if (chapter === undefined) return undefined;
+      return { type, chapter, ...(title !== undefined ? { title } : {}) };
+    }
+    case 'ending': {
+      const object = readObject(value, context, ['type']);
+      return object ? { type } : undefined;
     }
     case 'light-the-way':
     case 'fireworks':

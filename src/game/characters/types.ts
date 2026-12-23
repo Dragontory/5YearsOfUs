@@ -61,4 +61,9 @@ export interface CharacterDefinition {
 export type View = 'front' | 'side' | 'back';
 
 export type LegPose = 'stand' | 'stepA' | 'stepB';
-export type ArmPose = 'stand' | 'swingA' | 'swingB';
+/**
+ * Arms: standing, swinging (walking), around someone in a hug (from the side), or the
+ * arm on the left or right of the picture reaching out to hold a hand (from the front or
+ * behind). Where a pose doesn't apply to a view, that view stands.
+ */
+export type ArmPose = 'stand' | 'swingA' | 'swingB' | 'hug' | 'reach-left' | 'reach-right';
