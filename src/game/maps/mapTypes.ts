@@ -82,6 +82,16 @@ export interface MapDefinition {
    * name. Where regions overlap, the first in the list wins.
    */
   readonly regions: readonly MapRegion[];
+  /** Hidden stars (see secrets.json), found by walking onto them. */
+  readonly stars: readonly MapStar[];
+  /** Little animals that follow her once she has made friends with them. */
+  readonly pets: readonly MapPet[];
+  /**
+   * A hidden way up into the sky (the anniversary garden): a gate in the balustrade at
+   * (x, y) and (x + 1, y), and a stair of light from just above it to the top of the map,
+   * two tiles wide. Both stay closed and dark until the secret is found.
+   */
+  readonly secretPath?: MapPoint;
   /** Animals wandering about their exhibits (or dancers on a stage). */
   readonly animals: readonly MapAnimalGroup[];
   /**
@@ -128,6 +138,24 @@ export interface MapHorizon {
 }
 
 /** A named rectangle of tiles. */
+/** A hidden star at a tile (its message is in secrets.json, by id). */
+export interface MapStar {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+export const PET_KINDS = ['kitten'] as const;
+export type PetKind = (typeof PET_KINDS)[number];
+
+/** A little animal at a tile; its interaction (talking to it) makes friends with it. */
+export interface MapPet {
+  readonly kind: PetKind;
+  readonly x: number;
+  readonly y: number;
+  readonly interaction?: string;
+}
+
 export interface MapRegion {
   readonly name: string;
   readonly x: number;
@@ -196,7 +224,11 @@ export interface MapDecal {
   readonly y: number;
 }
 
-export const EXIT_TARGETS = ['next', 'previous'] as const;
+/**
+ * Where an exit leads: the next or previous chapter, or the secret place (from the
+ * garden's secret path; back from there is "previous").
+ */
+export const EXIT_TARGETS = ['next', 'previous', 'secret'] as const;
 export type ExitTarget = (typeof EXIT_TARGETS)[number];
 
 /**

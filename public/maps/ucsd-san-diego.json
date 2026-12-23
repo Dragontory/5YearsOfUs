@@ -383,6 +383,7 @@
   "characters": [
     { "character": "him", "x": 76, "y": 52, "facing": "down", "interaction": "companion" }
   ],
+  "stars": [{ "id": "star-4", "x": 92, "y": 2 }],
   "exits": [
     {
       "to": "previous",

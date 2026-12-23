@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from './settings';
  * When the shape changes, bump SAVE_VERSION and add a migration (see migrations.ts), so
  * existing saves carry over.
  */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SavedPosition {
   /** Feet position in world pixels. */
@@ -31,8 +31,13 @@ export interface SaveData {
   readonly interactions: Readonly<Record<string, number>>;
   /** Collected memories ("location/interaction"), in the order they were found. */
   readonly memories: readonly string[];
-  /** Hidden stars found (Iteration 19). */
+  /** Hidden stars found, by id, in the order they were found. */
   readonly stars: readonly string[];
+  /**
+   * The secret path in the garden has been revealed (all five stars and the main
+   * ending), version 4 and later. From then on it stays open.
+   */
+  readonly secretPath: boolean;
   /** Animals spotted ("location/animal", e.g. "zoo/giraffe"), version 3 and later. */
   readonly spotted: readonly string[];
   /** Endings seen (Iterations 18 and 19). */
@@ -52,6 +57,7 @@ export function emptySave(firstLocation: string, settings: Settings = DEFAULT_SE
     interactions: {},
     memories: [],
     stars: [],
+    secretPath: false,
     spotted: [],
     endings: { main: false, secret: false },
     settings,
@@ -123,6 +129,7 @@ export function sanitizeSave(raw: unknown, firstLocation: string): Sanitized {
     interactions,
     memories: strings('memories'),
     stars: strings('stars'),
+    secretPath: value.secretPath === true,
     spotted: strings('spotted'),
     endings: { main: endings?.main === true, secret: endings?.secret === true },
     settings: settings.settings,

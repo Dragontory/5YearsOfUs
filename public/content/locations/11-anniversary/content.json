@@ -269,6 +269,56 @@
           "pages": ["[INSERT A LINE ABOUT SITTING BY THE POND]"]
         }
       ]
+    },
+    {
+      "id": "old-gate",
+      "icon": "inspect",
+      "_note": "The old gate in the balustrade. Each visit says the next line; the last repeats.",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "pages": [
+              "An old iron gate in the balustrade, locked. Round its arch are five little hollows, shaped like stars."
+            ]
+          }
+        ],
+        [
+          {
+            "type": "dialogue",
+            "pages": ["Beyond the gate there's nothing but sky... isn't there?"]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kitten",
+      "icon": "talk",
+      "_note": "The kitten by the pond. After the first visit it follows her around. Each visit says the next line; the last repeats.",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "pages": ["A little white kitten! It blinks up at her, then rubs against her shoes."]
+          },
+          { "type": "effect", "effect": "sparkle" },
+          { "type": "dialogue", "pages": ["[INSERT A NAME OR LINE FOR THE KITTEN]"] }
+        ],
+        [{ "type": "dialogue", "pages": ["The kitten purrs, very pleased with itself."] }],
+        [{ "type": "dialogue", "pages": ["Mrrp!"] }]
+      ]
+    },
+    {
+      "id": "tucked-photo",
+      "icon": "inspect",
+      "_note": "A photo tucked under a blossom tree, off in a corner.",
+      "steps": [
+        { "type": "dialogue", "pages": ["Something is tucked under the blossom tree... a photo!"] },
+        {
+          "type": "photos",
+          "photos": [{ "src": "[INSERT HIDDEN PHOTOGRAPH]", "caption": "[INSERT CAPTION]" }]
+        }
+      ]
     }
   ]
 }

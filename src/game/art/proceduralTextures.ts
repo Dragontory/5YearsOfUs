@@ -164,6 +164,22 @@ import {
 import { paintMarketTileset } from './marketTileset';
 import { paintGardenTileset } from './gardenTileset';
 import {
+  KITTEN_FRAME,
+  paintBookStand,
+  paintBrightStar,
+  paintCarvedTree,
+  paintFoldedNote,
+  paintHiddenStar,
+  paintKittenSheet,
+  paintSecretGate,
+  paintSocketStar,
+  paintStarStair,
+  paintStarStep,
+  paintStargazingBench,
+  paintTelescope,
+  paintTuckedPhoto,
+} from './secretArt';
+import {
   paintBlossomTree,
   paintFairyLights,
   paintFloatingCandles,
@@ -518,6 +534,11 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'keepsake-castle': () => paintKeepsake('keepsake-castle'),
   'keepsake-shell': () => paintKeepsake('keepsake-shell'),
   'keepsake-boba': () => paintKeepsake('keepsake-boba'),
+  'stargazing-bench': paintStargazingBench,
+  telescope: paintTelescope,
+  'book-stand': paintBookStand,
+  'folded-note': paintFoldedNote,
+  'tucked-photo': paintTuckedPhoto,
 };
 
 /** Way lights once lit (see PropSpec.way), by kind. */
@@ -556,6 +577,7 @@ export const DECAL_PAINTERS: Readonly<Record<DecalKind, () => PixelBuffer>> = {
   shells: paintShells,
   footprints: paintFootprints,
   'heart-plaza': paintHeartPlaza,
+  'star-stair': paintStarStair,
 };
 
 const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
@@ -564,6 +586,7 @@ const INDICATOR_ICONS = Object.keys(GLYPHS) as IndicatorIcon[];
 export const LETTERED_PAINTERS: Partial<
   Record<PropKind, (lines: readonly string[]) => PixelBuffer>
 > = {
+  'carved-tree': paintCarvedTree,
   'shop-red': (lines) => paintShop('red', lines[0] ?? ''),
   'shop-green': (lines) => paintShop('green', lines[0] ?? ''),
   'shop-blue': (lines) => paintShop('blue', lines[0] ?? ''),
@@ -677,6 +700,12 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Firefly, () => paintFirefly()],
     [TextureKeys.Steam, paintSteamPuff],
     [TextureKeys.Smoke, paintSmokePuff],
+    [TextureKeys.HiddenStar, paintHiddenStar],
+    [TextureKeys.StarStep, paintStarStep],
+    [TextureKeys.SocketStar, paintSocketStar],
+    [TextureKeys.BrightStar, paintBrightStar],
+    [TextureKeys.SecretGate, () => paintSecretGate(false)],
+    [TextureKeys.SecretGateOpen, () => paintSecretGate(true)],
     ...Object.entries(PROP_PAINTERS).map(([kind, paint]): [string, () => PixelBuffer] => [
       propTextureKey(kind as PropKind),
       paint,
@@ -724,6 +753,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Ducks, paintDuckSheet, DUCK_FRAME],
     [TextureKeys.Leaf, paintLeafSheet, LEAF_FRAME],
     [TextureKeys.Squirrel, paintSquirrelSheet, SQUIRREL_FRAME],
+    [TextureKeys.Kitten, paintKittenSheet, KITTEN_FRAME],
     ...ANIMAL_KINDS.map((kind): [string, () => PixelBuffer, { width: number; height: number }] => [
       animalTextureKey(kind),
       () => paintAnimalSheet(kind),

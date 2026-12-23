@@ -32,4 +32,14 @@ export const TextureKeys = {
   /** A wisp of steam (or, grey, of smoke) rising from food (chapter 10). */
   Steam: 'fx-steam',
   Smoke: 'fx-smoke',
+  /** The hidden stars and the secret (see secretArt.ts). */
+  HiddenStar: 'secret-star',
+  /** One step of the stair of light (two tiles wide). */
+  StarStep: 'secret-star-step',
+  SocketStar: 'secret-socket-star',
+  BrightStar: 'secret-bright-star',
+  SecretGate: 'secret-gate',
+  SecretGateOpen: 'secret-gate-open',
+  /** The kitten that follows her: a sheet of frames. */
+  Kitten: 'pet-kitten',
 } as const;

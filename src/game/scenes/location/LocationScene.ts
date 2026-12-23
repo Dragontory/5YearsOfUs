@@ -3,12 +3,23 @@ import type { CharacterDefinition } from '../../characters/types';
 import { COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
 import { GAME_CONFIG } from '../../config/gameConfig';
 import { RegistryKeys } from '../../config/registryKeys';
-import { nextChapter, previousChapter, type LocationEntry } from '../../content/locations';
+import {
+  arrivalVia,
+  nextChapter,
+  previousChapter,
+  secretPlace,
+  type LocationEntry,
+} from '../../content/locations';
 import { buildMemories, foundMemoryPhotos, montageCards } from '../../content/memories';
 import { DEFAULT_LETTER } from '../../content/parseSpecial';
 import { spottingCard, type SpottingEntry } from '../../content/spotting';
 import { toInteractionDefinition } from '../../content/toInteraction';
-import type { AnniversaryLetter, InteractionContent, LocationContent } from '../../content/types';
+import {
+  STAR_COUNT,
+  type AnniversaryLetter,
+  type InteractionContent,
+  type LocationContent,
+} from '../../content/types';
 import { Character } from '../../entities/Character';
 import { createActionHandlers, type InteractionContext } from '../../interactions/actionHandlers';
 import { toDialogueLines } from '../../interactions/dialogueLines';
@@ -26,7 +37,13 @@ import {
   type InteractionEvent,
 } from '../../interactions/InteractionSystem';
 import type { AnimalKind } from '../../maps/animals';
-import type { MapDefinition, MapLight, MapPlacement, MapRegion } from '../../maps/mapTypes';
+import type {
+  MapDefinition,
+  MapLight,
+  MapPlacement,
+  MapRegion,
+  MapStar,
+} from '../../maps/mapTypes';
 import { iceBounds, isIceAt } from '../../maps/ice';
 import { MealTogether } from '../../minigames/meal/MealTogether';
 import { SkateTogether } from '../../minigames/skating/SkateTogether';
@@ -44,8 +61,10 @@ import type { TouchControls } from '../../systems/TouchControls';
 import type { DialoguePresenter } from '../../ui/dialogue';
 import { DialogueBox } from '../../ui/dialogue/DialogueBox';
 import { AnniversaryCard, type CardContent } from '../../ui/ending/AnniversaryCard';
+import { HandwrittenLetter } from '../../ui/ending/HandwrittenLetter';
 import { EndingChoice } from '../../ui/ending/EndingChoice';
 import { MemoryMontage } from '../../ui/ending/MemoryMontage';
+import { TelescopeView } from '../../ui/ending/TelescopeView';
 import { TitleReveal } from '../../ui/ending/TitleReveal';
 import { PauseButton } from '../../ui/menu/PauseButton';
 import type { PhotoPresenter } from '../../ui/photos';
@@ -81,6 +100,10 @@ import { Wildlife } from './Wildlife';
 import { LightTheWay, WayLights } from './WayLights';
 import { Animals } from './Animals';
 import { GardenReveal } from './GardenReveal';
+import { HiddenStars } from './HiddenStars';
+import { Pets } from './Pets';
+import { SecretEnding } from './SecretEnding';
+import { SecretPath } from './SecretPath';
 import { Motes } from './Motes';
 import { REUNION_RADIUS, Reunion } from './Reunion';
 import { StarrySky } from './StarrySky';
@@ -141,6 +164,13 @@ export class LocationScene extends Phaser.Scene {
   private montage!: MemoryMontage;
   private titleReveal!: TitleReveal;
   private card!: AnniversaryCard;
+  private handwrittenLetter!: HandwrittenLetter;
+  private telescope!: TelescopeView;
+  private hiddenStars!: HiddenStars;
+  private pets!: Pets;
+  /** The garden's secret gate and stair (only where the map has a secret path). */
+  private secretPath: SecretPath | undefined;
+  private secretEnding!: SecretEnding;
   private endingChoice!: EndingChoice;
   /** The anniversary card's words (for a place with an ending). */
   private letter: AnniversaryLetter = DEFAULT_LETTER;
@@ -264,6 +294,9 @@ export class LocationScene extends Phaser.Scene {
     // In the anniversary garden: the night sky over it, and motes of light drifting up.
     this.sky = new StarrySky(this, map);
     this.motes = new Motes(this, map);
+    this.hiddenStars = new HiddenStars(this, map, (id) => this.progress.stars.includes(id));
+    const counts = new Map(this.progress.counts(this.location));
+    this.pets = new Pets(this, map, (id) => (counts.get(id) ?? 0) > 0);
 
     // Progress: what this chapter needs, and recording the arrival.
     this.required = tracked ? requiredInteractions(this.content, placedInteractions(map)) : [];
@@ -291,6 +324,8 @@ export class LocationScene extends Phaser.Scene {
     this.montage = new MemoryMontage(ui);
     this.titleReveal = new TitleReveal(ui);
     this.card = new AnniversaryCard(ui, this.photos);
+    this.handwrittenLetter = new HandwrittenLetter(ui);
+    this.telescope = new TelescopeView(ui);
     this.endingChoice = new EndingChoice(ui);
     this.rally = new TennisRally({
       scene: this,
@@ -436,6 +471,8 @@ export class LocationScene extends Phaser.Scene {
       montage: this.montage,
       title: this.titleReveal,
       card: this.card,
+      letter: this.handwrittenLetter,
+      handwritten: () => this.letter.handwritten,
       choice: this.endingChoice,
       ending: this.content.ending,
       cardContent: () => this.cardContent(),
@@ -448,6 +485,39 @@ export class LocationScene extends Phaser.Scene {
       },
       reducedMotion: () => preferences.reducedMotion,
     });
+    this.secretEnding = new SecretEnding({
+      scene: this,
+      actions: this.actions,
+      map,
+      players: () => ({ her: this.controlled, ...this.companion() }),
+      companion: this.together,
+      setScripted: (scripted) => {
+        this.scripted = scripted;
+      },
+      focus: (target) => this.cameraFollow.follow(target),
+      sky: this.sky,
+      book: this.card,
+      letter: this.handwrittenLetter,
+      title: this.titleReveal,
+      content: () => this.services.content.secrets.nextChapter,
+      seen: () => this.progress.secretEndingSeen,
+      markSeen: () => this.progress.seeSecretEnding(),
+      reducedMotion: () => preferences.reducedMotion,
+    });
+    this.secretPath = map.secretPath
+      ? new SecretPath(
+          {
+            scene: this,
+            actions: this.actions,
+            obstacles: this.world.obstacles,
+            her: () => this.controlled,
+            focus: (target) => this.cameraFollow.follow(target),
+            opened: () => this.exits.open('secret'),
+            reducedMotion: () => preferences.reducedMotion,
+          },
+          map.secretPath,
+        )
+      : undefined;
 
     // Mini-games: the tennis rally, skating around the rink together, or making a meal.
     const { rally, skating, meal } = this;
@@ -475,6 +545,11 @@ export class LocationScene extends Phaser.Scene {
         way: this.lightingWay,
         memories: { show: (action) => this.showMemories(action) },
         ending: this.reunion,
+        secretEnding: this.secretEnding,
+        telescope: {
+          show: (action) =>
+            this.telescope.show(action, { reducedMotion: preferences.reducedMotion }),
+        },
       },
       characters,
     );
@@ -490,9 +565,24 @@ export class LocationScene extends Phaser.Scene {
     this.exits = new ExitGates(
       this,
       map,
-      (to) => (to === 'next' ? nextChapter(this.location) : previousChapter(this.location)),
-      (to) => to === 'previous' || this.progress.isCompleted(this.location),
+      (to) =>
+        to === 'next'
+          ? nextChapter(this.location)
+          : to === 'secret'
+            ? secretPlace(this.location)
+            : previousChapter(this.location),
+      (to) =>
+        to === 'previous' ||
+        (to === 'secret' ? this.progress.secretPathOpen : this.progress.isCompleted(this.location)),
     );
+    // The secret: the gate's stars (and, once revealed, the open way); in the secret place,
+    // the constellation (once seen), and him, come up the stair with her.
+    this.secretPath?.showFound(this.starsFound());
+    if (this.secretPath && this.progress.secretPathOpen) this.secretPath.showOpen();
+    if (this.location.secret) {
+      if (this.progress.secretEndingSeen) this.secretEnding.showStars();
+      this.together.resume(true);
+    }
     this.exits.setReducedMotion(preferences.reducedMotion);
     this.world.ambience.setReducedMotion(preferences.reducedMotion);
     this.skaters.setReducedMotion(preferences.reducedMotion);
@@ -507,6 +597,8 @@ export class LocationScene extends Phaser.Scene {
     this.steam.setReducedMotion(preferences.reducedMotion);
     this.sky.setReducedMotion(preferences.reducedMotion);
     this.motes.setReducedMotion(preferences.reducedMotion);
+    this.hiddenStars.setReducedMotion(preferences.reducedMotion);
+    this.pets.setReducedMotion(preferences.reducedMotion);
     const unsubscribePreferences = preferences.onChange(() => {
       this.dialogue.setSpeed(preferences.charactersPerSecond);
       this.exits.setReducedMotion(preferences.reducedMotion);
@@ -523,6 +615,8 @@ export class LocationScene extends Phaser.Scene {
       this.steam.setReducedMotion(preferences.reducedMotion);
       this.sky.setReducedMotion(preferences.reducedMotion);
       this.motes.setReducedMotion(preferences.reducedMotion);
+      this.hiddenStars.setReducedMotion(preferences.reducedMotion);
+      this.pets.setReducedMotion(preferences.reducedMotion);
     });
 
     this.cameraFollow = new CameraFollow(this.cameras.main, this.world, this.controlled.sprite, {
@@ -562,6 +656,12 @@ export class LocationScene extends Phaser.Scene {
       this.montage.destroy();
       this.titleReveal.destroy();
       this.card.destroy();
+      this.handwrittenLetter.destroy();
+      this.telescope.destroy();
+      this.hiddenStars.destroy();
+      this.pets.destroy();
+      this.secretPath?.destroy();
+      this.secretEnding.destroy();
       this.endingChoice.destroy();
       this.sky.destroy();
       this.motes.destroy();
@@ -603,6 +703,8 @@ export class LocationScene extends Phaser.Scene {
     this.sitting.update();
     this.lightingWay.update();
     this.reveal.update();
+    this.secretPath?.update();
+    this.secretEnding.update();
     this.reunion.update(delta);
     const showOn = this.showPlaying || this.gallery.isOpen || this.meal.isOpen;
     if (showOn !== this.showOn) {
@@ -613,6 +715,7 @@ export class LocationScene extends Phaser.Scene {
     this.dialogue.update(this.actions, delta);
     this.photos.update(this.actions, delta);
     this.reunion.updateCard();
+    this.telescope.update(this.actions);
     this.gallery.update(this.actions);
     this.meal.update();
     this.rally.update(delta);
@@ -632,6 +735,9 @@ export class LocationScene extends Phaser.Scene {
     this.pushing = keys;
     // The card's letter scrolls with ↑ ↓ held.
     if (this.card.isOpen) this.card.scroll(getMovementVector(this.movementInput.read()).y, delta);
+    if (this.handwrittenLetter.isOpen) {
+      this.handwrittenLetter.scroll(getMovementVector(this.movementInput.read()).y, delta);
+    }
     if (this.scripted) {
       // A walk together moves her.
     } else if (this.leaving) {
@@ -656,6 +762,16 @@ export class LocationScene extends Phaser.Scene {
     this.sky.update(delta);
     this.motes.update(delta);
     this.outdoors.update(delta);
+    this.pets.update(delta, this.controlled, this.controlled.facing);
+    const free =
+      !this.leaving &&
+      !this.inputLock.isLocked &&
+      !this.showPlaying &&
+      !this.scripted &&
+      !this.menuOpen &&
+      !this.together.isWalking;
+    const star = this.hiddenStars.update(delta, this.controlled, free);
+    if (star) void this.findStar(star);
     this.maybeBeginEnding();
     // Walking into another part of the place shows its name (once she can move).
     if (!this.leaving && !this.inputLock.isLocked && !this.showPlaying) {
@@ -700,6 +816,8 @@ export class LocationScene extends Phaser.Scene {
       this.rally.isOpen ||
       this.together.isWalking ||
       this.card.isOpen ||
+      this.handwrittenLetter.isOpen ||
+      this.telescope.isOpen ||
       this.endingChoice.isOpen ||
       this.showPlaying;
     // Skating together keeps the touch controls (she steers), but nothing else.
@@ -764,6 +882,16 @@ export class LocationScene extends Phaser.Scene {
       const anchor = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
       this.interactions.add(areaInteractable(toInteractionDefinition(interaction), rect, anchor));
     }
+    // Little animals: talking to one makes friends with it.
+    for (const pet of this.pets.interactable) {
+      const interaction = content.get(pet.interaction);
+      if (!interaction) continue;
+      this.interactions.add({
+        definition: toInteractionDefinition(interaction),
+        area: pet.area,
+        indicatorAnchor: pet.anchor,
+      });
+    }
     // The cast is in map order: the player first, then map.characters.
     const placements = [map.player, ...map.characters];
     for (const [index, character] of this.cast.entries()) {
@@ -778,6 +906,7 @@ export class LocationScene extends Phaser.Scene {
 
   private readonly onInteractionFinished = ({ id, count }: InteractionEvent): void => {
     this.lastInteraction = `${id} ×${count}`;
+    this.pets.befriend(id);
     const result = this.progress.record(this.location, this.content, this.required, id);
     this.savePosition();
     if (result.memoryCollected) {
@@ -877,6 +1006,67 @@ export class LocationScene extends Phaser.Scene {
       }
     }
     if (firstVisit && this.content.intro.length > 0) await this.playIntro();
+    await this.maybeRevealSecret();
+  }
+
+  /** Hidden stars found so far (of those in secrets.json). */
+  private starsFound(): number {
+    const found = this.progress.stars;
+    return this.starIds().filter((id) => found.includes(id)).length;
+  }
+
+  private starIds(): string[] {
+    return this.services.content.secrets.stars.map((star) => star.id);
+  }
+
+  /**
+   * She has walked onto a hidden star: it rises and bursts into sparkles, and its
+   * message is shown. The last one says that something is waiting.
+   */
+  private async findStar(star: MapStar): Promise<void> {
+    const release = this.inputLock.acquire('star');
+    this.controlled.stop();
+    try {
+      this.progress.collectStar(star.id);
+      await this.hiddenStars.celebrate(star.id);
+      const total = Math.max(STAR_COUNT, this.starIds().length);
+      const found = this.starsFound();
+      const message = this.services.content.secrets.stars.find(
+        (entry) => entry.id === star.id,
+      )?.message;
+      const lines = [{ text: UI_TEXT.stars.found(found, total) }];
+      if (message && message.trim() !== '') lines.push({ text: message });
+      if (found >= total) {
+        lines.push({
+          text: this.progress.mainEndingSeen
+            ? UI_TEXT.stars.allFoundReady
+            : UI_TEXT.stars.allFoundWaiting,
+        });
+      }
+      await this.dialogue.show({ lines });
+      this.secretPath?.showFound(found);
+    } finally {
+      this.savePosition();
+      release();
+    }
+    await this.maybeRevealSecret();
+  }
+
+  /**
+   * In the garden, once every star is found and the main ending seen (the first time
+   * both are true): the secret path is revealed.
+   */
+  private async maybeRevealSecret(): Promise<void> {
+    if (!this.secretPath || !this.progress.secretPathReady(this.starIds())) return;
+    const release = this.inputLock.acquire('secret');
+    this.controlled.stop();
+    try {
+      await this.secretPath.reveal();
+      this.progress.openSecretPath();
+      await this.dialogue.show({ lines: [{ text: UI_TEXT.secretPath.opened }] });
+    } finally {
+      release();
+    }
   }
 
   /**
@@ -904,6 +1094,7 @@ export class LocationScene extends Phaser.Scene {
       this.savePosition();
       release();
     }
+    await this.maybeRevealSecret();
   }
 
   /** What the anniversary card says: letter.json, and the date from game-config.json. */
@@ -951,6 +1142,13 @@ export class LocationScene extends Phaser.Scene {
       this.leave(gate);
       return;
     }
+    if (gate.exit.to === 'secret') {
+      // (The closed gate is in the way; nothing to say about a secret.)
+      const back = feetOnTile(gate.exit.arrive.x, gate.exit.arrive.y);
+      this.controlled.placeAt(back.x, back.y, gate.exit.arrive.facing);
+      this.exits.reset();
+      return;
+    }
     // Not yet: say what's left, then step back inside.
     const remaining = remainingRequired(this.progress.save, this.location.id, this.required);
     const allMemories = remaining.every(
@@ -981,7 +1179,7 @@ export class LocationScene extends Phaser.Scene {
       void travelTo(
         this,
         gate.target,
-        { via: gate.exit.to === 'next' ? 'previous' : 'next' },
+        { via: arrivalVia(this.location, gate.exit.to) },
         {
           id: this.location.id,
           name: this.content.displayName,
@@ -998,7 +1196,9 @@ export class LocationScene extends Phaser.Scene {
       this.sitting.isPlaying ||
       this.lightingWay.isPlaying ||
       this.reveal.isPlaying ||
-      this.reunion.isPlaying
+      this.reunion.isPlaying ||
+      this.secretEnding.isPlaying ||
+      this.secretPath?.isPlaying === true
     );
   }
 

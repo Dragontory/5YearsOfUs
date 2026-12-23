@@ -5,7 +5,8 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 18 of 22 (chapter 11: the anniversary garden and the ending). The game opens on an
+> **Status:** Iteration 19 of 22 (hidden stars, the secret ending and the handwritten
+> letter). The game opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -62,7 +63,13 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > lanterns drift up; then the memories she found, "Happy 5 Years!", and an anniversary
 > card with a letter, photos and a signature. Afterwards she can stay in the garden as
 > long as she likes, look at a final photo gallery, and watch the ending or read the card
-> again. Finding a chapter's memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
+> again. After the card, a handwritten letter (your scanned pages) arrives in an envelope
+> with a heart: the seal pops, and the letter comes out crumpled in a ball and unfolds to
+> be read. Off the main path, five hidden stars glimmer in five chapters; with all five
+> and the ending seen, a stair of starlight opens in the garden, up to a secret place
+> with a telescope, a book and one more ending. A kitten, initials carved in a tree and
+> a tucked-away photo are there to be found too; none of it is needed to finish the
+> game. Finding a chapter's memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
 > save automatically in the browser. All personal content lives in JSON under
@@ -103,32 +110,35 @@ Open the URL Vite prints (normally <http://localhost:5173>).
 
 ## Controls (so far)
 
-| Input               | Action                                                                      |
-| ------------------- | --------------------------------------------------------------------------- |
-| WASD or arrow keys  | Walk (diagonals are normalized)                                             |
-| E, Space or Enter   | Interact; in dialogue, finish the page, then next page                      |
-| Escape              | Close dialogue or photos (first leaves the enlarged photo)                  |
-| Escape              | Otherwise: pause menu; in menus, go back one step                           |
-| Menus               | Arrows/WASD to choose, E/Space/Enter to select, ← → change                  |
-| Mouse / touch       | Menu button (top right) pauses; click or tap menu items                     |
-| ← → or A D          | Photos: previous / next                                                     |
-| E, Space or Enter   | Photos: next, closing after the last one                                    |
-| Z                   | Photos: enlarge / shrink                                                    |
-| Touch: lower left   | Drag: floating joystick                                                     |
-| Touch: round button | Interact (lights up when something is nearby)                               |
-| Touch: dialogue box | Finish the page, then next page                                             |
-| Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close                |
-| Walk into an exit   | Go to the next or previous chapter (arrow = open)                           |
-| Tennis rally        | E / Space / tap to swing as the ball meets the ring; Escape or Stop ends it |
-| On the ice          | Movement keys / joystick push off; let go to glide                          |
-| Skating together    | Skate a lap any way you like; Escape or Stop ends it                        |
-| Walking together    | Pages turn by themselves; interact turns one sooner; Escape ends the walk   |
-| Fireworks           | Pages turn by themselves during the show; Escape ends it early              |
-| The ending          | Escape skips ahead: to the memories, the title, the card; Skip (touch)      |
-| Anniversary card    | ↑ ↓ read, ← → choose a photo, E view it, Escape or ✕ close; touch: scroll   |
-| C                   | Swap which character you control (development only)                         |
-| `` ` `` (backtick)  | Show/hide the dev overlay (development only)                                |
-| Shift+R             | Reset all progress, after a confirmation (development only)                 |
+| Input               | Action                                                                       |
+| ------------------- | ---------------------------------------------------------------------------- |
+| WASD or arrow keys  | Walk (diagonals are normalized)                                              |
+| E, Space or Enter   | Interact; in dialogue, finish the page, then next page                       |
+| Escape              | Close dialogue or photos (first leaves the enlarged photo)                   |
+| Escape              | Otherwise: pause menu; in menus, go back one step                            |
+| Menus               | Arrows/WASD to choose, E/Space/Enter to select, ← → change                   |
+| Mouse / touch       | Menu button (top right) pauses; click or tap menu items                      |
+| ← → or A D          | Photos: previous / next                                                      |
+| E, Space or Enter   | Photos: next, closing after the last one                                     |
+| Z                   | Photos: enlarge / shrink                                                     |
+| Touch: lower left   | Drag: floating joystick                                                      |
+| Touch: round button | Interact (lights up when something is nearby)                                |
+| Touch: dialogue box | Finish the page, then next page                                              |
+| Touch: photos       | Swipe or ◀ ▶ to browse, tap the photo to enlarge, ✕ to close                 |
+| Walk into an exit   | Go to the next or previous chapter (arrow = open)                            |
+| Tennis rally        | E / Space / tap to swing as the ball meets the ring; Escape or Stop ends it  |
+| On the ice          | Movement keys / joystick push off; let go to glide                           |
+| Skating together    | Skate a lap any way you like; Escape or Stop ends it                         |
+| Walking together    | Pages turn by themselves; interact turns one sooner; Escape ends the walk    |
+| Fireworks           | Pages turn by themselves during the show; Escape ends it early               |
+| The ending          | Escape skips ahead: to the memories, the title, the card; Skip (touch)       |
+| Anniversary card    | ↑ ↓ read, ← → choose a photo, E view it, Escape or ✕ close; touch: scroll    |
+| Handwritten letter  | E or tap the heart to open; ↑ ↓ read, ← → pages, Z bigger, Escape or ✕ close |
+| Hidden star         | Walk onto it (it glimmers when she's near)                                   |
+| Telescope           | E, Escape or a tap looks away                                                |
+| C                   | Swap which character you control (development only)                          |
+| `` ` `` (backtick)  | Show/hide the dev overlay (development only)                                 |
+| Shift+R             | Reset all progress, after a confirmation (development only)                  |
 
 Progress can be reset from **Settings → Reset progress…** (pause menu or title screen).
 The erase button stays inactive for a moment, and "Keep my progress" is selected first.
@@ -156,9 +166,10 @@ Everything personal is plain JSON under `public/content/`, read when the game st
 - `locations/NN-name/content.json` + `photos/`: each chapter's intro, dialogue,
   conversations, memories and photos;
 - `locations/11-anniversary/letter.json`: the anniversary card (title, headline, letter,
-  photos, signature); the ending's words are in that chapter's `content.json`
-  (`"ending"`);
-- `secrets/secrets.json`: the five hidden star messages and the secret ending.
+  photos, signature) and the handwritten letter (`"handwritten"`: one scanned image per
+  page); the ending's words are in that chapter's `content.json` (`"ending"`);
+- `secrets/secrets.json`: the five hidden star messages and the secret ending's book;
+  `secrets/content.json`: the lines in the secret place.
 
 [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains every field with examples. Mistakes never
 crash the game: the broken part is skipped or replaced by a default, and
@@ -187,7 +198,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │                        cleveland (chapter 4), zoo (chapter 5),
 │   │                        ohio-state (chapter 6), ucsd-san-diego (chapter 7),
 │   │                        disneyland (chapter 8), newport-beach (chapter 9),
-│   │                        food (chapter 10)
+│   │                        food (chapter 10), anniversary (chapter 11),
+│   │                        next-chapter (the secret place)
 │   └── assets/              Hand-placed art, audio and fonts (empty for now)
 │       ├── characters/  portraits/  tilesets/  environments/
 │       └── objects/     ui/         audio/     fonts/
@@ -293,7 +305,11 @@ automated GitHub Actions deployment is set up in Iteration 22.
   and gate; examples, with no restaurant names or logos), the anniversary garden (its
   tiles, the night sky with its stars, moon and shooting stars, the gazebo, rose arches,
   glowing flowers, fairy lights, floating candles, blossom trees, the heart plaza, the
-  ten keepsakes, the photo line, the sky lanterns and motes of light), the characters'
+  ten keepsakes, the photo line, the sky lanterns and motes of light), the hidden stars,
+  the old gate and its stair of starlight, the secret place (clouds, bench, telescope,
+  book stand, the constellation and the telescope's view), the kitten, the carved tree,
+  the envelope with its heart seal and the crumpled paper (shaded in code; the writing on
+  it is your own scan), the characters'
   hug and hand-holding poses, the anniversary card's frame, the characters' sitting poses,
   the plane, car and paper lantern of the journeys, the small
   capital letters on signs (a 3 × 5
@@ -305,7 +321,7 @@ automated GitHub Actions deployment is set up in Iteration 22.
 - **Font:** [Jersey 10](https://github.com/scfried/soft-type-jersey) by The Soft Type
   Project Authors, SIL Open Font License 1.1, bundled via the `@fontsource/jersey-10`
   package (the license ships in `node_modules/@fontsource/jersey-10/LICENSE`).
-- **Handwriting font (the anniversary card):** [Caveat](https://github.com/googlefonts/caveat)
+- **Handwriting font (the anniversary card, the envelope, the telescope's caption):** [Caveat](https://github.com/googlefonts/caveat)
   by The Caveat Project Authors, SIL Open Font License 1.1, bundled via the
   `@fontsource/caveat` package (the license ships in
   `node_modules/@fontsource/caveat/LICENSE`). Only its Latin files are downloaded.

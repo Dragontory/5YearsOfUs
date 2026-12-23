@@ -130,7 +130,7 @@ describe('parseMap', () => {
     expect(messages(list)).toEqual([
       'error exits[1]: There is already an exit to "previous"; this one is skipped.',
       'error exits[2].arrive: The arrival point must be outside the exit, or arriving would leave again at once.',
-      'error exits[3].to: "elsewhere" is not one of: next, previous.',
+      'error exits[3].to: "elsewhere" is not one of: next, previous, secret.',
     ]);
   });
 

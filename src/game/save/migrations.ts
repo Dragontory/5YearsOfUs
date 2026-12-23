@@ -12,6 +12,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (save) => ({ ...save, version: 2, settings: {} }),
   // Version 3 adds the animals spotted at the zoo. None yet.
   2: (save) => ({ ...save, version: 3, spotted: [] }),
+  // Version 4 remembers whether the garden's secret path has been revealed. Not yet.
+  3: (save) => ({ ...save, version: 4, secretPath: false }),
 };
 
 export type MigrationResult =

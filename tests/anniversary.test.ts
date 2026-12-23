@@ -311,13 +311,18 @@ describe('the anniversary garden map', () => {
     }
   });
 
-  it('keeps the sky out of reach, and everything else in reach', async () => {
+  it('keeps the sky out of reach (but for the secret stair), and everything else in reach', async () => {
     const map = await realMap();
     expect(findUnreachable(map)).toEqual([]);
     const solid = solidTileIndices('garden');
+    const stair = tileIndex('garden', 'star-stair');
+    const path = map.secretPath!;
     for (let y = 0; y < map.starrySky!; y++) {
-      for (let x = 0; x < map.width; x++)
-        expect(solid.has(map.tiles[y]![x]!), `${x},${y}`).toBe(true);
+      for (let x = 0; x < map.width; x++) {
+        const onStair = x === path.x || x === path.x + 1;
+        if (onStair) expect(map.tiles[y]![x], `${x},${y}`).toBe(stair);
+        else expect(solid.has(map.tiles[y]![x]!), `${x},${y}`).toBe(true);
+      }
     }
   });
 
@@ -335,9 +340,11 @@ describe('the anniversary garden map', () => {
     expect(regionAt(map, him.x, him.y)?.name).toBe('The Heart of the Garden');
   });
 
-  it('only goes back the way she came (it is the last chapter)', async () => {
+  it('only goes back the way she came (it is the last chapter), or up the secret stair', async () => {
     const map = await realMap();
-    expect(map.exits.map((exit) => exit.to)).toEqual(['previous']);
+    expect(map.exits.map((exit) => exit.to)).toEqual(['previous', 'secret']);
+    const secret = map.exits.find((exit) => exit.to === 'secret')!;
+    expect(secret).toMatchObject({ x: map.secretPath!.x, y: 0, width: 2 });
   });
 
   it('matches its content, with no warnings', async () => {

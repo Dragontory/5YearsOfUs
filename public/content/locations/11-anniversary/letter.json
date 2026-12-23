@@ -1,5 +1,5 @@
 {
-  "_help": "The anniversary card at the end of the game. See CONTENT_GUIDE.md, section Anniversary card.",
+  "_help": "The anniversary card at the end of the game, then the handwritten letter (an envelope that opens). See CONTENT_GUIDE.md, sections The anniversary card and The handwritten letter.",
   "title": "Happy 5 Years!",
   "headline": "[INSERT CARD HEADLINE]",
   "letter": [
@@ -12,5 +12,10 @@
       "caption": "[INSERT CAPTION]"
     }
   ],
-  "signature": "[INSERT SIGNATURE]"
+  "signature": "[INSERT SIGNATURE]",
+  "handwritten": {
+    "_help": "Your handwritten letter, scanned: one image per page (JPG or PNG), in photos/. It arrives in an envelope after the card. Remove this whole block for no handwritten letter.",
+    "envelope": "[INSERT WHAT'S WRITTEN ON THE ENVELOPE]",
+    "pages": ["[INSERT SCANNED LETTER PAGE 1]", "[INSERT SCANNED LETTER PAGE 2]"]
+  }
 }

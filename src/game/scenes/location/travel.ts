@@ -83,7 +83,11 @@ export async function travelTo(
     });
   }
 
-  const kicker = location.chapter === undefined ? null : UI_TEXT.chapterLabel(location.chapter);
+  const kicker = location.secret
+    ? UI_TEXT.secretKicker
+    : location.chapter === undefined
+      ? null
+      : UI_TEXT.chapterLabel(location.chapter);
   await titleCard.show(kicker, data.content.displayName, location.id);
   if (journey.isPlaying) journey.hide();
   await wait(TITLE_CARD_MS);

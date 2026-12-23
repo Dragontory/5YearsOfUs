@@ -184,6 +184,36 @@ function hedge(tile: PixelBuffer, rng: Rng): void {
   tile.fillRect(0, 15, 16, 1, outline);
 }
 
+/**
+ * Clouds, seen from above them (round the secret place's hilltop): soft puffs that tile
+ * seamlessly, lit from the upper left.
+ */
+function cloud(tile: PixelBuffer, rng: Rng): void {
+  tile.fillRect(0, 0, 16, 16, '#c9d2e8');
+  const puffs: [number, number, number][] = [
+    [3, 4, 5],
+    [11, 2, 4],
+    [8, 10, 6],
+    [15, 12, 4],
+    [1, 14, 3],
+  ];
+  for (const [cx, cy, r] of puffs) {
+    for (let y = -r - 1; y <= r + 1; y++) {
+      for (let x = -r - 1; x <= r + 1; x++) {
+        const d = Math.hypot(x, y);
+        // Wrap round, so neighbouring tiles join up.
+        const px = (((cx + x) % 16) + 16) % 16;
+        const py = (((cy + y) % 16) + 16) % 16;
+        if (d <= r - 1 && x + y < 0) tile.set(px, py, '#f3f6ff');
+        else if (d <= r) tile.set(px, py, '#e2e8f7');
+        else if (d <= r + 1 && x + y > 0 && tile.get(px, py) === '#c9d2e8')
+          tile.set(px, py, '#b4bed8');
+      }
+    }
+  }
+  speckle(tile, rng, '#f8faff', 3);
+}
+
 /** The shady ground under the trees. */
 function forest(tile: PixelBuffer, rng: Rng): void {
   const { base, dark, light } = GARDEN.floor;
@@ -206,6 +236,9 @@ const PAINTERS: Readonly<Record<(typeof TILESETS.garden.tiles)[number], Painter>
   path: grass(2),
   water: grass(2),
   woods: forest,
+  // A step of the secret stair into the sky: sky until its light appears over it.
+  'star-stair': sky,
+  cloud,
 };
 
 /** All garden tiles side by side, in the order listed in maps/tilesets.ts. */

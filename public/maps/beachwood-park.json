@@ -75,6 +75,7 @@
     { "kind": "wildflower-patch", "x": 37, "y": 34 }
   ],
   "props": [
+    { "kind": "carved-tree", "x": 3, "y": 10, "text": ["?+?"], "interaction": "carved-tree" },
     { "kind": "trail-sign", "x": 9, "y": 34, "interaction": "trail-sign", "from": ["up"] },
     { "kind": "flower-bed", "x": 11, "y": 35 },
     { "kind": "lamp-post", "x": 10, "y": 31 },
@@ -140,6 +141,7 @@
   "characters": [
     { "character": "him", "x": 31, "y": 11, "facing": "down", "interaction": "companion" }
   ],
+  "stars": [{ "id": "star-2", "x": 12, "y": 3 }],
   "exits": [
     {
       "to": "previous",

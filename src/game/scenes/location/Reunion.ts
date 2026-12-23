@@ -3,7 +3,7 @@ import { paintSkyLantern } from '../../art/gardenProps';
 import { TextureKeys } from '../../art/textureKeys';
 import type { CharacterDefinition } from '../../characters/types';
 import type { MontageCard } from '../../content/memories';
-import type { EndingContent } from '../../content/types';
+import type { EndingContent, HandwrittenLetterContent } from '../../content/types';
 import type { Character } from '../../entities/Character';
 import type { EndingPresenter } from '../../interactions/actionHandlers';
 import { toDialogueLines } from '../../interactions/dialogueLines';
@@ -15,6 +15,7 @@ import { Depth } from '../../systems/depth';
 import type { DialoguePresenter } from '../../ui/dialogue';
 import type { AnniversaryCard, CardContent } from '../../ui/ending/AnniversaryCard';
 import type { EndingChoice } from '../../ui/ending/EndingChoice';
+import type { HandwrittenLetter } from '../../ui/ending/HandwrittenLetter';
 import type { MemoryMontage } from '../../ui/ending/MemoryMontage';
 import type { TitleReveal } from '../../ui/ending/TitleReveal';
 import type { Point } from '../../utils/geometry';
@@ -74,6 +75,9 @@ export interface ReunionStage {
   readonly montage: Pick<MemoryMontage, 'play' | 'skip' | 'isPlaying'>;
   readonly title: Pick<TitleReveal, 'play' | 'skip' | 'hide' | 'isShowing'>;
   readonly card: Pick<AnniversaryCard, 'open' | 'update' | 'isOpen'>;
+  /** The handwritten letter, after the card (if there is one). */
+  readonly letter: Pick<HandwrittenLetter, 'open' | 'update' | 'isOpen'>;
+  readonly handwritten: () => HandwrittenLetterContent | undefined;
   readonly choice: Pick<EndingChoice, 'ask' | 'update' | 'isOpen'>;
   readonly ending: EndingContent | undefined;
   readonly cardContent: () => CardContent;
@@ -132,9 +136,10 @@ export class Reunion implements EndingPresenter {
       await this.play();
       return;
     }
-    const choice = await this.stage.choice.ask();
+    const choice = await this.stage.choice.ask({ letter: this.stage.handwritten() !== undefined });
     if (choice === 'watch') await this.play();
     else if (choice === 'card') await this.readCard();
+    else if (choice === 'letter') await this.readLetter();
   }
 
   /** The whole ending. */
@@ -223,6 +228,9 @@ export class Reunion implements EndingPresenter {
       const card = this.stage.card.open(content, { reducedMotion: reduced });
       this.stage.title.hide();
       await card;
+      // Then the handwritten letter, in its envelope.
+      const handwritten = this.stage.handwritten();
+      if (handwritten) await this.stage.letter.open(handwritten, { reducedMotion: reduced });
 
       // Back down to them.
       this.tween(view, { x: meet.x, y: meet.y }, reduced ? 0 : RETURN_MS);
@@ -258,7 +266,7 @@ export class Reunion implements EndingPresenter {
       if (this.stage.choice.isOpen) this.stage.choice.update(this.stage.actions);
       return;
     }
-    if (this.stage.card.isOpen) return;
+    if (this.stage.card.isOpen || this.stage.letter.isOpen) return;
     if (!this.stage.actions.consume('cancel')) return;
     if (this.inWorld) {
       this.cut = true;
@@ -274,6 +282,7 @@ export class Reunion implements EndingPresenter {
   /** Call every frame after the photo viewer: the card's own keys. */
   updateCard(): void {
     if (this.stage.card.isOpen) this.stage.card.update(this.stage.actions);
+    else if (this.stage.letter.isOpen) this.stage.letter.update(this.stage.actions);
   }
 
   destroy(): void {
@@ -281,6 +290,20 @@ export class Reunion implements EndingPresenter {
   }
 
   /** The card again, on its own. */
+  /** The handwritten letter on its own (after the ending, from the choice). */
+  private async readLetter(): Promise<void> {
+    const handwritten = this.stage.handwritten();
+    if (!handwritten) return;
+    this.playing = true;
+    this.stage.setScripted(true);
+    try {
+      await this.stage.letter.open(handwritten, { reducedMotion: this.stage.reducedMotion() });
+    } finally {
+      this.stage.setScripted(false);
+      this.playing = false;
+    }
+  }
+
   private async readCard(): Promise<void> {
     this.playing = true;
     this.stage.setScripted(true);

@@ -3484,3 +3484,539 @@ body {
 .reduced-motion .anniversary {
   animation: none;
 }
+
+/* ── The handwritten letter: an envelope that opens, a crumpled letter that unfolds ── */
+
+.letter {
+  --letter-ink: #4a2f48;
+  --ew: calc(var(--envelope-w) * var(--envelope-scale) * var(--px));
+  --eh: calc(var(--envelope-h) * var(--envelope-scale) * var(--px));
+  --ef: calc(var(--envelope-flap) * var(--envelope-scale) * var(--px));
+  --es: calc(var(--envelope-scale) * var(--px));
+  --ey: calc(57% - var(--eh) / 2);
+
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  animation: ui-fade 400ms ease-out;
+}
+
+.letter__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 10 26 / 74%);
+}
+
+.letter__stage {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.letter.is-reading .letter__stage {
+  cursor: auto;
+}
+
+.letter__glow {
+  position: absolute;
+  top: 57%;
+  left: 50%;
+  width: calc(var(--ew) * 1.9);
+  height: calc(var(--eh) * 2.2);
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 196 170 / 34%),
+    rgb(255 160 190 / 10%) 60%,
+    transparent
+  );
+  animation: letter-glow 2.6s ease-in-out infinite alternate;
+  transition: opacity 500ms ease-in;
+}
+
+.letter.is-away .letter__glow {
+  opacity: 0;
+}
+
+.letter__part {
+  position: absolute;
+  left: calc(50% - var(--ew) / 2);
+  width: var(--ew);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  translate: 0 calc(110 * var(--px));
+  transition:
+    translate 800ms cubic-bezier(0.22, 1.35, 0.4, 1),
+    opacity 350ms ease-out;
+}
+
+.letter.is-shown .letter__part {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.letter.is-away .letter__part {
+  opacity: 0;
+  translate: 0 calc(140 * var(--px));
+  transition:
+    translate 650ms ease-in,
+    opacity 550ms ease-in;
+}
+
+.letter__flap-open {
+  z-index: 1;
+  top: calc(var(--ey) - var(--ef));
+  height: var(--ef);
+  background-image: var(--letter-flap-open);
+  transform: perspective(calc(500 * var(--px))) rotateX(90deg);
+  transform-origin: bottom;
+  visibility: hidden;
+}
+
+.letter__back {
+  z-index: 2;
+  top: var(--ey);
+  height: var(--eh);
+  background-image: var(--letter-back);
+}
+
+.letter__paper {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.letter__pocket {
+  z-index: 4;
+  top: var(--ey);
+  height: var(--eh);
+  background-image: var(--letter-pocket);
+}
+
+.letter__words {
+  z-index: 5;
+  top: calc(var(--ey) + var(--eh) * 0.62);
+  color: var(--letter-ink);
+  font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  font-size: calc(15 * var(--px));
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.letter__flap {
+  z-index: 6;
+  top: var(--ey);
+  height: var(--ef);
+  background-image: var(--letter-flap);
+  transform: perspective(calc(500 * var(--px))) rotateX(0deg);
+  transform-origin: top;
+}
+
+.letter__seal {
+  z-index: 7;
+  top: calc(var(--ey) + var(--ef) - 13 * var(--es));
+  left: calc(50% - 9 * var(--es));
+  width: calc(18 * var(--es));
+  height: calc(16 * var(--es));
+  background-image: var(--letter-seal);
+}
+
+/* Opening: the seal pops, the flap swings up behind, the paper rises (drawn on the canvas). */
+.letter.is-opening .letter__seal {
+  animation: letter-seal 380ms ease-out forwards;
+}
+
+.letter.is-opening .letter__flap {
+  transform: perspective(calc(500 * var(--px))) rotateX(90deg);
+  transition: transform 280ms ease-in 160ms;
+}
+
+.letter.is-opening .letter__flap-open {
+  visibility: visible;
+  transform: perspective(calc(500 * var(--px))) rotateX(0deg);
+  transition:
+    transform 320ms ease-out 440ms,
+    visibility 0s 440ms;
+}
+
+.letter__reader {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(14 * var(--px)) 0 calc(26 * var(--px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+
+.letter.is-opening .letter__reader {
+  visibility: visible;
+}
+
+.letter.is-reading .letter__reader {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 350ms ease-out;
+}
+
+.letter__pages {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--px));
+  width: calc(300 * var(--px));
+  margin: 0 auto;
+}
+
+.letter.is-zoomed .letter__pages {
+  width: calc(450 * var(--px));
+}
+
+.letter__page {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fbf5e8;
+  box-shadow: 0 calc(3 * var(--px)) calc(12 * var(--px)) rgb(0 0 0 / 50%);
+  user-select: none;
+}
+
+.letter__hint {
+  position: absolute;
+  z-index: 9;
+  bottom: calc(3 * var(--px));
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: var(--ui-cream);
+  text-align: center;
+  text-shadow: 0 var(--px) 0 rgb(0 0 0 / 60%);
+  pointer-events: none;
+}
+
+.letter.is-reading .letter__hint {
+  padding: calc(2 * var(--px)) 0;
+  background: linear-gradient(transparent, rgb(14 10 26 / 70%));
+}
+
+.letter__touch {
+  display: none;
+}
+
+.letter__close {
+  position: absolute;
+  z-index: 10;
+  top: calc(4 * var(--px));
+  right: calc(4 * var(--px));
+  width: max(44px, calc(18 * var(--px)));
+  height: max(44px, calc(18 * var(--px)));
+  padding: 0;
+  color: var(--ui-paper);
+  font: inherit;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.letter.is-reading .letter__close {
+  visibility: visible;
+}
+
+.letter__close:active {
+  transform: translateY(var(--px));
+}
+
+@media (pointer: coarse) {
+  .letter__keys {
+    display: none;
+  }
+
+  .letter__touch {
+    display: inline;
+  }
+}
+
+.letter.is-still .letter__part,
+.letter.is-still .letter__reader {
+  transition: none;
+}
+
+.letter.is-still .letter__glow {
+  animation: none;
+}
+
+@keyframes letter-glow {
+  from {
+    opacity: 0.65;
+    scale: 0.94;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+
+@keyframes letter-seal {
+  40% {
+    opacity: 1;
+    scale: 1.35;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* ── The secret ending's book: the card, dressed as a night-blue book with stars ── */
+
+.anniversary--book .anniversary__cover {
+  background:
+    radial-gradient(circle at 20% 24%, #fff3c4 0 calc(0.6 * var(--px)), transparent 0),
+    radial-gradient(circle at 74% 18%, #fff3c4 0 calc(0.8 * var(--px)), transparent 0),
+    radial-gradient(circle at 84% 70%, #dfe6ff 0 calc(0.6 * var(--px)), transparent 0),
+    radial-gradient(circle at 14% 78%, #dfe6ff 0 calc(0.7 * var(--px)), transparent 0),
+    radial-gradient(circle at 50% 42%, rgb(255 224 138 / 22%) 0%, transparent 55%),
+    linear-gradient(160deg, #26346e, #151d45 60%, #10163a);
+}
+
+.anniversary--book .anniversary__cover-heart,
+.anniversary--book .anniversary__corner {
+  background: var(--ui-gold);
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+}
+
+.anniversary--book .anniversary__cover-title {
+  text-shadow: 0 calc(2 * var(--px)) 0 #0b1030;
+}
+
+.anniversary--book .anniversary__cover-line {
+  box-shadow: 0 var(--px) 0 #0b1030;
+}
+
+.anniversary--book .anniversary__inside {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(17 * var(--px)),
+      rgb(80 100 170 / 10%) calc(17 * var(--px)),
+      rgb(80 100 170 / 10%) calc(18 * var(--px))
+    ),
+    #f8f2e2;
+}
+
+.anniversary--book .anniversary__headline {
+  color: #33427e;
+}
+
+.anniversary--book .anniversary__photos {
+  border-right-color: rgb(80 100 170 / 35%);
+}
+
+/* ── Looking through the telescope: a round view of the sky, a heart of stars ── */
+
+.telescope {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: ui-fade 400ms ease-out;
+}
+
+.telescope[hidden] {
+  display: none;
+}
+
+.telescope__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(4 6 16 / 88%);
+}
+
+.telescope__lens {
+  position: relative;
+  width: min(calc(180 * var(--px)), calc(100% - 40 * var(--px)), calc(100vh - 90 * var(--px)));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #1d2a5c 0%, #0b1030 68%, #050817 100%);
+  box-shadow:
+    0 0 0 calc(5 * var(--px)) #7a6034,
+    0 0 0 calc(7 * var(--px)) #2c2212,
+    0 0 calc(30 * var(--px)) rgb(120 160 255 / 25%);
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 600ms ease,
+    scale 900ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.telescope.is-shown .telescope__lens {
+  opacity: 1;
+  scale: 1;
+}
+
+.telescope__sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.telescope__field circle {
+  fill: #dfe6ff;
+  animation: telescope-twinkle 3s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.43s);
+}
+
+.telescope__lines line {
+  stroke: rgb(255 231 160 / 75%);
+  stroke-width: 0.45;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: telescope-draw 420ms ease-out forwards;
+  animation-delay: calc(1000ms + var(--i) * 260ms);
+}
+
+.telescope__stars path {
+  fill: #fff3c4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: telescope-star 500ms ease-out forwards;
+  animation-delay: calc(800ms + var(--i) * 260ms);
+}
+
+.telescope__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 calc(24 * var(--px)) calc(6 * var(--px)) rgb(0 0 0 / 75%);
+  pointer-events: none;
+}
+
+.telescope__caption {
+  position: relative;
+  max-width: calc(320 * var(--px));
+  margin: calc(12 * var(--px)) calc(10 * var(--px)) 0;
+  color: #f6efdf;
+  font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  font-size: calc(15 * var(--px));
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 800ms ease 3.6s;
+}
+
+.telescope.is-shown .telescope__caption {
+  opacity: 1;
+}
+
+.telescope__hint {
+  position: absolute;
+  bottom: calc(3 * var(--px));
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: var(--ui-cream);
+  text-align: center;
+  text-shadow: 0 var(--px) 0 rgb(0 0 0 / 60%);
+  pointer-events: none;
+}
+
+.telescope__touch {
+  display: none;
+}
+
+.telescope__close {
+  position: absolute;
+  top: calc(4 * var(--px));
+  right: calc(4 * var(--px));
+  width: max(44px, calc(18 * var(--px)));
+  height: max(44px, calc(18 * var(--px)));
+  padding: 0;
+  color: var(--ui-paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .telescope__keys {
+    display: none;
+  }
+
+  .telescope__touch {
+    display: inline;
+  }
+}
+
+.telescope.is-still .telescope__lens,
+.telescope.is-still .telescope__caption {
+  transition: none;
+}
+
+.telescope.is-still .telescope__field circle {
+  animation: none;
+}
+
+.telescope.is-still .telescope__lines line {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.telescope.is-still .telescope__stars path {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes telescope-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@keyframes telescope-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes telescope-star {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+
+  60% {
+    opacity: 1;
+    scale: 1.5;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}

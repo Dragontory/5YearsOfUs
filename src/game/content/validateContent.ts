@@ -17,6 +17,7 @@ import {
 } from './locations';
 import { buildMemories } from './memories';
 import { parseSecrets } from './parseSpecial';
+import type { SecretContent } from './types';
 import { findPlaceholders, folderOf, isPlaceholderLabel } from './paths';
 
 /** What the validator can see: every file under public/ and a way to read them. */
@@ -71,8 +72,17 @@ export async function validateContent(source: ContentSource): Promise<Validation
   }
 
   const locations: LocationSummary[] = [];
+  /** Where each hidden star is placed: star id → the maps it is on. */
+  const starMaps = new Map<string, string[]>();
+  let secretPath = false;
   for (const location of LOCATIONS) {
     const data = await loadLocationData(source.read, location, characters, sink);
+    if (data.map && location.chapter !== undefined) {
+      for (const star of data.map.stars) {
+        starMaps.set(star.id, [...(starMaps.get(star.id) ?? []), location.map ?? location.id]);
+      }
+      secretPath ||= data.map.secretPath !== undefined;
+    }
     const issues = new IssueList(locationContentFile(location), sink);
     let photos = 0;
     for (const interaction of data.content.interactions) {
@@ -108,6 +118,9 @@ export async function validateContent(source: ContentSource): Promise<Validation
   const letter = await loadLetter(source.read, characters, sink);
   const letterIssues = new IssueList(ContentFiles.letter, sink);
   letter.photos.forEach((photo, i) => checkPhoto(photo, letterIssues, `photos[${i}]`));
+  letter.handwritten?.pages.forEach((src, i) =>
+    checkPhoto({ src }, letterIssues, `handwritten.pages[${i}]`),
+  );
 
   const secretIssues = new IssueList(ContentFiles.secrets, sink);
   const secrets = parseSecrets(await readJson(source.read, secretIssues), secretIssues, {
@@ -117,9 +130,54 @@ export async function validateContent(source: ContentSource): Promise<Validation
   secrets.nextChapter.photos.forEach((photo, i) =>
     checkPhoto(photo, secretIssues, `nextChapter.photos[${i}]`),
   );
+  secrets.nextChapter.handwritten?.pages.forEach((src, i) =>
+    checkPhoto({ src }, secretIssues, `nextChapter.handwritten.pages[${i}]`),
+  );
+  checkStars(secrets.stars, starMaps, secretPath, secretIssues);
 
   checkFolders(source.files, used, new IssueList('content/locations', sink));
   return { issues: sink, locations, placeholders: await countPlaceholders(source) };
+}
+
+/**
+ * The hidden stars: each one in secrets.json should be on exactly one chapter's map (the
+ * secret path opens only once all of them are found), and every star on a map should
+ * have its message here.
+ */
+function checkStars(
+  stars: SecretContent['stars'],
+  starMaps: ReadonlyMap<string, readonly string[]>,
+  secretPath: boolean,
+  issues: IssueList,
+): void {
+  stars.forEach((star, index) => {
+    const maps = starMaps.get(star.id) ?? [];
+    if (maps.length === 0) {
+      issues.warning(
+        `stars[${index}]`,
+        `The star "${star.id}" isn't on any chapter's map, so it can't be found, and without it the secret path never opens. Add it to a map's "stars" (see docs/maps.md).`,
+      );
+    } else if (maps.length > 1) {
+      issues.error(
+        `stars[${index}]`,
+        `The star "${star.id}" is on more than one map (${maps.join(', ')}). Each star should be in one place.`,
+      );
+    }
+  });
+  for (const [id, maps] of starMaps) {
+    if (!stars.some((star) => star.id === id)) {
+      issues.warning(
+        'stars',
+        `maps/${maps[0]}.json has a star "${id}" with no message here. Add { "id": "${id}", "message": "…" } to "stars".`,
+      );
+    }
+  }
+  if (stars.length > 0 && !secretPath) {
+    issues.warning(
+      'stars',
+      'No map has a "secretPath", so finding every star leads nowhere. The anniversary garden (maps/anniversary.json) normally has it.',
+    );
+  }
 }
 
 function photosOf(steps: readonly InteractionAction[]): PhotoItem[] {
@@ -136,6 +194,13 @@ export function checkPhotoFile(
 ): void {
   if (src === '' || isPlaceholderLabel(src) || /^[a-z][a-z\d+.-]*:|^\/\//i.test(src)) return;
   const extension = /\.([^./]+)$/.exec(src)?.[1]?.toLowerCase() ?? '';
+  if (extension === 'pdf') {
+    issues.error(
+      path,
+      `"${src}" is a PDF, which phone browsers can't show inside the game. Save each page as a JPG or PNG image (one file per page) and list those instead; CONTENT_GUIDE.md shows how.`,
+    );
+    return;
+  }
   if (extension === 'heic' || extension === 'heif') {
     issues.error(
       path,

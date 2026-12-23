@@ -60,6 +60,7 @@ export function placedInteractions(map: MapDefinition): Set<string> {
     ...map.areas.map((area) => area.interaction),
     map.player.interaction,
     ...map.characters.map((character) => character.interaction),
+    ...map.pets.map((pet) => pet.interaction),
   ];
   return new Set(ids.filter((id): id is string => id !== undefined));
 }

@@ -186,9 +186,26 @@ export function findUnreachable(map: MapDefinition): ReachabilityProblem[] {
       });
     }
   });
+  map.stars.forEach((star, index) => {
+    if (!at(star.x, star.y)) {
+      problems.push({
+        path: `stars[${index}]`,
+        message: `The star "${star.id}" can't be reached from the start, so it could never be found.`,
+      });
+    }
+  });
+  map.pets.forEach((pet, index) => {
+    if (!at(pet.x, pet.y) && !nextTo(pet.x, pet.y)) {
+      problems.push({
+        path: `pets[${index}]`,
+        message: `Nobody can walk up to the ${pet.kind} from the start.`,
+      });
+    }
+  });
   for (const [name, spot] of Object.entries(map.spots)) {
-    // The fireworks' spot is a point in the sky (over a castle, say), not somewhere to stand.
-    if (name === FIREWORKS_SPOT) continue;
+    // The fireworks' spot is a point in the sky (over a castle, say), not somewhere to
+    // stand; so are the stars of the secret place's constellation.
+    if (name === FIREWORKS_SPOT || name.startsWith('constellation-')) continue;
     if (!at(spot.x, spot.y)) {
       problems.push({
         path: `spots.${name}`,

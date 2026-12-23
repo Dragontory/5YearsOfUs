@@ -11,10 +11,16 @@ import { IssueList, type ContentIssue } from './issues';
 import { ContentFiles, locationContentFile, mapFile, type LocationEntry } from './locations';
 import { parseCharacters } from './parseCharacters';
 import { parseLocation } from './parseLocation';
-import { parseGameConfig, parseLetter } from './parseSpecial';
+import { parseGameConfig, parseLetter, parseSecrets } from './parseSpecial';
 import { folderOf } from './paths';
 import { parseJson } from './read';
-import type { AnniversaryLetter, CharacterRegistry, GameConfig, LocationContent } from './types';
+import type {
+  AnniversaryLetter,
+  CharacterRegistry,
+  GameConfig,
+  LocationContent,
+  SecretContent,
+} from './types';
 
 /**
  * Reads a text file by its path inside `public/`; undefined when the file is missing.
@@ -31,10 +37,12 @@ export async function readJson(read: TextReader, issues: IssueList): Promise<unk
   return parseJson(text, issues);
 }
 
-/** Content needed before anything else: the title and the characters. */
+/** Content needed before anything else: the title, the characters and the secrets. */
 export interface CoreContent {
   readonly config: GameConfig;
   readonly characters: CharacterRegistry;
+  /** The hidden stars' messages and the secret ending (any chapter may hold a star). */
+  readonly secrets: SecretContent;
 }
 
 export async function loadCoreContent(
@@ -43,13 +51,24 @@ export async function loadCoreContent(
 ): Promise<CoreContent> {
   const configIssues = new IssueList(ContentFiles.gameConfig, sink);
   const characterIssues = new IssueList(ContentFiles.characters, sink);
-  const [configJson, characterJson] = await Promise.all([
+  const secretIssues = new IssueList(ContentFiles.secrets, sink);
+  const [configJson, characterJson, secretJson] = await Promise.all([
     readJson(read, configIssues),
     readJson(read, characterIssues),
+    readJson(read, secretIssues),
   ]);
+  const characters = parseCharacters(
+    characterJson,
+    characterIssues,
+    folderOf(ContentFiles.characters),
+  );
   return {
     config: parseGameConfig(configJson, configIssues),
-    characters: parseCharacters(characterJson, characterIssues, folderOf(ContentFiles.characters)),
+    characters,
+    secrets: parseSecrets(secretJson, secretIssues, {
+      folder: folderOf(ContentFiles.secrets),
+      characterIds: Object.keys(characters),
+    }),
   };
 }
 
@@ -131,6 +150,9 @@ export function checkMapReferences(
   if (map.player.interaction) placed.set(map.player.interaction, 'player');
   map.characters.forEach((character, i) => {
     if (character.interaction) placed.set(character.interaction, `characters[${i}]`);
+  });
+  map.pets.forEach((pet, i) => {
+    if (pet.interaction) placed.set(pet.interaction, `pets[${i}]`);
   });
 
   for (const [id, path] of placed) {

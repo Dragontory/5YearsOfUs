@@ -1,11 +1,14 @@
 import type { IssueList } from './issues';
 import { parsePages, parsePhoto, type ContentScope } from './parseLocation';
+import { resolveContentPath } from './paths';
 import { at, readList, readObject, readText, type JsonObject, type ReadContext } from './read';
 import {
   DEFAULT_GAME_CONFIG,
+  STAR_COUNT,
   type AnniversaryLetter,
   type CreditSection,
   type GameConfig,
+  type HandwrittenLetterContent,
   type SecretContent,
 } from './types';
 import type { PhotoItem } from '../ui/photos';
@@ -54,18 +57,68 @@ export function parseLetter(
 ): AnniversaryLetter {
   const root = { issues, path: '' };
   if (json === undefined) return DEFAULT_LETTER;
-  const object = readObject(json, root, ['title', 'headline', 'letter', 'photos', 'signature']);
+  const object = readObject(json, root, [
+    'title',
+    'headline',
+    'letter',
+    'photos',
+    'signature',
+    'handwritten',
+  ]);
   if (!object) return DEFAULT_LETTER;
+  const handwritten = readHandwritten(object, root, scope);
   return {
     title: readText(object, 'title', root) ?? DEFAULT_LETTER.title,
     headline: readText(object, 'headline', root) ?? DEFAULT_LETTER.headline,
     letter: readParagraphs(object, 'letter', root) ?? DEFAULT_LETTER.letter,
     photos: readPhotos(object, root, scope),
     signature: readText(object, 'signature', root) ?? DEFAULT_LETTER.signature,
+    ...(handwritten ? { handwritten } : {}),
   };
 }
 
-const STAR_COUNT = 5;
+/**
+ * `"handwritten"`: the scanned pages of a handwritten letter (images, one per page),
+ * and optionally the words on its envelope and a description for screen readers.
+ */
+export function readHandwritten(
+  object: JsonObject,
+  context: ReadContext,
+  scope: ContentScope,
+): HandwrittenLetterContent | undefined {
+  if (object.handwritten === undefined) return undefined;
+  const here = at(context, 'handwritten');
+  const letter = readObject(
+    object.handwritten,
+    here,
+    ['pages', 'envelope', 'description'],
+    'a handwritten letter like { "pages": ["photos/letter-1.jpg"] }',
+  );
+  if (!letter) return undefined;
+  const pages = (readList(letter, 'pages', here) ?? []).flatMap((item) => {
+    if (typeof item.value !== 'string') {
+      item.context.issues.error(
+        item.context.path,
+        'Expected the path of an image in quotes, like "photos/letter-1.jpg".',
+      );
+      return [];
+    }
+    const resolved = resolveContentPath(item.value, scope.folder);
+    if (!resolved.ok) {
+      item.context.issues.error(item.context.path, resolved.reason);
+      return [];
+    }
+    return [resolved.path];
+  });
+  if (pages.length === 0) return undefined;
+  const envelope = readText(letter, 'envelope', here, { required: false });
+  const description = readText(letter, 'description', here, { required: false });
+  return {
+    pages,
+    ...(envelope !== undefined ? { envelope } : {}),
+    ...(description !== undefined ? { description } : {}),
+  };
+}
 
 /** Reads the hidden stars and the secret ending (`content/secrets/secrets.json`). */
 export function parseSecrets(json: unknown, issues: IssueList, scope: ContentScope): SecretContent {
@@ -107,7 +160,14 @@ export function parseSecrets(json: unknown, issues: IssueList, scope: ContentSco
   }
 
   const here = at(root, 'nextChapter');
-  const next = readObject(object.nextChapter, here, ['title', 'pages', 'photos', 'closing']);
+  const next = readObject(object.nextChapter, here, [
+    'title',
+    'pages',
+    'photos',
+    'closing',
+    'handwritten',
+  ]);
+  const handwritten = next ? readHandwritten(next, here, scope) : undefined;
   return {
     stars: stars.length > 0 ? stars : fallback.stars,
     nextChapter: next
@@ -116,6 +176,7 @@ export function parseSecrets(json: unknown, issues: IssueList, scope: ContentSco
           pages: textPages(parsePages(next.pages, at(here, 'pages'), scope)),
           photos: readPhotos(next, here, scope),
           closing: readParagraphs(next, 'closing', here) ?? fallback.nextChapter.closing,
+          ...(handwritten ? { handwritten } : {}),
         }
       : fallback.nextChapter,
   };

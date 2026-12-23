@@ -1,17 +1,21 @@
-import { CHAPTERS, type LocationEntry } from '../content/locations';
+import { CHAPTERS, inStory, type LocationEntry } from '../content/locations';
 import type { LocationContent } from '../content/types';
 import { emptySave, type SaveData, type SavedPosition } from '../save/saveData';
 import type { Settings } from '../save/settings';
 import type { SaveStore } from '../save/SaveStore';
 import {
   arrive,
+  collectStar,
   completeIfDone,
   interactionKey,
   isChapterCompleted,
   isUnlocked,
+  openSecretPath,
   recordInteraction,
   resolveStart,
+  secretPathReady,
   seeMainEnding,
+  seeSecretEnding,
   spotAnimal,
   spottedIn,
   storePosition,
@@ -89,7 +93,7 @@ export class Progress {
 
   /** Completion counts of a location's interactions, to continue their variants. */
   counts(location: LocationEntry): [string, number][] {
-    if (location.chapter === undefined) return [];
+    if (!inStory(location)) return [];
     const prefix = interactionKey(location.id, '');
     return Object.entries(this.current.interactions)
       .filter(([key]) => key.startsWith(prefix))
@@ -98,7 +102,7 @@ export class Progress {
 
   /** Records arriving somewhere; true on the first visit to a chapter. */
   arrive(location: LocationEntry, position: SavedPosition): boolean {
-    if (location.chapter === undefined) return false;
+    if (!inStory(location)) return false;
     const { save, firstVisit } = arrive(this.current, location, position);
     this.commit(save);
     return firstVisit;
@@ -117,7 +121,7 @@ export class Progress {
     required: readonly string[],
     interactionId: string,
   ): Omit<RecordResult, 'save'> {
-    if (location.chapter === undefined) return { chapterCompleted: false };
+    if (!inStory(location)) return { chapterCompleted: false };
     const { save, ...result } = recordInteraction(
       this.current,
       location,
@@ -138,6 +142,43 @@ export class Progress {
   seeMainEnding(location: LocationEntry): void {
     if (location.chapter === undefined) return;
     const save = seeMainEnding(this.current, location);
+    if (save !== this.current) this.commit(save);
+  }
+
+  /** The hidden stars found so far, by id. */
+  get stars(): readonly string[] {
+    return this.current.stars;
+  }
+
+  /** Records finding a hidden star; true the first time. */
+  collectStar(id: string): boolean {
+    const { save, isNew } = collectStar(this.current, id);
+    if (isNew) this.commit(save);
+    return isNew;
+  }
+
+  /** True once the garden's secret path has been revealed. */
+  get secretPathOpen(): boolean {
+    return this.current.secretPath;
+  }
+
+  /** True when every star is found and the main ending seen, but the path isn't revealed yet. */
+  secretPathReady(starIds: readonly string[]): boolean {
+    return secretPathReady(this.current, starIds);
+  }
+
+  openSecretPath(): void {
+    const save = openSecretPath(this.current);
+    if (save !== this.current) this.commit(save);
+  }
+
+  /** True once the secret ending has been seen. */
+  get secretEndingSeen(): boolean {
+    return this.current.endings.secret;
+  }
+
+  seeSecretEnding(): void {
+    const save = seeSecretEnding(this.current);
     if (save !== this.current) this.commit(save);
   }
 

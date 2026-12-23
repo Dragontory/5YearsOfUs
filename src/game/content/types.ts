@@ -99,9 +99,27 @@ export interface AnniversaryLetter {
   readonly letter: readonly string[];
   readonly photos: readonly PhotoItem[];
   readonly signature: string;
+  /** A handwritten letter that opens after the card (optional). */
+  readonly handwritten?: HandwrittenLetterContent;
 }
 
-/** `content/secrets/secrets.json`: the hidden stars and secret ending (Iteration 19). */
+/**
+ * A handwritten letter: scanned pages, which arrive in an envelope with a heart seal and
+ * open out of a crumpled ball (`"handwritten"` in letter.json or secrets.json).
+ */
+export interface HandwrittenLetterContent {
+  /** One image per page, in order (paths inside public/, or placeholders). */
+  readonly pages: readonly string[];
+  /** Words written on the envelope (optional). */
+  readonly envelope?: string;
+  /** What the letter is, for screen readers (optional). */
+  readonly description?: string;
+}
+
+/** How many hidden stars there are: one for each year. */
+export const STAR_COUNT = 5;
+
+/** `content/secrets/secrets.json`: the hidden stars and the secret ending. */
 export interface SecretContent {
   readonly stars: readonly { readonly id: string; readonly message: string }[];
   readonly nextChapter: {
@@ -109,6 +127,8 @@ export interface SecretContent {
     readonly pages: readonly string[];
     readonly photos: readonly PhotoItem[];
     readonly closing: readonly string[];
+    /** A handwritten letter after the book (optional). */
+    readonly handwritten?: HandwrittenLetterContent;
   };
 }
 

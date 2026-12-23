@@ -26,6 +26,7 @@ export const DECAL_KINDS = [
   'shells',
   'footprints',
   'heart-plaza',
+  'star-stair',
 ] as const;
 
 export type DecalKind = (typeof DECAL_KINDS)[number];
@@ -97,6 +98,19 @@ export const DECAL_SPECS: Readonly<Record<DecalKind, DecalSpec>> = {
   footprints: { layer: 'ground' },
   // The round plaza at the heart of the garden (9 × 9 tiles), with a heart in the middle.
   'heart-plaza': { layer: 'ground' },
+  // The top of the stair of light, arriving at the secret place: 2 tiles wide and 4 deep,
+  // from its top-left tile (the garden's own stair is drawn by its secret path).
+  'star-stair': {
+    layer: 'ground',
+    glow: [8, 24, 40, 56].map((y, i) => ({
+      x: 16,
+      y,
+      rx: 18,
+      ry: 9,
+      color: GLOW.blue,
+      strength: 0.5 - i * 0.06,
+    })),
+  },
 };
 
 export function decalTextureKey(kind: DecalKind): string {

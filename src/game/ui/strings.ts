@@ -102,5 +102,44 @@ export const UI_TEXT = {
     readCard: 'Read the card',
     stay: 'Stay a while',
     choiceHint: '← → choose · E pick · Esc stay',
+    readLetter: 'Read the letter',
+  },
+  /** The handwritten letter (an envelope that opens). */
+  letter: {
+    title: 'A handwritten letter',
+    open: 'Open the envelope',
+    openKeys: 'E open',
+    openTouch: 'Tap to open',
+    readKeys: '↑ ↓ read · ← → pages · Z bigger · Esc close',
+    readTouch: 'Scroll to read',
+    close: 'Close the letter',
+    page: (number: number): string => `Page ${number}`,
+    placeholder: [
+      '[INSERT YOUR HANDWRITTEN LETTER]',
+      'Scan or photograph each page,',
+      'save them as JPG or PNG images',
+      'and list them in letter.json.',
+    ],
+    missing: (file: string): string[] => ["This page couldn't be loaded:", file],
+  },
+  /** The hidden stars (said only once one has been found). */
+  stars: {
+    found: (found: number, total: number): string => `A hidden star! (${found} of ${total})`,
+    allFoundReady: 'That was the last one! Back in the garden, something has begun to glow...',
+    allFoundWaiting:
+      'That was the last one! The stars seem to be waiting for something... perhaps for the end of the story.',
+  },
+  /** The garden's secret path, once it has opened. */
+  secretPath: {
+    opened: 'A stair of starlight leads up into the sky...',
+  },
+  /** The secret place's title card. */
+  secretKicker: '\u2605 \u2605 \u2605 \u2605 \u2605',
+  /** Looking through the telescope. */
+  telescope: {
+    title: 'Through the telescope',
+    keys: 'E or Esc to look away',
+    touch: 'Tap to look away',
+    close: 'Look away',
   },
 } as const;

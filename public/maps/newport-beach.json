@@ -201,6 +201,7 @@
   "characters": [
     { "character": "him", "x": 3, "y": 32, "facing": "down", "interaction": "companion" }
   ],
+  "stars": [{ "id": "star-5", "x": 21, "y": 7 }],
   "exits": [
     {
       "to": "previous",

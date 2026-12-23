@@ -92,7 +92,7 @@ export function trailDots(
  * chapter she returns to, in reverse). Undefined: no journey, just the title card.
  */
 export function journeyBetween(
-  via: 'next' | 'previous' | undefined,
+  via: 'next' | 'previous' | 'secret' | undefined,
   leaving: JourneyVehicle | undefined,
   returningTo: JourneyVehicle | undefined,
 ): JourneyVehicle | undefined {

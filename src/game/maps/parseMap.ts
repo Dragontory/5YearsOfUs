@@ -22,8 +22,11 @@ import {
   type MapDefinition,
   type MapExit,
   type MapHorizon,
+  type MapPet,
   type MapPlacement,
   type MapProp,
+  type MapStar,
+  PET_KINDS,
 } from './mapTypes';
 import {
   MAP_LIGHTS,
@@ -96,6 +99,9 @@ export function parseMap(
     'motes',
     'reveal',
     'regions',
+    'stars',
+    'pets',
+    'secretPath',
     'animals',
     'walkways',
     'students',
@@ -204,7 +210,7 @@ export function parseMap(
     min: 1,
     max: Math.max(1, height - 2),
   });
-  if (starrySky !== undefined && !skyIsSolid(tiles, tileset, starrySky)) {
+  if (starrySky !== undefined && !skyIsSolid(tiles, tileset, starrySky, object.secretPath)) {
     issues.warning(
       'starrySky',
       `The sky covers rows 0 to ${starrySky - 1}; every tile there should be solid (such as "sky"), or she could walk in the sky.`,
@@ -218,6 +224,32 @@ export function parseMap(
       const region = parseRegion(value, context, width, height);
       return region ? [region] : [];
     }) ?? [];
+  const walkable = (x: number, y: number): boolean =>
+    inBounds(x, y) && !solidTileIndices(tileset).has(tiles[y]?.[x] ?? -1);
+  const starIds = new Set<string>();
+  const stars =
+    readList(object, 'stars', root, { required: false })?.flatMap(({ value, context }) => {
+      const star = parseStar(value, context, walkable);
+      if (!star) return [];
+      if (starIds.has(star.id)) {
+        context.issues.error(context.path, `The star "${star.id}" is on this map twice.`);
+        return [];
+      }
+      starIds.add(star.id);
+      return [star];
+    }) ?? [];
+  const pets =
+    readList(object, 'pets', root, { required: false })?.flatMap(({ value, context }) => {
+      const pet = parsePet(value, context, walkable);
+      return pet ? [pet] : [];
+    }) ?? [];
+  const secretPath = parseSecretPath(object.secretPath, at(root, 'secretPath'), walkable);
+  if (secretPath && !exits.some((exit) => exit.to === 'secret')) {
+    issues.warning(
+      'secretPath',
+      'The secret path leads nowhere: add an exit with "to": "secret" at the top of its stair.',
+    );
+  }
   const animals =
     readList(object, 'animals', root, { required: false })?.flatMap(({ value, context }) => {
       const group = parseAnimalGroup(value, context, width, height);
@@ -269,6 +301,9 @@ export function parseMap(
     motes,
     ...(reveal === true ? { reveal } : {}),
     regions,
+    stars,
+    pets,
+    ...(secretPath ? { secretPath } : {}),
     animals,
     walkways,
     students,
@@ -278,14 +313,91 @@ export function parseMap(
   };
 }
 
-/** True when every tile of the top `rows` rows is solid (nobody walks in the sky). */
+/**
+ * True when every tile of the top `rows` rows is solid (nobody walks in the sky), apart
+ * from the secret path's stair (two tiles wide, from the top down to its gate).
+ */
 function skyIsSolid(
   tiles: readonly (readonly number[])[],
   tileset: TilesetId,
   rows: number,
+  secretPath: unknown,
 ): boolean {
   const solid = solidTileIndices(tileset);
-  return tiles.slice(0, rows).every((row) => row.every((index) => solid.has(index)));
+  const path = secretPath as { x?: unknown } | undefined;
+  const stairX = typeof path?.x === 'number' ? path.x : -10;
+  return tiles
+    .slice(0, rows)
+    .every((row) => row.every((index, x) => solid.has(index) || x === stairX || x === stairX + 1));
+}
+
+/** A hidden star: `{ "id": "star-1", "x": 10, "y": 4 }`, on a tile she can walk on. */
+function parseStar(
+  value: unknown,
+  context: ReadContext,
+  walkable: (x: number, y: number) => boolean,
+): MapStar | undefined {
+  const object = readObject(value, context, ['id', 'x', 'y']);
+  if (!object) return undefined;
+  const id = readText(object, 'id', context);
+  const x = readInteger(object, 'x', context);
+  const y = readInteger(object, 'y', context);
+  if (id === undefined || x === undefined || y === undefined) return undefined;
+  if (!walkable(x, y)) {
+    context.issues.error(
+      context.path,
+      `The star "${id}" is at (${x}, ${y}), which isn't a tile she can walk on, so it could never be found.`,
+    );
+    return undefined;
+  }
+  return { id, x, y };
+}
+
+/** A little animal: `{ "kind": "kitten", "x": 10, "y": 4, "interaction": "kitten" }`. */
+function parsePet(
+  value: unknown,
+  context: ReadContext,
+  walkable: (x: number, y: number) => boolean,
+): MapPet | undefined {
+  const object = readObject(value, context, ['kind', 'x', 'y', 'interaction']);
+  if (!object) return undefined;
+  const kind = readChoice(object, 'kind', PET_KINDS, context, { required: true });
+  const x = readInteger(object, 'x', context);
+  const y = readInteger(object, 'y', context);
+  const interaction = readText(object, 'interaction', context, { required: false });
+  if (!kind || x === undefined || y === undefined) return undefined;
+  if (!walkable(x, y)) {
+    context.issues.error(
+      context.path,
+      `The ${kind} at (${x}, ${y}) isn't on a tile she can walk on.`,
+    );
+    return undefined;
+  }
+  return { kind, x, y, ...(interaction !== undefined ? { interaction } : {}) };
+}
+
+/** The secret path: its gate's left tile; the gate and its stair up must be walkable. */
+function parseSecretPath(
+  value: unknown,
+  context: ReadContext,
+  walkable: (x: number, y: number) => boolean,
+): MapPoint | undefined {
+  if (value === undefined) return undefined;
+  const object = readObject(value, context, ['x', 'y']);
+  if (!object) return undefined;
+  const x = readInteger(object, 'x', context, { min: 0 });
+  const y = readInteger(object, 'y', context, { min: 1 });
+  if (x === undefined || y === undefined) return undefined;
+  for (let row = 0; row <= y; row++) {
+    if (!walkable(x, row) || !walkable(x + 1, row)) {
+      context.issues.error(
+        context.path,
+        `The secret path's gate (row ${y}) and its stair up to the top of the map must be tiles she can walk on (such as "star-stair"); row ${row} isn't.`,
+      );
+      return undefined;
+    }
+  }
+  return { x, y };
 }
 
 /**

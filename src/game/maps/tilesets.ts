@@ -384,8 +384,10 @@ export const TILESETS = {
       'path',
       'water',
       'woods',
+      'star-stair',
+      'cloud',
     ],
-    solid: ['sky', 'balustrade', 'hedge', 'water', 'woods'],
+    solid: ['sky', 'balustrade', 'hedge', 'water', 'woods', 'cloud'],
     terrains: { path: ['path'], water: ['water'], woods: ['woods'] },
   },
 } as const satisfies Record<string, TilesetSpec>;

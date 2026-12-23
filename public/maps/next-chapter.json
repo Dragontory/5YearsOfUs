@@ -1,0 +1,85 @@
+{
+  "id": "next-chapter",
+  "tileset": "garden",
+  "legend": {
+    "S": "sky",
+    "C": "cloud",
+    "g": "grass",
+    "G": "grass-2",
+    "m": "moss",
+    "-": "path",
+    "T": "star-stair",
+    "b": "bed"
+  },
+  "ground": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "CCCCCCCggggggggggggggggCCCCCCC",
+    "CCCCCggggGggggggggGggggggCCCCC",
+    "CCCCggggggggmmmmmmggGgggggCCCC",
+    "CCCCgggggggggggggggggggGggCCCC",
+    "CCCCggGggggggg--ggggggggggCCCC",
+    "CCCCgggggggbbg--gbbgggggggCCCC",
+    "CCCCCgggGggbbg--gbbggGgggCCCCC",
+    "CCCCCCgggggGgg--ggggggggCCCCCC",
+    "CCCCCCCCCggggg--gggggCCCCCCCCC",
+    "CCCCCCCCCCCCCCTTCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCTTCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCTTCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCTTCCCCCCCCCCCCCC"
+  ],
+  "props": [
+    { "kind": "stargazing-bench", "x": 14, "y": 12, "interaction": "bench", "from": ["down"] },
+    { "kind": "telescope", "x": 8, "y": 11, "interaction": "telescope" },
+    { "kind": "book-stand", "x": 21, "y": 11, "interaction": "open-book" },
+    { "kind": "folded-note", "x": 24, "y": 14, "interaction": "developer-note" },
+    { "kind": "path-lantern", "x": 11, "y": 13 },
+    { "kind": "path-lantern", "x": 18, "y": 13 },
+    { "kind": "path-lantern", "x": 6, "y": 11 },
+    { "kind": "path-lantern", "x": 23, "y": 11 },
+    { "kind": "moonflowers", "x": 11, "y": 15 },
+    { "kind": "glowbells", "x": 12, "y": 14 },
+    { "kind": "glow-roses", "x": 17, "y": 15 },
+    { "kind": "moonflowers", "x": 18, "y": 14 },
+    { "kind": "glowbells", "x": 7, "y": 15 },
+    { "kind": "moonflowers", "x": 22, "y": 15 },
+    { "kind": "glow-roses", "x": 5, "y": 13 },
+    { "kind": "glowbells", "x": 16, "y": 10 },
+    { "kind": "moonflowers", "x": 12, "y": 10 }
+  ],
+  "decals": [{ "kind": "star-stair", "x": 14, "y": 18 }],
+  "player": { "x": 14, "y": 19, "facing": "up" },
+  "characters": [
+    { "character": "him", "x": 15, "y": 20, "facing": "up", "interaction": "companion" }
+  ],
+  "exits": [
+    {
+      "to": "previous",
+      "x": 14,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "arrive": { "x": 14, "y": 20, "facing": "up" }
+    }
+  ],
+  "spots": {
+    "sit-her": { "x": 14, "y": 11, "facing": "up" },
+    "sit-him": { "x": 15, "y": 11, "facing": "up" },
+    "constellation-1": { "x": 9, "y": 6 },
+    "constellation-2": { "x": 12, "y": 3 },
+    "constellation-3": { "x": 15, "y": 2 },
+    "constellation-4": { "x": 18, "y": 3 },
+    "constellation-5": { "x": 21, "y": 6 }
+  },
+  "light": "starlight",
+  "starrySky": 9,
+  "fireflies": 8,
+  "motes": 16
+}

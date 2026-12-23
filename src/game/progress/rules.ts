@@ -1,4 +1,4 @@
-import type { LocationEntry } from '../content/locations';
+import { inStory, type LocationEntry } from '../content/locations';
 import type { InteractionContent, LocationContent } from '../content/types';
 import type { SaveData, SavedPosition } from '../save/saveData';
 
@@ -121,8 +121,15 @@ export function arrive(
   location: LocationEntry,
   position: SavedPosition,
 ): { save: SaveData; firstVisit: boolean } {
-  if (location.chapter === undefined) return { save, firstVisit: false };
+  if (!inStory(location)) return { save, firstVisit: false };
   const firstVisit = !save.visited.includes(location.id);
+  // The secret place is remembered as visited, but "continue" goes back to the garden.
+  if (location.secret) {
+    return {
+      save: firstVisit ? { ...save, visited: [...save.visited, location.id] } : save,
+      firstVisit,
+    };
+  }
   return {
     save: {
       ...save,
@@ -202,4 +209,33 @@ export function seeMainEnding(save: SaveData, location: LocationEntry): SaveData
       : [...save.completedChapters, location.id];
   if (save.endings.main && completed === save.completedChapters) return save;
   return { ...save, endings: { ...save.endings, main: true }, completedChapters: completed };
+}
+
+/** Records finding a hidden star (once). `isNew` is false if it was found before. */
+export function collectStar(save: SaveData, id: string): { save: SaveData; isNew: boolean } {
+  if (save.stars.includes(id)) return { save, isNew: false };
+  return { save: { ...save, stars: [...save.stars, id] }, isNew: true };
+}
+
+/** Every one of these stars has been found. */
+export function allStarsFound(save: SaveData, starIds: readonly string[]): boolean {
+  return starIds.length > 0 && starIds.every((id) => save.stars.includes(id));
+}
+
+/**
+ * The secret path is ready to be revealed: every star found and the main ending seen,
+ * and it hasn't been revealed yet.
+ */
+export function secretPathReady(save: SaveData, starIds: readonly string[]): boolean {
+  return !save.secretPath && save.endings.main && allStarsFound(save, starIds);
+}
+
+/** Records the secret path as revealed (it stays open from then on). */
+export function openSecretPath(save: SaveData): SaveData {
+  return save.secretPath ? save : { ...save, secretPath: true };
+}
+
+/** Records the secret ending as seen. */
+export function seeSecretEnding(save: SaveData): SaveData {
+  return save.endings.secret ? save : { ...save, endings: { ...save.endings, secret: true } };
 }

@@ -17,7 +17,9 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Finishing a chapter](#finishing-a-chapter)
 - [Photos](#photos)
 - [The anniversary card](#the-anniversary-card)
+- [The handwritten letter](#the-handwritten-letter)
 - [Hidden stars and the secret ending](#hidden-stars-and-the-secret-ending)
+- [Easter eggs](#easter-eggs)
 - [Checking your content](#checking-your-content)
 - [Saved progress](#saved-progress)
 - [The journal and the chapter map](#the-journal-and-the-chapter-map)
@@ -45,10 +47,11 @@ public/content/
 │   ├── 10-food/
 │   └── 11-anniversary/
 │       ├── content.json
-│       ├── letter.json          The anniversary card
+│       ├── letter.json          The anniversary card and the handwritten letter
 │       └── photos/
 ├── secrets/
-│   ├── secrets.json             Hidden star messages and the secret ending
+│   ├── secrets.json             Hidden star messages and the secret ending's book
+│   ├── content.json             The secret place, The Next Chapter (its lines)
 │   └── photos/
 └── sandbox/                     The development test area (not part of the story)
 ```
@@ -1301,9 +1304,81 @@ on the right, the date, the headline, the letter in a handwritten font, and the 
 
 She can read the card again any time after the ending by talking to him.
 
+## The handwritten letter
+
+A letter you wrote by hand, scanned, arrives in **an envelope with a heart on it** right
+after she closes the anniversary card. She opens it (E, or a tap on the heart): the seal
+pops, the flap opens, and the letter comes out **crumpled in a ball**, floats to the
+middle and **unfolds** into the pages you wrote, to read full size. With reduced motion
+it simply fades in. She can read it again later: talk to him and choose **Read the
+letter**.
+
+It's the `"handwritten"` part of `public/content/locations/11-anniversary/letter.json`:
+
+```json
+"handwritten": {
+  "envelope": "For you",
+  "pages": ["photos/letter-1.jpg", "photos/letter-2.jpg"],
+  "description": "A letter in my handwriting, two pages"
+}
+```
+
+- `pages`: one **image** per page, in order, in the `11-anniversary/photos/` folder. The
+  first page is the one that crumples and unfolds; the others follow below it.
+- `envelope`: optional words on the envelope, under the heart, in handwriting.
+- `description`: optional, read aloud by screen readers instead of "A handwritten letter".
+- No handwritten letter: delete the whole `"handwritten"` block. The card then ends the
+  game as before.
+
+**Making the images.** The letter must be images (JPG or PNG; WebP works too), **not a
+PDF**: phone browsers can't show a PDF inside a page, and the validator says so if you
+list one.
+
+- **Scanning:** if your scanner or app can save JPG or PNG instead of PDF, choose that,
+  one file per page.
+- **Already a PDF:** on a Mac, open it in Preview and use _File → Export…_ with Format
+  JPEG, once per page. With the free poppler tools on any computer,
+  `pdftoppm -jpeg -r 150 letter.pdf letter` makes `letter-1.jpg`, `letter-2.jpg`, ….
+- **A photo works too:** in daylight, straight above the page, filling the frame.
+- **Size:** about 1500–2000 pixels on the long side is plenty to read and stays quick to
+  load (the validator warns about files over 3 MB). Crop away the table around the paper;
+  the page is shown exactly as the image is.
+
+**In the secret ending instead (or as well):** the same `"handwritten"` block can go in
+`secrets.json`, inside `"nextChapter"` (images in `secrets/photos/`). It then arrives
+after the secret book. Leave it in `letter.json` too and she gets one letter at the main
+ending and another in the secret one.
+
 ## Hidden stars and the secret ending
 
-`public/content/secrets/secrets.json`. Used from Iteration 19.
+Five stars are hidden in five chapters, one per year. They are never needed to finish the
+game, and nothing in the menus, journal or heart counter mentions them. A star is faint
+until she comes close; then it glimmers and twinkles, and walking onto it finds it: it
+rises with a sparkle and its message shows. Found stars are saved.
+
+When **all five stars are found and the main ending has been seen** (in either order),
+the garden reveals its secret: the five star-shaped hollows round the old gate in the
+balustrade light up, the gate opens and **a stair of starlight** climbs into the sky.
+At the top is the secret place, **The Next Chapter**: a hilltop above the clouds with a
+bench, a telescope, an open book and him. Reading the book plays the secret ending: they
+sit together, five stars light up one by one and join into a constellation, the book
+opens on your secret message, then the words "This is not the end." / "Our adventure
+continues...". She can go back down the stair at any time, and come back.
+
+Where the stars are (for you, not her):
+
+| Star     | Chapter           | Where                                                       |
+| -------- | ----------------- | ----------------------------------------------------------- |
+| `star-1` | 1. Tennis club    | Inside the hall, in the top-right corner under the windows. |
+| `star-2` | 3. Beachwood Park | Where the meadow meets the woods, up from the carved tree.  |
+| `star-3` | 5. Zoo            | The top-left corner of the lantern festival.                |
+| `star-4` | 7. UCSD           | Behind Geisel Library, at the far corner of the lawn.       |
+| `star-5` | 9. Newport Beach  | At the end of the pier, beside the coin binoculars.         |
+
+To move a star, change its `x` and `y` in that chapter's map (`"stars"`, see
+[docs/maps.md](docs/maps.md)); the validator checks she can reach it.
+
+**The messages and the book** are in `public/content/secrets/secrets.json`:
 
 ```json
 {
@@ -1313,20 +1388,52 @@ She can read the card again any time after the ending by talking to him.
   ],
   "nextChapter": {
     "title": "The Next Chapter",
-    "pages": ["[INSERT SECRET MESSAGE ABOUT OUR FUTURE]", "Another page."],
-    "photos": [{ "src": "photos/hidden.jpg" }],
+    "pages": ["[INSERT SECRET MESSAGE ABOUT OUR FUTURE]", "Another paragraph."],
+    "photos": [{ "src": "photos/hidden.jpg", "caption": "[INSERT CAPTION]" }],
     "closing": ["This is not the end.", "Our adventure continues..."]
   }
 }
 ```
 
-- There are five stars, one per year. Change their `message`s, but keep the ids: each
-  star is placed in a chapter by id.
-- `pages` is the secret message in the open book; `closing` is shown after it.
-- Hidden photos go in `secrets/photos/`.
+- Change the stars' `message`s, but keep their ids: each star is placed on its map by id.
+- `title`: on the book's cover and as its heading. (The name on the title card at the top
+  of the stair is `displayName` in `secrets/content.json`.)
+- `pages`: the secret message inside the open book, one entry per paragraph; it scrolls
+  like the anniversary card.
+- `photos`: up to 4 in the book (a tap or E opens them full size). Photos go in
+  `secrets/photos/`.
+- `closing`: the two lines shown last, big.
+- `handwritten`: optional, a [handwritten letter](#the-handwritten-letter) after the book.
+
+**The secret place's lines** are in `public/content/secrets/content.json`, written like a
+chapter's: the intro on arriving, `telescope` (its `caption` is shown under the heart
+constellation seen through the telescope), `bench` (they sit together), `companion`
+(what he says up there, one line per visit) and `developer-note` (below).
 
 > **"Secret" means hidden in the game, not private.** Anyone who has the site's address
-> can open this file directly. See [Privacy](#privacy).
+> can open these files directly. See [Privacy](#privacy).
+
+## Easter eggs
+
+Small surprises, none of them needed for anything. Each is ordinary content, so its words
+change in the chapter's `content.json`:
+
+- **Initials carved in a tree** (Beachwood Park, west of the benches): the
+  `carved-tree` interaction. The initials themselves are the tree's `"text"` in
+  `public/maps/beachwood-park.json`: `"text": ["A+B"]` (`?+?` until you change it).
+  There's room for two initials with a `+` between them, four characters at most
+  (`"AB+C"`); `npm run validate` says if it's too long.
+- **A kitten** by the garden pond (`kitten` in `11-anniversary/content.json`): after she
+  says hello the first time, it follows her around the garden, on every later visit too.
+- **A hidden photograph** tucked under the blossom tree in the garden's west corner
+  (`tucked-photo`): put your photo in `11-anniversary/photos/` and its path in `src`.
+- **The old gate** in the garden's balustrade (`old-gate`) hints at the secret.
+- **A note from you** in the secret place (`developer-note` in `secrets/content.json`):
+  an optional message from the game's maker. To leave it out, delete that interaction and
+  the `folded-note` prop in `public/maps/next-chapter.json`.
+- **Repeated visits:** the kitten, the tree, the gate and him in the secret place say
+  something new each time she comes back. Any interaction can, with `"visits"` (see
+  [Different text on repeat visits](#different-text-on-repeat-visits)).
 
 ## Checking your content
 
@@ -1414,16 +1521,17 @@ Deployment options, including keeping things more private, are covered in Iterat
 
 ## Troubleshooting
 
-| What you see                                   | What to do                                                                      |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| `This file is not valid JSON (… line 12 …)`    | Look near that line for a missing or extra comma, quote or bracket.             |
-| `Photo not found`                              | Check the file name and folder; `src` is relative to the content.json's folder. |
-| `capitalization must match exactly`            | Rename the file or fix `src` so the letters match exactly.                      |
-| `Unknown field "captoin" is ignored`           | A typo in a field name; use the suggested spelling.                             |
-| `"hm" is not a character id`                   | A typo in `speaker`; use `her`, `him` or another id from characters.json.       |
-| `is not placed on the map`                     | The interaction has no place on the chapter's map yet, so it can't be found.    |
-| `required to finish the chapter but is not …`  | Place it on the map, or add `"required": false` if it shouldn't be needed.      |
-| `Nothing here is required`                     | Every memory says `"required": false`: the chapter finishes on arrival.         |
-| The way forward stays closed                   | Something required is still unfound: the heart counter shows how many are left. |
-| A "photo coming soon" card instead of my photo | The `src` is still a placeholder or the path is wrong. Run `npm run validate`.  |
-| A name shows as `[HER NAME]`                   | Set `name` in `characters.json`.                                                |
+| What you see                                   | What to do                                                                             |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `This file is not valid JSON (… line 12 …)`    | Look near that line for a missing or extra comma, quote or bracket.                    |
+| `Photo not found`                              | Check the file name and folder; `src` is relative to the content.json's folder.        |
+| `capitalization must match exactly`            | Rename the file or fix `src` so the letters match exactly.                             |
+| `Unknown field "captoin" is ignored`           | A typo in a field name; use the suggested spelling.                                    |
+| `"hm" is not a character id`                   | A typo in `speaker`; use `her`, `him` or another id from characters.json.              |
+| `is not placed on the map`                     | The interaction has no place on the chapter's map yet, so it can't be found.           |
+| `required to finish the chapter but is not …`  | Place it on the map, or add `"required": false` if it shouldn't be needed.             |
+| `Nothing here is required`                     | Every memory says `"required": false`: the chapter finishes on arrival.                |
+| The way forward stays closed                   | Something required is still unfound: the heart counter shows how many are left.        |
+| A "photo coming soon" card instead of my photo | The `src` is still a placeholder or the path is wrong. Run `npm run validate`.         |
+| A name shows as `[HER NAME]`                   | Set `name` in `characters.json`.                                                       |
+| `is a PDF, which phone browsers can't show`    | Save each page as a JPG or PNG; see [The handwritten letter](#the-handwritten-letter). |

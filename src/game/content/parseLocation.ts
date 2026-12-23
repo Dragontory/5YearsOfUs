@@ -49,6 +49,8 @@ const STEP_TYPES = [
   'light-the-way',
   'memories',
   'ending',
+  'secret-ending',
+  'telescope',
 ] as const;
 const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -444,9 +446,16 @@ function parseStep(
       if (chapter === undefined) return undefined;
       return { type, chapter, ...(title !== undefined ? { title } : {}) };
     }
-    case 'ending': {
+    case 'ending':
+    case 'secret-ending': {
       const object = readObject(value, context, ['type']);
       return object ? { type } : undefined;
+    }
+    case 'telescope': {
+      const object = readObject(value, context, ['type', 'caption']);
+      if (!object) return undefined;
+      const caption = readText(object, 'caption', context, { required: false });
+      return { type, ...(caption !== undefined ? { caption } : {}) };
     }
     case 'light-the-way':
     case 'fireworks':

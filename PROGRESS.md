@@ -36,9 +36,10 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       fixed)
 - [x] **16. Chapter 9: Newport Beach** (completed 2026-12-22, committed)
 - [x] **17. Chapter 10: Food adventure** (completed 2026-12-22, committed)
-- [x] **18. Chapter 11: Anniversary garden and main ending** (completed 2026-12-22;
-      awaiting review)
-- [ ] 19. Hidden collectibles and secret ending
+- [x] **18. Chapter 11: Anniversary garden and main ending** (completed 2026-12-22,
+      committed)
+- [x] **19. Hidden collectibles and secret ending** (completed 2026-12-22; awaiting
+      review; with the handwritten letter in an envelope, as requested)
 - [ ] 20. Audio and visual polish
 - [ ] 21. Testing, accessibility and performance
 - [ ] 22. GitHub Pages deployment and documentation
@@ -1250,6 +1251,82 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - finishing (the ending completes the chapter, nothing else does) and the new poses.
   - Elsewhere: the lists of lights, way kinds and step types in four test files.
 
+## Iteration 19: what was built
+
+- **The handwritten letter** (as requested): right after she closes the anniversary
+  card, an envelope with a red heart seal (and optional words in handwriting) appears.
+  E or a tap opens it: the seal pops, the flap swings open, and the letter rises out
+  **crumpled into a ball**, floats to the middle of the screen, turns to face her and
+  **unfolds** flat; then it becomes the readable pages, full screen (↑ ↓ or a finger to
+  read, ← → between pages, Z bigger, ✕ or Escape to close). The crumpled paper is the
+  first scanned page itself, on a 3D creased sheet drawn with WebGL and shaded in
+  facets, so it's her letter that unfolds. With reduced motion it fades straight to the
+  pages, and without WebGL it skips the ball and fades in. Afterwards, his choice in the
+  garden adds **Read the letter**. Content: `"handwritten"` in `letter.json` (`pages`,
+  one image per page; `envelope`; `description` for screen readers). Pages not added yet
+  show a placeholder page drawn in the handwriting font. The same block can go in
+  `secrets.json` (`nextChapter`) for a letter after the secret ending instead or as well.
+- **Five hidden stars**, one per year, in chapters 1, 3, 5, 7 and 9 (map field `stars`):
+  faint on the ground, glimmering more as she comes within 4 tiles. Walking onto one
+  finds it: it rises, spins and bursts into sparkles, then "A hidden star! (n of 5)" and
+  its message from `secrets.json`. Saved; never required; not mentioned in the menus,
+  the journal or the heart counter.
+- **The secret path** in the garden (map field `secretPath`): an old iron gate in the
+  balustrade with five star-shaped hollows round its arch; each star found lights one.
+  Once all five are found **and** the main ending has been seen (in either order; it
+  plays on arriving in the garden or right after the ending), the camera
+  goes to the gate, the hollows flare, the gate swings open and **a stair of
+  starlight** lights up step by step into the sky, then "A stair of starlight leads up
+  into the sky...". Saved (save version 4, `secretPath`); the gate stays open.
+- **The secret place, "The Next Chapter"** (`next-chapter.json`): a hilltop meadow above
+  the clouds under the starry sky, with a stargazing bench, a telescope, an open book on
+  a stand, lanterns and glowing flowers; he comes up with her. Its title card has five
+  stars for a kicker. It is not a chapter: it's remembered as visited, but Continue
+  still goes to the garden, and the way down leads back to the top of the stair.
+  - **The secret ending** (reading the book): they sit on the bench, the camera rises to
+    the sky, the sky brightens, and **five stars light up one by one** and join into a
+    constellation as she leans on him; then **the book** opens (the card's layout as a
+    navy, starry book with a gold star) on the secret message and photos; then the
+    handwritten letter if there is one; then "This is not the end." / "Our adventure
+    continues...". Saved (`endings.secret`); afterwards the constellation stays lit. Escape
+    skips ahead at every stage.
+  - **The telescope**: a round lens view of the night where a heart of ten stars draws
+    itself among twinkling stars, with a caption in handwriting (placeholder).
+  - The bench (sitting together), his lines (one per visit) and **an optional developer
+    note** under a stone.
+- **Easter eggs** (all optional, all content):
+  - **initials carved in a tree** in Beachwood Park (a heart with the map's `text`,
+    `?+?` for now);
+  - **a kitten** by the garden pond that follows her around once she says hello (map
+    field `pets`), on later visits too;
+  - **a hidden photograph** tucked under a blossom tree in the garden's corner;
+  - **the old gate**, which hints at the secret;
+  - **repeated interaction** changes the dialogue (the tree, the kitten, the gate, him up
+    in the secret place), using the existing `visits`.
+- **New features**, reusable: map fields `stars`, `pets`, `secretPath`; the `secret` exit;
+  garden tiles `star-stair` and `cloud`; props `stargazing-bench`, `telescope`,
+  `book-stand`, `carved-tree`, `folded-note`, `tucked-photo`; the `star-stair` decal; steps
+  `secret-ending` and `telescope`; the card's `book` look; `"handwritten"` letters.
+- **Validation:** a PDF in place of an image is an error that explains how to make
+  images; stars on no map, on two maps, with no message, or without a secret path are
+  flagged; the stair must be walkable up to a `secret` exit; a star or pet must be on a
+  walkable tile, and reachable.
+- 754 unit tests (up from 712) in 39 files. New (`tests/secrets.test.ts`, 39 tests):
+  - the crumpled paper (closed is a small ball, open is flat and facing front, the
+    writing never ends up backwards, shading);
+  - the handwritten letter in content (pages, envelope, in the secret ending, PDFs);
+  - stars (reading, unreachable or duplicate ones, nearness, the real five placements
+    and messages, the validator's warnings);
+  - the secret path (reading, the walkable stair, the exit warning, the sky), the garden
+    map (gate, stair, exit, kitten, photo), the art, the kitten;
+  - the save upgrade to version 4; the rules (each star once, ready only after all five
+    and the ending, once); **the main game finishes without any of it**;
+  - the secret place (reached from the garden and back, arrival direction, saved as
+    visited but not as the place to continue, its map and content, the new steps, the
+    telescope's heart) and the real content validating with no warnings.
+  - Elsewhere: the exits, step types, save version and location lists in five test
+    files.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -1790,6 +1867,47 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      are painted for every character, visitors too: one sheet takes about 11 ms, so
      drawing them only for the two of them wasn't worth the special case.
 
+147. **The handwritten letter is in the main ending.** It arrives right after the card,
+     so she is sure to see it; the secret ending can have one too (or instead), by the
+     same `"handwritten"` block in `secrets.json`.
+148. **Letters are images, not PDFs.** Phone browsers can't show a PDF inside a page, and
+     drawing one would need pdf.js (about 1 MB more). One JPG or PNG per page works
+     everywhere, loads fast and can be zoomed. The validator turns a PDF away with the
+     way to convert it.
+149. **The crumpled ball is the real letter.** A grid of points has a flat, a creased and
+     a crumpled place for each; the unfolding blends between them and is drawn with a
+     small WebGL renderer textured with the first scanned page, shaded by the facets'
+     angle. It turns to face the front as it opens, so the writing is never backwards.
+     The readable pages are DOM images (sharp, scrollable, zoomable); the ball fades into
+     them. Without WebGL or with reduced motion the ball is skipped.
+150. **Stars are map content, messages are secrets content.** Each chapter's map places
+     its star by id; `secrets.json` holds the words. Moving a star is a map edit, and
+     the validator checks every id is placed once, reachable, and has a message.
+151. **Finding a star is stepping on it.** No button and no bubble, so nothing in the
+     interface gives a star away; it only brightens as she comes close.
+152. **The secret opens when both conditions hold, in either order.** All five stars and
+     the main ending: the reveal plays right after the ending, or on her next arrival in
+     the garden (or at once, should a star ever be placed in the garden itself). The
+     last star's line says the stars are waiting for the end of the story, or, with the
+     ending seen, that something has begun to glow in the garden.
+153. **The secret place is a location but not a chapter.** It's in `LOCATIONS` (so it has
+     a map, content, a title card and travel) with `secret: true`: it counts as visited,
+     but not toward chapters, completion or the journal, and the save's location stays
+     the garden, so Continue never starts her up in the sky. Exits gain a `secret`
+     target, closed (silently, with no arrow) until the path opens.
+154. **The stair is a column of walkable sky.** `star-stair` tiles look like sky but
+     can be walked on; the gate blocks them (an obstacle) until the path opens, and the
+     stair's lit steps are drawn over them. The rule that the sky must be solid exempts
+     only the stair's two columns.
+155. **The book is the card.** The secret book reuses the anniversary card with a
+     `book` look (cover, colors, a star instead of a heart), so it scrolls, shows photos
+     and works on touch the same way.
+156. **Save version 4.** One new field, `secretPath`; version 3 saves upgrade with the
+     path closed, and stars found before are kept.
+157. **Pets are a small system of their own.** A pet sits until befriended (its
+     interaction used once, which the save already records), then follows a step behind
+     her, teleporting if left far behind. Nothing new is saved.
+
 ## Known issues and limitations
 
 - **All art is still placeholder-quality**, drawn in code for this project (original, no
@@ -2035,7 +2153,21 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - In portrait on a phone the game is letterboxed, so the card is small; its text is
   readable but the letter needs more scrolling. Turning the phone sideways is better.
 - No music or sound yet: the ending is silent until audio comes in Iteration 20.
-- The five hidden stars and the garden's secret area are Iteration 19.
+
+- **Iteration 19:** the handwritten letter takes **images only**, not a PDF (decision
+  148). Converting is a one-time step (CONTENT_GUIDE explains it); pdf.js could be added
+  later if wanted.
+- The crumpled ball uses only the first page; the others appear when it opens. Scans over
+  2048 px are scaled down for the ball only; the pages to read stay full size.
+- The secret is **hidden, not private**: the stars' messages, the book and the letter are
+  plain files on the published site, readable by anyone who looks (see Privacy).
+- The stars are drawn on the ground: a tall prop or roof moved over one would hide it
+  (the validator checks it's reachable, not that it's visible).
+- The kitten follows on the garden map only and doesn't come along to other places; it
+  can pass through things while catching up.
+- The constellation and the telescope's heart are fixed shapes; changing them means code
+  (`SecretEnding.ts`, `TelescopeView.ts`).
+- No sound yet for the stars, the gate or the letter: Iteration 20.
 
 ## Verification log
 
@@ -2765,3 +2897,43 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     - the montage's collage spread wider (a sunflower spiral), with smaller settled
       cards whose captions fold away (it was crowded);
     - a bigger Skip button on a portrait phone.
+- **Iteration 19**: `npm run check` (type check, lint, format, 754 tests in 39 files,
+  content validation: valid, no warnings) passes, and `npm run build` passes.
+  - **The handwritten letter (dev server):** after the card closes the envelope appears;
+    opening it plays the seal, the flap, the ball rising, floating and unfolding, then
+    the pages (placeholders, two pages); Escape closes; the ending carries on; his choice
+    afterwards offers **Read the letter**. With reduced motion it goes straight to the
+    pages. On phones (844×390 and 390×844, touch) a tap on the seal opens it, the pages
+    fit and scroll, and ✕ closes it.
+  - **The secret walkthrough (dev server, 19 checks plus the ending's 9, all pass):**
+    - with all stars but not the ending, the gate stays shut with five hollows lit;
+      seeing the ending then reveals the path at once (also with reduced motion);
+    - finding the last star (5 of 5, its message, "begun to glow"); arriving in the
+      garden plays the reveal; the line about the stair; the path saved; the exit open;
+    - up the stair to The Next Chapter with him following; it's saved as visited while
+      the save's place stays the garden; the telescope opens and closes (E, Escape, a
+      tap); the book plays the whole secret ending (sitting, the five stars lit and
+      joined, the book, "This is not the end." / "Our adventure continues...") and is
+      saved; down the stair she arrives at its top, the gate still open.
+  - **Stars and easter eggs:** each of the five stars from two tiles away is visible and
+    glimmering (screenshots reviewed); stepping on Newport's finds "1 of 5" with no
+    word about the garden yet; the carved tree says something new the second time; the
+    kitten is met, then follows her (and still does on the next visit); the tucked
+    photo opens in the viewer.
+  - **Production** (`/5YearsOfUs/` subpath, keyboard only): a version 3 save with all
+    five stars and the ending seen continues into the garden, where the reveal plays and
+    the save upgrades to version 4 with the path open; up the stair to the "★ ★ ★ ★ ★ ·
+    The Next Chapter" title card and its intro; the save stays in the garden; back down
+    to Chapter 11; no failed requests and no console errors.
+  - **Regressions:** the main game still finishes without any of it (unit test), and the
+    Iteration 18 ending walkthrough passes with the letter added.
+  - **Screenshots** of the reveal, the stair, the secret place, the constellation, the
+    telescope, the book, the closing words, the letter's stages, the stars, the kitten
+    and the photo were reviewed. They led to:
+    - the paper turning to face the front as it unfolds (it could land with the writing
+      backwards);
+    - stars noticed from farther away (64 px, not 52: from three tiles a star was barely
+      visible) and Newport's star moved out from under a lamp post;
+    - the telescope's caption set in the handwriting font, and the placeholder page's
+      heading waiting for the bold handwriting font (it was drawn in a plain one, too
+      wide for the page).

@@ -192,6 +192,23 @@ export type InteractionAction =
        * again, read the card again, or stay a while.
        */
       readonly type: 'ending';
+    }
+  | {
+      /**
+       * The secret ending (secrets.json's `nextChapter`): the first time, the two of them
+       * sit down under the stars, the five stars light up one by one, and the book opens;
+       * then the handwritten letter (if there is one) and the closing words. Afterwards,
+       * the book again.
+       */
+      readonly type: 'secret-ending';
+    }
+  | {
+      /**
+       * Looking through a telescope: a circle of night sky in which a constellation of
+       * a heart draws itself, star by star, with a caption under it.
+       */
+      readonly type: 'telescope';
+      readonly caption?: string;
     };
 
 export interface InteractionDefinition {

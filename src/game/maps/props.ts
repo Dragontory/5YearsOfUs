@@ -10,6 +10,7 @@ import {
   ROSE_ARCH_LIGHTS,
   fairyLightGlows,
 } from '../art/gardenProps';
+import { CARVED_TEXT_WIDTH } from '../art/secretArt';
 
 /** Kinds of props a map can place. Each has art, a footprint and (usually) collision. */
 export const PROP_KINDS = [
@@ -265,6 +266,12 @@ export const PROP_KINDS = [
   'keepsake-castle',
   'keepsake-shell',
   'keepsake-boba',
+  'stargazing-bench',
+  'telescope',
+  'book-stand',
+  'carved-tree',
+  'folded-note',
+  'tucked-photo',
 ] as const;
 
 export type PropKind = (typeof PROP_KINDS)[number];
@@ -1378,6 +1385,24 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
   'keepsake-castle': keepsake('keepsake-castle'),
   'keepsake-shell': keepsake('keepsake-shell'),
   'keepsake-boba': keepsake('keepsake-boba'),
+  // The secret place, and the little secrets.
+  // Seen from behind, facing the sky: whoever sits on it (one row up) is behind its back.
+  'stargazing-bench': club('stargazing-bench', { width: 2, body: { width: 30, height: 5 } }),
+  telescope: club('telescope', { body: { width: 8, height: 4 }, tall: true }),
+  'book-stand': club('book-stand', {
+    body: { width: 12, height: 4 },
+    tall: true,
+    glow: [{ x: 0, y: -21, rx: 12, ry: 9, color: GLOW.warm, strength: 0.6 }],
+  }),
+  'carved-tree': club('carved-tree', {
+    width: 3,
+    body: { width: 16, height: 6 },
+    shadow: TextureKeys.ShadowLarge,
+    tall: true,
+    lettering: { lines: 1, width: CARVED_TEXT_WIDTH, text: ['?+?'] },
+  }),
+  'folded-note': club('folded-note', { body: { width: 8, height: 4 }, solid: false }),
+  'tucked-photo': club('tucked-photo', { body: { width: 8, height: 4 }, solid: false }),
 };
 
 /** Footprint width in tiles. */

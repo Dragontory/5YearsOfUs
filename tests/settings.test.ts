@@ -64,6 +64,7 @@ describe('save versions 2 and 3', () => {
       version: SAVE_VERSION,
       settings: DEFAULT_SETTINGS,
       spotted: [],
+      secretPath: false,
     });
   });
 
@@ -73,7 +74,7 @@ describe('save versions 2 and 3', () => {
     expect(migrated).toMatchObject({ ok: true, from: 2 });
     const { save, problems } = sanitizeSave(migrated.save, 'mvrc');
     expect(problems).toEqual([]);
-    expect(save.version).toBe(3);
+    expect(save.version).toBe(SAVE_VERSION);
     expect(save.spotted).toEqual([]);
     expect(save.settings.textSpeed).toBe('fast');
     expect(save.memories).toEqual(['mvrc/a']);

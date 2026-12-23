@@ -110,8 +110,14 @@ export class AnniversaryCard {
     return this.selected;
   }
 
-  /** Opens the card; resolves once it is closed. */
-  open(content: CardContent, options: { reducedMotion: boolean }): Promise<void> {
+  /**
+   * Opens the card; resolves once it is closed. As a `book` (the secret ending's), it is
+   * dressed as a night-blue book with a star on its cover.
+   */
+  open(
+    content: CardContent,
+    options: { readonly reducedMotion: boolean; readonly variant?: 'card' | 'book' },
+  ): Promise<void> {
     this.close();
     this.content = content;
     this.coverTitle.textContent = content.title;
@@ -145,6 +151,11 @@ export class AnniversaryCard {
     this.page.scrollTop = 0;
     this.scrollCarry = 0;
     this.root.classList.toggle('is-still', options.reducedMotion);
+    this.root.classList.toggle('anniversary--book', options.variant === 'book');
+    this.root.setAttribute(
+      'aria-label',
+      options.variant === 'book' ? content.title : UI_TEXT.ending.card,
+    );
     this.root.classList.remove('is-opening', 'is-open', 'is-leaving');
     this.root.hidden = false;
     if (options.reducedMotion) {

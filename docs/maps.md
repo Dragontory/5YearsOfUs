@@ -8,7 +8,7 @@ linked by interaction id.
 
 Which map a location uses is set in `src/game/content/locations.ts` (`BUILT_MAPS`).
 The development sandbox and all eleven chapters have one (`mvrc.json`, the tennis club,
-through `anniversary.json`, the garden). Whenever a chapter's map fails to load, the
+through `anniversary.json`, the garden), and so does the secret place (`next-chapter.json`). Whenever a chapter's map fails to load, the
 game builds a **temporary map** from the chapter's content
 (`src/game/maps/temporaryMap.ts`): a path from the way back to the way forward, a board
 beside it for each memory, a sign for each object, and him near the start (holding the
@@ -53,7 +53,7 @@ beside it for each memory, a sign for each object, and him near the start (holdi
 | `from`           | Optional, on props: the directions the player must face to use it (a sign is read from the front, so `["up"]`). Default: any, when facing it.                  |
 | `text`           | Optional, on lettered props (shops and signs): what they say, one line in quotes or a list of lines. See "Lettering" below.                                    |
 | `flip`           | Optional, on props: `true` draws it mirrored, like a car parked facing the other way. Not for props with lettering.                                            |
-| `exits`          | Optional. Rectangles of tiles that lead to the `next` or `previous` chapter, at most one of each. See below.                                                   |
+| `exits`          | Optional. Rectangles of tiles that lead to the `next` or `previous` chapter (or the `secret` place), at most one of each. See below.                           |
 | `decals`         | Optional. Flat pictures laid over the ground or the air: court lines, scattered balls, pools and shafts of light. See below.                                   |
 | `spots`          | Optional. Named places for scripted moments, like `{ "rally-her": { "x": 8, "y": 19, "facing": "up" } }`. See below.                                           |
 | `skaters`        | Optional, on a map with ice: how many people skate laps around it in the background (0–6, default 0). See below.                                               |
@@ -73,6 +73,9 @@ beside it for each memory, a sign for each object, and him near the start (holdi
 | `completedLight` | Optional. The light once the chapter is complete, from then on (chapter 8 turns to `"night"`). A region's own light still wins.                                |
 | `horizon`        | Optional. Rows of sky over the sea at the top of the map, with a sun that sets, like `{ "rows": 6, "sun": 50 }`. See below.                                    |
 | `gulls`          | Optional, on a tileset with sand: how many gulls stand about on the sand (0–6, default 0). See below.                                                          |
+| `stars`          | Optional. Hidden stars by id from `secrets.json`, like `{ "id": "star-2", "x": 12, "y": 3 }`. See "Hidden stars, pets and the secret path" below.              |
+| `pets`           | Optional. Little animals that follow her once befriended, like `{ "kind": "kitten", "x": 40, "y": 19, "interaction": "kitten" }`. See below.                   |
+| `secretPath`     | Optional. The garden's hidden gate and its stair of starlight, by the gate's left tile: `{ "x": 18, "y": 8 }`. See below.                                      |
 
 Positions are tile coordinates from the top-left corner. Every `interaction` must exist
 in the location's `content.json`, and every interaction in the content should be placed
@@ -104,7 +107,7 @@ large collision boxes when the map loads.
 | `zoo`        | `grass`, `grass-2`, `flowers`, `plaza` (paving). Terrain: `path`. Solid: `water`, `pool` (water in an exhibit's earth), `woods`. Exhibit ground, solid but props stand on it: `meadow`, `savanna`, `dirt`, `bark`, `outback`, `rockwork`, and the festival's `stage` with its red `stage-front`.                                                                                                                                                                                                                                                           |
 | `california` | `grass`, `grass-2`, `dry-grass`, `lawn` and `lawn-alt`, `flowers` (bougainvillea), `mulch` (with succulents), `concrete` (pale slabs that match concrete walkways), `plaza` (terracotta), `sidewalk`, `sand`. Roads: `road`, `road-line-h` / `road-line-v`, `crosswalk-h` / `crosswalk-v`. Terrain: `path`; `pier` (a pier's deck over the sea) and `pier-sand` (over the beach), not solid. Solid: `ocean` (the sea, with surf), `woods` (eucalyptus). Solid but props stand on them: `rocks` (sandstone at the water) and `track` (the trolley's rails). |
 | `themepark`  | `grass`, `grass-2`, `lawn` and `lawn-alt`, `flowers`, `mulch`, `brick` and `concrete` (paving that matches brick and concrete walkways), `cobble`, `street` and `street-rail` (a street with streetcar rails; both are road, with curbs). Terrain: `path`; `bridge` (water beneath, not solid). Solid: `water` (the moat), `woods`. Solid but props stand on them: `stone` (the castle's footing), `berm` (the railroad's grassy embankment) and `track` (its rails).                                                                                      |
-| `garden`     | `grass`, `grass-2`, `moss` (starred with tiny flowers), `bed` (dark soil for flowers), `flagstone` and `flagstone-2` (two layouts of pale stones; mix them so the joints don't line up). Terrain: `path`. Solid: `sky` (above the balustrade, covered by the starry sky), `balustrade` (a stone railing), `hedge` (clipped box), `water`, `woods`.                                                                                                                                                                                                         |
+| `garden`     | `grass`, `grass-2`, `moss` (starred with tiny flowers), `bed` (dark soil for flowers), `flagstone` and `flagstone-2` (two layouts of pale stones; mix them so the joints don't line up). Terrain: `path`. `star-stair` (looks like `sky`, but walkable: the secret stair's column, lit up by the secret path). Solid: `sky` (above the balustrade, covered by the starry sky), `balustrade` (a stone railing), `hedge` (clipped box), `water`, `woods`, `cloud` (puffs of cloud round the secret place's hilltop).                                         |
 | `market`     | Floors: `planks`, `pale-wood`, `slate`, `threshold` (a doorway in a front wall), `brick` (the street, matching brick walkways), `pavers`, `grass`, `grass-2`, `flowers`. Terrain: `path`. Solid: `roof` (seen from above), the walls `plaster`, `slats`, `brick-wall` (each with a `-base` row), the shopfront `facade` and `facade-base`, `planter`, `woods`.                                                                                                                                                                                             |
 
 A wall is drawn as a top row (`wall-top`, seen from above) over a face (`backdrop` /
@@ -298,6 +301,10 @@ LiiiiiiiiijiiR
 | `floating-candles` (candles on lily pads; stand it on `water`)                                                                | 3, **not solid**                                                                                          |
 | `blossom-tree` (a cherry tree in flower)                                                                                      | 3, **tall** (only its trunk is solid)                                                                     |
 | `keepsake-racket`, `-skate`, `-leaf`, `-house`, `-giraffe`, `-buckeye`, `-palm`, `-castle`, `-shell`, `-boba` (on a pedestal) | 1                                                                                                         |
+| `telescope` (on a tripod), `book-stand` (an open book on a lectern, glowing)                                                  | 1, **tall**                                                                                               |
+| `stargazing-bench` (seen from behind, for watching the sky)                                                                   | 2                                                                                                         |
+| `carved-tree` (an old tree with a heart carved in its trunk, and initials as its `text`)                                      | 3, **tall**                                                                                               |
+| `folded-note` (a note under a stone), `tucked-photo` (a photo tucked in the grass)                                            | 1, **not solid**                                                                                          |
 
 A **wide prop**'s `x` is its leftmost tile. Its art is centered on its whole footprint.
 A **deep prop** (a house, a shop) also covers rows above `y`: a house at `y` 11 stands on
@@ -421,6 +428,7 @@ air decals float over everything as light.
 | `shells`           | ground | A few little shells on the sand.                                                                                |
 | `footprints`       | ground | A trail of footprints across the sand; put several in a row.                                                    |
 | `heart-plaza`      | ground | A round plaza of pale stone, 9 × 9 tiles, with a rose-colored heart in the middle; on its top-left tile.        |
+| `star-stair`       | ground | The bottom of a stair of starlight, 2 × 4 tiles, glowing; over `star-stair` tiles where a stair arrives.        |
 
 The glow and the dust stand still when reduced motion is on.
 
@@ -545,6 +553,38 @@ A night map can have a sky full of stars along its top, and other touches for a 
 With reduced motion the stars don't twinkle, no shooting stars fall, and the motes stay
 hidden.
 
+### Hidden stars, pets and the secret path
+
+```json
+"stars": [{ "id": "star-2", "x": 12, "y": 3 }],
+"pets": [{ "kind": "kitten", "x": 40, "y": 19, "interaction": "kitten" }],
+"secretPath": { "x": 18, "y": 8 }
+```
+
+- **`stars`**: the five hidden stars (their messages are in `secrets.json`), each on the
+  tile where she finds it by walking onto it. A star is faint, glimmering only when she
+  is within about 4 tiles. It must be on a walkable tile she can reach, and away from
+  tall props and roofs that would hide it (the stars are drawn on the ground). Each id
+  may be on one map only; the validator warns about a star on no map. They are on
+  chapters 1, 3, 5, 7 and 9 now.
+- **`pets`**: a little animal (`kitten`, the only kind) that sits and blinks at (`x`,
+  `y`) until she uses its `interaction` once; from then on it follows a step behind her
+  on that map, on every visit. Its tile must be walkable.
+- **`secretPath`**: the hidden gate, on the chapter where the secret opens (the garden),
+  given by its left tile: the gate is two tiles wide. The gate's row and every row above
+  it, in both columns, must be walkable (`star-stair` tiles, which look like sky), up to
+  a `secret` exit at the top. Until the secret opens, the gate stands closed with five
+  dark star hollows and blocks the way; each star found lights a hollow. Once she has
+  all five stars and has seen the ending, the camera goes to the gate, the hollows
+  light, the gate opens and the stair lights up from the bottom to the top. The map
+  needs a `secret` exit (the check warns otherwise).
+
+The secret place, `next-chapter.json`, is a normal map using the `garden` tileset: an
+island of meadow in `cloud`, with the sky along the top (`starrySky`), the stair arriving
+at the bottom with the `star-stair` decal, and a `previous` exit back down. Its spots
+`constellation-1` … `constellation-5` are the five stars of the constellation in the sky;
+like `fireworks`, they needn't be walkable. `sit-her` and `sit-him` are on the bench.
+
 ### Walkways, students and squirrels
 
 **Walkways** are paths drawn as lines, so they can run at any angle, like the
@@ -649,7 +689,10 @@ put them under its sun (see above). Without `sit-her` they sit where she is, and
 ### Exits
 
 Walking into an exit travels to the neighbouring chapter, with a fade and the chapter's
-title card. The `previous` exit is always open, so earlier chapters can be revisited. The
+title card. The `previous` exit is always open, so earlier chapters can be revisited.
+A `secret` exit leads to the secret place: on the last chapter only, it opens with the
+secret path (above) and until then simply isn't there (no arrow, no message). From the
+secret place, its `previous` exit leads back to the top of the garden's stair. The
 `next` exit opens when the chapter's required interactions are done (see "Finishing a
 chapter" in the content guide); until then, walking into it explains what is left and
 steps her back to `arrive`.
@@ -678,7 +721,9 @@ and optionally a width, a `depth`, `solid: false`, `tall`, a `lift` or `letterin
 and an entry in `maps/decals.ts`. The beach's sky, sun and glints are in
 `art/beachSky.ts`, and the pier's deck in `art/terrain.ts`. The garden's night sky is in
 `art/starrySkyArt.ts` and `scenes/location/StarrySky.ts`, its motes in
-`scenes/location/Motes.ts`.
+`scenes/location/Motes.ts`. The stars, the gate, the stair, the kitten and the secret
+place's props are in `art/secretArt.ts`; the systems that use them in
+`scenes/location/HiddenStars.ts`, `SecretPath.ts`, `Pets.ts` and `SecretEnding.ts`.
 
 `public/maps/mvrc.json`, `ice-skating.json`, `beachwood-park.json` and `cleveland.json`
 keep their long

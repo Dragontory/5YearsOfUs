@@ -130,6 +130,23 @@
           "pages": ["[INSERT A LINE ABOUT THE FLOWERS]"]
         }
       ]
+    },
+    {
+      "id": "carved-tree",
+      "icon": "inspect",
+      "_note": "The old tree with initials carved in a heart (the initials are the tree's \"text\" in public/maps/beachwood-park.json). Each visit says the next line; the last repeats.",
+      "visits": [
+        [
+          {
+            "type": "dialogue",
+            "pages": [
+              "Someone carved a heart into this old tree, with initials inside.",
+              "[INSERT A LINE ABOUT THE CARVED INITIALS]"
+            ]
+          }
+        ],
+        [{ "type": "dialogue", "pages": ["The carving is still there."] }]
+      ]
     }
   ]
 }

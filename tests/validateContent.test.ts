@@ -43,6 +43,11 @@ describe('the real content', () => {
       10,
       11,
       undefined,
+      undefined,
+    ]);
+    expect(report.locations.map((location) => location.id).slice(-2)).toEqual([
+      'next-chapter',
+      'sandbox',
     ]);
   });
 

@@ -61,6 +61,19 @@ export interface EndingPresenter {
   offer(): Promise<void>;
 }
 
+/** Plays the secret ending (or opens the book again); resolves once it is over. */
+export interface SecretEndingPresenter {
+  play(): Promise<void>;
+}
+
+/** A `telescope` interaction step. */
+export type TelescopeAction = Extract<InteractionAction, { readonly type: 'telescope' }>;
+
+/** Shows the view through a telescope; resolves once it is closed. */
+export interface TelescopePresenter {
+  show(action: TelescopeAction): Promise<void>;
+}
+
 export interface InteractionContext {
   readonly scene: Phaser.Scene;
   readonly interactable: Interactable;
@@ -90,6 +103,10 @@ export function createActionHandlers(
     readonly memories?: MemoriesPresenter;
     /** Plays the ending; without it, those steps are skipped. */
     readonly ending?: EndingPresenter;
+    /** Plays the secret ending; without it, those steps are skipped. */
+    readonly secretEnding?: SecretEndingPresenter;
+    /** Shows the view through a telescope; without it, only its caption. */
+    readonly telescope?: TelescopePresenter;
   },
   /** Characters by id, to show speakers' names and portraits. */
   characters: Readonly<Record<string, CharacterDefinition>>,
@@ -106,6 +123,8 @@ export function createActionHandlers(
     way,
     memories,
     ending,
+    secretEnding,
+    telescope,
   } = presenters;
   const words = (action: FireworksAction | SitAction | WayAction): Promise<void> | undefined =>
     action.pages.length > 0
@@ -130,6 +149,13 @@ export function createActionHandlers(
     'light-the-way': (action) => (way ? way.play(action) : words(action)),
     memories: (action) => memories?.show(action),
     ending: () => ending?.offer(),
+    'secret-ending': () => secretEnding?.play(),
+    telescope: (action) =>
+      telescope
+        ? telescope.show(action)
+        : action.caption !== undefined
+          ? dialogue.show({ lines: [{ text: action.caption }] })
+          : undefined,
     effect: (action, { scene, interactable }) => {
       switch (action.effect) {
         case 'shake':

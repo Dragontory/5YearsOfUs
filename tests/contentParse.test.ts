@@ -283,7 +283,7 @@ describe('location content.json', () => {
     expect(content.interactions.map((interaction) => interaction.id)).toEqual(['ok']);
     expect(content.interactions[0]?.visits[0]).toEqual([{ type: 'dialogue', pages: ['kept'] }]);
     expect(messages(list)).toEqual([
-      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame, companion, walk, spot, fireworks, sit, gallery, light-the-way, memories, ending. Did you mean "dialogue"?',
+      'error interactions[0].steps[0].type: "dialog" is not one of: dialogue, photos, effect, minigame, companion, walk, spot, fireworks, sit, gallery, light-the-way, memories, ending, secret-ending, telescope. Did you mean "dialogue"?',
       'error interactions[1]: Duplicate interaction id "ok"; this one is skipped.',
       'error interactions[2].id: Id "Bad Id" should use lowercase letters, digits and dashes (like "tennis-racket").',
       'error interactions[3]: Interaction "empty" has no usable steps, so it is skipped.',
