@@ -6,6 +6,10 @@ export const UI_TEXT = {
   /** Read out while the journey between two far-apart chapters plays. */
   journey: (from: string, to: string) => `Travelling from ${from} to ${to}`,
   chapterLabel: (chapter: number): string => `Chapter ${chapter}`,
+  /** The game view's label for screen readers: what it is and how to play. */
+  gameView: (title: string): string =>
+    `${title}. Walk with the arrow keys or W A S D, or the joystick on a touch screen. ` +
+    'E, Space or Enter looks at things and talks; Escape opens the menu.',
   memoryCollected: 'Memory collected',
   chapterComplete: 'Chapter complete!',
   wayForward: 'The way forward is open.',

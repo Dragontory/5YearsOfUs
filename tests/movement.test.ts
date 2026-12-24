@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getMovementVector, type DirectionalInput } from '../src/game/utils/movement';
 import { SLIP, SlipPast } from '../src/game/utils/followTrail';
+import { GAME_CONFIG } from '../src/game/config/gameConfig';
+import { PROP_SPECS, isSolidProp, type PropKind } from '../src/game/maps/props';
+import { SKATING } from '../src/game/utils/skating';
 
 const none: DirectionalInput = { up: false, down: false, left: false, right: false };
 
@@ -72,5 +75,21 @@ describe('slipping past him while he follows', () => {
     slip.reset();
     expect(slip.isSlipping).toBe(false);
     expect(slip.update(her, beside, right, 16)).toBe(true);
+  });
+});
+
+describe('long frames', () => {
+  it('never let anyone step through the thinnest solid thing, even on a struggling phone', () => {
+    // The fastest movers: him catching up with her (on foot or skating) and the kitten.
+    const fastest = Math.max(GAME_CONFIG.playerSpeed * 1.25, SKATING.maxSpeed * 1.25, 95);
+    const longestStep = fastest / GAME_CONFIG.minFps;
+    const solid = Object.entries(PROP_SPECS).filter(([kind]) => isSolidProp(kind as PropKind));
+    const shallowest = Math.min(...solid.map(([, spec]) => spec.body.height));
+    const narrowest = Math.min(...solid.map(([, spec]) => spec.body.width));
+    // While the feet overlap something, the physics pushes them back the way they came.
+    expect(longestStep).toBeLessThan(shallowest + GAME_CONFIG.feetBody.height);
+    expect(longestStep).toBeLessThan(narrowest + GAME_CONFIG.feetBody.width);
+    // Ordinary phones (20 frames a second and up) still play in real time.
+    expect(GAME_CONFIG.minFps).toBeLessThanOrEqual(20);
   });
 });

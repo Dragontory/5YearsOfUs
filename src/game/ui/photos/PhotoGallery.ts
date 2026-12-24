@@ -72,7 +72,7 @@ export class PhotoGallery implements GalleryPresenter {
         },
       );
       item.append(
-        photoThumbnail(photo, 'gallery__thumb'),
+        photoThumbnail(photo, 'gallery__thumb', 66),
         element('span', 'gallery__caption', caption),
       );
       return item;

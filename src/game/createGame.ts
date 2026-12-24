@@ -4,6 +4,7 @@ import { setSoundPlayer } from './audio/soundBoard';
 import { GAME_CONFIG } from './config/gameConfig';
 import { BootScene } from './scenes/BootScene';
 import { LocationScene } from './scenes/location/LocationScene';
+import { PlaceTextures } from './scenes/location/PlaceTextures';
 import { MenuScene } from './scenes/MenuScene';
 import { TitleScene } from './scenes/TitleScene';
 import { Progress } from './progress/Progress';
@@ -15,6 +16,7 @@ import { ViewportScaler } from './systems/ViewportScaler';
 import { Journey } from './ui/progress/Journey';
 import { TitleCard } from './ui/progress/TitleCard';
 import { UiLayer } from './ui/UiLayer';
+import { UI_TEXT } from './ui/strings';
 
 export interface GameHandle {
   readonly game: Phaser.Game;
@@ -59,6 +61,8 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
       // smooth on 90/120/144 Hz displays as well as 60 Hz ones.
       arcade: { debug: false, fixedStep: false },
     },
+    // On a struggling phone, a long frame counts as 1/15 s at most (see GAME_CONFIG).
+    fps: { min: GAME_CONFIG.minFps },
     disableContextMenu: true,
     // The game's own AudioDirector plays everything; Phaser's sound system isn't used.
     audio: { noAudio: true },
@@ -95,6 +99,7 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
     journey,
     preferences,
     audio,
+    placeTextures: new PlaceTextures(),
   });
   game.events.once(Phaser.Core.Events.DESTROY, () => {
     setSoundPlayer(null);
@@ -106,7 +111,12 @@ export function createGame(elements: GameElements, content: ContentServices): Ga
     uiLayer.destroy();
   });
 
-  game.events.once(Phaser.Core.Events.READY, () => scaler.start());
+  game.events.once(Phaser.Core.Events.READY, () => {
+    scaler.start();
+    // For screen readers: the picture is the game, and this is how to play it.
+    game.canvas.setAttribute('role', 'img');
+    game.canvas.setAttribute('aria-label', UI_TEXT.gameView(content.config.title));
+  });
 
   return { game, scaler };
 }

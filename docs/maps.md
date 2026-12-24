@@ -314,6 +314,14 @@ visible. Its `x`, `y` are still its front-left tile, and it must fit inside the 
 drawn a few pixels up the wall and nobody bumps into them. One with an interaction is
 used from the floor tile right in front of it, so give it `"from": ["up"]`.
 
+**A solid prop's collision box** is usually smaller than its tiles (`body` in
+`maps/props.ts`, standing on the prop's bottom edge; `propBody` in
+`maps/collision.ts` works it out). She can stand in the part of a prop's tile its box
+doesn't cover, say right beside a flower bed, and a spot saved there is used again on
+Continue. Walking straight into the corner of a box or a wall, she slips up to 6 pixels
+sideways past it (`utils/cornerNudge.ts`), so a lamp post in the middle of a path
+doesn't catch her.
+
 **The castle** stands on solid `stone` (its footing) except for two columns of a
 walkable tile under its gate, so she walks in under the arch and out the back; it fades
 when she is behind it. Put a moat in front (`water`, with `bridge` tiles at the gate) and

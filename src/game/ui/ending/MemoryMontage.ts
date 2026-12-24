@@ -110,7 +110,7 @@ export class MemoryMontage {
           : card.place,
       ),
     );
-    node.append(photoThumbnail(card.photo, 'montage__photo'), caption);
+    node.append(photoThumbnail(card.photo, 'montage__photo', 120), caption);
     return node;
   }
 

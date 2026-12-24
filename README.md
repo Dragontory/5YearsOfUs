@@ -5,7 +5,8 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 20 of 22 (audio and visual polish). The game opens on an
+> **Status:** Iteration 21 of 22 (testing, accessibility and performance). The game
+> opens on an
 > animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
 > indoor tennis club with a lobby and two lit courts, two memories to find, things to look
 > at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
@@ -79,8 +80,9 @@ deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 > illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
 > motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
 > save automatically in the browser. All personal content lives in JSON under
-> `public/content/`. See [PROGRESS.md](PROGRESS.md) for the plan, decisions and known
-> limitations.
+> `public/content/`. The whole adventure, from a new game to both endings, is checked by
+> the tests on every `npm run check`. See [PROGRESS.md](PROGRESS.md) for the plan,
+> decisions and known limitations.
 
 **To add your own content, read [CONTENT_GUIDE.md](CONTENT_GUIDE.md).** No TypeScript
 needed.
@@ -275,6 +277,24 @@ would leave more than 20% of the screen unused, it falls back to filling the scr
 - `'integer'` always keeps pixels perfectly even (bigger borders on some screens).
 - `'fit'` always fills the screen (pixels may differ by one screen pixel).
 - `minIntegerFill` (default `0.8`) tunes when `'auto'` switches.
+
+## Performance
+
+The game is built to run on a phone browser:
+
+- **Nothing loads before it's needed.** The first download is about 550 KB compressed
+  (Phaser and the game), plus the small content files. Photos load only when shown, and
+  the next one in the viewer is fetched ahead.
+- **Photos shown small** (the journal, galleries, card and montage) are copied at the
+  size they appear, so a 12-megapixel phone photo doesn't have to be decoded at full
+  size for a thumbnail. The photo viewer shows the original. Even so, keep photos under
+  about 2000 px on the long side (see CONTENT_GUIDE); `npm run validate` warns above
+  3 MB.
+- **Art is drawn in code once, behind the title card.** Each place's large pictures
+  (terrain, sea, sky, light) are let go two places later, so memory stays level however
+  long she plays.
+- **A struggling phone slows the game down** (below 15 frames a second) rather than
+  letting her step through things.
 
 ## Deployment
 

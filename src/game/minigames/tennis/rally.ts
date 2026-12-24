@@ -71,6 +71,18 @@ export function returnArc(from: Point, to: Point, t: number): BallPoint {
   };
 }
 
+/** The ring's last size: around the ball as it meets her racket (pixels). */
+export const RING_TARGET = 6;
+
+/**
+ * True while a swing returns the ball: from `early` ms before it reaches her racket to
+ * `late` ms after. The ring shows it (bigger and white), not just its color.
+ */
+export function inSwingWindow(elapsed: number, flight: number): boolean {
+  const offset = elapsed - flight;
+  return offset >= -RALLY_TIMING.early && offset <= RALLY_TIMING.late;
+}
+
 /**
  * The timing ring around her racket: it appears partway through the feed and closes
  * onto the ball exactly when it arrives (radius in pixels, or 0 when hidden).

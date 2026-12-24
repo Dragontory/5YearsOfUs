@@ -19,7 +19,8 @@ export function pointerButton(
   label: string,
   onPress: () => void,
 ): HTMLButtonElement {
-  const button = element('button', className);
+  // tap-target: taps land from a fingertip's distance around it (see main.css).
+  const button = element('button', `${className} tap-target`);
   button.type = 'button';
   button.tabIndex = -1;
   button.setAttribute('aria-label', label);

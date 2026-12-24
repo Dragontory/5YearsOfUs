@@ -1,8 +1,9 @@
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { SavedPosition } from '../save/saveData';
 import type { Facing } from '../utils/facing';
-import type { Point } from '../utils/geometry';
-import { blockedTiles } from './collision';
+import { rectsOverlap, type Point, type Rect } from '../utils/geometry';
+import { isSolidTile, propBody } from './collision';
+import { isSolidProp } from './props';
 import type { ExitTarget, MapDefinition, MapExit } from './mapTypes';
 
 /** How the player comes into a place. */
@@ -19,16 +20,37 @@ export function feetOnTile(x: number, y: number): Point {
   return { x: (x + 0.5) * tile, y: (y + 1) * tile - 3 };
 }
 
+/** The feet's collision box of someone standing at a position (world pixels). */
+export function feetBox(position: Point): Rect {
+  const { width, height } = GAME_CONFIG.feetBody;
+  return { x: position.x - width / 2, y: position.y - height, width, height };
+}
+
 /**
  * A saved spot is used only if it is still a sensible place to stand: inside the map,
- * not on a wall, prop or character, and not in an exit (maps can change between visits).
+ * the feet clear of walls and of every prop's collision box (as the physics would allow:
+ * close beside a flower bed is fine), not on a character's tile, and not in an exit (maps
+ * can change between visits).
  */
 export function isUsablePosition(map: MapDefinition, position: SavedPosition): boolean {
   const tile = GAME_CONFIG.tileSize;
   const x = Math.floor(position.x / tile);
   const y = Math.floor(position.y / tile);
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return false;
-  if (blockedTiles(map)[y]?.[x] !== false) return false;
+  const feet = feetBox(position);
+  const left = Math.floor(feet.x / tile);
+  const right = Math.floor((feet.x + feet.width - 0.01) / tile);
+  const top = Math.floor(feet.y / tile);
+  for (let ty = top; ty <= y; ty++) {
+    for (let tx = left; tx <= right; tx++) {
+      if (isSolidTile(map, tx, ty)) return false;
+    }
+  }
+  const onProp = map.props.some(
+    (prop) => isSolidProp(prop.kind) && rectsOverlap(feet, propBody(prop)),
+  );
+  if (onProp) return false;
+  if (map.characters.some((character) => character.x === x && character.y === y)) return false;
   const inExit = map.exits.some(
     (exit) => x >= exit.x && x < exit.x + exit.width && y >= exit.y && y < exit.y + exit.height,
   );

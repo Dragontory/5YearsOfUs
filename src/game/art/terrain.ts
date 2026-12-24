@@ -41,12 +41,22 @@ export function coverage(grid: TerrainGrid, tile: number, radius: number): Float
   const sums = new Float64Array(stride * (padded.height + 1));
   const tileAt = (p: number, size: number, count: number): number =>
     Math.max(0, Math.min(count - 1, Math.floor((p - radius) / size)));
+  // Which tiles belong, asked once per tile rather than once per pixel, and the tile
+  // column under each pixel column (this loop runs over every pixel of the map).
+  const cells = new Uint8Array(grid.width * grid.height);
+  for (let ty = 0; ty < grid.height; ty++) {
+    for (let tx = 0; tx < grid.width; tx++) cells[ty * grid.width + tx] = grid.has(tx, ty) ? 1 : 0;
+  }
+  const columns = new Int32Array(padded.width);
+  for (let x = 0; x < padded.width; x++) columns[x] = tileAt(x, tile, grid.width);
   for (let y = 0; y < padded.height; y++) {
     let row = 0;
-    const ty = tileAt(y, tile, grid.height);
+    const base = tileAt(y, tile, grid.height) * grid.width;
+    const above = y * stride + 1;
+    const here = (y + 1) * stride + 1;
     for (let x = 0; x < padded.width; x++) {
-      row += grid.has(tileAt(x, tile, grid.width), ty) ? 1 : 0;
-      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1]! + row;
+      row += cells[base + columns[x]!]!;
+      sums[here + x] = sums[above + x]! + row;
     }
   }
   // An odd-sized square centered on the pixel: x − radius … x + radius.
@@ -735,21 +745,25 @@ export function paintCanopy(
     const cy = Math.max(0, Math.min(image.height - 1, y));
     return mask[cy * image.width + cx] === 1;
   };
-  /** How far the woods go on straight down from (x, y), up to `limit` pixels. */
-  const below = (x: number, y: number, limit: number): number => {
-    for (let d = 1; d <= limit; d++) {
-      if (y + d >= image.height) return limit;
-      if (!inside(x, y + d)) return d;
-    }
-    return limit;
-  };
   const UNDER = 7;
+  // How far the woods go on straight down from each pixel (1 at their lower edge), up to
+  // LIMIT; the map's bottom edge counts as more woods. One pass from the bottom up.
+  const LIMIT = UNDER + 3;
+  const below = new Uint8Array(image.width * image.height);
+  for (let y = image.height - 1; y >= 0; y--) {
+    for (let x = 0; x < image.width; x++) {
+      const index = y * image.width + x;
+      if (y === image.height - 1) below[index] = LIMIT;
+      else if (mask[index + image.width] !== 1) below[index] = 1;
+      else below[index] = Math.min(LIMIT, below[index + image.width]! + 1);
+    }
+  }
   const crownAt = treetops(image.width, image.height, seed);
   for (let y = 0; y < image.height; y++) {
     for (let x = 0; x < image.width; x++) {
-      if (!inside(x, y)) continue;
       const index = y * image.width + x;
-      const toEdge = below(x, y, UNDER + 3);
+      if (mask[index] !== 1) continue;
+      const toEdge = below[index]!;
       // Beneath the crowns at the woods' lower edge: trunks in the shade.
       if (toEdge <= UNDER) {
         const column = (x + Math.floor(hash(seed + 8, Math.floor(x / 9), 0) * 4)) % 9;

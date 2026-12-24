@@ -1,6 +1,6 @@
 import { playSound } from '../../audio/soundBoard';
 import { paintDish } from '../../art/dishArt';
-import { toDataUrl } from '../../art/toDataUrl';
+import { cachedDataUrl } from '../../art/toDataUrl';
 import type { MealChoice, MealCourse } from '../../interactions/types';
 import type { ActionInput } from '../../systems/ActionInput';
 import { element, pointerButton } from '../../ui/dom';
@@ -37,7 +37,6 @@ interface Panel {
  */
 export class MealTogether implements MinigamePresenter {
   private readonly stage: MealStage;
-  private readonly pictures = new Map<DishKind, string>();
   private courses: readonly MealCourse[] = [];
   private progress: MealProgress = startMeal();
   private selected = 0;
@@ -191,11 +190,7 @@ export class MealTogether implements MinigamePresenter {
 
   /** A dish's picture, pixel art scaled up crisply. */
   private dish(kind: DishKind): HTMLImageElement {
-    let url = this.pictures.get(kind);
-    if (!url) {
-      url = toDataUrl(paintDish(kind));
-      this.pictures.set(kind, url);
-    }
+    const url = cachedDataUrl(`dish:${kind}`, () => paintDish(kind));
     const image = element('img', 'meal__dish');
     image.src = url;
     image.alt = '';

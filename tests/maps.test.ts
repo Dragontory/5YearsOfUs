@@ -7,6 +7,7 @@ import type { MapDefinition } from '../src/game/maps/mapTypes';
 import {
   blockedTiles,
   findUnreachable,
+  propBody,
   isSolidTile,
   isWallTile,
   solidTileRects,
@@ -348,6 +349,20 @@ describe('club maps: walls, wide props, decals and spots', () => {
     expect(isUsablePosition(map!, spot(1, 1))).toBe(true);
     expect(isUsablePosition(map!, spot(0, 1))).toBe(false);
     expect(isUsablePosition(map!, spot(3, 2))).toBe(false);
+  });
+
+  it('restores a spot close beside a prop, in its tile but clear of its collision box', () => {
+    // A flower bed: three tiles (48 px) wide, its box 44 × 8 at the bottom of the row.
+    const { map } = parse({ ...club, props: [{ kind: 'flower-bed', x: 1, y: 1 }] });
+    const bed = propBody(map!.props[0]!);
+    expect(bed).toEqual({ x: 18, y: 24, width: 44, height: 8 });
+    // Feet above the box, in the bed's top half: where she can walk, so it's kept.
+    expect(isUsablePosition(map!, { x: 40, y: 23, facing: 'down' })).toBe(true);
+    // Feet overlapping the box: not.
+    expect(isUsablePosition(map!, { x: 40, y: 30, facing: 'down' })).toBe(false);
+    // Just past its right end, on the floor: kept; past its left end is the wall.
+    expect(isUsablePosition(map!, { x: 64 + 5, y: 30, facing: 'down' })).toBe(true);
+    expect(isUsablePosition(map!, { x: 18 - 5, y: 30, facing: 'down' })).toBe(false);
   });
 
   it('counts every club wall tile as solid and every floor tile as walkable', () => {

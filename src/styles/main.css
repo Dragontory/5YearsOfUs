@@ -1793,6 +1793,23 @@ body {
   right: calc(-7 * var(--px));
 }
 
+/* Every touch button keeps its look but takes taps from at least 44 × 44 screen pixels
+   around it, the size a fingertip needs (some are tiny on a portrait phone). Buttons
+   placed by their own rules keep them: this position has no weight. */
+:where(.tap-target) {
+  position: relative;
+}
+
+.tap-target::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(44px, 100%);
+  height: max(44px, 100%);
+  transform: translate(-50%, -50%);
+}
+
 .menu-panel__close::after,
 .book__close::after {
   content: '';
@@ -3628,13 +3645,20 @@ body {
 .letter__words {
   z-index: 5;
   top: calc(var(--ey) + var(--eh) * 0.62);
+  box-sizing: border-box;
+  padding: 0 calc(12 * var(--px));
   color: var(--letter-ink);
   font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   font-size: calc(15 * var(--px));
   font-weight: 600;
   line-height: 1;
   text-align: center;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+/* A longer inscription is written smaller, and wraps rather than running off the paper. */
+.letter__words.is-long {
+  font-size: calc(11 * var(--px));
 }
 
 .letter__flap {

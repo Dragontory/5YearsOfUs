@@ -81,6 +81,8 @@ import { RegionWatcher, regionAt } from '../../maps/regions';
 import { UI_TEXT } from '../../ui/strings';
 import { FACING_VECTORS } from '../../utils/facing';
 import { getMovementVector, type Vector2Like } from '../../utils/movement';
+import { cornerNudge } from '../../utils/cornerNudge';
+import type { Rect } from '../../utils/geometry';
 import { skateVelocity } from '../../utils/skating';
 import type { MemoriesAction } from '../../interactions/actionHandlers';
 import type { MenuChoice, MenuSceneData } from '../MenuScene';
@@ -248,6 +250,8 @@ export class LocationScene extends Phaser.Scene {
     const { characters } = this.services.content;
     const tracked = this.location.chapter !== undefined;
 
+    // The big pictures painted from here on belong to this place (see the end of create).
+    this.services.placeTextures.enter(map.id);
     this.world = buildWorld(this, map);
     this.dust = new Dust(this, () => this.services.preferences.reducedMotion);
     const spot = startPosition(map, start.arrival);
@@ -659,50 +663,61 @@ export class LocationScene extends Phaser.Scene {
     document.addEventListener('visibilitychange', this.onVisibilityChange);
     window.addEventListener('pagehide', this.savePosition);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics);
-      document.removeEventListener('visibilitychange', this.onVisibilityChange);
-      window.removeEventListener('pagehide', this.savePosition);
-      unsubscribePreferences();
-      this.interactions.destroy();
-      this.dialogue.destroy();
-      this.emotes.destroy();
-      this.gallery.destroy();
-      this.photos.destroy();
-      this.rally.destroy();
-      this.skating.destroy();
-      this.skaters.destroy();
-      this.reflections.destroy();
-      this.together.destroy();
-      this.fireworks.destroy();
-      this.wildlife.destroy();
-      this.animals.destroy();
-      this.students.destroy();
-      this.squirrels.destroy();
-      this.surf.destroy();
-      this.horizon.destroy();
-      this.rides.destroy();
-      this.steam.destroy();
-      this.reunion.destroy();
-      this.montage.destroy();
-      this.titleReveal.destroy();
-      this.card.destroy();
-      this.handwrittenLetter.destroy();
-      this.telescope.destroy();
-      this.hiddenStars.destroy();
-      this.pets.destroy();
-      this.secretPath?.destroy();
-      this.secretEnding.destroy();
-      this.endingChoice.destroy();
-      this.sky.destroy();
-      this.motes.destroy();
-      this.outdoors.destroy();
-      this.hud.destroy();
-      this.pauseButton.destroy();
-      this.notices.destroy();
-      this.placeName.destroy();
-      this.actions.destroy();
-      this.touch.setInteractHint(null);
-      this.touch.setSuppressed(false);
+      // Each step on its own: one going wrong is reported, but never stops her leaving
+      // (the next place starts only once this place has shut down).
+      const cleanup: (() => void)[] = [
+        () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics),
+        () => document.removeEventListener('visibilitychange', this.onVisibilityChange),
+        () => window.removeEventListener('pagehide', this.savePosition),
+        () => unsubscribePreferences(),
+        () => this.interactions.destroy(),
+        () => this.dialogue.destroy(),
+        () => this.emotes.destroy(),
+        () => this.gallery.destroy(),
+        () => this.photos.destroy(),
+        () => this.rally.destroy(),
+        () => this.skating.destroy(),
+        () => this.skaters.destroy(),
+        () => this.reflections.destroy(),
+        () => this.together.destroy(),
+        () => this.fireworks.destroy(),
+        () => this.wildlife.destroy(),
+        () => this.animals.destroy(),
+        () => this.students.destroy(),
+        () => this.squirrels.destroy(),
+        () => this.surf.destroy(),
+        () => this.horizon.destroy(),
+        () => this.rides.destroy(),
+        () => this.steam.destroy(),
+        () => this.reunion.destroy(),
+        () => this.montage.destroy(),
+        () => this.titleReveal.destroy(),
+        () => this.card.destroy(),
+        () => this.handwrittenLetter.destroy(),
+        () => this.telescope.destroy(),
+        () => this.hiddenStars.destroy(),
+        () => this.pets.destroy(),
+        () => this.secretPath?.destroy(),
+        () => this.secretEnding.destroy(),
+        () => this.endingChoice.destroy(),
+        () => this.sky.destroy(),
+        () => this.motes.destroy(),
+        () => this.outdoors.destroy(),
+        () => this.hud.destroy(),
+        () => this.pauseButton.destroy(),
+        () => this.notices.destroy(),
+        () => this.placeName.destroy(),
+        () => this.actions.destroy(),
+        () => this.touch.setInteractHint(null),
+        () => this.touch.setSuppressed(false),
+      ];
+      for (const step of cleanup) {
+        try {
+          step();
+        } catch (error) {
+          console.error('[scene] Cleaning up the place failed:', error);
+        }
+      }
     });
 
     if (import.meta.env.DEV) {
@@ -717,6 +732,11 @@ export class LocationScene extends Phaser.Scene {
     // The place's music and its sounds (by night, if it's night here).
     this.services.audio.playMusic(musicFor(this.location.id), 2);
     this.services.audio.setAmbience(ambienceFor(this.location.id), this.isNight());
+
+    // Everything is built: let go of the big pictures only older places used.
+    for (const key of this.services.placeTextures.release()) {
+      if (this.textures.exists(key)) this.textures.remove(key);
+    }
 
     // Arrive: fade in from under the title card, then the intro on a first visit.
     const releaseArrival = this.inputLock.acquire('arrival');
@@ -782,7 +802,9 @@ export class LocationScene extends Phaser.Scene {
       const velocity = skateVelocity(this.controlled.velocity, keys, seconds, { braking: held });
       this.controlled.skate(velocity, keys);
     } else {
-      this.controlled.move(keys, GAME_CONFIG.playerSpeed);
+      // Walking straight into a corner slips past it, still facing the way she pushes.
+      const nudge = cornerNudge(this.controlled.feetArea(), keys, (rect) => this.isSolid(rect));
+      this.controlled.move(nudge ?? keys, GAME_CONFIG.playerSpeed, keys);
     }
     this.skaters.update(delta);
     this.wildlife.update(delta);
@@ -1063,6 +1085,13 @@ export class LocationScene extends Phaser.Scene {
     }
     if (firstVisit && this.content.intro.length > 0) await this.playIntro();
     await this.maybeRevealSecret();
+  }
+
+  /** True when feet there would be inside a wall or a prop. */
+  private isSolid(rect: Rect): boolean {
+    return (
+      this.physics.overlapRect(rect.x, rect.y, rect.width, rect.height, false, true).length > 0
+    );
   }
 
   /** Hidden stars found so far (of those in secrets.json). */

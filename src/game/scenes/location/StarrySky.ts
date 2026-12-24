@@ -1,3 +1,4 @@
+import { getServices } from '../../services';
 import * as Phaser from 'phaser';
 import type { PixelBuffer } from '../../art/pixelBuffer';
 import {
@@ -199,6 +200,7 @@ export class StarrySky {
 }
 
 function addTexture(scene: Phaser.Scene, key: string, paint: () => PixelBuffer): void {
+  getServices(scene).placeTextures.claim(key);
   if (scene.textures.exists(key)) return;
   const art = paint();
   const texture = scene.textures.createCanvas(key, art.width, art.height);

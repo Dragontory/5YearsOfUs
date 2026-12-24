@@ -1,3 +1,4 @@
+import { getServices } from '../../services';
 import type * as Phaser from 'phaser';
 import { paintSurf, type SurfPictures } from '../../art/terrain';
 import type { MapDefinition } from '../../maps/mapTypes';
@@ -32,7 +33,8 @@ export class Surf {
   constructor(scene: Phaser.Scene, map: MapDefinition) {
     const key = (layer: number): string => `surf-${map.id}-${layer}`;
     let where = placed.get(map.id);
-    if (!where) {
+    // Painted again if the pictures were let go since the last visit.
+    if (!where || (where.count > 0 && !scene.textures.exists(key(0)))) {
       const surf = paintSurf(map);
       where = { x: surf?.x ?? 0, y: surf?.y ?? 0, count: surf?.layers.length ?? 0 };
       placed.set(map.id, where);
@@ -51,6 +53,7 @@ export class Surf {
       });
     }
     for (let index = 0; index < where.count; index++) {
+      getServices(scene).placeTextures.claim(key(index));
       if (!scene.textures.exists(key(index))) continue;
       this.images.push(
         scene.add

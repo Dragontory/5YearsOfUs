@@ -1,3 +1,4 @@
+import { GAME_CONFIG } from '../config/gameConfig';
 import * as Phaser from 'phaser';
 import { TextureKeys } from '../art/textureKeys';
 import type { CharacterAnimationName } from '../characters/characterAnimations';
@@ -15,7 +16,7 @@ import type { Rect } from '../utils/geometry';
 import type { Vector2Like } from '../utils/movement';
 
 /** Collision box around the feet: top-down games collide at the feet, not the head. */
-const FEET_BODY = { width: 10, height: 6 } as const;
+const FEET_BODY = GAME_CONFIG.feetBody;
 
 /** Faster than this (pixels per second), someone coasting on ice glides rather than stands. */
 const GLIDE_SPEED = 14;
@@ -147,11 +148,12 @@ export class Character {
   /**
    * Walks in a direction (a unit vector from getMovementVector), or stops when it is
    * zero. Turning mid-stride keeps the walk cycle's phase so steps stay continuous.
+   * `facing` turns her another way than she moves (slipping sideways past a corner).
    */
-  move(direction: Vector2Like, speed: number): void {
+  move(direction: Vector2Like, speed: number, facing: Vector2Like = direction): void {
     const moving = direction.x !== 0 || direction.y !== 0;
     this.sprite.setVelocity(direction.x * speed, direction.y * speed);
-    this.setMotion(moving ? 'stride' : 'still', direction);
+    this.setMotion(moving ? 'stride' : 'still', facing);
   }
 
   /**

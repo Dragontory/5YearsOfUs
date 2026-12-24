@@ -89,7 +89,23 @@ export class PixelBuffer {
     }
   }
 
+  /**
+   * Draws the art onto a canvas, over what is there. Hex-colored art (nearly all of it)
+   * goes in one copy: a canvas drawn pixel by pixel takes thousands of drawing calls, and
+   * a phone's graphics chip has to work through every one before the picture can be
+   * shown. Art with other colors (CSS functions) is drawn pixel by pixel.
+   */
   draw(ctx: CanvasRenderingContext2D, offsetX = 0, offsetY = 0): void {
+    const bytes = typeof document === 'undefined' ? null : this.hexRgba();
+    const scratch = bytes ? document.createElement('canvas') : null;
+    const scratchContext = scratch?.getContext('2d');
+    if (bytes && scratch && scratchContext && this.width > 0 && this.height > 0) {
+      scratch.width = this.width;
+      scratch.height = this.height;
+      scratchContext.putImageData(new ImageData(bytes, this.width, this.height), 0, 0);
+      ctx.drawImage(scratch, offsetX, offsetY);
+      return;
+    }
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         const color = this.get(x, y);
@@ -107,8 +123,19 @@ export class PixelBuffer {
    * becomes transparent, so use draw() for art with CSS color functions.
    */
   toRgba(): Uint8ClampedArray<ArrayBuffer> {
+    return this.rgba().bytes;
+  }
+
+  /** The pixels as RGBA bytes, or null if any color isn't a hex color. */
+  hexRgba(): Uint8ClampedArray<ArrayBuffer> | null {
+    const { bytes, allHex } = this.rgba();
+    return allHex ? bytes : null;
+  }
+
+  private rgba(): { bytes: Uint8ClampedArray<ArrayBuffer>; allHex: boolean } {
     const bytes = new Uint8ClampedArray(new ArrayBuffer(this.width * this.height * 4));
     const cache = new Map<string, readonly number[] | null>();
+    let allHex = true;
     this.pixels.forEach((color, index) => {
       if (color === null) return;
       let rgba = cache.get(color);
@@ -117,8 +144,9 @@ export class PixelBuffer {
         cache.set(color, rgba);
       }
       if (rgba) bytes.set(rgba, index * 4);
+      else allHex = false;
     });
-    return bytes;
+    return { bytes, allHex };
   }
 
   private inBounds(x: number, y: number): boolean {

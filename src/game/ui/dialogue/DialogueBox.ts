@@ -1,4 +1,4 @@
-import { toDataUrl } from '../../art/toDataUrl';
+import { cachedDataUrl } from '../../art/toDataUrl';
 import { playSound } from '../../audio/soundBoard';
 import { composePortrait } from '../../characters/portrait';
 import { COMPANION_CHARACTER, PLAYER_CHARACTER } from '../../config/characters';
@@ -71,7 +71,6 @@ export class DialogueBox implements DialoguePresenter {
   private mouthOpen = false;
   private blinkTimer = nextBlinkGap();
   private blinking = false;
-  private readonly portraitUrls = new Map<string, string>();
   private readonly brokenPortraitFiles = new Set<string>();
   private portraitFile: string | null = null;
 
@@ -293,17 +292,14 @@ export class DialogueBox implements DialoguePresenter {
       src = resolveAssetUrl(custom);
     } else {
       this.portraitFile = null;
-      const key = `${character.id}|${expression}|${this.blinking}|${this.mouthOpen}`;
-      src = this.portraitUrls.get(key) ?? '';
-      if (!src) {
-        src = toDataUrl(
-          composePortrait(character.appearance, expression, {
-            blink: this.blinking,
-            talking: this.mouthOpen,
-          }),
-        );
-        this.portraitUrls.set(key, src);
-      }
+      // Shared by every place's dialogue box, so each face is only encoded once.
+      const key = `portrait:${character.id}|${expression}|${this.blinking}|${this.mouthOpen}`;
+      src = cachedDataUrl(key, () =>
+        composePortrait(character.appearance, expression, {
+          blink: this.blinking,
+          talking: this.mouthOpen,
+        }),
+      );
     }
     if (this.portraitImage.getAttribute('src') !== src) {
       this.portraitImage.src = src;

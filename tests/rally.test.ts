@@ -8,6 +8,8 @@ import {
   judgeSwing,
   returnArc,
   ringRadius,
+  inSwingWindow,
+  RING_TARGET,
 } from '../src/game/minigames/tennis/rally';
 
 describe('tennis rally rules', () => {
@@ -66,5 +68,18 @@ describe('tennis rally rules', () => {
     for (let i = 1; i < radii.length; i++) expect(radii[i]).toBeLessThan(radii[i - 1]!);
     expect(radii.at(-1)).toBeGreaterThan(0);
     expect(radii.at(-1)).toBeLessThanOrEqual(8);
+  });
+});
+
+describe('the swing window on the ring', () => {
+  it('shows the whole time a swing returns the ball, not only the last instant', () => {
+    const flight = 1100;
+    expect(inSwingWindow(flight - RALLY_TIMING.early - 1, flight)).toBe(false);
+    expect(inSwingWindow(flight - RALLY_TIMING.early, flight)).toBe(true);
+    expect(inSwingWindow(flight, flight)).toBe(true);
+    expect(inSwingWindow(flight + RALLY_TIMING.late, flight)).toBe(true);
+    expect(inSwingWindow(flight + RALLY_TIMING.late + 1, flight)).toBe(false);
+    // The closing ring ends on the mark.
+    expect(ringRadius(1)).toBe(RING_TARGET);
   });
 });

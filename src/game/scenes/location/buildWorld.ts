@@ -1,7 +1,8 @@
+import { getServices } from '../../services';
 import * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/textureKeys';
 import { GAME_CONFIG } from '../../config/gameConfig';
-import { solidTileRects } from '../../maps/collision';
+import { propBody, solidTileRects } from '../../maps/collision';
 import { paintMapTerrain } from '../../art/terrain';
 import { DECAL_SPECS, decalTextureKey } from '../../maps/decals';
 import type { GlowSpot } from '../../maps/glow';
@@ -11,7 +12,7 @@ import { propTexture } from '../../art/proceduralTextures';
 import { tilesetTextureKey } from '../../maps/tilesets';
 import { Depth } from '../../systems/depth';
 import { OcclusionFader } from '../../systems/OcclusionFader';
-import { rectAboveBase, type Rect } from '../../utils/geometry';
+import type { Rect } from '../../utils/geometry';
 
 /** A prop as placed in the world. */
 export interface PlacedProp {
@@ -153,10 +154,13 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     if (spec.shadow) {
       scene.add.image(x, y - 2, spec.shadow).setDepth(Depth.Shadows);
     }
+    const body = propBody(prop);
     if (spec.solid !== false) {
-      obstacles.add(scene.add.zone(x, y - spec.body.height / 2, spec.body.width, spec.body.height));
+      obstacles.add(
+        scene.add.zone(body.x + body.width / 2, body.y + body.height / 2, body.width, body.height),
+      );
     }
-    props.push({ prop, image, base: rectAboveBase({ x, y }, spec.body.width, spec.body.height) });
+    props.push({ prop, image, base: body });
   }
 
   scene.physics.world.setBounds(0, 0, tilemap.widthInPixels, tilemap.heightInPixels);
@@ -240,11 +244,12 @@ export class Ambience {
 }
 
 /**
- * Paints the map's paths, water and woods (once per map; the texture is kept for later
- * visits) and lays the picture over the tiles.
+ * Paints the map's paths, water and woods (kept while she is here and in the next place,
+ * for stepping back) and lays the picture over the tiles.
  */
 function addTerrain(scene: Phaser.Scene, map: MapDefinition): void {
   const key = `terrain-${map.id}`;
+  getServices(scene).placeTextures.claim(key);
   if (!scene.textures.exists(key)) {
     const image = paintMapTerrain(map);
     if (!image) return;

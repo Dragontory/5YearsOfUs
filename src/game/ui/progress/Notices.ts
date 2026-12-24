@@ -40,6 +40,8 @@ export class Notices {
   private current: HTMLElement | null = null;
   private timer: number | undefined;
   private readonly onBusy: (busy: boolean) => void;
+  /** Reads each notice out to screen readers (the notice itself is for the eyes). */
+  private readonly announcer = element('p', 'visually-hidden');
 
   /**
    * `onBusy` hears when notices start showing (`true`) and when the last one has gone
@@ -48,6 +50,8 @@ export class Notices {
   constructor(parent: HTMLElement, onBusy: (busy: boolean) => void = () => {}) {
     this.parent = parent;
     this.onBusy = onBusy;
+    this.announcer.setAttribute('aria-live', 'polite');
+    parent.append(this.announcer);
   }
 
   memory(title: string): void {
@@ -104,6 +108,7 @@ export class Notices {
     this.queue.length = 0;
     this.current?.remove();
     this.current = null;
+    this.announcer.remove();
   }
 
   private push(notice: Notice): void {
@@ -125,7 +130,8 @@ export class Notices {
     if (!this.current) this.onBusy(true);
     const root = element('div', notice.className);
     const base = notice.className.split(' ')[0] ?? notice.className;
-    root.setAttribute('role', 'status');
+    root.setAttribute('aria-hidden', 'true');
+    this.announcer.textContent = notice.lines.filter((line) => line.trim() !== '').join('. ');
     root.append(
       element('div', `${base}__heading`, notice.lines[0]),
       element('div', `${base}__detail`, notice.lines[1]),

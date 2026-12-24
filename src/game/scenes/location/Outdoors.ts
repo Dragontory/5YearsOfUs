@@ -1,3 +1,4 @@
+import { getServices } from '../../services';
 import * as Phaser from 'phaser';
 import { TextureKeys } from '../../art/textureKeys';
 import { LEAF_COLORS } from '../../art/wildlifeArt';
@@ -376,6 +377,9 @@ export class Outdoors {
     const glowKey = `light-${light}-glow`;
     const toneKey = `light-${light}-tone`;
     const textures = this.scene.textures;
+    const { placeTextures } = getServices(this.scene);
+    placeTextures.claim(glowKey);
+    placeTextures.claim(toneKey);
     if (!textures.exists(glowKey)) {
       const glow = textures.createCanvas(glowKey, width, height);
       if (glow) {

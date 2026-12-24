@@ -1,5 +1,7 @@
-import type { MapDefinition } from './mapTypes';
-import { isSolidProp, propTiles, propWidth } from './props';
+import { GAME_CONFIG } from '../config/gameConfig';
+import { rectAboveBase, type Rect } from '../utils/geometry';
+import type { MapDefinition, MapProp } from './mapTypes';
+import { PROP_SPECS, isSolidProp, propTiles, propWidth } from './props';
 import { groundTileIndices, solidTileIndices } from './tilesets';
 import { FIREWORKS_SPOT } from './spots';
 
@@ -9,6 +11,17 @@ export interface TileRect {
   readonly y: number;
   readonly width: number;
   readonly height: number;
+}
+
+/**
+ * A prop's collision box in world pixels: centered at the bottom edge of its footprint,
+ * often smaller than the tiles it stands on (characters walk close around it).
+ */
+export function propBody(prop: Pick<MapProp, 'kind' | 'x' | 'y'>): Rect {
+  const tile = GAME_CONFIG.tileSize;
+  const { body } = PROP_SPECS[prop.kind];
+  const base = { x: (prop.x + propWidth(prop.kind) / 2) * tile, y: (prop.y + 1) * tile };
+  return rectAboveBase(base, body.width, body.height);
 }
 
 export function isSolidTile(map: MapDefinition, x: number, y: number): boolean {

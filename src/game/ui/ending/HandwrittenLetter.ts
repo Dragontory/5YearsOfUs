@@ -7,7 +7,8 @@ import {
   paintFlapOpen,
   paintWaxHeart,
 } from '../../art/envelopeArt';
-import { toDataUrl } from '../../art/toDataUrl';
+import type { PixelBuffer } from '../../art/pixelBuffer';
+import { cachedDataUrl } from '../../art/toDataUrl';
 import type { HandwrittenLetterContent } from '../../content/types';
 import type { ActionInput } from '../../systems/ActionInput';
 import { resolveAssetUrl } from '../../utils/assetUrl';
@@ -92,13 +93,6 @@ export class HandwrittenLetter {
     this.root.setAttribute('aria-label', UI_TEXT.letter.title);
     this.root.style.setProperty('--envelope-scale', String(ENVELOPE_SCALE));
 
-    const art = (name: string, url: string): void =>
-      this.root.style.setProperty(name, `url("${url}")`);
-    art('--letter-back', toDataUrl(paintEnvelopeBack()));
-    art('--letter-pocket', toDataUrl(paintEnvelopePocket()));
-    art('--letter-flap', toDataUrl(paintFlapClosed()));
-    art('--letter-flap-open', toDataUrl(paintFlapOpen()));
-    art('--letter-seal', toDataUrl(paintWaxHeart()));
     this.root.style.setProperty('--envelope-w', String(ENVELOPE.width));
     this.root.style.setProperty('--envelope-h', String(ENVELOPE.height));
     this.root.style.setProperty('--envelope-flap', String(ENVELOPE.flap));
@@ -154,7 +148,9 @@ export class HandwrittenLetter {
     this.root.hidden = false;
     this.root.className = 'letter';
     this.root.classList.toggle('is-still', this.reducedMotion);
+    this.paintEnvelope();
     this.words.textContent = letter.envelope ?? '';
+    this.words.classList.toggle('is-long', (letter.envelope ?? '').trim().length > 22);
     this.words.hidden = (letter.envelope ?? '').trim() === '';
     this.setHint(UI_TEXT.letter.openKeys, UI_TEXT.letter.openTouch);
     this.buildPages(letter);
@@ -163,6 +159,21 @@ export class HandwrittenLetter {
     return new Promise((resolve) => {
       this.resolveClosed = resolve;
     });
+  }
+
+  /**
+   * The envelope's pictures, painted when the letter first opens rather than in every
+   * place (most never show it), and only once a session.
+   */
+  private paintEnvelope(): void {
+    if (this.root.style.getPropertyValue('--letter-back')) return;
+    const art = (name: string, paint: () => PixelBuffer): void =>
+      this.root.style.setProperty(name, `url("${cachedDataUrl(name, paint)}")`);
+    art('--letter-back', paintEnvelopeBack);
+    art('--letter-pocket', paintEnvelopePocket);
+    art('--letter-flap', paintFlapClosed);
+    art('--letter-flap-open', paintFlapOpen);
+    art('--letter-seal', paintWaxHeart);
   }
 
   /** Keyboard input, every frame while open. */

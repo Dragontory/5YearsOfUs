@@ -6,6 +6,7 @@ import type { ChapterContent } from './content/ChapterContent';
 import type { ContentLog } from './content/ContentLog';
 import type { CoreContent, TextReader } from './content/loadContent';
 import type { Progress } from './progress/Progress';
+import type { PlaceTextures } from './scenes/location/PlaceTextures';
 import type { Preferences } from './systems/Preferences';
 import type { TouchControls } from './systems/TouchControls';
 import type { Journey } from './ui/progress/Journey';
@@ -30,6 +31,8 @@ export interface GameServices {
   readonly preferences: Preferences;
   /** Music, ambience and sounds. */
   readonly audio: AudioDirector;
+  /** Which places use the large painted pictures, so old ones can be let go. */
+  readonly placeTextures: PlaceTextures;
 }
 
 /** Personal content loaded at startup, and what is needed to load the rest. */

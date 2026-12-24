@@ -203,6 +203,7 @@ export function paintMemoryBoard(): PixelBuffer {
 /** Soft ground shadow ellipse. */
 export function paintShadow(width: number, height: number): PixelBuffer {
   const shadow = new PixelBuffer(width, height);
-  shadow.fillEllipse(width / 2, height / 2, width / 2, height / 2, 'rgba(24, 14, 30, 0.28)');
+  // rgba(24, 14, 30, 0.28), written in hex so the shadow is drawn in one copy.
+  shadow.fillEllipse(width / 2, height / 2, width / 2, height / 2, '#180e1e47');
   return shadow;
 }

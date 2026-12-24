@@ -201,7 +201,7 @@ export class JournalScreen implements MenuScreen {
       }
       const card = element('button', 'memory-card');
       card.type = 'button';
-      const thumb = photoThumbnail(memory.entry.photos[0], 'memory-card__thumb');
+      const thumb = photoThumbnail(memory.entry.photos[0], 'memory-card__thumb', 32);
       card.append(thumb, element('span', 'memory-card__title', memory.entry.title));
       const details = [memory.entry.date, photoCount(memory.entry.photos.length)].filter(Boolean);
       card.append(element('span', 'memory-card__date', details.join(' · ')));

@@ -1,3 +1,4 @@
+import { setThumbnailScale } from './photos/thumbnails';
 import { toDataUrl } from '../art/toDataUrl';
 import {
   UI_COLORS,
@@ -37,6 +38,7 @@ export class UiLayer {
 
   private setScale(cssPixelsPerGamePixel: number): void {
     this.frame.style.setProperty('--px', `${cssPixelsPerGamePixel}px`);
+    setThumbnailScale(cssPixelsPerGamePixel);
   }
 }
 

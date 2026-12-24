@@ -229,9 +229,14 @@ export class SecretPath {
     this.hurry?.();
   }
 
+  /**
+   * The place is closing. Phaser destroys the obstacles, blocker and all, by itself (and
+   * may already have), so the group isn't touched here: removing the blocker from a
+   * destroyed group threw, and left her stuck leaving the garden.
+   */
   destroy(): void {
     this.tween?.stop();
-    this.removeBlocker();
+    this.blocker = undefined;
   }
 
   private removeBlocker(): void {

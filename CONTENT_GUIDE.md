@@ -1219,7 +1219,11 @@ Travelling from the chapter map in the pause menu goes straight to the title car
   files on the published site, even if they look the same on your computer. The
   validator catches this.
 - **Size:** about 2000 pixels on the long side keeps photos sharp while loading quickly
-  on phones. The validator warns about files over 3 MB.
+  on phones. The validator warns about files over 3 MB. Where photos are shown small (the
+  journal, the galleries, the card and the end-of-game montage), the game makes small
+  copies by itself, so you don't need to make thumbnails; the photo viewer shows your
+  original. A photo straight off a phone (4000 pixels or more) still works, but each one
+  takes longer to download and open.
 - **Any shape works**: portrait, landscape and panoramas are all fitted into the frame.
   Photos are shown at full quality and never pixelated.
 - **`caption`** is shown under the photo; keep it to a sentence or two. **`alt`** is an
@@ -1329,7 +1333,9 @@ It's the `"handwritten"` part of `public/content/locations/11-anniversary/letter
 
 - `pages`: one **image** per page, in order, in the `11-anniversary/photos/` folder. The
   first page is the one that crumples and unfolds; the others follow below it.
-- `envelope`: optional words on the envelope, under the heart, in handwriting.
+- `envelope`: optional words on the envelope, under the heart, in handwriting. A few
+  words read best ("For you", her name); longer text wraps onto a second line in
+  smaller writing.
 - `description`: optional, read aloud by screen readers instead of "A handwritten letter".
 - No handwritten letter: delete the whole `"handwritten"` block. The card then ends the
   game as before.

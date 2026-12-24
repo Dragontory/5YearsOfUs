@@ -20,6 +20,8 @@ import {
   judgeSwing,
   returnArc,
   ringRadius,
+  inSwingWindow,
+  RING_TARGET,
   type BallPoint,
 } from './rally';
 import { playSound } from '../../audio/soundBoard';
@@ -79,6 +81,8 @@ export class TennisRally implements MinigamePresenter {
   private clock = 0;
   private tapped = false;
   private finish: (() => void) | null = null;
+  /** Stop was tapped while the court was still fading in: stop as soon as it's ready. */
+  private stopAsked = false;
   private her: Character | null = null;
   private him: Character | null = null;
   private feedFrom: Point = { x: 0, y: 0 };
@@ -108,6 +112,7 @@ export class TennisRally implements MinigamePresenter {
   async play(action: MinigameAction): Promise<void> {
     if (this.open) return;
     this.open = true;
+    this.stopAsked = false;
     this.total = action.balls ?? RALLY_BALLS.default;
     this.ball = 0;
     this.returned = 0;
@@ -119,7 +124,7 @@ export class TennisRally implements MinigamePresenter {
     this.setUp(her, him ?? null);
     await this.fade('in');
     this.phase = { kind: 'ready', elapsed: 0 };
-    await new Promise<void>((resolve) => (this.finish = resolve));
+    if (!this.stopAsked) await new Promise<void>((resolve) => (this.finish = resolve));
 
     this.phase = { kind: 'staging' };
     await this.fade('out');
@@ -166,7 +171,10 @@ export class TennisRally implements MinigamePresenter {
           this.say(last ? UI_TEXT.rally.lastMissed : UI_TEXT.rally.missed);
         } else {
           this.showBall(feedArc(this.feedFrom, this.hitAt, phase.elapsed / phase.flight));
-          this.drawRing(ringRadius(phase.elapsed / phase.flight));
+          this.drawRing(
+            ringRadius(phase.elapsed / phase.flight),
+            inSwingWindow(phase.elapsed, phase.flight),
+          );
         }
         break;
       }
@@ -182,7 +190,7 @@ export class TennisRally implements MinigamePresenter {
         const t = phase.elapsed / phase.flight;
         const fade = 1 - (phase.elapsed - phase.flight) / RALLY_TIMING.missRoll;
         this.showBall(feedArc(this.feedFrom, this.hitAt, t), fade);
-        this.drawRing(0);
+        this.drawRing(0, false);
         if (fade <= 0) this.next();
         break;
       }
@@ -266,7 +274,7 @@ export class TennisRally implements MinigamePresenter {
     playSound('tennis-hit', { pitch: judgement === 'great' ? 1.12 : 1.04, pan: -0.2 });
     this.say(judgement === 'great' ? UI_TEXT.rally.great : UI_TEXT.rally.good);
     this.updateProgress();
-    this.drawRing(0);
+    this.drawRing(0, false);
     const target = this.him ?? { x: this.feedFrom.x, y: this.feedFrom.y };
     const spread = (Math.random() - 0.5) * 40;
     this.phase = {
@@ -303,6 +311,7 @@ export class TennisRally implements MinigamePresenter {
   private end(): void {
     const finish = this.finish;
     this.finish = null;
+    if (!finish) this.stopAsked = true;
     this.objects?.ball.setVisible(false);
     this.objects?.shadow.setVisible(false);
     this.objects?.ring.clear();
@@ -360,22 +369,31 @@ export class TennisRally implements MinigamePresenter {
       .setPosition(Math.round(point.x), Math.round(point.y));
   }
 
-  /** Dots closing in on her racket; they meet the ball the moment it arrives. */
-  private drawRing(radius: number): void {
+  /**
+   * Dots closing in on her racket; they meet the ball the moment it arrives. A faint
+   * ring marks where they will meet, and while a swing would return the ball the dots
+   * are bigger and white (so the moment shows by size, not color alone), staying on the
+   * mark for the last of the window.
+   */
+  private drawRing(radius: number, ready: boolean): void {
     const ring = this.objects?.ring;
     if (!ring) return;
     ring.clear();
-    if (radius <= 0) return;
+    if (radius <= 0 && !ready) return;
     const cx = Math.round(this.hitAt.x);
     const cy = Math.round(this.hitAt.y - HIT_HEIGHT);
-    const dots = 12;
-    for (let i = 0; i < dots; i++) {
-      const angle = (i / dots) * Math.PI * 2;
-      const x = Math.round(cx + Math.cos(angle) * radius) - 1;
-      const y = Math.round(cy + Math.sin(angle) * radius) - 1;
-      ring.fillStyle(0x22161f, 1).fillRect(x + 1, y + 1, 2, 2);
-      ring.fillStyle(radius <= 8 ? 0xffffff : 0xf6cd5b, 1).fillRect(x, y, 2, 2);
-    }
+    const dots = (r: number, count: number, size: number, color: number, alpha: number): void => {
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const x = Math.round(cx + Math.cos(angle) * r) - Math.floor(size / 2);
+        const y = Math.round(cy + Math.sin(angle) * r) - Math.floor(size / 2);
+        ring.fillStyle(0x22161f, alpha).fillRect(x + 1, y + 1, size, size);
+        ring.fillStyle(color, alpha).fillRect(x, y, size, size);
+      }
+    };
+    dots(RING_TARGET + 1, 8, 1, 0xffffff, 0.55);
+    if (ready) dots(Math.max(radius, RING_TARGET), 12, 3, 0xffffff, 1);
+    else dots(radius, 12, 2, 0xf6cd5b, 1);
   }
 
   private openPanel(): void {

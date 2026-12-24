@@ -40,8 +40,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       committed)
 - [x] **19. Hidden collectibles and secret ending** (completed 2026-12-22, committed;
       with the handwritten letter in an envelope, as requested)
-- [x] **20. Audio and visual polish** (completed 2026-12-23; awaiting review)
-- [ ] 21. Testing, accessibility and performance
+- [x] **20. Audio and visual polish** (completed 2026-12-23, committed)
+- [x] **21. Testing, accessibility and performance** (completed 2026-12-23; awaiting
+      review)
 - [ ] 22. GitHub Pages deployment and documentation
 
 ## Iteration 1: what was built
@@ -1408,6 +1409,82 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   - audio.json: missing (all built in), recordings, silence, volumes, mistakes, the real
     file; the validator's missing, misspelled and oversized recordings; the volume curve.
 
+## Iteration 21: what was built
+
+- **The whole adventure, tested end to end** (`tests/adventure.test.ts`): on the real
+  content and maps, by the game's own rules, every chapter is loaded; each way forward
+  arrives at the next chapter's way back (and the reverse), on a spot she can stand on;
+  the garden leads up to the secret place and back to the top of the stair; every
+  chapter but the last has something to find, and none of it is a game to win. From a
+  fresh save the adventure is played to the ending, **saving and reloading after every
+  chapter**, with Continue, the locks and the memories checked along the way; going back
+  to a chapter keeps everything and counts the new visit; the five stars open the secret
+  only after the ending, and its ending is saved.
+- **In the browser** (dev server and the production build on the GitHub Pages path):
+  - **every chapter reached through the chapter map**, as a player would, then back and
+    forth between two chapters six times with memory checked each time;
+  - **keyboard only**: walking (arrows and WASD), talking, paging, the pause menu, the
+    settings (music volume, Mute), backing out, then reloading and **Continue** to the
+    same spot with the settings kept;
+  - **touch only**, landscape and portrait: the joystick, the action button, tapping
+    through dialogue, the pause button, Settings, the volume arrows, Mute and closing;
+  - the endings, the secret ending, the letter, the stars, the kitten and the audio
+    scripts from earlier iterations, run again;
+  - leaving places in unusual states: with the kitten following, walking together, in
+    the middle of the rally, with a dialogue open.
+- **A progress-blocking bug, found and fixed**: leaving the anniversary garden before
+  the secret path was revealed (through its exit, the chapter map or Main Menu) left her
+  stuck behind the title card. The garden's closing cleanup removed the path's blocker
+  from the walls after Phaser had already cleared them, which threw and stopped the next
+  place from starting. The cleanup no longer touches them, and every cleanup step now
+  runs on its own, so one going wrong is reported but can never stop her leaving again.
+- **Smaller bugs fixed**: Continue sent her back to the chapter's start if she had
+  saved standing close beside a prop (a flower bed, a bench) inside its tile, because
+  saved spots were checked by tile; they are now checked against the props' actual
+  collision boxes. Tapping the rally's Stop while the court was still fading in did
+  nothing; it now stops the rally as soon as it is ready. A long inscription on the
+  envelope ran off the paper; it now wraps, smaller.
+- **Performance** (measured in the same software-rendered browser before and after):
+  - **arriving somewhere new took up to 22 seconds there (Disneyland; Ohio State 14 s)
+    and now takes about 3**, the title card included. Two causes: the letter painted and
+    encoded its envelope pictures in every place (now only when it first opens, once a
+    session), and all procedural art was drawn onto its canvases a pixel at a time,
+    thousands of drawing calls per picture for the graphics chip to work through (now
+    one copy per picture; a test checks every texture of the game is drawn that way);
+  - **memory**: each place's big pictures (terrain, waves, skies, light) were kept for
+    the whole session, so textures grew from 6 MB at the title to 61 MB by the garden.
+    Now a place's pictures are let go two places later: they peak at about 33 MB (in
+    Disneyland, with UCSD still kept) and settle back. The JavaScript heap stays level
+    over repeated trips;
+  - **photos shown small** (the journal, galleries, the card, and the montage, which
+    shows every memory at once) are copied at the size they are shown, two at a time,
+    instead of decoding every full-size photo: a phone photo decodes to about 48 MB
+    however small it is drawn. The photo viewer still shows the original;
+  - **terrain painting** 30–50% faster (the same picture, checked pixel for pixel);
+  - portraits and the meal's dishes are encoded once a session instead of in every place;
+  - logic costs 0.2–0.5 ms a frame in every chapter; the production game boots to the
+    title in about 1 second locally, downloading 10 files.
+- **Movement**:
+  - **corner nudging**: walking straight into the corner of a post or a wall slips her
+    past it (up to 6 pixels sideways), still facing the way she pushes;
+  - **on a struggling phone** (under 15 frames a second) the game slows down rather than
+    taking steps big enough to pass through a lantern post; a test ties the limit to the
+    thinnest post and the fastest mover.
+- **Accessibility and mobile**:
+  - every touch button (the menus' and journal's ✕, the pause button, the rally's,
+    skating's and meal's Stop, the photo wall's and card's ✕, the montage's Skip and
+    the rest) takes taps from at least 44 × 44 screen pixels around it, without changing
+    how it looks (the menu's ✕ was 12 pixels wide on a portrait phone);
+  - the rally ring marks where it will close, and shows the whole time a swing returns
+    the ball by size as well as color;
+  - screen readers: the game view is labeled with the game's title and how to play, and
+    notices ("Memory collected", "Chapter complete!") are read out (dialogue already
+    was);
+  - checked: all touch targets at three phone sizes, both orientations, reduced motion.
+- 799 unit tests (up from 773) in 45 files. New: the whole adventure (7), drawing art in
+  one copy (4), letting go of old places' pictures (4), corner nudging (5), thumbnails
+  (3), long frames (1), saved spots beside props (1), the rally's swing window (1).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -2024,6 +2101,47 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 168. **The heart wipe is an SVG mask over the canvas**, drawn in the game's pixels and
      closing in whole pixels; once covered, the camera fades instantly underneath and the
      wipe is removed, so the journey and the title card work exactly as before.
+169. **The whole adventure is tested by the game's own rules on the real content**
+     (`tests/adventure.test.ts`) rather than by a scripted browser playthrough: the
+     progression rules, map links and placement are pure code, so the full path from a
+     fresh save to both endings runs in milliseconds on every check. Browser scripts
+     cover what only the browser can (input, rendering, audio, the build).
+170. **Pixel art goes onto canvases in one copy** (`PixelBuffer.draw`): the pixels are
+     put into a scratch canvas and drawn over the target with `drawImage`, which keeps
+     the old blending (transparent pixels leave what is under them). Art with CSS color
+     functions falls back to pixel-by-pixel drawing; a test fails if any texture does.
+171. **Pictures for the interface are encoded once a session, when first needed**
+     (`cachedDataUrl`): encoding a PNG is slow, and the letter, portraits and dishes were
+     being encoded again in every place.
+172. **Large per-place textures are claimed and let go** (`PlaceTextures`, a service):
+     each place claims the terrain, waves, skies and light it uses while it is built;
+     at the end of building, textures no longer used by it or the place before are
+     removed. Two places are kept so walking back through an exit needs no repainting.
+     Shared art (props, characters) is small and stays.
+173. **Long frames are capped at 1/15 s** (`fps.min`) instead of switching to fixed
+     physics steps: the variable step keeps walking smooth on 90–144 Hz screens, and the
+     cap keeps every step shorter than the thinnest post plus the feet (a test checks it
+     against the props and the fastest mover).
+174. **Corner nudging is a pure function** (`utils/cornerNudge.ts`) asked of the
+     physics' static bodies (`overlapRect`) each frame while walking: it only ever moves
+     her into space that is free, never chooses when both sides are equal, and isn't used
+     on ice, on exits or in scripted walks.
+175. **Saved spots are checked against collision boxes**, not tiles (`isUsablePosition`
+     with `propBody`, which the world builder now also uses, so the two can't disagree).
+176. **Photos shown small are copied at the size they are shown** (`thumbnails.ts`):
+     the frame's size in game pixels × the interface scale × the screen's pixel ratio,
+     made two at a time and kept for the session as small JPEG (or PNG) blobs. A photo
+     that can't be loaded or copied falls back to its own address, so the "coming soon"
+     picture still appears for a missing file.
+177. **Portrait screens are not given their own layout.** The interface is built in game
+     pixels over a 16:9 game; reflowing every screen for a tall, narrow one would be a
+     second interface to keep working. Instead the game asks to be turned sideways, and
+     in portrait every control still works with finger-sized tap areas.
+178. **A place's cleanup runs step by step, each guarded**: the next place starts only
+     after this one has shut down, so a single failing step used to block travel. Now it
+     is logged (and the browser checks fail on logged errors) but never blocks.
+179. **Phaser's full ESM build is kept.** Its arcade-only build would save about 30 KB
+     compressed but ships only as a UMD script, a riskier import for little gain.
 
 ## Known issues and limitations
 
@@ -2064,10 +2182,11 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - **The tennis rally is deliberately simple**: one button, no aiming, no scoring beyond
   "returned". Returned balls fly back to him and he doesn't hit them again; it is a
   feeding drill, not a match.
-- **The rally's ring is the timing cue.** The ball's shadow helps judge its height,
-  but players who find the ring hard to read can still return most balls by swinging
-  as the ball reaches her racket, thanks to the wide window. The accessibility pass in
-  Iteration 21 will review it.
+- **The rally's ring is the timing cue.** The ball's shadow helps judge its height.
+  Since Iteration 21 a faint ring marks where the closing dots will meet, and the dots
+  grow and turn white for the whole time a swing returns the ball (not only at the last
+  instant), so the moment shows by size as well as color. The rally still can't be
+  lost, and Escape stops it.
 - **The club map is wider than the screen** (31 × 36 tiles); the camera follows her. Its
   walls are drawn as a top-down cutaway, so the courts' back wall and the lobby walls
   show their face while the side walls show only their top.
@@ -2076,12 +2195,13 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   service boxes) follow real proportions.
 - The muscular build is drawn for the `male` body only. On the `female` body the
   validator warns and the character is drawn as usual.
-- Arcade physics has no corner nudging: walking straight into the corner of an obstacle
-  stops you, while moving diagonally slides along it. It was left as is in Iteration 20;
-  Iteration 21 can revisit it if it gets in the way.
-- With the variable time step, a very low frame rate (under ~12 FPS) makes each movement
-  step bigger. Thin obstacles still hold at normal frame rates; performance is reviewed
-  in Iteration 21.
+- **Corner nudging** (Iteration 21) slips her up to 6 pixels sideways past the corner
+  of something she walks straight into. It works on walls and props, not on other
+  characters (walking into him still stops her), and not on the ice, where she glides.
+  Walking dead center into a post stops her, as both ways round are equally far.
+- **Below 15 frames a second the game slows down** rather than taking bigger steps (a
+  longer frame counts as 1/15 s), so nobody can step through the thinnest post on a
+  struggling phone. Above that it keeps real time.
 - **Portraits are placeholder art**, like the sprites: consistent and expressive, but
   not final artwork. They follow the character config, or can be replaced with
   hand-made images per expression.
@@ -2104,15 +2224,24 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   smoothly and are slightly less crisp, like the game itself.
 - The photo viewer's buttons are for mouse and touch. Keyboard players use the keys shown
   in the hint line. Dialogue text is announced to screen readers through a live region.
-  A full keyboard-focus and screen-reader pass is part of Iteration 21.
+  Iteration 21's pass: the game view is labeled with the game's title and how to play;
+  dialogue and the "Memory collected" style notices are read out through live regions;
+  dialogs (photos, card, letter, telescope, meal, rally) are labeled. The game is played
+  with its own keys rather than Tab: the interface buttons are for touch and mouse, and
+  every screen lists its keys in a hint line.
 - In development builds the dev overlay can cover the top-left of the photo viewer (press
   `` ` `` to hide it).
 - Small objects (the sign, the rock) are hidden behind the player when approached from
   directly below, because characters are taller than these props. Their indicator moves
   above the player's head so it stays visible. Chapter maps will place props with this in
   mind.
-- On portrait phones the game stays small, with a non-blocking "turn sideways" hint. A
-  fuller mobile layout pass is part of Iteration 21. In development builds the hint can
+- **On portrait phones the game stays small**, with a non-blocking "turn sideways" hint:
+  the game and its menus scale with the screen's width, so text is small (about half its
+  landscape size). Everything works: the joystick and button sit in the space below, the
+  photo viewer's buttons and every small button take taps from at least 44 × 44 screen
+  pixels, and tapping a photo shows it full screen. Reflowing the interface for a
+  portrait screen was left out on purpose (Iteration 21, decision 177). In development
+  builds the hint can
   overlap the dev overlay.
 - In `auto` scaling mode a screen may show wide borders (e.g. 960×540 inside a
   1366×657 window) because whole-pixel scaling is preferred. Tune `minIntegerFill` or
@@ -2200,9 +2329,9 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - The waves fade in and out over the wet sand; they don't roll in or break.
 - The light changes by region over the whole screen (as at the zoo): from the edge of
   the grove, the campus on screen turns to sunset as soon as she steps onto the coast.
-- Painting chapter 7's terrain takes about 0.6 s on arrival (twice the Ohio State map),
-  mostly for the sea. That is hidden behind the title card; Iteration 21 can look at
-  speeding it up.
+- Painting a map's terrain takes 40–350 ms on a laptop (Disneyland and UCSD the most),
+  down from up to 600 ms before Iteration 21. It happens behind the title card, the
+  first time she visits a place (and again if it was let go, two places later).
 - Sea lions don't slip into the water, and they don't notice her.
 
 - **Chapter 8:** the parks are an interpretation, not a map. They stand side by side
@@ -2231,9 +2360,8 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - The sun sets only while they sit. Without sitting, it stays low over the sea the whole
   visit.
 - She can't swim, surf or play volleyball, and the gulls don't fly off the beach.
-- Most art is drawn onto its canvas a pixel at a time. That's fine for small sprites,
-  but the horizon's wide skies stalled the graphics card, so they now go on in one go.
-  Iteration 21 can move other large art the same way.
+- Since Iteration 21 all art goes onto its canvas in one copy (see the Iteration 21
+  section); only the development sandbox's tileset is still drawn pixel by pixel.
 
 - **Chapter 10:** the restaurants, stalls and dishes are examples to replace, not places
   you went. Signs, region names, lines and the meal's menu can all be changed in the map
@@ -2292,6 +2420,22 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   chapter map or returning to the title keeps the plain fade.
 - Emotes show only for characters standing in the place (not narration, and not in the
   ending's montage), and only when the expression changes.
+
+- **Iteration 21: timings come from a software-rendered browser**, not a real phone. The
+  improvements are real (the same browser before and after), but how long a place takes
+  to appear on her phone can only be known by trying it there. Phones with a real
+  graphics chip should be quicker than these numbers.
+- A place's big pictures are let go two places later, so going back further paints them
+  again: 40–350 ms more behind the title card.
+- Photos in the journal, galleries, card and montage appear a moment after their frame
+  (the "coming soon" picture shows until the copy is made). After the screen is rotated
+  or resized, copies already made keep their size until shown again, so they can look a
+  little soft until then.
+- The first download is about 550 KB compressed (Phaser 318 KB, the game 218 KB, the
+  styles 13 KB, as the build reports them), plus the content files; photos load only
+  when shown.
+- Corner nudging can't help her around him or the other characters, and the joystick's
+  diagonals aren't nudged (they already slide).
 
 ## Verification log
 
@@ -3084,3 +3228,41 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     game starts at the club, no console errors.
   - **Screenshots** of all eleven chapters, the secret place, the emote, the wipe, the
     glints and the sound board were reviewed for consistency.
+- **Iteration 21**: `npm run check` (type check, lint, format, 799 tests in 45 files,
+  content validation: valid, no warnings) passes, and `npm run build` passes.
+  - **Profiling (dev server, software-rendered Chromium):** arriving at Disneyland took
+    16–22 s and Ohio State 14 s; a profile showed 8.9 s in `toDataURL` (the letter's
+    envelope, in every place) and the rest waiting on the graphics process (canvases
+    drawn a pixel at a time). After the fixes, first visits take 2.6–3.3 s, the title
+    card's 1.5 s included, the same as second visits. Logic per frame: 0.2–0.5 ms
+    median in every chapter.
+  - **Memory:** textures grew 6 → 61 MB over the eleven chapters before; after, they
+    peak at 33 MB and settle around 14–20 MB. In production, after six trips between
+    Disneyland and the food street the heap read 56.1, 56.2, 56.2 MB and the page kept
+    166 elements.
+  - **Terrain:** every map's terrain and waves hash the same before and after the speed-up.
+  - **Production** (`/5YearsOfUs/`, 6 checks, all pass): cold boot to the title in about
+    1.1 s (10 files); Continue, then all ten other chapters through the chapter map with
+    the arrow keys; back and forth six times; no missing files, no errors or warnings.
+    The first run of this found the garden bug (stuck leaving the garden before the
+    secret path opened); fixed and checked again from every way out of the garden.
+  - **Controls (dev server, 35 checks, all pass):** keyboard only (walking, talking,
+    paging, menu, settings, music volume reaching the music bus, Mute silencing the
+    master bus, backing out, reload and Continue to the same spot with the settings
+    kept); touch only at 844×390 and 390×844 (joystick, action button, tapping through
+    dialogue, pause button, Settings, volume arrows, Mute, and the 12 px ✕ taking a tap
+    outside its drawn box).
+  - **Touch buttons on a portrait phone** (8 checks, all pass): the meal's Stop, the
+    photo wall's ✕ and the rally's Stop each take a tap just outside their drawn box and
+    do their job; a Stop tapped while the court fades in ends the rally once ready.
+  - **Leaving in unusual states** (10 checks, all pass): with the kitten following,
+    walking together, mid-rally and with a dialogue open; no errors, nothing left behind.
+  - **Earlier scripts rerun, all pass:** the ending with the card and the letter (9), the
+    secret ending (21), the stars, kitten and hidden photo (13), and audio (18).
+  - **Corner nudging:** from 2 px over either corner of a lamp post, walking up slips her
+    past (left and right), facing up; dead center she stops.
+  - **Thumbnails:** a 1200 × 800 photo is copied at 200 × 133 and reused; a small photo is
+    used as is; a missing photo's frame shows the placeholder.
+  - **Touch targets** audited at 844×390, 390×844 and 667×375; screenshots of the rally
+    ring (far and in the window), portrait screens, Newport after its pictures were let
+    go, and the envelope were reviewed.

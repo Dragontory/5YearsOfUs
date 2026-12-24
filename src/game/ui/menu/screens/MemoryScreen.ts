@@ -114,7 +114,7 @@ export class MemoryScreen implements MenuScreen {
     }
     this.index = Math.min(photos.length - 1, Math.max(0, index));
     const photo = photos[this.index];
-    this.photoSlot.replaceChildren(photoThumbnail(photo, 'memory-page__image'));
+    this.photoSlot.replaceChildren(photoThumbnail(photo, 'memory-page__image', 180));
     this.caption.textContent = photo?.caption ?? '';
     this.counter.textContent = `${this.index + 1} / ${photos.length}`;
     this.view.setAttribute(

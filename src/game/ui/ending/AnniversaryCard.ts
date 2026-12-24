@@ -140,7 +140,7 @@ export class AnniversaryCard {
       );
       button.style.setProperty('--i', String(index));
       button.append(
-        photoThumbnail(photo, 'anniversary__thumb'),
+        photoThumbnail(photo, 'anniversary__thumb', 88),
         element('span', 'anniversary__caption', caption),
       );
       return button;
