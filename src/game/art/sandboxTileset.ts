@@ -3,8 +3,8 @@ import { createRng, randomInt, type Rng } from '../utils/random';
 import { drawPixelGrid, parsePixelGrid, type PixelGrid } from './pixelGrid';
 
 /**
- * TEMPORARY placeholder tileset for the development sandbox, painted at runtime.
- * Replaced by real per-chapter tilesets starting in Iteration 8.
+ * The development sandbox's simple tileset, painted at runtime. The chapters have their
+ * own tilesets; this one is only for the test area.
  */
 
 const GRASS = { base: '#7ab55f', dark: '#65a052', light: '#95c97a' };

@@ -5,123 +5,169 @@ It is a top-down exploration game through the places and memories of our relatio
 built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the browser and
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
-> **Status:** Iteration 21 of 22 (testing, accessibility and performance). The game
-> opens on an
-> animated title screen with Start / Continue, Settings and Credits. Chapter 1 is an
-> indoor tennis club with a lobby and two lit courts, two memories to find, things to look
-> at and talk about, and an optional tennis rally mini-game with him. Chapter 2 is an
-> indoor ice rink, Thornton Park Ice Arena, where she really skates (gentle momentum and gliding on the ice), with
-> reflections, people skating laps, winter decorations, two memories and an optional lap
-> skating together with him. Chapter 3 is a park on a sunny afternoon: winding trails,
-> woods, a pond with ducks, birds, falling leaves, three memories, and him joining her
-> for the walk, with an optional stroll side by side round the pond while they talk.
-> Chapter 4 is a golden-hour evening in Beachwood and Solon: houses and lawns, shops,
-> sidewalks, parked cars, welcome signs and fireflies, with each town's name shown as
-> she walks in, three memories, and him walking with her. Chapter 5 is Cleveland
-> Metroparks Zoo: fenced exhibits with animated giraffes, zebras, elephants, kangaroos,
-> lemurs, gorillas, red pandas, tigers and flamingos, signs and information boards, a
-> gift shop and food stalls, and, through a lantern gate, the Asian Lantern Festival at
-> night with glowing dragons, lions and a lion dance. Four memories, and an optional
-> animal-spotting card. Chapter 6 is the Ohio State campus: the Oval and its brick
-> walkways, Thompson Library, Ohio Stadium, the halls around the Oval and Mirror Lake,
-> with students walking about with their backpacks, squirrels on the lawns and four
-> memories; leaving west, a little plane flies across the chapter map to California.
-> Chapter 7 is UC San Diego and La Jolla in bright California sun: Price Center, Library
-> Walk and Geisel Library, students and a red trolley, then a trail through the
-> eucalyptus down to the coast at sunset, with a beach, palms, sea lions on the rocks of
-> the cove, waves washing up the sand and three little cafes, and four memories.
-> Chapter 8 is Disneyland and California Adventure, side by side across the Esplanade.
-> In Disneyland: under the railroad into Town Square, up Main Street, U.S.A. with its
-> shops, gas lamps and strings of bulbs, to a fairytale castle over a moat and through
-> it to a turning carousel, spinning teacups and a snowy mountain, with red rock spires
-> and a mine train, a haunted mansion, a pirates' house, a jungle temple and river
-> boats, and a white space dome. In California Adventure: under its gate, up Buena Vista
-> Street to a theatre with a tower, a granite peak shaped like a bear, red rocks like
-> tail fins, a bay, a pier with a coaster and a turning Ferris wheel, and a tall drop
-> tower. Visitors hold balloons, and there are five memories. Finding the last one sets
-> off a fireworks show over the castle, and both parks stay lit up at night.
-> Chapter 9 is Newport Beach at sundown: the sun low over the sea with its path of
-> glints, waves washing up the sand, a wooden pier out over the water to a little cafe,
-> the dory fleet's boats, umbrellas, towels, a sandcastle, seashells and gulls, the
-> boardwalk, beach cottages and the street. Four memories, a walk with him along the
-> water, and, at their towel, an optional moment sitting together, her head on his
-> shoulder, while the sun sets and the sky turns to dusk.
-> Chapter 10 is a night market: a ramen shop, a sushi bar with plates going round a
-> conveyor belt and a Korean barbecue with smoking grills, all warm with lamplight
-> inside; a brick street under strings of lanterns, with stalls for boba, sweets,
-> coffee and dumplings; steam rising from bowls and pots; a food photo wall; and an
-> optional "make a meal together" game, picking a dish from each course with him. The
-> restaurants and dishes are examples to replace. Four memories; finding the last
-> lights a path of lanterns through a garden to a gate, and a paper lantern drifts
-> across the map to the one place left.
-> Chapter 11, "Somewhere Just for Us", is a garden at night under a sky full of stars,
-> and it lights up around her as she arrives: lanterns, glowing flowers, rose arches,
-> fairy lights along a terrace, candles floating on a pond, and a gazebo. He waits at
-> the middle of a heart-shaped plaza, ringed by a keepsake from every chapter (each shows
-> that chapter's memories). Reaching him begins the ending: they walk to each other,
-> talk, hug, and turn hand in hand to the stars while the garden grows brighter and
-> lanterns drift up; then the memories she found, "Happy 5 Years!", and an anniversary
-> card with a letter, photos and a signature. Afterwards she can stay in the garden as
-> long as she likes, look at a final photo gallery, and watch the ending or read the card
-> again. After the card, a handwritten letter (your scanned pages) arrives in an envelope
-> with a heart: the seal pops, and the letter comes out crumpled in a ball and unfolds to
-> be read. Off the main path, five hidden stars glimmer in five chapters; with all five
-> and the ending seen, a stair of starlight opens in the garden, up to a secret place
-> with a telescope, a book and one more ending. A kitten, initials carved in a tree and
-> a tucked-away photo are there to be found too; none of it is needed to finish the
-> game. Every place has its own original music and sounds (made in code, no recordings
-> needed): the game's theme on the title screen, in the garden and at the ending; wind,
-> birds, crowds, the sea or crickets by place and time of day; footsteps by the ground
-> underfoot, voices in dialogue, fireworks, chimes and fanfares. Any of it can be
-> swapped for your own recordings in `public/assets/audio/audio.json`. Emotes pop up over
-> whoever is speaking, the screen closes to a heart as she walks on to the next place,
-> and dust, glints and little hops bring the world and interface to life. Finding a
-> chapter's memories opens the way to the next. Escape pauses: a memory journal to reread memories and see their photos, an
-> illustrated chapter map from Ohio to California, settings (volumes, text speed, reduced
-> motion, touch controls, fullscreen) and a safe progress reset. Progress and settings
-> save automatically in the browser. All personal content lives in JSON under
-> `public/content/`. The whole adventure, from a new game to both endings, is checked by
-> the tests on every `npm run check`. See [PROGRESS.md](PROGRESS.md) for the plan,
-> decisions and known limitations.
+> **Status: complete.** All eleven chapters, the ending, the secret ending, music and
+> sounds, saving, the journal and the chapter map are built, tested and ready to publish.
+> The personal words and photos are `[INSERT …]` placeholders until you fill them in:
+> see [CONTENT_GUIDE.md](CONTENT_GUIDE.md). No TypeScript needed.
 
-**To add your own content, read [CONTENT_GUIDE.md](CONTENT_GUIDE.md).** No TypeScript
-needed.
+## What's in the game
 
-## Requirements
+The game opens on an animated title screen with Start / Continue, Settings and Credits,
+then follows eleven chapters:
 
-- Node.js **22.12 or newer** (`.nvmrc` pins Node 22) and npm.
+1. **An indoor tennis club** with a lobby and two lit courts, two memories, things to
+   look at and talk about, and an optional tennis rally with him.
+2. **Thornton Park Ice Arena**, where she really skates (momentum and gliding on the
+   ice), with reflections, people skating laps, winter decorations, two memories and an
+   optional lap skating together.
+3. **A park on a sunny afternoon**: winding trails, woods, a pond with ducks, birds,
+   falling leaves, three memories, and him joining her, with an optional stroll side by
+   side round the pond.
+4. **A golden-hour evening in Beachwood and Solon**: houses and lawns, shops, parked
+   cars, welcome signs and fireflies, each town's name shown as she walks in, three
+   memories, and him walking with her.
+5. **Cleveland Metroparks Zoo**: exhibits with giraffes, zebras, elephants, kangaroos,
+   lemurs, gorillas, red pandas, tigers and flamingos, a gift shop and food stalls, and,
+   through a lantern gate, the Asian Lantern Festival at night with glowing dragons,
+   lions and a lion dance. Four memories and an optional animal-spotting card.
+6. **The Ohio State campus**: the Oval, Thompson Library, Ohio Stadium and Mirror Lake,
+   students and squirrels, and four memories; leaving west, a little plane flies across
+   the chapter map to California.
+7. **UC San Diego and La Jolla**: Price Center, Library Walk and Geisel Library, the
+   trolley, then a trail through the eucalyptus to the coast at sunset, with sea lions on
+   the rocks, waves on the sand, little cafes and four memories.
+8. **Disneyland and California Adventure** side by side: Main Street, the castle, the
+   carousel and teacups, the mountains, the mansion and the jungle, then Buena Vista
+   Street, the pier with its coaster and Ferris wheel, and the drop tower. Five memories;
+   the last sets off fireworks over the castle, and the parks stay lit at night.
+9. **Newport Beach at sundown**: the sun low over the sea, waves, a pier out to a cafe,
+   the dory fleet, the boardwalk and cottages, four memories, a walk along the water and
+   an optional moment sitting together while the sun sets.
+10. **A night market**: a ramen shop, a sushi bar with a conveyor belt and a Korean
+    barbecue, lantern-lit stalls, a food photo wall and an optional "make a meal
+    together" game. Four memories; the last lights a path of lanterns to the one place
+    left.
+11. **"Somewhere Just for Us"**, a garden at night that lights up as she arrives. He
+    waits in a heart-shaped plaza ringed by a keepsake from every chapter. The ending:
+    they walk to each other, talk, hug and turn to the stars; then the memories she found,
+    "Happy 5 Years!", an anniversary card, and a handwritten letter (your scans) that
+    arrives in an envelope, pops its heart seal, and unfolds from a crumpled ball.
 
-## Quick start
+Off the main path, five hidden stars glimmer in five chapters; with all five and the
+ending seen, a stair of starlight opens in the garden to a secret place with a telescope,
+a book and one more ending. A kitten, initials carved in a tree and a tucked-away photo
+wait to be found too. Every place has its own original music and sounds, made in code.
+Escape pauses: a memory journal, an illustrated chapter map, settings (volumes, text
+speed, reduced motion, touch controls, fullscreen) and a safe progress reset. Progress
+saves automatically in the browser. It plays with a keyboard or a touch screen.
+
+## Documentation
+
+| Read                                         | For                                                                                                                                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [CONTENT_GUIDE.md](CONTENT_GUIDE.md)         | Everything personal: photos, dialogue, adding memories, characters, the card and the handwritten letter, the secret ending, music, Easter eggs, a checklist before publishing, troubleshooting. |
+| [docs/deployment.md](docs/deployment.md)     | Publishing with GitHub Pages, privacy, and a private copy for things that shouldn't be public.                                                                                                  |
+| [docs/architecture.md](docs/architecture.md) | How the code is organized, for changing or extending it.                                                                                                                                        |
+| [docs/maps.md](docs/maps.md)                 | The map format: tiles, props, places for memories, exits and everything that moves.                                                                                                             |
+| [PROGRESS.md](PROGRESS.md)                   | How it was built, iteration by iteration: decisions, known limitations, test results.                                                                                                           |
+
+## Privacy
+
+> **Everything published with GitHub Pages is public.** Anyone with the address can play
+> the game and download every file in it: photos, the scanned letter, the card and the
+> "secret" ending included. With a free GitHub account the repository, and its whole
+> history, is public too. Phone photos carry GPS location data unless it's removed.
+> Anything that shouldn't be public can go in a **private copy** that's never pushed or
+> published. Read [docs/deployment.md › Privacy](docs/deployment.md#privacy) before
+> publishing.
+
+## Installation
+
+You need **Node.js 22.12 or newer** (with npm, which comes with it) and **git**.
+`.nvmrc` pins Node 22: with [nvm](https://github.com/nvm-sh/nvm), run `nvm use`; or
+install the current Node 22 or newer from [nodejs.org](https://nodejs.org).
 
 ```bash
+git clone git@github.com:<your-username>/5YearsOfUs.git
+cd 5YearsOfUs
 npm install
+```
+
+## Local development
+
+```bash
 npm run dev
 ```
 
-Open the URL Vite prints (normally <http://localhost:5173>).
+Open the address Vite prints (normally <http://localhost:5173>). Code changes reload by
+themselves; after editing content JSON, reload the page.
+
+Development-only helpers (none of them are in the published game):
+
+- `?location=<id>` skips the title and starts anywhere, without touching the save's
+  progress, for example `?location=zoo` or `?location=sandbox` (a test area);
+- the dev overlay (top left) shows the frame rate, scale, where she stands (**tile
+  (x, y)**, handy for placing things on maps) and the save; `` ` `` hides it.
+  **Shift+R** resets progress, and **C** swaps which character you control;
+- <http://localhost:5173/dev/characters.html> previews the characters, and
+  <http://localhost:5173/dev/audio.html> is a sound board for every piece of music and
+  sound, with a level check.
+
+Anywhere, published game included, `?touch=1` shows the touch controls on a laptop and
+`?touch=0` hides them (see [Controls](#controls)).
+
+Before committing a code change, run `npm run check` (types, lint, formatting, tests and
+content). For content changes, `npm run validate` is enough.
+
+## Production builds
+
+```bash
+npm run build     # type-check and build the static site into dist/
+npm run preview   # play that build at http://localhost:4173
+```
+
+`dist/` is the whole game: an `index.html`, the code in `bundle/`, and the content and
+maps copied from `public/`. Every path in it is relative, so it works from any address.
+The development pages, the dev overlay and the test sandbox are left out.
+
+`npm run build:private` builds a **private copy** into `dist-private/`, with the files
+from `private/` added (see [docs/deployment.md](docs/deployment.md#a-private-copy)).
+
+## Deployment
+
+Pushing to `main` publishes the game to GitHub Pages
+(`.github/workflows/deploy.yml`): it checks the content, builds the game and publishes
+`dist/` to `https://<your-username>.github.io/5YearsOfUs/`. A content error stops the run
+and leaves the live site as it was. One-time setup: **Settings → Pages → Source: GitHub
+Actions**. Step by step, and what to do when a run fails:
+[docs/deployment.md](docs/deployment.md).
 
 ## Scripts
 
-| Command                | What it does                                                  |
-| ---------------------- | ------------------------------------------------------------- |
-| `npm run dev`          | Start the dev server with hot reload.                         |
-| `npm run build`        | Type-check, then build the static site into `dist/`.          |
-| `npm run preview`      | Serve the production build locally (<http://localhost:4173>). |
-| `npm run typecheck`    | TypeScript strict type check only.                            |
-| `npm run lint`         | ESLint (type-aware rules).                                    |
-| `npm run format`       | Format everything with Prettier.                              |
-| `npm run format:check` | Verify formatting without changing files.                     |
-| `npm test`             | Run the Vitest unit tests once.                               |
-| `npm run test:watch`   | Run tests in watch mode.                                      |
-| `npm run validate`     | Check all content files, photos, maps and audio.json.         |
-| `npm run check`        | Type check + lint + format check + tests + content check.     |
+| Command                    | What it does                                                  |
+| -------------------------- | ------------------------------------------------------------- |
+| `npm run dev`              | Start the dev server with hot reload.                         |
+| `npm run build`            | Type-check, then build the static site into `dist/`.          |
+| `npm run preview`          | Serve the production build locally (<http://localhost:4173>). |
+| `npm run dev:private`      | The dev server with `private/` added (a private copy).        |
+| `npm run build:private`    | Build the private copy into `dist-private/`.                  |
+| `npm run preview:private`  | Serve the private copy locally.                               |
+| `npm run typecheck`        | TypeScript strict type check only.                            |
+| `npm run lint`             | ESLint (type-aware rules).                                    |
+| `npm run format`           | Format everything with Prettier.                              |
+| `npm run format:check`     | Verify formatting without changing files.                     |
+| `npm test`                 | Run the Vitest unit tests once.                               |
+| `npm run test:watch`       | Run tests in watch mode.                                      |
+| `npm run validate`         | Check all content files, photos, maps and audio.json.         |
+| `npm run validate:private` | The same, with `private/` added.                              |
+| `npm run check`            | Type check + lint + format check + tests + content check.     |
 
 Development pages (served by `npm run dev` only, not part of the build):
 `/dev/characters.html` previews the characters, and `/dev/audio.html` is a sound board
 that plays every piece of music, ambience and sound, with a **Check levels** button that
 measures how loud each one is.
 
-## Controls (so far)
+## Controls
 
 | Input               | Action                                                                       |
 | ------------------- | ---------------------------------------------------------------------------- |
@@ -197,6 +243,7 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 
 ```text
 5YearsOfUs/
+├── .github/workflows/deploy.yml   Publishes to GitHub Pages on every push to main
 ├── index.html               Page shell; the game mounts into #game-root
 ├── dev/characters.html      Dev-only character viewer (not in the build)
 ├── dev/audio.html           Dev-only sound board and level check (not in the build)
@@ -214,12 +261,14 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │   │                        disneyland (chapter 8), newport-beach (chapter 9),
 │   │                        food (chapter 10), anniversary (chapter 11),
 │   │                        next-chapter (the secret place)
-│   └── assets/              Hand-placed files
-│       ├── audio/audio.json  ✏️ Which music and sounds play (built-in, none, or yours)
-│       ├── characters/  portraits/  tilesets/  environments/
-│       └── objects/     ui/         fonts/   (empty for now)
+│   └── assets/audio/        ✏️ audio.json: which music and sounds play (built-in, none,
+│                            or your recordings, which go here too)
+├── private/                 ✏️ Private copy only: never committed (see its README)
 ├── scripts/validate-content.mjs   `npm run validate`
-├── docs/maps.md             Map file format
+├── docs/
+│   ├── deployment.md        Publishing, privacy, the private copy
+│   ├── architecture.md      How the code is organized
+│   └── maps.md              Map file format
 ├── src/
 │   ├── main.ts              Entry point
 │   ├── styles/main.css      Page layout, touch controls, dialogue, photos, menus, journal
@@ -233,11 +282,10 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── config/          Code settings; fallback characters if the JSON is broken
 │       ├── content/         Content types, loading, checking (shared with validate)
 │       ├── characters/      Character art parts, sheet composer, animations, portraits
-│       ├── scenes/          Phaser scenes (Boot, Title, Location: plays any map +
-│       │                    content, exits, travel, his following and walks, birds,
-│       │                    ducks, leaves and light, rides, the fireworks, steam,
-│       │                    lighting the way; Menu:
-│       │                    title/pause menus over them)
+│       ├── scenes/          Phaser scenes: Boot, Title, Menu (title and pause menus
+│       │                    over them) and Location, which plays any map + content,
+│       │                    with each place feature in its own class (light, animals,
+│       │                    waves, rides, fireworks, the endings, the stars…)
 │       ├── interactions/    Interactables, targeting, indicators, interaction runner
 │       ├── systems/         Scaling, input, input lock, camera, depth, canopy fading,
 │       │                    preferences (applies the settings)
@@ -251,19 +299,20 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── progress/        Progression rules (pure) and the Progress service
 │       ├── journal/         What the journal and map show (pure, from save + content)
 │       ├── save/            Versioned save data and settings, migrations, storage
-│       ├── art/             Pixel art drawn in code (tiles, props, UI frames, title
-│       │                    scene, journey map, the tennis club, the ice rink, the
-│       │                    park, the suburb, painted paths/water/woods/curbs, birds,
-│       │                    ducks, leaves, fireflies, a pixel font, the skyline)
+│       ├── art/             Pixel art drawn in code: every tile, prop, place, sky and
+│       │                    sea, the title scene, the journey map, a pixel font
 │       ├── ui/              UI layer, dialogue box, photo viewer and gallery, title
 │       │                    card, chapter counter and notices, menus (title, pause,
-│       │                    settings, journal, map, credits), map layout, dev overlay
+│       │                    settings, journal, map, credits), the endings (montage,
+│       │                    card, handwritten letter, telescope), dev overlay
 │       └── utils/           Pure, Phaser-free logic (math, color, input mapping,
 │                            ice physics, routes, following, fireworks)
-├── tests/                   Vitest unit tests (also validate the real content)
+├── tests/                   Vitest unit tests (also check the real content and play
+│                            the whole adventure by its rules)
 ├── CONTENT_GUIDE.md         How to edit the personal content
 ├── PROGRESS.md              Iteration tracker, decisions, known issues
-└── vite.config.ts           Build + test configuration
+├── vite.config.ts           Build + test configuration
+└── vite.plugins.ts          Leaves the sandbox out of the build; adds private/
 ```
 
 ## Display and scaling
@@ -296,18 +345,23 @@ The game is built to run on a phone browser:
 - **A struggling phone slows the game down** (below 15 frames a second) rather than
   letting her step through things.
 
-## Deployment
+## Troubleshooting
 
-`npm run build` produces a fully static `dist/` folder. All URLs in it are **relative**
-(`base: './'` in `vite.config.ts`), so it works under a GitHub Pages project path such as
-`https://<user>.github.io/5YearsOfUs/` without hardcoding the repository name. The
-automated GitHub Actions deployment is set up in Iteration 22.
-
-> **Privacy heads-up:** GitHub Pages sites are public, and anything inside `public/`
-> (photos, the letter and the "secret" ending included) is downloadable by anyone with
-> the link. Phone photos also carry GPS location data unless it is removed. See
-> [CONTENT_GUIDE.md › Privacy](CONTENT_GUIDE.md#privacy); Iteration 22 adds full
-> deployment guidance.
+- **Something in the game looks wrong or is missing:** run `npm run validate`; it names
+  the file and field. The table in
+  [CONTENT_GUIDE.md › Troubleshooting](CONTENT_GUIDE.md#troubleshooting) covers the
+  usual messages.
+- **A run failed in the Actions tab, or the published site is out of date:**
+  [docs/deployment.md › When a run fails](docs/deployment.md#when-a-run-fails).
+- **`npm install` or `npm run dev` fails straight away:** check `node --version` is
+  22.12 or newer. If port 5173 is busy, Vite picks the next one and prints it.
+- **`npm run check` fails after editing content:** run `npm run validate` to see the
+  content problem; if it's a test failing after a code change, its message says what's
+  expected.
+- **No sound:** press a key or tap first (browsers only allow sound after that), check
+  Mute and the volumes in Settings, and on an iPhone the silent switch.
+- **Starting over:** Settings → Reset progress (on the title screen or in the pause
+  menu).
 
 ## Assets and licenses
 

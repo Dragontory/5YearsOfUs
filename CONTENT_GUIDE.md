@@ -14,6 +14,7 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Credits](#credits)
 - [Characters](#characters)
 - [Chapters, dialogue and memories](#chapters-dialogue-and-memories)
+  - [Adding a memory](#adding-a-memory)
 - [Finishing a chapter](#finishing-a-chapter)
 - [Photos](#photos)
 - [The anniversary card](#the-anniversary-card)
@@ -24,8 +25,12 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Checking your content](#checking-your-content)
 - [Saved progress](#saved-progress)
 - [The journal and the chapter map](#the-journal-and-the-chapter-map)
+- [Before you publish](#before-you-publish)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
+
+Publishing the game, and keeping some of it private, is covered in
+[docs/deployment.md](docs/deployment.md).
 
 ## Where everything lives
 
@@ -69,9 +74,10 @@ the validator warns if a folder doesn't match.
   **Continue Adventure** (see [Saved progress](#saved-progress)). To skip the title and
   jump to any chapter, add `?location=` and its id to the address, for example
   `http://localhost:5173/?location=zoo` (development only).
-- **On the published site:** once automatic deployment is set up (Iteration 22), commit
-  and push, and the change goes live a minute or two later. Content files are read when
-  the game starts, so editing them in an already built `dist/` folder works too, without
+- **On the published site:** commit and push to `main`, and the change goes live a
+  minute or two later, as long as `npm run validate` finds no errors (see
+  [docs/deployment.md](docs/deployment.md)). Content files are read when the game
+  starts, so editing them in an already built `dist/` folder works too, without
   rebuilding.
 
 All eleven chapters have their real environments, from the tennis club to the
@@ -265,6 +271,51 @@ that do not have a place on the map yet.
 
 Memories become journal entries automatically: their title, date, photos and dialogue
 text (see [The journal and the chapter map](#the-journal-and-the-chapter-map)).
+
+### Adding a memory
+
+A new memory needs two things: its words and photos in the chapter's `content.json`, and
+a place on the chapter's map where she finds it.
+
+1. **Write it.** Add an interaction to the chapter's `"interactions"` list, with a new
+   id (lowercase letters, digits and dashes):
+
+   ```json
+   {
+     "id": "first-snow",
+     "type": "memory",
+     "title": "Our first snow",
+     "date": "December 2021",
+     "steps": [
+       { "type": "dialogue", "pages": ["The first time it snowed, we…"] },
+       { "type": "photos", "photos": [{ "src": "photos/snow.jpg", "caption": "So cold!" }] }
+     ]
+   }
+   ```
+
+   Mind the commas between interactions (see [JSON in two minutes](#json-in-two-minutes)).
+   It's required to finish the chapter unless you add `"required": false`.
+
+2. **Put it on the map.** Each chapter's map is `public/maps/` plus the folder's name
+   without its number (`05-zoo` → `zoo.json`, `04-cleveland` → `cleveland.json`). Find a
+   spot: run `npm run dev`, walk to where it should be, and read **tile (x, y)** in the
+   development overlay in the top-left corner (`` ` `` shows or hides it). Then add an
+   area there to the map's `"areas"` list:
+
+   ```json
+   { "interaction": "first-snow", "x": 24, "y": 17, "width": 1, "height": 1 }
+   ```
+
+   She finds it standing on or right next to those tiles, and the bubble shows above it.
+   To attach it to something you can see instead, add `"interaction": "first-snow"` to a
+   prop in the map's `"props"` that doesn't have one, or add a new prop (the kinds are
+   listed in [docs/maps.md](docs/maps.md#props)).
+
+3. **Check it:** `npm run validate` confirms the memory is on the map and that she can
+   walk to it. Then reload the game and find it.
+
+To **remove** a memory, delete its interaction from `content.json` and its
+`"interaction"` from the map (the validator points out any it can't match).
 
 ### Chapter 1: what is where
 
@@ -1445,6 +1496,14 @@ change in the chapter's `content.json`:
   something new each time she comes back. Any interaction can, with `"visits"` (see
   [Different text on repeat visits](#different-text-on-repeat-visits)).
 
+**Adding your own:** an Easter egg is just an optional interaction in an out-of-the-way
+spot. Add one to a chapter's `content.json` with `"required": false` (so finishing the
+chapter never depends on it), with whatever it should say or show (dialogue, photos,
+`"visits"` for something new each time), and give it a place on the map, exactly like
+[adding a memory](#adding-a-memory): behind a building, at the end of a pier, in a
+corner of the garden. Use `"type": "memory"` if it should go in the journal once found.
+Props with nothing to say yet are good hiding places: a bench, a lamp post, a bush.
+
 ## Music and sounds
 
 Every place has its own music and ambience, and the game has sounds for footsteps,
@@ -1609,6 +1668,28 @@ fill in.
 What the journal shows comes from each memory's fields, so filling in `title`, `date`,
 the `photos` and their `caption`s, and the dialogue gives the journal its pages.
 
+## Before you publish
+
+A last look before she plays:
+
+- [ ] `npm run validate` shows **no errors**, and the placeholders left are only ones you
+      mean to keep (it lists them by file).
+- [ ] Her name and his in `characters.json`; the title, the anniversary date and the
+      credits in `game-config.json`.
+- [ ] Photos: location data removed (see [Privacy](#privacy)), around 2000 px, and each
+      one shows in the game.
+- [ ] The anniversary card and the handwritten letter read the way you want
+      (`11-anniversary/letter.json`); the scans are JPG or PNG.
+- [ ] The five star messages and the secret ending's book (`secrets/`).
+- [ ] Decide what may be public and what goes in the private copy
+      ([docs/deployment.md](docs/deployment.md#privacy)).
+- [ ] Play it through once from a new game (Settings → Reset progress, or a private
+      window), to the ending, on a phone and on a laptop. With all five stars, the secret
+      too.
+- [ ] Optional: the note from you in the secret place, and the music (`audio.json`).
+
+Then publish: [docs/deployment.md](docs/deployment.md).
+
 ## Privacy
 
 The game is published with GitHub Pages, and **published sites are public**. Anyone who
@@ -1624,24 +1705,31 @@ is also readable on GitHub.
 - Avoid addresses, phone numbers and other identifying details in text and captions.
 - The same goes for recordings in `public/assets/audio/`: anyone can download them.
 
-Deployment options, including keeping things more private, are covered in Iteration 22.
+To keep some things out of the published game (the real letter, a particular photo),
+put them in a **private copy** that is never pushed or published:
+[docs/deployment.md › A private copy](docs/deployment.md#a-private-copy). More on what's
+public, including the repository's history: [docs/deployment.md › Privacy](docs/deployment.md#privacy).
 
 ## Troubleshooting
 
-| What you see                                   | What to do                                                                             |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `This file is not valid JSON (… line 12 …)`    | Look near that line for a missing or extra comma, quote or bracket.                    |
-| `Photo not found`                              | Check the file name and folder; `src` is relative to the content.json's folder.        |
-| `capitalization must match exactly`            | Rename the file or fix `src` so the letters match exactly.                             |
-| `Unknown field "captoin" is ignored`           | A typo in a field name; use the suggested spelling.                                    |
-| `"hm" is not a character id`                   | A typo in `speaker`; use `her`, `him` or another id from characters.json.              |
-| `is not placed on the map`                     | The interaction has no place on the chapter's map yet, so it can't be found.           |
-| `required to finish the chapter but is not …`  | Place it on the map, or add `"required": false` if it shouldn't be needed.             |
-| `Nothing here is required`                     | Every memory says `"required": false`: the chapter finishes on arrival.                |
-| The way forward stays closed                   | Something required is still unfound: the heart counter shows how many are left.        |
-| A "photo coming soon" card instead of my photo | The `src` is still a placeholder or the path is wrong. Run `npm run validate`.         |
-| A name shows as `[HER NAME]`                   | Set `name` in `characters.json`.                                                       |
-| `is a PDF, which phone browsers can't show`    | Save each page as a JPG or PNG; see [The handwritten letter](#the-handwritten-letter). |
-| `Recording not found`                          | Check the file is in `public/assets/audio/` and the name matches exactly.              |
-| `may not play on some iPhones and Macs`        | Convert the recording to MP3 (or M4A).                                                 |
-| No sound at all                                | Press a key or tap first; check Mute and the volumes; on iPhone, the silent switch.    |
+| What you see                                   | What to do                                                                                |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `This file is not valid JSON (… line 12 …)`    | Look near that line for a missing or extra comma, quote or bracket.                       |
+| `Photo not found`                              | Check the file name and folder; `src` is relative to the content.json's folder.           |
+| `capitalization must match exactly`            | Rename the file or fix `src` so the letters match exactly.                                |
+| `Unknown field "captoin" is ignored`           | A typo in a field name; use the suggested spelling.                                       |
+| `"hm" is not a character id`                   | A typo in `speaker`; use `her`, `him` or another id from characters.json.                 |
+| `is not placed on the map`                     | The interaction has no place on the chapter's map yet, so it can't be found.              |
+| `required to finish the chapter but is not …`  | Place it on the map, or add `"required": false` if it shouldn't be needed.                |
+| `Nothing here is required`                     | Every memory says `"required": false`: the chapter finishes on arrival.                   |
+| The way forward stays closed                   | Something required is still unfound: the heart counter shows how many are left.           |
+| A "photo coming soon" card instead of my photo | The `src` is still a placeholder or the path is wrong. Run `npm run validate`.            |
+| A name shows as `[HER NAME]`                   | Set `name` in `characters.json`.                                                          |
+| `is a PDF, which phone browsers can't show`    | Save each page as a JPG or PNG; see [The handwritten letter](#the-handwritten-letter).    |
+| `Recording not found`                          | Check the file is in `public/assets/audio/` and the name matches exactly.                 |
+| `may not play on some iPhones and Macs`        | Convert the recording to MP3 (or M4A).                                                    |
+| No sound at all                                | Press a key or tap first; check Mute and the volumes; on iPhone, the silent switch.       |
+| The published game still shows the old version | Wait a few minutes and reload: GitHub Pages caches for about 10 minutes.                  |
+| A red ✗ in the repository's Actions tab        | The change wasn't published; see [When a run fails](docs/deployment.md#when-a-run-fails). |
+| The published address shows a 404 page         | Check Settings → Pages uses GitHub Actions, and the address ends in `/5YearsOfUs/`.       |
+| Progress is gone                               | Saves are per browser and device; a private window forgets them when closed.              |

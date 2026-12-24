@@ -38,7 +38,7 @@ export class DevOverlay {
     if (event.key === TOGGLE_KEY) {
       this.element.hidden = !this.element.hidden;
     }
-    // Shift+R: start over (the real menu with a confirmation arrives in Iteration 7).
+    // Shift+R: start over quickly while developing (players use Settings → Reset progress).
     if (event.key === 'R' && event.shiftKey && !event.repeat) {
       if (window.confirm('Reset all progress and start again from chapter 1? (development)')) {
         getServices(this.handle.game).progress.reset();

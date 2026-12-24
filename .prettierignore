@@ -1,4 +1,10 @@
 dist/
+dist-private/
+private/*
+!private/README.md
+# Personal content is checked by `npm run validate`, however it's laid out: saving it
+# from any editor must not fail the format check.
+public/content/
 coverage/
 node_modules/
 package-lock.json

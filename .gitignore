@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+dist-private/
 coverage/
 *.tsbuildinfo
 .vite/
@@ -19,6 +20,11 @@ coverage/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Private content: only in the local private copy, never on GitHub (see
+# docs/deployment.md). Only the folder's README is kept.
+private/*
+!private/README.md
 
 # Logs
 npm-debug.log*

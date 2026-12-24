@@ -11,6 +11,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "dev:private": "vite --mode private",
+    "build:private": "tsc -b && vite build --mode private",
+    "preview:private": "vite preview --mode private",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -19,6 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate": "node scripts/validate-content.mjs",
+    "validate:private": "node scripts/validate-content.mjs --private",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run validate"
   },
   "dependencies": {

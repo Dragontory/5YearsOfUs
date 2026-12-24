@@ -12,11 +12,14 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "noEmit": true,
+    // vite.config.ts imports vite.plugins.ts by its full name (Vite's native config
+    // loader needs the extension).
+    "allowImportingTsExtensions": true,
 
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "vite.plugins.ts"]
 }

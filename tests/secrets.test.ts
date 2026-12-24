@@ -197,12 +197,12 @@ describe('the handwritten letter in content', () => {
     expect(list[0]!.message).toContain('Save each page as a JPG or PNG image');
   });
 
-  it('checks the real letter has placeholders for its pages', async () => {
+  // Placeholders or the real scans: these tests must keep passing once it's personal.
+  it('gives the real letter its pages', async () => {
     const letter = await readPublicJson('content/locations/11-anniversary/letter.json');
-    expect((letter as { handwritten: { pages: string[] } }).handwritten.pages).toEqual([
-      '[INSERT SCANNED LETTER PAGE 1]',
-      '[INSERT SCANNED LETTER PAGE 2]',
-    ]);
+    const pages = (letter as { handwritten: { pages: unknown[] } }).handwritten.pages;
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) expect(typeof page === 'string' && page.trim() !== '').toBe(true);
   });
 });
 
@@ -253,12 +253,14 @@ describe('hidden stars on maps', () => {
     expect(STAR_COUNT).toBe(5);
   });
 
-  it('has a message for every star in secrets.json, as placeholders', async () => {
+  it('has a message for every star in secrets.json', async () => {
     const secrets = (await readPublicJson('content/secrets/secrets.json')) as {
-      stars: { id: string; message: string }[];
+      stars: { id: string; message: unknown }[];
     };
     expect(secrets.stars.map((star) => star.id)).toEqual(STAR_IDS);
-    for (const star of secrets.stars) expect(star.message).toMatch(/^\[INSERT /);
+    for (const star of secrets.stars) {
+      expect(typeof star.message === 'string' && star.message.trim() !== '').toBe(true);
+    }
   });
 
   it('warns about a star that is on no map, and a star with no message', async () => {
@@ -536,7 +538,7 @@ describe('the secret place', () => {
     expect(startPosition(map, { via: 'previous' }).facing).toBe('up');
   });
 
-  it('has content for everything on its map, with its words as placeholders', async () => {
+  it('has content for everything on its map', async () => {
     const list: ContentIssue[] = [];
     const issues = new IssueList('content/secrets/content.json', list);
     const content = parseLocation(
@@ -552,11 +554,9 @@ describe('the secret place', () => {
     const book = content.interactions.find((item) => item.id === 'open-book')!;
     expect(book.visits).toEqual([[{ type: 'secret-ending' }]]);
     const telescope = content.interactions.find((item) => item.id === 'telescope')!;
-    expect(telescope.visits[0]![0]).toEqual({
-      type: 'telescope',
-      caption: '[INSERT WHAT THE CONSTELLATION MEANS]',
-    });
-    expect(content.interactions.find((item) => item.id === 'companion')!.visits).toHaveLength(2);
+    expect(telescope.visits[0]![0]).toMatchObject({ type: 'telescope' });
+    const companion = content.interactions.find((item) => item.id === 'companion')!;
+    expect(companion.visits.length).toBeGreaterThan(0);
   });
 
   it('reads the secret ending and telescope steps, and plays them through their presenters', async () => {

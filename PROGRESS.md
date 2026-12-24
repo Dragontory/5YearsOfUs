@@ -41,9 +41,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **19. Hidden collectibles and secret ending** (completed 2026-12-22, committed;
       with the handwritten letter in an envelope, as requested)
 - [x] **20. Audio and visual polish** (completed 2026-12-23, committed)
-- [x] **21. Testing, accessibility and performance** (completed 2026-12-23; awaiting
+- [x] **21. Testing, accessibility and performance** (completed 2026-12-23, committed)
+- [x] **22. GitHub Pages deployment and documentation** (completed 2026-12-23; awaiting
       review)
-- [ ] 22. GitHub Pages deployment and documentation
 
 ## Iteration 1: what was built
 
@@ -1485,6 +1485,48 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
   one copy (4), letting go of old places' pictures (4), corner nudging (5), thumbnails
   (3), long frames (1), saved spots beside props (1), the rally's swing window (1).
 
+## Iteration 22: what was built
+
+- **Publishing with GitHub Pages** (`.github/workflows/deploy.yml`): every push to
+  `main` (or a manual run) checks that Pages is set up, installs the locked dependencies,
+  **checks the content**, builds the game and publishes `dist/` with GitHub's own Pages
+  actions. A content error (a missing photo, broken JSON) stops the run before anything
+  is published, so the live game is never half-updated. One-time setup: Settings → Pages
+  → Source: GitHub Actions.
+- **Checked for GitHub Pages**: on a clean copy of exactly what git would push, the
+  workflow's steps (`npm ci`, `npm run validate`, `npm run build`) all pass; the build
+  has no absolute paths, no keys or tokens, no personal details and no development
+  files, and plays correctly from a `/5YearsOfUs/` address: content, maps, a real photo
+  in the viewer and the journal, and saving across a reload.
+- **A private copy** for anything that shouldn't be public: files in `private/` (ignored
+  by git, so never pushed or published) replace the same files from `public/` in
+  `npm run dev:private`, `build:private` (into `dist-private/`, also ignored) and
+  `preview:private`; `npm run validate:private` checks the combined content and names
+  which files came from `private/`. `private/README.md` explains it in place.
+- **The tests keep passing once the game is personal.** Filling every placeholder in a
+  copy of the project (298 text placeholders, 63 photos and letter pages) used to fail 5
+  tests, which required the template's placeholders; they now check that the content is
+  there and well-formed instead. Personal content is also no longer format-checked, so
+  saving it from any editor can't fail `npm run check`. With everything filled in, the
+  validator reports 0 placeholders and every test passes.
+- **Smaller published site**: the development sandbox (its content, sample photos and
+  map) is left out of the build, and the empty asset folders from the project's
+  scaffolding are gone. The page asks search engines not to list it (`noindex`).
+- **Documentation**:
+  - `README.md` rewritten: what's in the game, a documentation map, a privacy warning,
+    installation, local development, production builds, deployment, scripts and
+    troubleshooting;
+  - `docs/deployment.md` (new): how publishing works, first-time setup, updating, what
+    to do when a run fails, checking the published game, **privacy** (what's public,
+    the repository's history, search engines, GPS data) and **the private copy** (how to
+    use it, and how to play it on another computer or a phone);
+  - `docs/architecture.md` (new): how the code is organized, from startup and services
+    to scenes, content, maps, interactions, art, the interface, audio, saving, input,
+    tests and how to add things;
+  - `CONTENT_GUIDE.md`: a step-by-step **Adding a memory** (content, a place on the map,
+    checking it), adding your own Easter eggs, a **Before you publish** checklist, and
+    deployment notes in Privacy and Troubleshooting.
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -2142,6 +2184,30 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      is logged (and the browser checks fail on logged errors) but never blocks.
 179. **Phaser's full ESM build is kept.** Its arcade-only build would save about 30 KB
      compressed but ships only as a UMD script, a riskier import for little gain.
+180. **Deployment uses GitHub's own Pages actions** (configure, upload artifact, deploy)
+     rather than a `gh-pages` branch: nothing generated is committed, and each run is
+     either published whole or not at all. The actions are pinned to their current major
+     versions.
+181. **The workflow gates on the content check and the build, not on `npm run check`.**
+     Formatting, lint and unit tests guard code changes and run locally; the person
+     publishing is mostly editing content, and the validator is the check written for
+     that (it names the file and field). Content errors block publishing; warnings and
+     placeholders don't.
+182. **Tests must pass on personal content.** Tests that read the real files check
+     structure (everything present, placed and reachable), never the template's words or
+     that placeholders remain. This was verified by filling every placeholder and photo
+     in a copy and running the whole suite.
+183. **Personal content is not format-checked** (`public/content/` in `.prettierignore`):
+     the validator checks it whatever its layout.
+184. **The private copy is a Vite mode** (`vite.plugins.ts`): in development a small
+     middleware serves `private/` ahead of `public/`; in a build the folder is copied
+     over the output, in its own `dist-private/`. Being ignored by git is what keeps it
+     private, so it can never be pushed by accident. The game needs no change: paths
+     are the same.
+185. **The sandbox stays out of the build** (removed after copying `public/`), since
+     only `?location=sandbox` in development uses it.
+186. **`noindex` is on by default.** A gift isn't meant to be found by searching; the
+     docs are clear that it isn't protection.
 
 ## Known issues and limitations
 
@@ -2211,8 +2277,9 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   validate cleanly; the missing-photo card is still verified by temporarily editing the
   JSON (see the verification log).
 - **"Secret" content is not private.** `secrets.json`, the letter and every photo are
-  downloadable by anyone with the site's address. CONTENT_GUIDE.md says so, and
-  Iteration 22 covers deployment options.
+  downloadable by anyone with the site's address. CONTENT_GUIDE.md and
+  docs/deployment.md say so, and the private copy (Iteration 22) keeps chosen files out
+  of the published site.
 - Very long photo captions are cut short in the frame (with a development warning) and
   shown in full in the enlarged view. Keep captions to a sentence or two; longer text
   belongs in dialogue.
@@ -2436,6 +2503,23 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   when shown.
 - Corner nudging can't help her around him or the other characters, and the joystick's
   diagonals aren't nudged (they already slide).
+
+- **Iteration 22: the workflow's first real run happens on GitHub.** Its steps were run
+  locally on a clean copy and its actions are GitHub's own, at their current major
+  versions, but GitHub Actions itself can't be run here. If the first run fails, the
+  failed step's log says why (docs/deployment.md, "When a run fails").
+- **Publishing makes the content public**, and with a free GitHub account the
+  repository (with its history) must be public for Pages. Anything private belongs in
+  `private/` from the start: once committed and pushed, removing it means rewriting
+  history.
+- The private copy has to be served by a small web server (`npm run preview:private`,
+  or `python3 -m http.server` in the folder); double-clicking `index.html` doesn't work,
+  because browsers block reading the content files from the disk.
+- GitHub Pages caches files for about 10 minutes, so an update can take that long to
+  show in a browser that already had the game open.
+- The fonts ship every language subset (as the font package provides them), about
+  0.6 MB of the 2.9 MB build; browsers download only the one or two subsets the text
+  needs.
 
 ## Verification log
 

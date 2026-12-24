@@ -51,15 +51,27 @@ describe('the real content', () => {
     ]);
   });
 
-  it('has a content folder for every chapter, with personal text left as placeholders', async () => {
+  // Whether the placeholders are still there or filled in: this must pass either way.
+  it('has a content folder for every chapter, and never counts the sandbox placeholders', async () => {
     const report = await validateContent(publicSource);
     for (const chapter of CHAPTERS) {
       expect(publicSource.files.has(`${chapter.folder}/content.json`)).toBe(true);
-      expect(report.placeholders.get(`${chapter.folder}/content.json`)).toBeGreaterThan(0);
     }
-    expect(report.placeholders.has('content/locations/11-anniversary/letter.json')).toBe(true);
-    expect(report.placeholders.has('content/secrets/secrets.json')).toBe(true);
     expect(report.placeholders.has(SANDBOX_FILE)).toBe(false);
+  });
+
+  it('counts the placeholders left in each personal file, and none once filled in', async () => {
+    const config = 'content/game-config.json';
+    const waiting = await validateContent(
+      withChanges({
+        [config]: JSON.stringify({ title: '[INSERT TITLE]', anniversaryDate: '[INSERT DATE]' }),
+      }),
+    );
+    expect(waiting.placeholders.get(config)).toBe(2);
+    const filled = await validateContent(
+      withChanges({ [config]: JSON.stringify({ title: 'Ours', anniversaryDate: 'May 1' }) }),
+    );
+    expect(filled.placeholders.has(config)).toBe(false);
   });
 
   it('gives the sandbox a playable map and a memory with sample photos', async () => {

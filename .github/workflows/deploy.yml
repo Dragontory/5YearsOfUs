@@ -1,0 +1,68 @@
+# Publishes the game to GitHub Pages whenever main changes (and on demand from the
+# Actions tab). One-time setup: Settings → Pages → Build and deployment → Source:
+# "GitHub Actions". See docs/deployment.md.
+#
+# It checks the content first: a content error (a missing photo, broken JSON) stops the
+# run, so a broken version is never published and the live site stays as it was. The
+# full developer checks (npm run check) are for code changes and run on your computer.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only what publishing needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push waits rather than cancelling one in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check content and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      # Fails straight away, with a clear message, if Pages isn't set to GitHub Actions yet.
+      - name: Check GitHub Pages is set up
+        uses: actions/configure-pages@v6
+
+      - name: Set up Node.js (version from .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the content
+        run: npm run validate
+
+      - name: Build the game
+        run: npm run build
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
