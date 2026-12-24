@@ -188,6 +188,7 @@ import {
   paintTelescope,
   paintTuckedPhoto,
 } from './secretArt';
+import { paintTrailSheet, TRAIL_FRAME } from './trailArt';
 import {
   paintBlossomTree,
   paintFairyLights,
@@ -772,6 +773,7 @@ export function createProceduralTextures(textures: Phaser.Textures.TextureManage
     [TextureKeys.Leaf, paintLeafSheet, LEAF_FRAME],
     [TextureKeys.Squirrel, paintSquirrelSheet, SQUIRREL_FRAME],
     [TextureKeys.Kitten, paintKittenSheet, KITTEN_FRAME],
+    [TextureKeys.Trail, paintTrailSheet, TRAIL_FRAME],
     ...ANIMAL_KINDS.map((kind): [string, () => PixelBuffer, { width: number; height: number }] => [
       animalTextureKey(kind),
       () => paintAnimalSheet(kind),

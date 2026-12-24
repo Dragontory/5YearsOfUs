@@ -20,7 +20,7 @@ type Row =
     }
   | {
       readonly kind: 'choice';
-      readonly key: 'muted' | 'textSpeed' | 'reducedMotion' | 'touchControls';
+      readonly key: ChoiceKey;
       readonly label: string;
       readonly hint: string;
       readonly choices: readonly Choice<Settings[ChoiceKey]>[];
@@ -34,7 +34,7 @@ type Row =
       readonly onSelect: () => void;
     };
 
-type ChoiceKey = 'muted' | 'textSpeed' | 'reducedMotion' | 'touchControls';
+type ChoiceKey = 'muted' | 'textSpeed' | 'wayTrail' | 'reducedMotion' | 'touchControls';
 
 const OFF_ON: readonly Choice<boolean>[] = [
   { value: false, label: 'Off' },
@@ -63,6 +63,8 @@ export class SettingsScreen implements MenuScreen {
   private readonly buttons: HTMLButtonElement[] = [];
   private readonly values: HTMLElement[] = [];
   private readonly hint: HTMLElement;
+  /** The rows' list: it scrolls where they don't all fit (a phone held upright). */
+  private readonly list: HTMLElement;
   private index = 0;
 
   constructor(options: SettingsScreenOptions) {
@@ -98,6 +100,13 @@ export class SettingsScreen implements MenuScreen {
       },
       {
         kind: 'choice',
+        key: 'wayTrail',
+        label: 'Show the way',
+        hint: 'Once every memory here is found, faint arrows lead to the next place.',
+        choices: OFF_ON,
+      },
+      {
+        kind: 'choice',
         key: 'reducedMotion',
         label: 'Reduced motion',
         hint: 'Calms decorative movement. Auto follows your device setting.',
@@ -125,11 +134,11 @@ export class SettingsScreen implements MenuScreen {
     });
     this.rows = rows;
 
-    const list = element('div', 'settings__rows');
-    rows.forEach((row, index) => list.append(this.buildRow(row, index)));
+    this.list = element('div', 'settings__rows');
+    rows.forEach((row, index) => this.list.append(this.buildRow(row, index)));
     this.hint = element('p', 'settings__hint');
     this.hint.setAttribute('aria-live', 'polite');
-    body.append(list, this.hint);
+    body.append(this.list, this.hint);
     this.render();
     document.addEventListener('fullscreenchange', this.render);
   }
@@ -296,6 +305,16 @@ export class SettingsScreen implements MenuScreen {
     this.index = index;
     this.buttons.forEach((button, i) => button.classList.toggle('is-selected', i === index));
     this.hint.textContent = this.rows[index]?.hint ?? '';
+    this.keepInView(this.buttons[index]);
+  }
+
+  /** Scrolls the list (and only the list) just enough to show a row wholly. */
+  private keepInView(row: HTMLElement | undefined): void {
+    if (!row || this.list.scrollHeight <= this.list.clientHeight) return;
+    const box = this.list.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
+    if (at.top < box.top) this.list.scrollTop -= box.top - at.top;
+    else if (at.bottom > box.bottom) this.list.scrollTop += at.bottom - box.bottom;
   }
 }
 

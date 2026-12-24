@@ -60,7 +60,7 @@ scenes. Scenes get the services with `getServices(scene)`:
   same folder, created by the scene and given what they need: `Outdoors` (light, lamps),
   `Wildlife`, `Animals`, `Students`, `Rides`, `Surf`, `Horizon`, `Fireworks`,
   `Companion` (him following and walking with her), `Reunion` and `SecretEnding` (the
-  endings), `HiddenStars`, `SecretPath`, `Pets` and others. Each is quiet on maps that
+  endings), `HiddenStars`, `SecretPath`, `WayTrail`, `Pets` and others. Each is quiet on maps that
   don't use it. `buildWorld.ts` lays out the tiles, terrain, props and collision;
   `travel.ts` moves between places.
 - **Menu** (`scenes/MenuScene.ts`): the pause and title menus (settings, journal, chapter
@@ -130,6 +130,17 @@ world's own textures (tiles, terrain, ground decals, props; never the stars or t
 path). `ui/menu/screens/AreaMapScreen.ts` shrinks it to fit, places the markers and
 names (`maps/areaMap.ts`, pure: spots, labels, zoom and pan) and lets go of the big
 picture when it closes.
+
+The trail to the next place is `scenes/location/WayTrail.ts`. When the `next` exit gate
+opens it asks `maps/route.ts` (pure, tested without Phaser) for a distance field: how far
+every tile is from the exit, walking round walls and solid props, with small extra costs
+beside walls and just behind props. Going downhill from her tile is the way; it is
+straightened into runs with room either side, and marks are placed along it at whole
+multiples of 24 pixels from the end, so they stay put as she walks. The way is kept while
+she stays on it or beside it, and worked out again only when she strays. Each mark is a
+ground image (just above shadows, under props and people) plus, at night, an additive
+gold copy above the night tint. It shows only while she can walk and the setting
+(`wayTrail`, read through `Preferences`) is on; the art is `art/trailArt.ts`, drawn in code.
 
 ## Audio
 

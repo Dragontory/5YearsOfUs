@@ -93,6 +93,7 @@ import { heartWipe } from '../../ui/HeartWipe';
 import { Dust } from './Dust';
 import { Emotes } from './Emotes';
 import { WaterGlints } from './WaterGlints';
+import { WayTrail } from './WayTrail';
 import { buildAreaMapView } from './areaMapView';
 import { Companion } from './Companion';
 import { FireworksShow } from './FireworksShow';
@@ -182,6 +183,8 @@ export class LocationScene extends Phaser.Scene {
   private handwrittenLetter!: HandwrittenLetter;
   private telescope!: TelescopeView;
   private hiddenStars!: HiddenStars;
+  /** Faint arrows to the next place once its way is open ("Show the way"). */
+  private wayTrail!: WayTrail;
   private pets!: Pets;
   /** The garden's secret gate and stair (only where the map has a secret path). */
   private secretPath: SecretPath | undefined;
@@ -609,6 +612,12 @@ export class LocationScene extends Phaser.Scene {
         to === 'previous' ||
         (to === 'secret' ? this.progress.secretPathOpen : this.progress.isCompleted(this.location)),
     );
+    this.wayTrail = new WayTrail(this, map, {
+      gate: () => this.exits.all.find((gate) => gate.exit.to === 'next' && gate.isOpen),
+      enabled: () => preferences.wayTrail,
+      reducedMotion: () => preferences.reducedMotion,
+      nightness: () => this.outdoors.nightness,
+    });
     // The secret: the gate's stars (and, once revealed, the open way); in the secret place,
     // the constellation (once seen), and him, come up the stair with her.
     this.secretPath?.showFound(this.starsFound());
@@ -697,6 +706,7 @@ export class LocationScene extends Phaser.Scene {
         () => this.handwrittenLetter.destroy(),
         () => this.telescope.destroy(),
         () => this.hiddenStars.destroy(),
+        () => this.wayTrail.destroy(),
         () => this.pets.destroy(),
         () => this.secretPath?.destroy(),
         () => this.secretEnding.destroy(),
@@ -831,6 +841,7 @@ export class LocationScene extends Phaser.Scene {
       !this.menuOpen &&
       !this.together.isWalking;
     const star = this.hiddenStars.update(delta, this.controlled, free);
+    this.wayTrail.update(delta, this.controlled, free);
     if (star) void this.findStar(star);
     this.maybeBeginEnding();
     // Walking into another part of the place shows its name (once she can move).

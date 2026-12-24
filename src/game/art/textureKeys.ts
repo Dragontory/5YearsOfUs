@@ -44,4 +44,6 @@ export const TextureKeys = {
   SecretGateOpen: 'secret-gate-open',
   /** The kitten that follows her: a sheet of frames. */
   Kitten: 'pet-kitten',
+  /** The trail to the next place: a chevron in eight directions (see trailArt.ts). */
+  Trail: 'fx-trail',
 } as const;

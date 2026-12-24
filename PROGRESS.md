@@ -44,6 +44,8 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **21. Testing, accessibility and performance** (completed 2026-12-23, committed)
 - [x] **22. GitHub Pages deployment and documentation** (completed 2026-12-23, committed)
 - [x] **23. Area map and memory hints** (requested after Iteration 22; completed
+      2026-12-23, committed)
+- [x] **24. Trail to the next place** (requested after Iteration 23; completed
       2026-12-23; awaiting review)
 
 ## Iteration 1: what was built
@@ -1560,6 +1562,38 @@ memories there.
   (`hint`, "Hints and the area map"), docs/maps.md (region names on the map),
   docs/architecture.md (how the area map is made).
 
+## Iteration 24: what was built
+
+Requested after Iteration 23: once every memory is collected, a subtle waypoint or path of
+arrows to the next place ("you can see it but it isn't obnoxious"), with a setting to
+turn it off and on.
+
+- **The trail**: once a chapter's way forward opens (every memory it needs is found:
+  in this game's content that's every memory there), five small pale gold chevrons appear
+  on the ground ahead of her, a tile and a half apart, starting about two tiles in front
+  (past her head as she walks up). They follow the walking route to the `next` exit,
+  round walls, buildings and fences, along the middle of paths, in straight runs, and
+  point the way at each bend. A soft glow drifts along them every couple of seconds. They
+  stay put as she walks (new ones join ahead), fade in and out, and stop short of the
+  exit, whose own arrow takes over.
+- **Faint, but visible everywhere**: about half see-through, with a soft dark edge so
+  they show on grass, stone, sand and brick; under props and people. At night a gold
+  copy glows through the dark, stronger the darker it is (checked on the Disneyland and
+  food street nights).
+- **Only when it helps**: hidden while she can't walk (dialogue, menus, scenes, walking
+  together), never in the garden (no next place), and with reduced motion the glow
+  doesn't move.
+- **Settings → Show the way** (On / Off, after Text speed), with the hint "Once every
+  memory here is found, faint arrows lead to the next place." On by default; saved with
+  the other settings (older saves get On).
+- **Settings on a phone held upright**: the rows now scroll inside the panel where they
+  don't all fit (Touch controls, Fullscreen and Reset progress were already out of reach
+  there before this row was added); keys keep the chosen row in view. On a landscape
+  phone (844×390) all nine rows still fit (the gap above the hint is 2 pixels smaller).
+- **Docs**: README (what's in the game, the trail, the settings list, the folder
+  guide), CONTENT_GUIDE ("The way to the next place"), docs/maps.md (the trail walks the
+  map), docs/architecture.md (`WayTrail` and `maps/route.ts`).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -2260,6 +2294,28 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      `measureText`) and a 12 px line height, so the overlap check matches what's drawn;
      names not wholly in sight in the closer view are hidden and come back as it pans.
 192. **Z and H are menu keys** (`zoom`, `hint`); other screens ignore them.
+193. **The trail is a distance field from the exit** (`maps/route.ts`, pure): worked out
+     once when the way opens (8 directions, no cutting corners past walls), so from any
+     tile the way is simply downhill. Small extra costs for steps beside walls and just
+     behind solid props keep it in the middle of paths and in sight.
+194. **Marks are fixed in the world**: the way is straightened into runs with 5 pixels'
+     room either side, and marks sit at whole multiples of 24 pixels from its end, so
+     walking along never makes them slide; only new ones appear ahead.
+195. **One way is kept while she's on or beside it** (within a tile): in the open many
+     ways are equally short, and switching between them would make the marks jump. Only
+     straying further works it out again.
+196. **On the ground, with a night copy**: marks draw just above shadows, so props and
+     people stand over them; above the multiply night tint a gold additive copy is
+     scaled by how dark it is, so they show at night without glowing by day.
+197. **Shown while she can walk** (the same check as the hidden stars), and triggered by
+     the way forward opening. Memories marked as extras (none in the current content)
+     wouldn't hold it up, matching when the story moves on.
+198. **"Show the way" is on by default**: it was asked for as a help; anyone who'd rather
+     explore turns it off. Stored as `wayTrail` in the saved settings, so older saves
+     need no migration.
+199. **The settings list scrolls where it doesn't fit** rather than getting a second
+     layout for upright phones (keeping decision 177): finger-sized rows stay
+     finger-sized, and every row is reachable.
 
 ## Known issues and limitations
 
@@ -2583,6 +2639,14 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   need a way round.
 - A very long personal hint scrolls in its three lines under the map (the validator
   warns past 90 characters).
+- **Iteration 24: the trail shows on every visit to a finished place** (its way forward
+  stays open); Settings → Show the way turns it off.
+- The trail doesn't avoid him or the animals (they move), so a mark can be under him.
+- Where two ways are equally short (round either side of something), the trail picks one.
+- A tall prop's art can still cover a mark where the way must pass under it (the Ohio
+  State arch's banner, the food street's gate); the trail avoids the strip just behind
+  solid props only where there's another way.
+- On a phone held upright the settings show four or five rows at a time and scroll.
 
 ## Verification log
 
@@ -3473,3 +3537,32 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   - **Screenshots** of Ohio State (whole, hint, closer), Disneyland (whole and closer),
     the zoo, the rink with everything found, the garden, and phones in both orientations
     were reviewed.
+- **Iteration 24**: `npm run check` (type check, lint, format, 833 tests in 47 files,
+  content validation: valid) passes, and `npm run build` passes.
+  - **New tests** (`tests/route.test.ts`, 14): distances round a wall; the way never
+    cuts a corner and ends at the exit; a start on a solid tile finds the nearest open
+    one; five marks, 24 pixels apart, the first pointing the right way; marks stay put
+    as she walks along and when she steps beside the way; straying two tiles works it
+    out again; the way straightened into a few clear runs; the strip behind a prop kept
+    out of straight runs; no marks at the exit; every chapter has a way from every tile
+    she can reach, with five marks from the farthest one; the art's eight directions and
+    its sheet; `wayTrail` on by default and checked when loaded.
+  - **In the game (dev server, 32 checks, all pass):** at Ohio State, no trail before the
+    chapter is done; once the way opens, five marks fade in, faint (alpha 0.45–0.8 with
+    the glow), the glow moves along them, none under her own sprite; walking along and
+    stepping aside keeps the marks ahead where they were; at the exit none are left;
+    back on the way they return; locked input fades them, free again brings them back.
+    Settings shows "Show the way", On, with its hint, and the panel fits; ← turns it off
+    (saved), the trail fades, and it's still off after a reload. Finished Disneyland,
+    food street, zoo, rink, Newport and UCSD each show five marks (Disneyland's and the
+    food street's nights with the gold copy); the garden shows none; with reduced motion
+    the glow stands still. No errors anywhere. Close-up screenshots in six places were
+    checked by eye; that is how the steps along the grid, the marks behind a map board
+    and the first mark under her head were found and fixed.
+  - **Touch** at 844×390 and 390×844 (all pass): the earlier touch checks, plus the
+    settings list (all rows fit at 844×390; at 390×844 a finger swipe scrolls the list
+    and the panel stays put); "Show the way" in view, taking its own taps, off and on.
+    Measured: at 390×844, 5 of 9 rows show; at 360×640, 4; at 844×390, all 9 with no
+    scrolling. Arrow keys keep the chosen row wholly in view on all three.
+  - **Production** (`/5YearsOfUs/`): the earlier production checks and the area map's
+    production checks all pass on a fresh build.

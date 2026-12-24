@@ -43,6 +43,11 @@ export class Preferences {
     return reducedMotion === 'on' || (reducedMotion === 'auto' && this.systemMotion.matches);
   }
 
+  /** Whether to show the trail to the next place once its way is open. */
+  get wayTrail(): boolean {
+    return this.settings.wayTrail;
+  }
+
   /** Dialogue reveal speed (0: whole pages at once). */
   get charactersPerSecond(): number {
     return GAME_CONFIG.textSpeed * TEXT_SPEED_FACTORS[this.settings.textSpeed];

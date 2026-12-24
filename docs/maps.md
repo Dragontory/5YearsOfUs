@@ -90,6 +90,13 @@ props and characters block the way; hanging props and doorways don't.
 props on each other or on a character, and standing props never on a wall (an exhibit's
 ground is not a wall: see below).
 
+The **trail to the next place** (shown once a chapter's memories are found) walks the
+same map: walls and solid props block it, characters don't (they move). It ends at the
+`next` exit, prefers the middle of a path to the edge of a wall, keeps out of the two
+rows just behind a solid prop where it can (the prop's art would hide it) and is drawn in
+straight runs. `tests/route.test.ts` checks that every chapter has a way to its `next`
+exit from every tile she can walk to.
+
 ### Walls and tilesets
 
 A tileset lists its tile names and, optionally, which of them are **solid**. Solid tiles

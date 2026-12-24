@@ -24,6 +24,8 @@ export interface Settings {
   readonly reducedMotion: AutoOnOff;
   /** "auto" shows them on touch screens. */
   readonly touchControls: AutoOnOff;
+  /** Faint arrows on the ground toward the next place, once its way is open. */
+  readonly wayTrail: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textSpeed: 'normal',
   reducedMotion: 'auto',
   touchControls: 'auto',
+  wayTrail: true,
 };
 
 /** How much faster or slower than the game's base text speed each choice is (0: instant). */
@@ -65,18 +68,22 @@ export function sanitizeSettings(raw: unknown): { settings: Settings; problems: 
     problems.push(`Setting "${key}" is invalid.`);
     return fallback;
   };
-  let muted = DEFAULT_SETTINGS.muted;
-  if (typeof value.muted === 'boolean') muted = value.muted;
-  else if (value.muted !== undefined) problems.push('Setting "muted" is invalid.');
+  const onOff = (key: 'muted' | 'wayTrail'): boolean => {
+    const v = value[key];
+    if (typeof v === 'boolean') return v;
+    if (v !== undefined) problems.push(`Setting "${key}" is invalid.`);
+    return DEFAULT_SETTINGS[key];
+  };
 
   return {
     settings: {
       musicVolume: volume('musicVolume'),
       soundVolume: volume('soundVolume'),
-      muted,
+      muted: onOff('muted'),
       textSpeed: choice('textSpeed', TEXT_SPEEDS, DEFAULT_SETTINGS.textSpeed),
       reducedMotion: choice('reducedMotion', AUTO_ON_OFF, DEFAULT_SETTINGS.reducedMotion),
       touchControls: choice('touchControls', AUTO_ON_OFF, DEFAULT_SETTINGS.touchControls),
+      wayTrail: onOff('wayTrail'),
     },
     problems,
   };

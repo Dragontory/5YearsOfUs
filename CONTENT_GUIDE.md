@@ -1705,6 +1705,14 @@ map with the direction, and the validator warns about one longer than 90. A hint
 anything other than a memory is ignored, and the validator says so. Leave it out for the
 plain direction alone.
 
+**The way to the next place.** Once every memory a chapter needs is found (its way
+forward opens), faint arrows on the ground lead from her to the `next` exit. They need no
+content: the route is worked out from the map itself, round walls and solid props, along
+the middle of paths, and out from just behind props where their art would hide it. A
+place without a `next` exit (the garden) has no trail. If a trail goes somewhere odd,
+the map's walls or props are usually what's wrong (see docs/maps.md). Players can turn
+it off in **Settings → Show the way**.
+
 ## Before you publish
 
 A last look before she plays:

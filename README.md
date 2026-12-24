@@ -58,10 +58,11 @@ Off the main path, five hidden stars glimmer in five chapters; with all five and
 ending seen, a stair of starlight opens in the garden to a secret place with a telescope,
 a book and one more ending. A kitten, initials carved in a tree and a tucked-away photo
 wait to be found too. Every place has its own original music and sounds, made in code.
-Escape pauses: a map of the place she's in (where she and he are, the memories she's
+Once every memory in a place is found, a faint trail of arrows on the ground shows the way
+to the next place. Escape pauses: a map of the place she's in (where she and he are, the memories she's
 found, the ways on and back, the names of its areas), a hint that points toward a memory
 she hasn't found yet, a memory journal, an illustrated chapter map, settings (volumes,
-text speed, reduced motion, touch controls, fullscreen) and a safe progress reset. Progress
+text speed, the trail to the next place, reduced motion, touch controls, fullscreen) and a safe progress reset. Progress
 saves automatically in the browser. It plays with a keyboard or a touch screen.
 
 ## Documentation
@@ -217,6 +218,14 @@ never appear on it (a stair shows only once it has opened). Each memory can have
 hint line in the content: see the
 [content guide](CONTENT_GUIDE.md#hints-and-the-area-map).
 
+Once every memory a place needs is found and the way forward opens, a short line of faint,
+pale gold chevrons appears on the ground a step or two ahead of her, following the walking
+route to the next place (round walls and buildings, along paths), with a soft glow drifting
+along them; at night they glow a little so they still show. Five show at a time, staying
+put as she walks; they fade out while she can't walk (a conversation, the menu, a scene)
+and near the exit, whose own arrow takes over. **Settings → Show the way** turns them off
+(and on again); it's on unless she turns it off, and the choice is saved.
+
 To interact, walk up to something and face it. A small bubble appears above it: faint
 when you're close, solid when pressing interact will use it. The touch controls appear
 automatically on touch screens. Add `?touch=1` to the URL to show them on a laptop
@@ -307,7 +316,8 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map format, parser, temporary maps, tilesets, props,
 │       │                    decals, routes, wildlife rules, rides, steam, collision
-│       │                    and reachability checks, the area map's layout (pure)
+│       │                    and reachability checks, the area map's layout, the way
+│       │                    to the next place (pure)
 │       ├── companion/       What content can ask of him (follow, stay, walk)
 │       ├── minigames/       The tennis rally, skating together and making a meal
 │       │                    (rules are pure and tested)
