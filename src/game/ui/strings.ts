@@ -146,4 +146,43 @@ export const UI_TEXT = {
     touch: 'Tap to look away',
     close: 'Look away',
   },
+  /** The pause menu's map of the place she's in. */
+  areaMap: {
+    menuItem: 'Area Map',
+    you: 'You',
+    here: (region: string) => `You're around ${region}`,
+    noRegion: "You're here",
+    found: (found: number, total: number) => `${found}/${total} found`,
+    foundLong: (found: number, total: number) =>
+      `${found} of ${total} ${total === 1 ? 'memory' : 'memories'} found here`,
+    wayForward: 'Way forward',
+    wayForwardClosed: 'Way forward (opens once every memory here is found)',
+    wayBack: 'Way back',
+    stair: 'The stair of starlight',
+    keys: 'Z closer · H hint · Esc back',
+    keysClose: 'Z whole map · arrows look around · H hint · Esc back',
+    zoomIn: 'Closer',
+    zoomOut: 'Whole map',
+    hint: 'Hint',
+    /** Read out by screen readers, as the map's description. */
+    described: (place: string, where: string, found: string | null) =>
+      `Map of ${place}. ${where}.${found ? ` ${found}.` : ''}`,
+  },
+  /** Hints for finding the memories in the place she's in (lowercase direction words). */
+  hints: {
+    menuItem: 'Hint',
+    memoryClose: 'A memory is very close. Look around right here.',
+    extraClose: 'An extra memory is very close. Look around right here.',
+    memory: (distance: string, direction: string, region: string | null) =>
+      `A memory is waiting ${distance} to the ${direction}${region ? `, around ${region}` : ''}.`,
+    extra: (distance: string, direction: string, region: string | null) =>
+      `An extra memory is hiding ${distance} to the ${direction}${region ? `, around ${region}` : ''}.`,
+    companion: (name: string, distance: string, direction: string) =>
+      `${name} is waiting for you ${distance} to the ${direction}.`,
+    companionClose: (name: string) => `${name} is right here.`,
+    allFound: "You've found every memory here.",
+    wayOpen: 'The way forward is open.',
+    none: 'There are no memories to find here.',
+    distance: { near: 'not far', middle: 'a little way', far: 'a long way' },
+  },
 } as const;

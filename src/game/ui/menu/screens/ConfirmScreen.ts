@@ -75,6 +75,8 @@ export class ConfirmScreen implements MenuScreen {
       case 'back':
         this.options.onCancel();
         return true;
+      default:
+        return false;
     }
   }
 

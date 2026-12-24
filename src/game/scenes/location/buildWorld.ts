@@ -46,6 +46,8 @@ export interface World {
   readonly ambience: Ambience;
   /** Lanterns that glow at night. */
   readonly glows: readonly GlowLight[];
+  /** Pictures laid flat on the ground (court lines, rugs), for the area map's picture. */
+  readonly groundDecals: readonly Phaser.GameObjects.Image[];
 }
 
 /** Tile rectangle → world-pixel rectangle. */
@@ -112,6 +114,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
       });
     }
   };
+  const groundDecals: Phaser.GameObjects.Image[] = [];
   map.decals.forEach((decal, index) => {
     const spec = DECAL_SPECS[decal.kind];
     glowAt(
@@ -129,6 +132,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
       // Above the floor and its shadows, or above everything standing in the room.
       .setDepth(spec.layer === 'ground' ? Depth.Shadows - 1 : Depth.Overhead - 10);
     if (spec.additive) image.setBlendMode(Phaser.BlendModes.ADD);
+    else if (spec.layer === 'ground') groundDecals.push(image);
     if (spec.ambience) ambience.add(image, spec.ambience, index);
   });
 
@@ -172,6 +176,7 @@ export function buildWorld(scene: Phaser.Scene, map: MapDefinition): World {
     props,
     ambience,
     glows,
+    groundDecals,
   };
 }
 

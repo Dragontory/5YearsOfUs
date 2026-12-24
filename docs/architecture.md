@@ -122,6 +122,15 @@ endings (`ui/ending/`: montage, card, handwritten letter, telescope) and notices
 (`ui/progress/`). All words the interface itself uses (button labels, hints) are in
 `ui/strings.ts`.
 
+The pause menu's area map is made when the menu opens: `scenes/location/areaMapView.ts`
+gathers what it shows from the scene (her, him, found memories, the exit gates, regions)
+and the hint from `progress/hints.ts` (pure: nearest unfound memory, compass direction,
+region); `scenes/location/areaPicture.ts` redraws the place at full size from the
+world's own textures (tiles, terrain, ground decals, props; never the stars or the secret
+path). `ui/menu/screens/AreaMapScreen.ts` shrinks it to fit, places the markers and
+names (`maps/areaMap.ts`, pure: spots, labels, zoom and pan) and lets go of the big
+picture when it closes.
+
 ## Audio
 
 One `AudioDirector` (`audio/AudioDirector.ts`) owns all sound. It starts at the first

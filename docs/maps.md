@@ -657,6 +657,12 @@ back and forth over a border doesn't flash names, and not again until she has be
 another one. Where regions overlap, the first one listed wins. Outside every region,
 nothing shows.
 
+The pause menu's **Area Map** writes each region's name on the map (once per name, at
+the middle of its biggest rectangle), and **Hint** names the region a memory is in
+("around Mirror Lake"). Names that would overlap on the small map are left out, earlier
+ones first, so list the most important regions first; a big region that covers the rest
+(like a whole campus) is best listed last.
+
 ```json
 "regions": [
   { "name": "Beachwood", "x": 0, "y": 0, "width": 40, "height": 42 },

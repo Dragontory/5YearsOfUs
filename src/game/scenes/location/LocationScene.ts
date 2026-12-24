@@ -93,6 +93,7 @@ import { heartWipe } from '../../ui/HeartWipe';
 import { Dust } from './Dust';
 import { Emotes } from './Emotes';
 import { WaterGlints } from './WaterGlints';
+import { buildAreaMapView } from './areaMapView';
 import { Companion } from './Companion';
 import { FireworksShow } from './FireworksShow';
 import { Rides } from './Rides';
@@ -1333,6 +1334,21 @@ export class LocationScene extends Phaser.Scene {
         ? { status: UI_TEXT.memoriesFound(found.length, memories.length) }
         : {}),
       locationId: this.location.id,
+      area: buildAreaMapView({
+        scene: this,
+        map: this.map,
+        world: this.world,
+        content: this.content,
+        title: this.content.displayName,
+        found: this.progress.save.memories,
+        countsMemories: chapter !== undefined,
+        her:
+          this.cast.find((character) => character.definition.id === PLAYER_CHARACTER) ??
+          this.controlled,
+        him: this.companion().him,
+        gates: this.exits.all,
+        endingWaiting: this.content.ending !== undefined && !this.progress.mainEndingSeen,
+      }),
       onChoice: (choice) => this.onMenuChoice(choice),
     };
     this.scene.pause();

@@ -122,6 +122,7 @@ describe('menu keys', () => {
     ]);
     expect(['Enter', ' ', 'e'].map((key) => press(key))).toEqual(['confirm', 'confirm', 'confirm']);
     expect(press('Escape')).toBe('back');
+    expect(['z', 'Z', 'h', 'H'].map((key) => press(key))).toEqual(['zoom', 'zoom', 'hint', 'hint']);
   });
 
   it('leaves other keys and shortcuts alone', () => {

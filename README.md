@@ -6,7 +6,8 @@ built with **Phaser 3**, **TypeScript** and **Vite**. It runs entirely in the br
 deploys as a static site to GitHub Pages: no backend, accounts or API keys.
 
 > **Status: complete.** All eleven chapters, the ending, the secret ending, music and
-> sounds, saving, the journal and the chapter map are built, tested and ready to publish.
+> sounds, saving, the journal, the chapter map, a map of each place and memory hints are
+> built, tested and ready to publish.
 > The personal words and photos are `[INSERT …]` placeholders until you fill them in:
 > see [CONTENT_GUIDE.md](CONTENT_GUIDE.md). No TypeScript needed.
 
@@ -57,8 +58,10 @@ Off the main path, five hidden stars glimmer in five chapters; with all five and
 ending seen, a stair of starlight opens in the garden to a secret place with a telescope,
 a book and one more ending. A kitten, initials carved in a tree and a tucked-away photo
 wait to be found too. Every place has its own original music and sounds, made in code.
-Escape pauses: a memory journal, an illustrated chapter map, settings (volumes, text
-speed, reduced motion, touch controls, fullscreen) and a safe progress reset. Progress
+Escape pauses: a map of the place she's in (where she and he are, the memories she's
+found, the ways on and back, the names of its areas), a hint that points toward a memory
+she hasn't found yet, a memory journal, an illustrated chapter map, settings (volumes,
+text speed, reduced motion, touch controls, fullscreen) and a safe progress reset. Progress
 saves automatically in the browser. It plays with a keyboard or a touch screen.
 
 ## Documentation
@@ -177,6 +180,7 @@ measures how loud each one is.
 | Escape              | Otherwise: pause menu; in menus, go back one step                            |
 | Menus               | Arrows/WASD to choose, E/Space/Enter to select, ← → change                   |
 | Mouse / touch       | Menu button (top right) pauses; click or tap menu items                      |
+| Area Map            | Z closer / whole map, arrows look around (closer), H hint; drag on touch     |
 | ← → or A D          | Photos: previous / next                                                      |
 | E, Space or Enter   | Photos: next, closing after the last one                                     |
 | Z                   | Photos: enlarge / shrink                                                     |
@@ -201,6 +205,17 @@ measures how loud each one is.
 
 Progress can be reset from **Settings → Reset progress…** (pause menu or title screen).
 The erase button stays inactive for a moment, and "Keep my progress" is selected first.
+
+The pause menu's **Area Map** shows the place she's in, in miniature: her (with a heart)
+and him, a gold heart for each memory she's found here, the ways forward and back (a lock
+while the way forward is closed) and the names of its areas. **Hint** opens the same map
+with a soft gold circle around roughly where a memory she hasn't found yet is, and a line
+like "A memory is waiting a little way to the north-west, around Mirror Lake." It points
+to the nearest memory needed to finish the chapter first, then the extras; at the garden,
+to him. Memories she hasn't found aren't marked, and the hidden stars and the secret path
+never appear on it (a stair shows only once it has opened). Each memory can have its own
+hint line in the content: see the
+[content guide](CONTENT_GUIDE.md#hints-and-the-area-map).
 
 To interact, walk up to something and face it. A small bubble appears above it: faint
 when you're close, solid when pressing interact will use it. The touch controls appear
@@ -292,11 +307,12 @@ Code-level settings, such as text speed (`textSpeed`) and walking speed, stay in
 │       ├── entities/        Game objects (Character)
 │       ├── maps/            Map format, parser, temporary maps, tilesets, props,
 │       │                    decals, routes, wildlife rules, rides, steam, collision
-│       │                    and reachability checks
+│       │                    and reachability checks, the area map's layout (pure)
 │       ├── companion/       What content can ask of him (follow, stay, walk)
 │       ├── minigames/       The tennis rally, skating together and making a meal
 │       │                    (rules are pure and tested)
-│       ├── progress/        Progression rules (pure) and the Progress service
+│       ├── progress/        Progression rules and memory hints (pure), and the
+│       │                    Progress service
 │       ├── journal/         What the journal and map show (pure, from save + content)
 │       ├── save/            Versioned save data and settings, migrations, storage
 │       ├── art/             Pixel art drawn in code: every tile, prop, place, sky and

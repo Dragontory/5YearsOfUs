@@ -56,6 +56,9 @@ const INTERACTION_TYPES = ['memory', 'object'] as const;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
 /** What a parser needs to know about the rest of the game. */
+/** A memory's hint shares the lines under the area map with the direction: keep it short. */
+export const HINT_MAX_LENGTH = 90;
+
 export interface ContentScope {
   /** Folder of the file being read, inside public/ (paths are relative to it). */
   readonly folder: string;
@@ -198,6 +201,7 @@ function parseInteraction(
     'required',
     'title',
     'date',
+    'hint',
     'icon',
     'steps',
     'visits',
@@ -216,6 +220,7 @@ function parseInteraction(
   const isMemory = type === 'memory';
   let title = readText(object, 'title', context, { required: false });
   const date = readText(object, 'date', context, { required: false });
+  const hint = readText(object, 'hint', context, { required: false });
   if (isMemory && title === undefined) {
     context.issues.warning(at(context, 'title').path, `Memory "${id}" has no title.`);
     title = '[INSERT MEMORY TITLE]';
@@ -224,6 +229,14 @@ function parseInteraction(
     context.issues.warning(
       context.path,
       `"title" and "date" are only used when "type" is "memory".`,
+    );
+  }
+  if (!isMemory && hint !== undefined) {
+    context.issues.warning(at(context, 'hint').path, `"hint" is only used for memories.`);
+  } else if (hint !== undefined && hint.trim().length > HINT_MAX_LENGTH) {
+    context.issues.warning(
+      at(context, 'hint').path,
+      `This hint is ${hint.trim().length} characters: under the map it has room for about ${HINT_MAX_LENGTH}.`,
     );
   }
   const icon = readChoice(object, 'icon', ICONS, context);
@@ -263,6 +276,7 @@ function parseInteraction(
     required,
     ...(title !== undefined && isMemory ? { title } : {}),
     ...(date !== undefined && isMemory ? { date } : {}),
+    ...(hint !== undefined && hint.trim() !== '' && isMemory ? { hint } : {}),
     ...(icon ? { icon } : {}),
     visits,
   };

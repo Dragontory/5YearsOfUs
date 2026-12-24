@@ -44,6 +44,8 @@ export interface InteractionContent {
   readonly title?: string;
   /** Memory date label (memories only), written however you like. */
   readonly date?: string;
+  /** A hint for finding it, said first by the pause menu's Hint (memories only). */
+  readonly hint?: string;
   readonly icon?: IndicatorIcon;
   /** What happens on the 1st, 2nd… visit. The last entry repeats. */
   readonly visits: readonly (readonly InteractionAction[])[];

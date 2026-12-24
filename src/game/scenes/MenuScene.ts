@@ -5,6 +5,7 @@ import { getServices, type GameServices } from '../services';
 import { ActionInput } from '../systems/ActionInput';
 import { element } from '../ui/dom';
 import { MenuStack, type MenuScreen } from '../ui/menu/MenuStack';
+import { AreaMapScreen, type AreaMapView } from '../ui/menu/screens/AreaMapScreen';
 import { ConfirmScreen } from '../ui/menu/screens/ConfirmScreen';
 import { CreditsScreen } from '../ui/menu/screens/CreditsScreen';
 import { JournalScreen } from '../ui/menu/screens/JournalScreen';
@@ -36,6 +37,8 @@ export interface MenuSceneData {
   readonly status?: string;
   /** Pause menu: the current location's id (the journal and map open there). */
   readonly locationId?: string;
+  /** Pause menu: the map of the place she's in, with its hint. */
+  readonly area?: AreaMapView;
 }
 
 /**
@@ -134,10 +137,17 @@ export class MenuScene extends Phaser.Scene {
 
   private pauseScreen(): MenuScreen {
     const data = this.menuData;
+    const area = data.area;
     return new PauseScreen({
       place: data.place ?? '',
       ...(data.status !== undefined ? { status: data.status } : {}),
       onResume: () => this.choose({ type: 'resume' }),
+      ...(area
+        ? {
+            onAreaMap: () => this.openAreaMap(area, false),
+            onHint: () => this.openAreaMap(area, true),
+          }
+        : {}),
       onJournal: () => void this.openJournal(),
       onMap: () => void this.openMap(),
       onSettings: () => this.stack.push(this.settingsScreen()),
@@ -242,6 +252,10 @@ export class MenuScene extends Phaser.Scene {
       this.stack.setSuspended(false);
       this.stack.top?.activate();
     }
+  }
+
+  private openAreaMap(view: AreaMapView, showHint: boolean): void {
+    this.stack.push(new AreaMapScreen({ view, showHint, onClose: () => this.stack.pop() }));
   }
 
   private async openMap(): Promise<void> {

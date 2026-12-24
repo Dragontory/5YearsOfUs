@@ -25,6 +25,7 @@ fine with placeholders, and `npm run validate` tells you how many are left.
 - [Checking your content](#checking-your-content)
 - [Saved progress](#saved-progress)
 - [The journal and the chapter map](#the-journal-and-the-chapter-map)
+  - [Hints and the area map](#hints-and-the-area-map)
 - [Before you publish](#before-you-publish)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
@@ -261,6 +262,7 @@ Each chapter's `content.json` looks like this:
 | `type`     | `"memory"` (goes in the memory journal) or `"object"` (default)                 |
 | `title`    | Memory title (memories only)                                                    |
 | `date`     | Memory date label, written any way you like (memories only, optional)           |
+| `hint`     | A line said first by the pause menu's **Hint** (memories only, optional)        |
 | `required` | `true` or `false`: needed to finish the chapter? (see below)                    |
 | `icon`     | Bubble shown above it: `talk`, `read`, `inspect` or `memory` (usually leave it) |
 | `steps`    | What happens, in order                                                          |
@@ -294,7 +296,8 @@ a place on the chapter's map where she finds it.
    ```
 
    Mind the commas between interactions (see [JSON in two minutes](#json-in-two-minutes)).
-   It's required to finish the chapter unless you add `"required": false`.
+   It's required to finish the chapter unless you add `"required": false`. You can also
+   give it a `"hint"` (see [Hints and the area map](#hints-and-the-area-map)).
 
 2. **Put it on the map.** Each chapter's map is `public/maps/` plus the folder's name
    without its number (`05-zoo` → `zoo.json`, `04-cleveland` → `cleveland.json`). Find a
@@ -1667,6 +1670,40 @@ fill in.
 
 What the journal shows comes from each memory's fields, so filling in `title`, `date`,
 the `photos` and their `caption`s, and the dialogue gives the journal its pages.
+
+### Hints and the area map
+
+The pause menu also has **Area Map** and **Hint**, for the place she's in. Both are made
+from the chapter's map and content, so they work without anything filled in:
+
+- **Area Map** shows the place in miniature: her and him, a gold heart for each memory
+  she's found here, the ways forward and back, and the names of the map's areas (its
+  `"regions"`, the same names that appear as she walks in). **Z** (or **Closer**) looks
+  closer around her, and the arrow keys or a drag look around.
+- **Hint** circles roughly where a memory she hasn't found yet is (the nearest one needed
+  to finish the chapter, then the extras) and says which way it is: "A memory is waiting
+  a little way to the north-west, around Mirror Lake." With every memory found, it says
+  so; at the garden, it points to him.
+
+The hidden stars and the secret path are never on the map or in a hint: a stair of
+starlight shows only once it has opened.
+
+To give a memory its own hint, add `"hint"` to it. It's said first, before the direction:
+
+```json
+{
+  "id": "mirror-lake",
+  "type": "memory",
+  "title": "[INSERT MEMORY TITLE]",
+  "hint": "Where we fed the ducks.",
+  "steps": [{ "type": "dialogue", "pages": ["…"] }]
+}
+```
+
+Keep it to one short line (about 60 characters): it shares two or three lines under the
+map with the direction, and the validator warns about one longer than 90. A hint on
+anything other than a memory is ignored, and the validator says so. Leave it out for the
+plain direction alone.
 
 ## Before you publish
 

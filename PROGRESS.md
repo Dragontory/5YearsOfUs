@@ -42,8 +42,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
       with the handwritten letter in an envelope, as requested)
 - [x] **20. Audio and visual polish** (completed 2026-12-23, committed)
 - [x] **21. Testing, accessibility and performance** (completed 2026-12-23, committed)
-- [x] **22. GitHub Pages deployment and documentation** (completed 2026-12-23; awaiting
-      review)
+- [x] **22. GitHub Pages deployment and documentation** (completed 2026-12-23, committed)
+- [x] **23. Area map and memory hints** (requested after Iteration 22; completed
+      2026-12-23; awaiting review)
 
 ## Iteration 1: what was built
 
@@ -1527,6 +1528,38 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
     checking it), adding your own Easter eggs, a **Before you publish** checklist, and
     deployment notes in Privacy and Troubleshooting.
 
+## Iteration 23: what was built
+
+Requested after Iteration 22: a map of each place in the pause menu, and a hint for the
+memories there.
+
+- **Area Map** (pause menu, after Resume): the place she's in, in miniature, redrawn from
+  the world's own textures (tiles, painted terrain, ground markings and props). On it:
+  her head with a bobbing heart, his head, a gold heart for each memory she's found
+  here, the ways back (arrow) and forward (arrow, or a lock while closed), and the names
+  of the map's regions, kept apart from each other and from her and him. Under it:
+  "You're around Mirror Lake · ♥ 2/4 found". The whole place fits at first; **Z** (or
+  **Closer**) looks closer around her, at least half size, and the arrow keys or a drag
+  look around. Esc or ✕ goes back to the pause menu.
+- **Hint** (pause menu, or **H** / **Hint** on the map): the map with a soft, pulsing gold
+  circle around roughly where a memory she hasn't found yet is (never centered on it, the
+  same each time), and a line such as "A memory is waiting a little way to the
+  north-west, around Mirror Lake." It picks the nearest memory needed to finish the
+  chapter, then the extras ("An extra memory is hiding…"); says "very close" within 3
+  tiles; with everything found says so (and that the way forward is open); at the garden
+  points to him while the ending waits; elsewhere "There are no memories to find here."
+- **Personal hints**: a memory can have `"hint"` in its content, said first. The
+  validator warns about a hint on anything but a memory, or one over 90 characters.
+- **Never a spoiler**: unfound memories aren't marked; the hidden stars and the secret
+  path are never drawn or hinted (they aren't props); the stair of starlight's arrow
+  shows only once it has opened.
+- **Portrait phones**: the pause menu, now seven items, goes in two columns there (one
+  column cut off Settings and Main Menu); on touch screens the map's two buttons sit
+  side by side, so each button's fingertip tap area stays its own.
+- **Docs**: README (what's in the game, controls, the pause menu), CONTENT_GUIDE
+  (`hint`, "Hints and the area map"), docs/maps.md (region names on the map),
+  docs/architecture.md (how the area map is made).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -2208,6 +2241,25 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
      only `?location=sandbox` in development uses it.
 186. **`noindex` is on by default.** A gift isn't meant to be found by searching; the
      docs are clear that it isn't protection.
+187. **The area map is built when the menu opens, not kept.** `areaMapView.ts` reads the
+     scene once (positions, found memories, exit gates); the full-size picture is
+     painted only when the map is shown and let go when it closes (a theme park's is
+     1920 × 1344), so the pause menu costs nothing until it's used.
+188. **The picture is the world redrawn, not a screenshot**: the tileset by tile index,
+     the terrain canvas, ground decals and props by depth, at scale 1, then halved step
+     by step to the map's size (keeps thin paths and water visible). No people, light,
+     weather, stars or secret path, so nothing secret can leak into it.
+189. **Hints are pure** (`progress/hints.ts`): given her position, the unfound memories'
+     spots and a region lookup, they choose the target and the words. Required memories
+     come first because they're what moves the story on. The circle is offset by a hash
+     of the memory's id, so it says "around here" and is the same every time.
+190. **Interaction spots come from the map** (`maps/areaMap.ts`: props by their solid
+     base, areas by their middle, people and pets where they start), the same places
+     targeting uses; a test checks every memory in every place has one.
+191. **Names are measured, not guessed**: the interface font's width (canvas
+     `measureText`) and a 12 px line height, so the overlap check matches what's drawn;
+     names not wholly in sight in the closer view are hidden and come back as it pans.
+192. **Z and H are menu keys** (`zoom`, `hint`); other screens ignore them.
 
 ## Known issues and limitations
 
@@ -2520,6 +2572,17 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - The fonts ship every language subset (as the font package provides them), about
   0.6 MB of the 2.9 MB build; browsers download only the one or two subsets the text
   needs.
+
+- **Iteration 23: the hint points to a pet's starting place**, not where it has
+  wandered (only the garden's kitten has an interaction, and it isn't a memory).
+- On a crowded map (Disneyland, the zoo) the whole-place view shows about half the area
+  names; the closer view shows the rest as she looks around.
+- Opening the map paints the place's full-size picture first, so on a big map
+  (Disneyland) and a slow device it can take a moment to appear (not measured).
+- The direction is the straight line: a memory across a lake or behind a building can
+  need a way round.
+- A very long personal hint scrolls in its three lines under the map (the validator
+  warns past 90 characters).
 
 ## Verification log
 
@@ -3350,3 +3413,63 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   - **Touch targets** audited at 844×390, 390×844 and 667×375; screenshots of the rally
     ring (far and in the window), portrait screens, Newport after its pictures were let
     go, and the envelope were reviewed.
+- **Iteration 22**: `npm run check` (type check, lint, format, 800 tests in 45 files,
+  content validation: valid) passes, and `npm run build` passes.
+  - **Clean copy, as GitHub would build it** (a fresh checkout of what git tracks, then
+    `npm ci`): `npm run validate` and `npm run build` pass; `dist/` is 75 files, 2.9 MB,
+    with no absolute URLs, no sandbox, no keys or tokens, no personal details, and
+    `noindex` in the page.
+  - **Production from `/5YearsOfUs/`** (on that copy and on the project's own build):
+    all checks pass: boot in about 1.1 s (10 files), every chapter through the chapter
+    map, six trips back and forth with the heap level (56.1, 56.2, 56.2 MB), no missing
+    files, errors or warnings.
+  - **A real photo**: a 1200 × 800 photo added to the club's memory shows in the viewer
+    from the subpath; the memory is saved, survives a reload, and its journal thumbnail
+    is made.
+  - **Personalized copy**: with all 298 text placeholders and every photo filled in, the
+    validator reports 0 placeholders, all 800 tests pass and the format check passes
+    (5 tests failed before the fix).
+  - **Private copy**: `build:private` puts the private files over the build in
+    `dist-private/` (not its README or hidden files; the sandbox left out);
+    `validate:private` names private files in its messages; `dev:private` serves the
+    private letter and refuses `../` paths; `preview:private` serves the copy.
+  - **"Adding a memory" followed step by step** on a copy: the validator flagged only the
+    missing photo, then reported valid.
+  - **Links**: every link in README, CONTENT_GUIDE, docs/ and private/README resolves.
+- **Iteration 23**: `npm run check` (type check, lint, format, 819 tests in 46 files,
+  content validation: valid) passes, and `npm run build` passes.
+  - **New tests** (`tests/areaMap.test.ts`, 19): every memory in every place has a spot
+    on its map; spots for areas, people and buildings; one name per region, inside the
+    map; region lookup; fitting and the closer scale; panning kept inside the picture;
+    names kept apart and off her; markers kept whole; compass directions and distance
+    words; nearest required memory before extras; the region named only when it isn't
+    hers; "very close"; a personal hint first; the circle near but not on the memory;
+    everything found, no memories, and him at the garden; the `hint` field read for
+    memories, dropped when empty, warned about elsewhere and when long. Menu keys: Z
+    and H.
+  - **In the game (dev server, about 70 checks, all pass):** at Ohio State with two of
+    four memories found, the pause menu reads Resume, Area Map, Hint, Memory Journal,
+    Chapter Map, Settings, Main Menu; the map is drawn (259 colors sampled), fits whole
+    (206 × 168), shows her head in sight, exactly two gold hearts, the way back and a
+    locked way forward, nine area names apart and inside, "2/4 found", and no hint until
+    asked; H adds the line and the circle; Z looks closer (608 × 496) and the arrows
+    pan; Z returns; Esc goes back to the menu, and Hint opens the map with the hint
+    showing; after closing, she walks. The club, Disneyland, the zoo, Newport, the food
+    street and the garden each open with a hint, exits, names apart and inside (also
+    closer, and after panning), and fit on screen. The rink with both memories found
+    says so with no circle and an open way forward; the garden with the path open shows
+    the stair's arrow. No errors anywhere.
+  - **Touch** at 844×390 and 390×844 (all pass): the map opens from a tap, the key line
+    hides and the two buttons show, Hint and Closer work, each button takes its own taps
+    (on a portrait phone the stacked buttons' tap areas overlapped: now side by side), a
+    drag pans, ✕ closes. The pause menu on a portrait phone now shows all seven items
+    (it cut off Settings and Main Menu before the two columns).
+  - **Production** (`/5YearsOfUs/`): the earlier production checks all pass (boot, every
+    chapter, six trips with the heap level at 56.7–56.9 MB, no missing files, errors or
+    warnings); Area Map and Hint open from Continue at Disneyland, and opening the map
+    six times keeps the heap level (16.6–17.1 MB), so its big picture is let go.
+  - **Earlier scripts**: the keyboard and touch controls (35 checks) pass, with the menu
+    walked by label now that it has two more items.
+  - **Screenshots** of Ohio State (whole, hint, closer), Disneyland (whole and closer),
+    the zoo, the rink with everything found, the garden, and phones in both orientations
+    were reviewed.

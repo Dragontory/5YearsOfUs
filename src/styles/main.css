@@ -2715,11 +2715,301 @@ body {
   pointer-events: auto;
 }
 
+/* ── Area map: the place she's in, from the pause menu ───────────────────── */
+
+.area-map {
+  padding: calc(3 * var(--px)) calc(6 * var(--px)) calc(4 * var(--px));
+}
+
+.area-map .menu-panel__header {
+  margin-bottom: calc(2 * var(--px));
+}
+
+.area-map__view {
+  position: relative;
+  width: calc(440 * var(--px));
+  height: calc(var(--view-h, 168) * var(--px));
+  overflow: hidden;
+  background: #3b2c3e;
+  box-shadow: 0 0 0 var(--px) #b99b8c;
+  pointer-events: auto;
+}
+
+.area-map__view.is-close {
+  cursor: grab;
+  touch-action: none;
+}
+
+.area-map__layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(calc(var(--pan-x, 0) * var(--px)), calc(var(--pan-y, 0) * var(--px)));
+}
+
+.area-map__picture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  image-rendering: pixelated;
+}
+
+.area-map__label,
+.area-map__person,
+.area-map__memory,
+.area-map__exit,
+.area-map__ring {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The area names: ink with a paper outline, readable over grass, water or sand. */
+.area-map__label {
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  transform: translate(-50%, -50%);
+  /* As tall as the letters, so names can sit close without touching (AreaMapScreen). */
+  line-height: calc(12 * var(--px));
+  color: var(--ui-ink);
+  white-space: nowrap;
+  text-shadow:
+    var(--px) 0 0 var(--ui-paper),
+    calc(-1 * var(--px)) 0 0 var(--ui-paper),
+    0 var(--px) 0 var(--ui-paper),
+    0 calc(-1 * var(--px)) 0 var(--ui-paper);
+  opacity: 0.92;
+}
+
+.area-map__memory {
+  left: calc((var(--x) - 3) * var(--px));
+  top: calc((var(--y) - 3) * var(--px));
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-heart-gold) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 var(--px) 0 #22161f) drop-shadow(0 calc(-1 * var(--px)) 0 #22161f)
+    drop-shadow(var(--px) 0 0 #22161f) drop-shadow(calc(-1 * var(--px)) 0 0 #22161f);
+}
+
+/* The ways out: an arrow pointing off the map, or a lock while closed. */
+.area-map__exit {
+  left: calc((var(--x) - 3) * var(--px));
+  top: calc((var(--y) - 2) * var(--px));
+  width: calc(7 * var(--px));
+  height: calc(4 * var(--px));
+  background: var(--icon-next) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 var(--px) 0 var(--ui-paper))
+    drop-shadow(0 calc(-1 * var(--px)) 0 var(--ui-paper)) drop-shadow(var(--px) 0 0 var(--ui-paper))
+    drop-shadow(calc(-1 * var(--px)) 0 0 var(--ui-paper));
+}
+
+.area-map__exit--up {
+  transform: rotate(180deg);
+}
+
+.area-map__exit--left {
+  transform: rotate(90deg);
+}
+
+.area-map__exit--right {
+  transform: rotate(-90deg);
+}
+
+.area-map__exit.is-closed {
+  left: calc((var(--x) - 2) * var(--px));
+  top: calc((var(--y) - 3) * var(--px));
+  width: calc(5 * var(--px));
+  height: calc(6 * var(--px));
+  transform: none;
+  background-image: var(--icon-lock);
+}
+
+/* People: their heads, she on top with a bobbing heart, as on the chapter map. */
+.area-map__person {
+  left: calc((var(--x) - 8) * var(--px));
+  top: calc((var(--y) - 13) * var(--px));
+  width: calc(16 * var(--px));
+  height: calc(12 * var(--px));
+  filter: drop-shadow(0 var(--px) 0 var(--ui-paper))
+    drop-shadow(0 calc(-1 * var(--px)) 0 var(--ui-paper)) drop-shadow(var(--px) 0 0 var(--ui-paper))
+    drop-shadow(calc(-1 * var(--px)) 0 0 var(--ui-paper));
+}
+
+.area-map__person--her {
+  z-index: 1;
+}
+
+.area-map__person--her::after {
+  content: '';
+  position: absolute;
+  left: calc(5 * var(--px));
+  top: calc(-8 * var(--px));
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  background: var(--icon-heart-rose) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: here-bob 1100ms steps(2, jump-none) infinite alternate;
+}
+
+.area-map__head {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.area-map__person.is-dot::before {
+  content: '';
+  position: absolute;
+  left: calc(5 * var(--px));
+  top: calc(3 * var(--px));
+  width: calc(6 * var(--px));
+  height: calc(6 * var(--px));
+  border-radius: 50%;
+  background: var(--ui-rose);
+}
+
+/* The hint: a soft gold circle around roughly where to look. */
+.area-map__ring {
+  left: calc((var(--x) - var(--r)) * var(--px));
+  top: calc((var(--y) - var(--r)) * var(--px));
+  width: calc(2 * var(--r) * var(--px));
+  height: calc(2 * var(--r) * var(--px));
+  box-sizing: border-box;
+  border: var(--px) solid var(--ui-gold);
+  border-radius: 50%;
+  background: rgb(255 224 138 / 22%);
+  box-shadow:
+    0 0 0 var(--px) rgb(168 102 122 / 70%),
+    inset 0 0 0 var(--px) rgb(168 102 122 / 45%);
+  animation: hint-pulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes hint-pulse {
+  to {
+    transform: scale(1.12);
+    background: rgb(255 224 138 / 34%);
+  }
+}
+
+.area-map__info {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: calc(8 * var(--px));
+  align-items: center;
+  margin-top: calc(3 * var(--px));
+}
+
+.area-map__where,
+.area-map__hint,
+.area-map__keys {
+  margin: 0;
+}
+
+.area-map__found {
+  color: var(--ui-rose);
+  white-space: nowrap;
+}
+
+.area-map__found::before {
+  content: '';
+  display: inline-block;
+  width: calc(7 * var(--px));
+  height: calc(6 * var(--px));
+  margin-right: calc(3 * var(--px));
+  background: var(--icon-heart-rose) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* A hint written in the content can be long: past three lines, it scrolls. */
+.area-map__hint {
+  max-height: calc(3 * var(--ui-line));
+  overflow-y: auto;
+  color: var(--ui-rose);
+}
+
+.area-map__hint:empty {
+  display: none;
+}
+
+.area-map__keys {
+  color: var(--ui-ink-soft);
+}
+
+.area-map.has-hint .area-map__keys {
+  display: none;
+}
+
+.area-map__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--px));
+}
+
+.area-map__button {
+  min-width: calc(62 * var(--px));
+  padding: 0 calc(5 * var(--px));
+  color: var(--ui-paper);
+  font: inherit;
+  line-height: calc(14 * var(--px));
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.area-map__button:focus-visible,
+.area-map__button:hover {
+  border-image-source: var(--ui-plate-selected);
+  color: var(--ui-ink);
+}
+
+/* The buttons say it on touch screens; the key line is for keyboards. Side by side,
+   each button's fingertip-sized tap area (.tap-target) stays clear of the other's. */
+@media (pointer: coarse) {
+  .area-map__keys {
+    display: none;
+  }
+
+  .area-map__buttons {
+    flex-direction: row;
+  }
+}
+
+.reduced-motion .area-map__ring,
+.reduced-motion .area-map__person--her::after {
+  animation: none;
+}
+
 /* Bigger touch targets where pointers are fingers. */
 @media (pointer: coarse) {
   .menu-item,
   .settings-row {
     min-height: max(calc(18 * var(--px)), 30px);
+  }
+}
+
+/* A phone held upright shows the game as a short strip: the pause menu's seven
+   finger-sized items fit only in two columns. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  .pause-menu {
+    width: calc(320 * var(--px));
+  }
+
+  .pause-menu .menu-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pause-menu .menu-item {
+    justify-content: center;
+    padding: calc(1 * var(--px)) calc(10 * var(--px));
+  }
+
+  .pause-menu .menu-item.is-selected::before {
+    top: 50%;
+    margin-top: calc(-3 * var(--px));
   }
 }
 
