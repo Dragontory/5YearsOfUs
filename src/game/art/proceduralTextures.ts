@@ -171,6 +171,28 @@ import {
   paintWallScroll,
 } from './marketProps';
 import { paintMarketTileset } from './marketTileset';
+import {
+  paintBooth,
+  paintBurgerStand,
+  paintBurritoBar,
+  paintCheesecakeCase,
+  paintDumplingWindow,
+  paintFridge,
+  paintKitchenCounter,
+  paintKitchenSink,
+  paintKitchenTable,
+  paintKoreanStall,
+  paintMangoStall,
+  paintMezzeBar,
+  paintNameSign,
+  paintPhoHouse,
+  paintPotRack,
+  paintRoundTable,
+  paintStove,
+  paintTacoStand,
+  paintWingShop,
+  paintWokHouse,
+} from './eateryProps';
 import { paintGardenTileset } from './gardenTileset';
 import {
   KITTEN_FRAME,
@@ -529,6 +551,16 @@ export const PROP_PAINTERS: Partial<Record<PropKind, () => PixelBuffer>> = {
   'drinks-table': () => paintMarketTable('drinks'),
   'garden-gate': () => paintGardenGate(false),
   'path-lantern': () => paintPathLantern(false),
+  'dumpling-window': paintDumplingWindow,
+  'round-table': paintRoundTable,
+  'cheesecake-case': paintCheesecakeCase,
+  booth: paintBooth,
+  stove: paintStove,
+  'kitchen-counter': paintKitchenCounter,
+  'kitchen-sink': paintKitchenSink,
+  fridge: paintFridge,
+  'pot-rack': paintPotRack,
+  'kitchen-table': paintKitchenTable,
   gazebo: () => paintGazebo(false),
   'rose-arch': () => paintRoseArch(false),
   glowbells: () => paintGlowFlowers('glowbells', false),
@@ -648,6 +680,16 @@ export const LETTERED_PAINTERS: Partial<
   'meal-counter': paintMealCounter,
   'market-arch': paintMarketArch,
   'gallery-wall': paintGalleryWall,
+  'name-sign': paintNameSign,
+  'burrito-bar': paintBurritoBar,
+  'wing-shop': paintWingShop,
+  'burger-stand': paintBurgerStand,
+  'mezze-bar': paintMezzeBar,
+  'wok-house': paintWokHouse,
+  'pho-house': paintPhoHouse,
+  'taco-stand': paintTacoStand,
+  'korean-stall': paintKoreanStall,
+  'mango-stall': paintMangoStall,
 };
 
 /** A lettered prop's default art (what it says when the map doesn't choose). */

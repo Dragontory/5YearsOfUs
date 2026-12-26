@@ -135,31 +135,45 @@ export interface Box {
 
 /**
  * Keeps labels from overlapping: each (centered on its point, `width` wide and `height`
- * tall) is kept only if it doesn't touch one kept before it, with a little space between,
- * or any of the boxes to keep clear (her and him on the map).
+ * tall) is kept only if it doesn't touch one kept before it, with a little space between.
+ * A label that would cover one of the boxes to keep clear (her, him and the hearts on the
+ * map) steps just below it, or else just above, if that spot is free and inside `within`;
+ * otherwise it's left out. The labels kept come back where they go.
  */
 export function spreadLabels<
   T extends { readonly x: number; readonly y: number; readonly width: number },
->(labels: readonly T[], height: number, clear: readonly Box[] = [], gap = 3): T[] {
-  const kept: (Box & { label: T | null })[] = clear.map((box) => ({ ...box, label: null }));
-  for (const label of labels) {
-    const box = {
-      label,
-      left: label.x - label.width / 2 - gap,
-      right: label.x + label.width / 2 + gap,
-      top: label.y - height / 2,
-      bottom: label.y + height / 2,
-    };
-    const overlaps = kept.some(
+>(labels: readonly T[], height: number, clear: readonly Box[] = [], gap = 3, within?: Box): T[] {
+  const touches = (box: Box, others: readonly Box[]): boolean =>
+    others.some(
       (other) =>
         box.left < other.right &&
         box.right > other.left &&
         box.top < other.bottom &&
         box.bottom > other.top,
     );
-    if (!overlaps) kept.push(box);
+  const kept: Box[] = [];
+  const placed: T[] = [];
+  for (const label of labels) {
+    const boxAt = (y: number): Box => ({
+      left: label.x - label.width / 2 - gap,
+      right: label.x + label.width / 2 + gap,
+      top: y - height / 2,
+      bottom: y + height / 2,
+    });
+    const own = boxAt(label.y);
+    // Over another name: left out, as before.
+    if (touches(own, kept)) continue;
+    const y = [label.y, label.y + height, label.y - height].find((candidate) => {
+      const box = boxAt(candidate);
+      if (candidate !== label.y && within && (box.top < within.top || box.bottom > within.bottom))
+        return false;
+      return !touches(box, kept) && !touches(box, clear);
+    });
+    if (y === undefined) continue;
+    kept.push(boxAt(y));
+    placed.push(y === label.y ? label : { ...label, y });
   }
-  return kept.flatMap((entry) => (entry.label ? [entry.label] : []));
+  return placed;
 }
 
 /** Room a marker needs on each side of its point (view pixels), to be seen whole. */

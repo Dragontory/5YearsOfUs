@@ -807,56 +807,72 @@ placed for the view. The buildings are impressions drawn in code.
 
 ### Chapter 10: what is where
 
-Chapter 10 has its real map: a **night market**. The restaurants, stalls and dishes are
-examples, not places you went: rename them, reword them, or make them yours (see
-**Changing the map** below). She arrives under the red "NIGHT MARKET" arch at the bottom
-left, coming from chapter 9. Along the top, left to right:
+Chapter 10 has its real map: **your food places**, along a street at night. Each place
+is one of the restaurants you named; its name is plain lettering on its sign (no logos,
+and the names belong to their owners). The pictures are impressions of each kind of
+food, not of the real restaurants. She arrives under the red "NIGHT MARKET" arch at the
+bottom left, coming from chapter 9. Along the top, five rooms, walked into through the
+doorway in each shopfront and warm with lamplight inside. Left to right:
 
-- **Ramen Shop:** a counter with stools and steaming bowls, stock pots, two tables and
-  a wall menu.
-- **Sushi Bar:** a conveyor belt with plates going round, wall scrolls and a lucky cat
-  on the host stand.
+- **Ramen Nagi:** a counter with stools and steaming bowls, stock pots, two tables, red
+  lanterns and a wall menu.
+- **Din Tai Fung:** a window onto the kitchen where cooks fold dumplings, a wall menu and
+  four round tables with bamboo steamers.
 - **Korean BBQ:** three tables with grills, kimchi jars and a wall menu.
-- **The Photo Wall:** a courtyard with the "FOOD MEMORIES" board.
+- **The Cheesecake Factory:** a glass case of cheesecakes and three booths.
+- **The Kitchen:** where you made food together: a fridge, a stove with a pot on it, a
+  counter with things to cook, a sink, pots hanging above and a little table for two.
 
-Each restaurant is walked into through the doorway under its curtain, and is warm with
-lamplight inside. Below them, **The Night Market**'s street: chalk menu boards outside
-each restaurant, then the stalls ("BOBA", "SWEETS", "CAFE", "MAKE A MEAL", "DUMPLINGS"
-and a skewer grill) and tables in front of them. To the east is **The Garden Path**,
-dark, with lanterns along it up to a garden gate: the way on to chapter 11. The way back
-to chapter 9 is under the arch. Its interactions:
+Then **The Photo Wall**, a courtyard with the "FOOD MEMORIES" board. Below the rooms,
+along the street from the arch, nine places, each with its name on its sign: the
+**taco stand**, **In-N-Out**, **Chipotle**, **Wingstop**, a **Korean food** stall (just
+below Korean BBQ), **Pho Lee**, **Chef Fei**, **Brassica** and **Mango Mango**; tables
+in front of them, and a little plaza with more tables at the end. To the east is **The
+Garden Path**, dark, with lanterns along it up to a garden gate: the way on to chapter 11. The way back to chapter 9 is under the arch. Its interactions:
 
-| Id               | Type   | In the game                                                         |
-| ---------------- | ------ | ------------------------------------------------------------------- |
-| `ramen-counter`  | memory | The counter in the Ramen Shop (standing at the stools)              |
-| `sushi-belt`     | memory | The conveyor belt in the Sushi Bar (from in front of it)            |
-| `bbq-table`      | memory | The top-left table in Korean BBQ                                    |
-| `sweets-stall`   | memory | The "SWEETS" stall, second along the street                         |
-| `companion`      | object | Him, beside her at the arch: he joins her; then a line              |
-| `meal-counter`   | object | The "MAKE A MEAL" counter: his line, the meal game, his line after  |
-| `food-gallery`   | object | The "FOOD MEMORIES" board on the photo wall: the food photo gallery |
-| `ramen-menu`     | object | The wall menu in the Ramen Shop: a line, then a placeholder         |
-| `ramen-table`    | object | The upper table in the Ramen Shop                                   |
-| `ramen-board`    | object | The chalk board outside the Ramen Shop                              |
-| `sushi-menu`     | object | The wall menu in the Sushi Bar                                      |
-| `lucky-cat`      | object | The lucky cat on the host stand in the Sushi Bar                    |
-| `sushi-board`    | object | The chalk board outside the Sushi Bar                               |
-| `bbq-menu`       | object | The wall menu in Korean BBQ                                         |
-| `kimchi-jars`    | object | The kimchi jars in Korean BBQ                                       |
-| `bbq-board`      | object | The chalk board outside Korean BBQ                                  |
-| `boba-stall`     | object | The "BOBA" stall: a line, then a placeholder                        |
-| `coffee-stall`   | object | The "CAFE" stall                                                    |
-| `dumpling-stall` | object | The "DUMPLINGS" stall                                               |
-| `skewer-grill`   | object | The skewer grill at the end of the stalls                           |
-| `street-table`   | object | The table in front of the boba stall                                |
-| `drinks-table`   | object | The table with drinks in front of the sweets stall                  |
+| Id                   | Type   | In the game                                                       |
+| -------------------- | ------ | ----------------------------------------------------------------- |
+| `ramen-nagi`         | memory | The counter in Ramen Nagi (standing at the stools)                |
+| `din-tai-fung`       | memory | The top-left round table in Din Tai Fung                          |
+| `korean-bbq`         | memory | The top-left table in Korean BBQ                                  |
+| `cheesecake-factory` | memory | The cheesecake case in The Cheesecake Factory                     |
+| `kitchen`            | memory | The counter in The Kitchen                                        |
+| `taco-stand`         | memory | The taco stand, first along the street                            |
+| `in-n-out`           | memory | In-N-Out, from the street in front                                |
+| `chipotle`           | memory | Chipotle                                                          |
+| `wingstop`           | memory | Wingstop                                                          |
+| `korean-food`        | memory | The Korean food stall (Korean food other than barbecue)           |
+| `pho-lee`            | memory | Pho Lee                                                           |
+| `chef-fei`           | memory | Chef Fei                                                          |
+| `brassica`           | memory | Brassica                                                          |
+| `mango-mango`        | memory | The Mango Mango stall, last along the street                      |
+| `companion`          | object | Him, beside her at the arch: he joins her; then a line            |
+| `kitchen-stove`      | object | The stove in The Kitchen: his line, the meal game, his line after |
+| `food-gallery`       | object | The "FOOD MEMORIES" board on the photo wall: the food photos      |
+| `ramen-menu`         | object | The wall menu in Ramen Nagi: a line, then a placeholder           |
+| `ramen-table`        | object | The upper table in Ramen Nagi                                     |
+| `ramen-board`        | object | The chalk board outside Ramen Nagi                                |
+| `dumpling-window`    | object | The dumpling window in Din Tai Fung                               |
+| `dtf-menu`           | object | The wall menu in Din Tai Fung                                     |
+| `dtf-table`          | object | The top-right round table in Din Tai Fung                         |
+| `bbq-menu`           | object | The wall menu in Korean BBQ                                       |
+| `kimchi-jars`        | object | The kimchi jars in Korean BBQ                                     |
+| `bbq-board`          | object | The chalk board outside Korean BBQ                                |
+| `cheesecake-booth`   | object | The top booth in The Cheesecake Factory                           |
+| `cheesecake-board`   | object | The chalk board outside The Cheesecake Factory                    |
+| `fridge`             | object | The fridge in The Kitchen                                         |
+| `kitchen-table`      | object | The little table in The Kitchen                                   |
+| `street-table`       | object | The table in front of the taco stand                              |
+| `drinks-table`       | object | The table with drinks in front of In-N-Out                        |
 
-The four memories are required; put a food memory in each (the placeholders suggest the
-kind of place, but any memory fits anywhere). The meal and the photo wall are optional.
-The meal's courses, dishes and his answers are in the `meal-counter` interaction (see
-[Making a meal together](#steps)); the photo wall's photos are in `food-gallery` (see
-[A photo gallery](#steps)). The menus, boards and stalls have short, general lines
-(nothing personal); change them freely.
+All fourteen memories are required, and each is titled with its place's name; put your
+memory of that place in each (its date, words and photo are placeholders). To make one
+optional, add `"required": false` to it; to drop a place, remove its memory here and its
+prop from the map (or change the prop to a plain one without `"interaction"`). The meal
+and the photo wall are optional. The meal's courses, dishes and his answers are in the
+`kitchen-stove` interaction (see [Making a meal together](#steps)); the photo wall's
+photos are in `food-gallery` (see [A photo gallery](#steps)). The menus, boards, tables
+and the fridge have short, general lines (nothing personal); change them freely.
 
 When the last memory is found, the chapter's `finale` plays: his line, then the
 lanterns along the garden path light one by one while his hint at one last place shows
@@ -866,20 +882,27 @@ chapter map to the last stop (`"journeyOn": "lantern"`, see
 
 **Changing the map** is a map change, in `public/maps/food.json`:
 
-- **Restaurant names:** the names that appear as she walks in are the map's `regions`
-  (`"Ramen Shop"`, `"Sushi Bar"`, `"Korean BBQ"`, and `"The Photo Wall"`, `"The Night
-Market"`, `"The Garden Path"`). The signs over the doors are the `text` of the
-  `shop-sign` props (`["RAMEN"]`, about 9 letters) and the `neon-sign` (`["BBQ"]`, about
-  7).
-- **Stalls:** each stall's `text` (`["BOBA"]`, about 12 letters; the meal counter about
-  16). The arch is two lines of about 10 letters (`["NIGHT", "MARKET"]`), the photo wall
-  one line of about 15 (`["FOOD MEMORIES"]`). The check warns if a name doesn't fit.
-- **The light:** `"light": "night"` outside; each restaurant's region has
+- **Names as she walks in, on the area map and in hints:** the map's `regions`. The
+  rooms are `"Ramen Nagi"`, `"Din Tai Fung"`, `"Korean BBQ"`, `"The Cheesecake
+Factory"` and `"The Kitchen"`; each place on the street has a small region of its own
+  over its front (`"Taco Stand"`, `"In-N-Out"`, …), used by the area map and the hints;
+  then `"The Photo Wall"`, `"The Night Market"` and `"The Garden Path"`.
+- **The signs:** over each room's door, the `text` of its `name-sign` (one or two lines
+  of about 14 letters, like `["THE CHEESECAKE", "FACTORY"]`), and Korean BBQ's
+  `neon-sign` (`["KOREAN", "BBQ"]`, two lines of about 7). Along the street, each
+  place's `text`: the restaurant fronts about 15 letters (`["CHIPOTLE"]`), the stalls
+  about 16 (`["MANGO MANGO"]`). The arch is two lines of about 10 letters
+  (`["NIGHT", "MARKET"]`), the photo wall one line of about 15 (`["FOOD MEMORIES"]`).
+  Wide letters like M and W take more room; the check warns if a name doesn't fit.
+- **The light:** `"light": "night"` outside; each room's region has
   `"light": "lamplight"`.
-- **The crowd:** `"visitors": 12` (up to 16), and `"balloons": false` so they don't carry
-  balloons here.
-- Swapping what a room or stall is (sushi for tacos, say) means changing its props; see
-  [docs/maps.md](docs/maps.md) for the kinds.
+- **The crowd:** `"visitors": 14` (up to 16), and `"balloons": false` so they don't
+  carry balloons here.
+- **Swapping what a place is** (a different restaurant on the street, say) means
+  changing its prop's kind and `text`: the fronts are `taco-stand`, `burger-stand`,
+  `burrito-bar`, `wing-shop`, `korean-stall`, `pho-house`, `wok-house`, `mezze-bar` and
+  `mango-stall`, and any can carry any name. See [docs/maps.md](docs/maps.md) for all
+  the kinds.
 
 ### Chapter 11: what is where
 

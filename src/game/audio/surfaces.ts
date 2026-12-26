@@ -64,6 +64,8 @@ const SURFACE_TILES: Readonly<Record<Surface, readonly string[]>> = {
     'flagstone-2',
     'slate',
     'pavers',
+    'terracotta',
+    'checker',
     'rockwork',
     'rocks',
   ],

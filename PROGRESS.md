@@ -46,7 +46,9 @@ Project **5YearsOfUs**, the game **Our Little World** (working title, configurab
 - [x] **23. Area map and memory hints** (requested after Iteration 22; completed
       2026-12-23, committed)
 - [x] **24. Trail to the next place** (requested after Iteration 23; completed
-      2026-12-23; awaiting review)
+      2026-12-23, committed)
+- [x] **25. Chapter 10 with your restaurants** (requested after Iteration 24; completed
+      2026-12-24; awaiting review)
 
 ## Iteration 1: what was built
 
@@ -1594,6 +1596,48 @@ turn it off and on.
   guide), CONTENT_GUIDE ("The way to the next place"), docs/maps.md (the trail walks the
   map), docs/architecture.md (`WayTrail` and `maps/route.ts`).
 
+## Iteration 25: what was built
+
+Requested after Iteration 24: chapter 10 with these places instead of the examples:
+Ramen Nagi, Din Tai Fung, Brassica, Chipotle, Wingstop, Korean BBQ and other Korean
+food, a kitchen where you made food, Chef Fei, Pho Lee, Mango Mango, a taco stand,
+In-N-Out and The Cheesecake Factory.
+
+- **A wider street** (110 × 30 tiles, was 80): five rooms along the top, walked into
+  through doorways and lamplit inside. **Ramen Nagi** (the ramen shop, renamed, with a
+  ramen order sheet); **Din Tai Fung** (in place of the sushi bar: a window onto cooks
+  folding dumplings and round tables with steamers); **Korean BBQ** (kept, its neon sign
+  now two lines, "KOREAN / BBQ"); **The Cheesecake Factory** (new: wallpaper, terracotta
+  floor, a cheesecake case and booths); **The Kitchen** (new: a kitchen-tiled room with a
+  checkered floor, fridge, stove, counter, sink, pans and a table for two). Then the
+  photo wall and the garden path, as before, moved east.
+- **Nine places along the street**, each with its name on its sign: a taco stand,
+  In-N-Out, Chipotle, Wingstop, a Korean food stall (just below Korean BBQ), Pho Lee,
+  Chef Fei, Brassica and Mango Mango; tables in front, a plaza with tables at the end.
+  Six are restaurant fronts (a sign along the roof, a lit window showing the food, a
+  door, a kitchen vent with steam or smoke), three are stalls.
+- **Fourteen memories**, one for each place (Korean BBQ and other Korean food are one
+  each), all needed to finish the chapter, each titled with its place's name; date,
+  words and photo are placeholders. The meal game moved to the kitchen's stove. Other
+  looks: the dumpling window, menus, the booth, the fridge, tables.
+- **Plain names, no logos**: the names are lettering in the map (`text`), drawn in the
+  game's own pixel font; the fronts are impressions of each kind of food in the market's
+  palette, not the restaurants' trade dress. The prop kinds are generic (`burrito-bar`,
+  `wing-shop`, `burger-stand`, `mezze-bar`, `wok-house`, `pho-house`, `taco-stand`,
+  `korean-stall`, `mango-stall`), so any can carry any name.
+- **New art** (`art/eateryProps.ts`): the name sign (one or two lines), six restaurant
+  fronts, three stalls, the dumpling window, round table, cheesecake case, booth, stove,
+  kitchen counter, sink, fridge, pot rack and kitchen table; **new tiles** in the market
+  set: `wallpaper`, `kitchen-tiles` (walls, each with a base row), `terracotta` and
+  `checker` (floors; footsteps sound hard on them).
+- **The area map's names step aside from hearts**: a region name that would cover a
+  found memory's heart (or her, or him) now sits just below it, or above, instead of
+  under it; if neither spot is free it's hidden, as names over her already were. Seen
+  on this street, where each place's name and heart are at the same spot.
+- **Docs**: CONTENT_GUIDE ("Chapter 10: what is where" rewritten: places, the 32
+  interactions, renaming), README (chapter 10, art notes), docs/maps.md (tiles, prop
+  kinds, letter room, steam, rooms and street places).
+
 ## Architectural decisions
 
 1. **Phaser 3.90.0**, the final Phaser 3 release, as requested. npm's `latest` is now
@@ -2316,6 +2360,24 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 199. **The settings list scrolls where it doesn't fit** rather than getting a second
      layout for upright phones (keeping decision 177): finger-sized rows stay
      finger-sized, and every row is reachable.
+200. **Real names only as map lettering**: restaurant names live in `food.json` (`text`
+     and region names) and `content.json` (memory titles), never in code; prop kinds
+     describe the food (`wok-house`), so a place can be renamed or swapped without
+     touching TypeScript, and nothing ships a logo or brand look.
+201. **One memory per place, all required**, as the list was "include these
+     restaurants". Korean BBQ and "Korean other food" are two places (a room and a
+     stall below it). Making any optional is one `"required": false`.
+202. **Street places get small solid regions** over their fronts' bottom rows, listed
+     before the street's region: the area map and hints name them ("around Mango
+     Mango"), but she never stands in one, so no name pops up every few steps along the
+     street.
+203. **The meal game moved to the kitchen stove** (`kitchen-stove`, was `meal-counter`
+     on a stall): making a meal together belongs in the kitchen where you cooked.
+204. **Old example kinds stay** (`sushi-belt`, `boba-stall`, `meal-counter`, …), unused
+     by this map but documented, so a place can be swapped back in from the map alone.
+205. **Area names step aside only from markers** (hearts, her, him), never from other
+     names: names that collide with each other are still left out, as before, so the
+     other chapters' maps only change where a name sat on a heart.
 
 ## Known issues and limitations
 
@@ -2538,9 +2600,11 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
 - Since Iteration 21 all art goes onto its canvas in one copy (see the Iteration 21
   section); only the development sandbox's tileset is still drawn pixel by pixel.
 
-- **Chapter 10:** the restaurants, stalls and dishes are examples to replace, not places
-  you went. Signs, region names, lines and the meal's menu can all be changed in the map
-  and content (see CONTENT_GUIDE). The fittings and food are drawn in code, simply.
+- **Chapter 10** (since Iteration 25): the places are yours, but each memory's words,
+  date and photo are placeholders. The fronts and rooms are impressions of each kind of
+  food, drawn in code, not likenesses of the real restaurants. The meal's dishes are
+  still the original examples (ramen, sushi, curry, boba…); change them in
+  `kitchen-stove`.
 - The meal isn't remembered: each time starts with an empty tray, and the picks aren't
   saved or shown later.
 - She can't sit at the tables or eat, and visitors keep to the street (they don't go into
@@ -2647,6 +2711,15 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
   State arch's banner, the food street's gate); the trail avoids the strip just behind
   solid props only where there's another way.
 - On a phone held upright the settings show four or five rows at a time and scroll.
+- **Iteration 25: fourteen memories in one chapter** (the others have four or five), all
+  required; mark any as `"required": false` to make the chapter shorter.
+- Chapter 11's keepsake for chapter 10 is still a cup of boba (`keepsake-boba` in
+  `public/maps/anniversary.json`), though no boba place is left in chapter 10; a
+  different keepsake (a bowl of ramen, say) would need new art.
+- On the whole-place area map about half of the street's names show at once (they're
+  seven tiles apart); the closer view shows the rest.
+- The meal's dishes don't match the new places yet (see above).
+- Visitors still keep to the street; nobody sits in the rooms.
 
 ## Verification log
 
@@ -3566,3 +3639,37 @@ journal.ts`, pure and tested). A chapter's name and memories are only included o
     scrolling. Arrow keys keep the chosen row wholly in view on all three.
   - **Production** (`/5YearsOfUs/`): the earlier production checks and the area map's
     production checks all pass on a fresh build.
+- **Iteration 25**: `npm run check` (type check, lint, format, 835 tests in 47 files,
+  content validation: valid, 14 required memories in chapter 10) passes, and
+  `npm run build` passes.
+  - **Tests** (`tests/food.test.ts`, rewritten for the new map): the new prop kinds are
+    registered with art; letter room equals what the art can hold; the six fronts are
+    one size with the vent where the steam starts, and all look different; signs grow
+    with a second line; the new walls are solid and floors walkable; five lamplit rooms
+    named as listed, each with a doorway; the rooms' fittings in the right rooms; the
+    nine street places with their names on their signs and regions; the Korean stall
+    under Korean BBQ; 14 required memories, titled; the meal at the kitchen's stove.
+    `tests/areaMap.test.ts`: names step below a marker, above if below is taken, are
+    left out if neither fits or would leave the picture, and never land on another name.
+    `tests/audio.test.ts` and `tests/zoo.test.ts` cover the new floors' footsteps and the
+    new glows.
+  - **In the game (dev server, all checks pass):** the intro; 0/14 on the HUD; 110×30;
+    27 steam and smoke vents; 11 lights on the way; 14 visitors. Him joins her. Each
+    room entered by its door, in lamplight, its name shown. All 14 memories reached from
+    where she'd stand and played (words, then photo), the HUD counting 1–14; the three
+    first street places also from either end of their fronts; the looks' lines. The meal
+    opens at the stove, four picks finish it, and it isn't counted. The area map with
+    one memory left: 13 hearts, "13/14", the hint "A memory is waiting a long way to the
+    east, around Mango Mango" with its ring, names apart and inside. The photo wall's
+    eight photos; the gate shut and saying so; no trail yet. The last memory brings his
+    line and the lanterns lighting one by one as the camera glides to the garden and
+    back; then the trail leads to the gate; through it the lantern journey reaches the
+    last chapter. No errors or warnings.
+  - **Area maps everywhere** (the Iteration 23 checks, rerun after the names change):
+    all pass; screenshots of Disneyland and the food street checked by eye.
+  - **Production** (`/5YearsOfUs/`): Continue into chapter 10 (HUD 0/14, walking, the
+    area map with its names and a hint, every file found, no errors), plus the earlier
+    production and area map production checks: all pass on a fresh build.
+  - **Screenshots** of each room, the street (three stretches, at night), the plaza, the
+    photo wall, the garden, the meal, the area map (whole and closer), the finale and
+    the trail were checked by eye.

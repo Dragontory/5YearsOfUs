@@ -159,12 +159,33 @@ describe('the area map', () => {
       'High Street',
       'Orton Hall',
     ]);
-    // Never over her.
+    // Never over her: High Street steps just below her (out of the way of the others).
     const her = { left: 92, right: 108, top: 64, bottom: 84 };
-    expect(spreadLabels(labels, 11, [her]).map((label) => label.text)).toEqual([
+    expect(spreadLabels(labels, 11, [her])).toEqual([
+      labels[0],
+      { ...labels[2], y: 91 },
+      labels[3],
+    ]);
+    // …unless that's outside the picture: then above, and if neither, left out.
+    const picture = { left: 0, right: 200, top: 0, bottom: 95 };
+    expect(spreadLabels(labels, 11, [her], 3, picture).map((label) => label.text)).toEqual([
       'Mirror Lake',
       'Orton Hall',
     ]);
+    // A heart under a name: the name steps just below it, the heart stays seen.
+    const heart = { left: 96, right: 104, top: 76, bottom: 84 };
+    const placed = spreadLabels([labels[2]!], 11, [heart]);
+    expect(placed).toEqual([{ ...labels[2], y: 91 }]);
+    // Stepping aside never puts a name over another name: below taken, it goes above;
+    // both taken, it's left out.
+    const below = { text: 'Below', x: 100, y: 92, width: 40 };
+    const above = { text: 'Above', x: 100, y: 66, width: 40 };
+    expect(spreadLabels([below, labels[2]!], 11, [heart]).map((label) => label.y)).toEqual([
+      92, 69,
+    ]);
+    expect(
+      spreadLabels([below, above, labels[2]!], 11, [heart]).map((label) => label.text),
+    ).toEqual(['Below', 'Above']);
   });
 
   it('keeps markers whole inside the picture', () => {

@@ -246,6 +246,28 @@ export const PROP_KINDS = [
   'gallery-wall',
   'garden-gate',
   'path-lantern',
+  // Chapter 10's food places: a wide name sign, the dumpling house, the cheesecake
+  // place, the kitchen, restaurant fronts and stalls along the street.
+  'name-sign',
+  'dumpling-window',
+  'round-table',
+  'cheesecake-case',
+  'booth',
+  'stove',
+  'kitchen-counter',
+  'kitchen-sink',
+  'fridge',
+  'pot-rack',
+  'kitchen-table',
+  'burrito-bar',
+  'wing-shop',
+  'burger-stand',
+  'mezze-bar',
+  'wok-house',
+  'pho-house',
+  'taco-stand',
+  'korean-stall',
+  'mango-stall',
   // Chapter 11: the anniversary garden.
   'gazebo',
   'rose-arch',
@@ -417,6 +439,24 @@ const keepsake = (kind: PropKind): PropSpec =>
     body: { width: 12, height: 6 },
     way: true,
     glow: [{ x: 0, y: -24, rx: 10, ry: 9, color: GLOW.gold, strength: 0.5 }],
+  });
+
+/**
+ * A restaurant front on the street, 5 tiles wide and 2 deep: its name on the sign along
+ * the roof, a lit window showing its food, a door. Glows at night.
+ */
+const eatery = (kind: PropKind, text: string): PropSpec =>
+  club(kind, {
+    width: 5,
+    depth: 2,
+    body: { width: 78, height: 28 },
+    tall: true,
+    lettering: { lines: 1, width: 62, text: [text] },
+    glow: [
+      { x: 0, y: -59, rx: 34, ry: 7, color: GLOW.warm, strength: 0.45 },
+      { x: -12, y: -24, rx: 24, ry: 12, color: GLOW.warm, strength: 0.5 },
+      { x: 26, y: -28, rx: 8, ry: 10, color: GLOW.warm, strength: 0.45 },
+    ],
   });
 
 /** A market stall, 4 or 5 tiles wide and 2 deep, its name on the board on top. */
@@ -1187,7 +1227,7 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
     body: { width: 44, height: 4 },
     solid: false,
     lift: 18,
-    lettering: { lines: 1, width: 30, text: ['BBQ'] },
+    lettering: { lines: 2, width: 30, text: ['BBQ'] },
     glow: [{ x: 0, y: -7, rx: 26, ry: 11, color: GLOW.pink, strength: 0.65 }],
   }),
   'red-lantern': club('red-lantern', {
@@ -1285,6 +1325,44 @@ export const PROP_SPECS: Readonly<Record<PropKind, PropSpec>> = {
       };
     }),
   }),
+  // The food places (art/eateryProps.ts).
+  'name-sign': club('name-sign', {
+    width: 4,
+    body: { width: 60, height: 4 },
+    solid: false,
+    lift: 18,
+    lettering: { lines: 2, width: 56, text: ['RESTAURANT'] },
+    glow: [{ x: 0, y: -10, rx: 26, ry: 9, color: GLOW.warm, strength: 0.5 }],
+  }),
+  'dumpling-window': club('dumpling-window', {
+    width: 6,
+    body: { width: 92, height: 4 },
+    solid: false,
+    lift: 3,
+    glow: [{ x: 0, y: -18, rx: 44, ry: 12, color: GLOW.warm, strength: 0.35 }],
+  }),
+  'round-table': club('round-table', { width: 2, body: { width: 30, height: 8 } }),
+  'cheesecake-case': club('cheesecake-case', {
+    width: 4,
+    body: { width: 62, height: 10 },
+    glow: [{ x: 0, y: -26, rx: 30, ry: 10, color: GLOW.warm, strength: 0.45 }],
+  }),
+  booth: club('booth', { width: 3, body: { width: 46, height: 12 } }),
+  stove: club('stove', { width: 2, body: { width: 30, height: 10 } }),
+  'kitchen-counter': club('kitchen-counter', { width: 3, body: { width: 46, height: 10 } }),
+  'kitchen-sink': club('kitchen-sink', { width: 2, body: { width: 30, height: 10 } }),
+  fridge: club('fridge', { body: { width: 14, height: 10 }, tall: true }),
+  'pot-rack': hanging('pot-rack', 3, 10),
+  'kitchen-table': club('kitchen-table', { width: 2, body: { width: 30, height: 8 } }),
+  'burrito-bar': eatery('burrito-bar', 'BURRITOS'),
+  'wing-shop': eatery('wing-shop', 'WINGS'),
+  'burger-stand': eatery('burger-stand', 'BURGERS'),
+  'mezze-bar': eatery('mezze-bar', 'MEZZE'),
+  'wok-house': eatery('wok-house', 'WOK'),
+  'pho-house': eatery('pho-house', 'PHO'),
+  'taco-stand': stall('taco-stand', 5, 'TACOS'),
+  'korean-stall': stall('korean-stall', 5, 'KOREAN FOOD'),
+  'mango-stall': stall('mango-stall', 5, 'MANGO'),
   'path-lantern': club('path-lantern', {
     body: { width: 6, height: 4 },
     tall: true,

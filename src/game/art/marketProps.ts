@@ -7,29 +7,30 @@ import { FONT_HEIGHT, drawTextCentered, textWidth } from './pixelFont';
  * Korean barbecue's grill tables), the stalls along the street (boba, sweets, coffee,
  * dumplings, a counter for making a meal), tables to eat at, the market's arch, a wall
  * of food photographs, and the garden gate and lanterns of the way on. Original pixel
- * art; light from the upper left, as everywhere.
+ * art; light from the upper left, as everywhere. The palette and the stall are shared
+ * with the food places' own art (art/eateryProps.ts).
  */
 
-const OUTLINE = '#23181f';
-const WOOD = { light: '#c99a6a', base: '#a87a4e', dark: '#7d5634', deep: '#5a3c24' };
-const DARK_WOOD = { light: '#73503a', base: '#573b2b', dark: '#3e2a1e' };
-const CREAM = { light: '#fff8ea', base: '#f3e6cc', dark: '#dccba8' };
-const STEEL = { light: '#dde1e6', base: '#aab1b9', dark: '#737a83', deep: '#50565e' };
-const RED = { light: '#f06a55', base: '#d64534', dark: '#a8302a' };
-const INDIGO = { light: '#5a6eae', base: '#3a4c8e', dark: '#27346a' };
-const PINK = { light: '#ffc6d8', base: '#ff9cb9', dark: '#e0738f' };
-const TEAL = { light: '#9be6da', base: '#55c2b3', dark: '#33968b' };
-const MINT = { light: '#c3ecaa', base: '#88cc70', dark: '#5ea54d' };
-const GOLD = { light: '#ffdb7c', base: '#f2b844', dark: '#c98a22' };
-const LEAF = { light: '#7cc062', base: '#4f9a45', dark: '#36733a' };
-const LIT = { light: '#fff1c4', base: '#ffd78a', dark: '#f0b060' };
-const CHALK = { board: '#2e3b35', light: '#eef0e6', dim: '#9aa79e' };
-const BAMBOO = { light: '#e6c58c', base: '#cfa86a', dark: '#a8824a' };
-const COAL = { glow: '#ffb347', hot: '#ff7a3a', dark: '#3a2a26' };
-const UNLIT = { light: '#d9d2c4', base: '#b9b0a2', dark: '#8f877c' };
-const RICE = '#f7f3ea';
+export const OUTLINE = '#23181f';
+export const WOOD = { light: '#c99a6a', base: '#a87a4e', dark: '#7d5634', deep: '#5a3c24' };
+export const DARK_WOOD = { light: '#73503a', base: '#573b2b', dark: '#3e2a1e' };
+export const CREAM = { light: '#fff8ea', base: '#f3e6cc', dark: '#dccba8' };
+export const STEEL = { light: '#dde1e6', base: '#aab1b9', dark: '#737a83', deep: '#50565e' };
+export const RED = { light: '#f06a55', base: '#d64534', dark: '#a8302a' };
+export const INDIGO = { light: '#5a6eae', base: '#3a4c8e', dark: '#27346a' };
+export const PINK = { light: '#ffc6d8', base: '#ff9cb9', dark: '#e0738f' };
+export const TEAL = { light: '#9be6da', base: '#55c2b3', dark: '#33968b' };
+export const MINT = { light: '#c3ecaa', base: '#88cc70', dark: '#5ea54d' };
+export const GOLD = { light: '#ffdb7c', base: '#f2b844', dark: '#c98a22' };
+export const LEAF = { light: '#7cc062', base: '#4f9a45', dark: '#36733a' };
+export const LIT = { light: '#fff1c4', base: '#ffd78a', dark: '#f0b060' };
+export const CHALK = { board: '#2e3b35', light: '#eef0e6', dim: '#9aa79e' };
+export const BAMBOO = { light: '#e6c58c', base: '#cfa86a', dark: '#a8824a' };
+export const COAL = { glow: '#ffb347', hot: '#ff7a3a', dark: '#3a2a26' };
+export const UNLIT = { light: '#d9d2c4', base: '#b9b0a2', dark: '#8f877c' };
+export const RICE = '#f7f3ea';
 
-function line(
+export function line(
   art: PixelBuffer,
   x0: number,
   y0: number,
@@ -48,7 +49,7 @@ function line(
 }
 
 /** A post (or leg), lit on its left. */
-function post(art: PixelBuffer, x: number, top: number, bottom: number, width = 2): void {
+export function post(art: PixelBuffer, x: number, top: number, bottom: number, width = 2): void {
   art.fillRect(x, top, width, bottom - top + 1, WOOD.dark);
   art.fillRect(x, top, 1, bottom - top + 1, WOOD.base);
 }
@@ -56,7 +57,7 @@ function post(art: PixelBuffer, x: number, top: number, bottom: number, width = 
 // ── Small food on counters and tables ──────────────────────────────────────
 
 /** A bowl seen from above at an angle, 7 wide: rim, then what's in it. */
-function miniBowl(art: PixelBuffer, x: number, y: number, body: string, fill: string): void {
+export function miniBowl(art: PixelBuffer, x: number, y: number, body: string, fill: string): void {
   art.fillRect(x, y + 1, 7, 2, body);
   art.fillRect(x + 1, y + 3, 5, 1, body);
   art.fillRect(x, y, 7, 1, CREAM.light);
@@ -64,7 +65,13 @@ function miniBowl(art: PixelBuffer, x: number, y: number, body: string, fill: st
 }
 
 /** A plate with something on it, 7 wide. */
-function miniPlate(art: PixelBuffer, x: number, y: number, food: string, accent?: string): void {
+export function miniPlate(
+  art: PixelBuffer,
+  x: number,
+  y: number,
+  food: string,
+  accent?: string,
+): void {
   art.fillRect(x, y + 1, 7, 2, CREAM.light);
   art.fillRect(x + 1, y + 2, 5, 1, CREAM.dark);
   art.fillRect(x + 2, y, 3, 2, food);
@@ -72,7 +79,7 @@ function miniPlate(art: PixelBuffer, x: number, y: number, food: string, accent?
 }
 
 /** A tall cup with a straw (boba), 4 wide. */
-function miniCup(art: PixelBuffer, x: number, y: number, drink: string): void {
+export function miniCup(art: PixelBuffer, x: number, y: number, drink: string): void {
   art.fillRect(x, y + 1, 4, 5, drink);
   art.fillRect(x, y + 1, 1, 5, CREAM.light);
   art.set(x + 1, y + 5, '#3a2420');
@@ -88,7 +95,13 @@ function chopsticks(art: PixelBuffer, x: number, y: number): void {
 }
 
 /** A round stool seen from above at an angle, 8 wide. */
-function stool(art: PixelBuffer, x: number, y: number, cushion: string, shade: string): void {
+export function stool(
+  art: PixelBuffer,
+  x: number,
+  y: number,
+  cushion: string,
+  shade: string,
+): void {
   art.fillRect(x + 3, y + 3, 2, 4, STEEL.dark);
   art.fillRect(x + 1, y + 6, 6, 1, STEEL.dark);
   art.fillEllipse(x + 4, y + 2, 4, 2, shade);
@@ -145,27 +158,34 @@ export function paintShopSign(lines: readonly string[]): PixelBuffer {
 /** How wide the shop sign's name may be. Tests keep the art in step. */
 export const SHOP_SIGN_TEXT_WIDTH = 36;
 
-/** A neon sign: glowing pink letters on a dark board. 3 tiles; hangs. */
+/** A neon sign: glowing pink letters (one or two lines) on a dark board. 3 tiles; hangs. */
 export function paintNeonSign(lines: readonly string[]): PixelBuffer {
-  const text = lines[0] ?? '';
-  const art = new PixelBuffer(44, 14);
-  art.fillRect(1, 1, 42, 13, '#2a2030');
+  const shown = lines.length > 0 ? lines.slice(0, 2) : [''];
+  const step = FONT_HEIGHT + 2;
+  const height = 14 + (shown.length - 1) * step;
+  const art = new PixelBuffer(44, height);
+  art.fillRect(1, 1, 42, height - 1, '#2a2030');
   art.fillRect(1, 1, 42, 1, '#3c3046');
-  // The tube: a soft halo behind bright letters.
-  const left = Math.round(22 - textWidth(text) / 2);
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx !== 0 || dy !== 0) drawTextCentered(art, text, 22 + dx, 5 + dy, '#9c3a6a');
+  // The tubes: a soft halo behind bright letters.
+  shown.forEach((text, i) => {
+    const y = 5 + i * step;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx !== 0 || dy !== 0) drawTextCentered(art, text, 22 + dx, y + dy, '#9c3a6a');
+      }
     }
-  }
-  drawTextCentered(art, text, 22, 5, '#ffd6ec');
-  // Little hearts in the corners.
-  for (const x of [left - 6, left + textWidth(text) + 3]) {
+  });
+  shown.forEach((text, i) => drawTextCentered(art, text, 22, 5 + i * step, '#ffd6ec'));
+  // Little hearts either side of the widest line, halfway down.
+  const widest = Math.max(...shown.map((text) => textWidth(text)));
+  const left = Math.round(22 - widest / 2);
+  const top = Math.round(5 + ((shown.length - 1) * step) / 2) + 1;
+  for (const x of [left - 6, left + widest + 3]) {
     if (x < 3 || x > 39) continue;
-    art.set(x, 6, PINK.base);
-    art.set(x + 2, 6, PINK.base);
-    art.fillRect(x, 7, 3, 1, PINK.base);
-    art.set(x + 1, 8, PINK.base);
+    art.set(x, top, PINK.base);
+    art.set(x + 2, top, PINK.base);
+    art.fillRect(x, top + 1, 3, 1, PINK.base);
+    art.set(x + 1, top + 2, PINK.base);
   }
   art.outline(OUTLINE);
   return art;
@@ -494,7 +514,7 @@ export function paintKimchiJars(): PixelBuffer {
 
 // ── Stalls along the street ─────────────────────────────────────────────────
 
-interface StallLook {
+export interface StallLook {
   readonly awning: { readonly light: string; readonly base: string; readonly dark: string };
   readonly stripe: string;
   /** The goods on (and behind) the counter. */
@@ -509,7 +529,7 @@ export const STALL_SIGN_TEXT_WIDTH = { 4: 50, 5: 66 } as const;
  * scalloped edge, goods on a wooden counter, and a string of bulbs along the awning.
  * 4 or 5 tiles wide, 2 deep.
  */
-function paintStall(look: StallLook, tiles: 4 | 5, lines: readonly string[]): PixelBuffer {
+export function paintStall(look: StallLook, tiles: 4 | 5, lines: readonly string[]): PixelBuffer {
   const width = tiles * 16 + 2;
   const art = new PixelBuffer(width, 54);
   const ground = 53;

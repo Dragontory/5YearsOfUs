@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DISH_SIZE, SUSHI_PLATES, paintDish, paintSushiPlate } from '../src/game/art/dishArt';
+import {
+  EATERY_ART,
+  EATERY_TEXT_WIDTH,
+  EATERY_VENT,
+  NAME_SIGN_TEXT_WIDTH,
+  STOVE_ART,
+} from '../src/game/art/eateryProps';
 import { paintPaperLantern } from '../src/game/art/journeyArt';
 import {
   ARCH_TEXT_WIDTH,
@@ -101,7 +108,38 @@ const MARKET_PROPS: PropKind[] = [
   'gallery-wall',
   'garden-gate',
   'path-lantern',
+  'name-sign',
+  'dumpling-window',
+  'round-table',
+  'cheesecake-case',
+  'booth',
+  'stove',
+  'kitchen-counter',
+  'kitchen-sink',
+  'fridge',
+  'pot-rack',
+  'kitchen-table',
+  'burrito-bar',
+  'wing-shop',
+  'burger-stand',
+  'mezze-bar',
+  'wok-house',
+  'pho-house',
+  'taco-stand',
+  'korean-stall',
+  'mango-stall',
 ];
+
+/** The restaurant fronts along the street, and the stalls of the food places. */
+const EATERIES = [
+  'burrito-bar',
+  'wing-shop',
+  'burger-stand',
+  'mezze-bar',
+  'wok-house',
+  'pho-house',
+] as const;
+const FOOD_STALLS = ['taco-stand', 'korean-stall', 'mango-stall'] as const;
 
 describe('the market tileset', () => {
   it('paints every tile, fully opaque, side by side', () => {
@@ -122,10 +160,31 @@ describe('the market tileset', () => {
 
   it('walls the restaurants in, and lets her walk on the floors, the street and the garden', () => {
     const solid = solidTileIndices('market');
-    for (const name of ['roof', 'plaster', 'slats-base', 'brick-wall', 'facade', 'planter']) {
+    for (const name of [
+      'roof',
+      'plaster',
+      'slats-base',
+      'brick-wall',
+      'facade',
+      'planter',
+      'wallpaper',
+      'wallpaper-base',
+      'kitchen-tiles',
+      'kitchen-tiles-base',
+    ]) {
       expect(solid.has(tileIndex('market', name)), name).toBe(true);
     }
-    for (const name of ['planks', 'pale-wood', 'slate', 'brick', 'pavers', 'threshold', 'path']) {
+    for (const name of [
+      'planks',
+      'pale-wood',
+      'slate',
+      'brick',
+      'pavers',
+      'threshold',
+      'path',
+      'terracotta',
+      'checker',
+    ]) {
       expect(solid.has(tileIndex('market', name)), name).toBe(false);
     }
   });
@@ -168,6 +227,48 @@ describe('market props', () => {
       expect(textWidth(word), word).toBeLessThanOrEqual(ARCH_TEXT_WIDTH);
     }
     expect(textWidth('FOOD MEMORIES')).toBeLessThanOrEqual(GALLERY_TEXT_WIDTH);
+    // The food places: the name sign, the restaurant fronts, the new stalls.
+    expect(PROP_SPECS['name-sign'].lettering).toMatchObject({
+      lines: 2,
+      width: NAME_SIGN_TEXT_WIDTH,
+    });
+    expect(PROP_SPECS['neon-sign'].lettering?.lines).toBe(2);
+    for (const kind of EATERIES) {
+      expect(PROP_SPECS[kind].lettering?.width, kind).toBe(EATERY_TEXT_WIDTH);
+    }
+    for (const kind of FOOD_STALLS) {
+      expect(PROP_SPECS[kind].lettering?.width, kind).toBe(STALL_SIGN_TEXT_WIDTH[5]);
+    }
+  });
+
+  it('draws the restaurant fronts the same size, a door and a lit window each, and different', () => {
+    const looks = new Set<string>();
+    for (const kind of EATERIES) {
+      const art = LETTERED_PAINTERS[kind]!(['NAME']);
+      expect([art.width, art.height], kind).toEqual([EATERY_ART.width, EATERY_ART.height]);
+      // The kitchen vent on the roof, where its steam or smoke rises.
+      expect(art.isOpaque(EATERY_VENT.x, EATERY_VENT.y), kind).toBe(true);
+      looks.add([...art.toRgba()].join(','));
+    }
+    expect(looks.size).toBe(EATERIES.length);
+    for (const kind of ['pho-house', 'wok-house'] as const) {
+      const vent = STEAM_SPECS[kind]![0]!;
+      expect(vent.x + EATERY_ART.width / 2).toBe(EATERY_VENT.x);
+      expect(vent.y + EATERY_ART.height).toBe(EATERY_VENT.y);
+    }
+    expect(STEAM_SPECS['wok-house']![0]!.vapor).toBe('smoke');
+    expect(STEAM_SPECS['pho-house']![0]!.vapor).toBe('steam');
+  });
+
+  it('draws a sign of one or two lines, its board as tall as the words', () => {
+    const one = LETTERED_PAINTERS['name-sign']!(['RAMEN NAGI']);
+    const two = LETTERED_PAINTERS['name-sign']!(['THE CHEESECAKE', 'FACTORY']);
+    expect(two.width).toBe(one.width);
+    expect(two.height).toBeGreaterThan(one.height);
+    const neonOne = LETTERED_PAINTERS['neon-sign']!(['BBQ']);
+    const neonTwo = LETTERED_PAINTERS['neon-sign']!(['KOREAN', 'BBQ']);
+    expect(neonTwo.height).toBeGreaterThan(neonOne.height);
+    expect(textWidth('THE CHEESECAKE')).toBeLessThanOrEqual(NAME_SIGN_TEXT_WIDTH);
   });
 
   it('lets her walk under the arch and through the gate, and up to the stools', () => {
@@ -235,6 +336,8 @@ describe('steam and smoke', () => {
     }
     expect(STEAM_SPECS['skewer-grill']![0]!.vapor).toBe('smoke');
     expect(STEAM_SPECS['stock-pots']![0]!.vapor).toBe('steam');
+    // The stove's pot: steam rises from its lid, within the art.
+    expect(STEAM_SPECS.stove![0]!.y).toBeGreaterThanOrEqual(-STOVE_ART.height);
   });
 
   it('lets each wisp fade before its turn comes round again', () => {
@@ -563,7 +666,7 @@ describe('lighting the way on', () => {
   });
 });
 
-describe('the night market map', () => {
+describe('the food places map', () => {
   const load = async (change: Record<string, unknown> = {}) => {
     const list: ContentIssue[] = [];
     const json = { ...((await readPublicJson(mapFile('food'))) as object), ...change };
@@ -588,10 +691,16 @@ describe('the night market map', () => {
     expect(messages(list)).toEqual([expect.stringMatching(/^error balloons: /)]);
   });
 
-  it('has three restaurants in lamplight, each with a way in from the street', async () => {
+  it('has five rooms in lamplight, each with a way in from the street', async () => {
     const { map } = await load();
     const rooms = map.regions.filter((region) => region.light === 'lamplight');
-    expect(rooms.map((room) => room.name)).toEqual(['Ramen Shop', 'Sushi Bar', 'Korean BBQ']);
+    expect(rooms.map((room) => room.name)).toEqual([
+      'Ramen Nagi',
+      'Din Tai Fung',
+      'Korean BBQ',
+      'The Cheesecake Factory',
+      'The Kitchen',
+    ]);
     for (const room of rooms) {
       // A doorway in the front wall, under the eaves, and an opening in the shopfront.
       const doors: number[] = [];
@@ -604,37 +713,66 @@ describe('the night market map', () => {
         expect(at(map, x, 12), room.name).toBe('brick');
       }
     }
+    expect(at(map, 50, 5)).toBe('terracotta');
+    expect(at(map, 70, 5)).toBe('checker');
     expect(regionAt(map, 4, 20)?.name).toBe('The Night Market');
-    expect(regionAt(map, 70, 10)?.name).toBe('The Garden Path');
-    expect(regionAt(map, 52, 9)?.name).toBe('The Photo Wall');
+    expect(regionAt(map, 100, 10)?.name).toBe('The Garden Path');
+    expect(regionAt(map, 82, 9)?.name).toBe('The Photo Wall');
   });
 
-  it('fills the rooms and the street: the belt, the grills, the stalls and the tables', async () => {
+  it('fills the rooms and lines the street with every place, its name on its sign', async () => {
     const { map } = await load();
     const inside = (kind: PropKind, name: string) =>
       map.props
         .filter((prop) => prop.kind === kind)
         .some((prop) => regionAt(map, prop.x, prop.y)?.name === name);
-    expect(inside('ramen-counter', 'Ramen Shop')).toBe(true);
-    expect(inside('stock-pots', 'Ramen Shop')).toBe(true);
-    expect(inside('sushi-belt', 'Sushi Bar')).toBe(true);
+    expect(inside('ramen-counter', 'Ramen Nagi')).toBe(true);
+    expect(inside('stock-pots', 'Ramen Nagi')).toBe(true);
+    expect(inside('round-table', 'Din Tai Fung')).toBe(true);
+    expect(inside('dumpling-window', 'Din Tai Fung')).toBe(true);
     expect(inside('bbq-table', 'Korean BBQ')).toBe(true);
-    for (const kind of [
-      'boba-stall',
-      'sweets-stall',
-      'coffee-stall',
-      'dumpling-stall',
-      'meal-counter',
-    ] as const) {
-      expect(inside(kind, 'The Night Market'), kind).toBe(true);
+    expect(inside('cheesecake-case', 'The Cheesecake Factory')).toBe(true);
+    expect(inside('booth', 'The Cheesecake Factory')).toBe(true);
+    for (const kind of ['stove', 'kitchen-counter', 'fridge', 'kitchen-table'] as const) {
+      expect(inside(kind, 'The Kitchen'), kind).toBe(true);
+    }
+    // Along the street, each place stands over a region of its own name (for the area
+    // map and hints), and says it on its sign.
+    const places: Array<[PropKind, string, string]> = [
+      ['taco-stand', 'TACOS', 'Taco Stand'],
+      ['burger-stand', 'IN-N-OUT', 'In-N-Out'],
+      ['burrito-bar', 'CHIPOTLE', 'Chipotle'],
+      ['wing-shop', 'WINGSTOP', 'Wingstop'],
+      ['korean-stall', 'KOREAN FOOD', 'Korean Food'],
+      ['pho-house', 'PHO LEE', 'Pho Lee'],
+      ['wok-house', 'CHEF FEI', 'Chef Fei'],
+      ['mezze-bar', 'BRASSICA', 'Brassica'],
+      ['mango-stall', 'MANGO MANGO', 'Mango Mango'],
+    ];
+    for (const [kind, sign, region] of places) {
+      const prop = map.props.find((candidate) => candidate.kind === kind)!;
+      expect(prop.text, kind).toEqual([sign]);
+      expect(regionAt(map, prop.x + 2, prop.y)?.name, kind).toBe(region);
+      expect(textWidth(sign), kind).toBeLessThanOrEqual(PROP_SPECS[kind].lettering!.width);
     }
     const signs = map.props.filter(
-      (prop) => prop.kind === 'shop-sign' || prop.kind === 'neon-sign',
+      (prop) => prop.kind === 'name-sign' || prop.kind === 'neon-sign',
     );
-    expect(signs.map((sign) => sign.text)).toEqual([['RAMEN'], ['SUSHI'], ['BBQ']]);
-    // Steam rises in every room and along the stalls.
+    expect(signs.map((sign) => sign.text)).toEqual([
+      ['RAMEN NAGI'],
+      ['DIN TAI FUNG'],
+      ['KOREAN', 'BBQ'],
+      ['THE CHEESECAKE', 'FACTORY'],
+      ['THE KITCHEN'],
+    ]);
+    // The Korean food stall stands just below Korean BBQ.
+    const bbq = map.regions.find((region) => region.name === 'Korean BBQ')!;
+    const stall = map.props.find((prop) => prop.kind === 'korean-stall')!;
+    expect(stall.x).toBeGreaterThanOrEqual(bbq.x);
+    expect(stall.x + 5).toBeLessThanOrEqual(bbq.x + bbq.width);
+    // Steam and smoke rise in the rooms and along the street.
     const vents = map.props.filter((prop) => STEAM_SPECS[prop.kind]);
-    expect(vents.length).toBeGreaterThanOrEqual(8);
+    expect(vents.length).toBeGreaterThanOrEqual(12);
   });
 
   it('lights a path of lanterns through the garden to the gate, the way on', async () => {
@@ -645,6 +783,7 @@ describe('the night market map', () => {
     // The gate spans the way out, which leads off the top of the map.
     const gateTiles = propTiles(gate).map((tile) => tile.x);
     for (let x = next.x; x < next.x + next.width; x++) expect(gateTiles).toContain(x);
+    expect(next.x).toBeGreaterThan(90);
     const lanterns = map.props.filter((prop) => prop.kind === 'path-lantern');
     expect(lanterns.length).toBeGreaterThanOrEqual(8);
     for (const lantern of lanterns) {
@@ -669,10 +808,28 @@ describe('the night market map', () => {
       { id: 'food', chapter: 10 },
     );
     expect(list).toEqual([]);
+    // Every place is a memory, all needed to finish the chapter, named for the place.
     const required = content.interactions.filter((interaction) => interaction.required);
-    expect(required.map((interaction) => interaction.id).sort()).toEqual(
-      ['bbq-table', 'ramen-counter', 'sushi-belt', 'sweets-stall'].sort(),
-    );
+    expect(required.map((interaction) => interaction.id)).toEqual([
+      'ramen-nagi',
+      'din-tai-fung',
+      'brassica',
+      'chipotle',
+      'wingstop',
+      'korean-bbq',
+      'korean-food',
+      'kitchen',
+      'chef-fei',
+      'pho-lee',
+      'mango-mango',
+      'taco-stand',
+      'in-n-out',
+      'cheesecake-factory',
+    ]);
+    for (const memory of required) {
+      expect(memory.type, memory.id).toBe('memory');
+      expect(memory.title, memory.id).not.toMatch(/INSERT/);
+    }
     checkMapReferences(
       map,
       content,
@@ -683,9 +840,12 @@ describe('the night market map', () => {
     expect(list).toEqual([]);
     expect(content.journeyOn).toBe('lantern');
     expect(content.finale!.map((step) => step.type)).toEqual(['dialogue', 'light-the-way']);
-    // The meal is optional: four courses of four dishes.
-    const meal = content.interactions.find((interaction) => interaction.id === 'meal-counter')!;
+    // The meal is optional, at the kitchen's stove: four courses of four dishes.
+    const meal = content.interactions.find((interaction) => interaction.id === 'kitchen-stove')!;
     expect(meal.required).toBe(false);
+    const stove = map.props.find((prop) => prop.interaction === 'kitchen-stove')!;
+    expect(stove.kind).toBe('stove');
+    expect(regionAt(map, stove.x, stove.y)?.name).toBe('The Kitchen');
     const game = meal.visits[0]!.find((step) => step.type === 'minigame') as Extract<
       InteractionAction,
       { type: 'minigame' }

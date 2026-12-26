@@ -2,24 +2,28 @@
   "id": "food",
   "chapter": 10,
   "displayName": "Food Adventure",
-  "intro": ["[INSERT INTRODUCTION TO FOOD CHAPTER]"],
+  "intro": [
+    "[INSERT INTRODUCTION TO FOOD CHAPTER]"
+  ],
   "journeyOn": "lantern",
   "interactions": [
     {
-      "id": "ramen-counter",
+      "id": "ramen-nagi",
       "type": "memory",
-      "title": "[INSERT MEMORY TITLE]",
+      "title": "Ramen Nagi",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE AT A RAMEN SHOP]"]
+          "pages": [
+            "[INSERT A MEMORY AT RAMEN NAGI]"
+          ]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "src": "[INSERT PHOTO FROM RAMEN NAGI]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -27,20 +31,22 @@
       ]
     },
     {
-      "id": "sushi-belt",
+      "id": "din-tai-fung",
       "type": "memory",
-      "title": "[INSERT MEMORY TITLE]",
+      "title": "Din Tai Fung",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE AT A SUSHI BAR]"]
+          "pages": [
+            "[INSERT A MEMORY AT DIN TAI FUNG]"
+          ]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "src": "[INSERT PHOTO FROM DIN TAI FUNG]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -48,20 +54,22 @@
       ]
     },
     {
-      "id": "bbq-table",
+      "id": "brassica",
       "type": "memory",
-      "title": "[INSERT MEMORY TITLE]",
+      "title": "Brassica",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE AT A KOREAN BARBECUE]"]
+          "pages": [
+            "[INSERT A MEMORY AT BRASSICA]"
+          ]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "src": "[INSERT PHOTO FROM BRASSICA]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -69,20 +77,252 @@
       ]
     },
     {
-      "id": "sweets-stall",
+      "id": "chipotle",
       "type": "memory",
-      "title": "[INSERT MEMORY TITLE]",
+      "title": "Chipotle",
       "date": "[INSERT DATE]",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["[INSERT A FOOD MEMORY, FOR EXAMPLE A FAVORITE DESSERT]"]
+          "pages": [
+            "[INSERT A MEMORY AT CHIPOTLE]"
+          ]
         },
         {
           "type": "photos",
           "photos": [
             {
-              "src": "[INSERT PHOTO OF THIS FOOD MEMORY]",
+              "src": "[INSERT PHOTO FROM CHIPOTLE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wingstop",
+      "type": "memory",
+      "title": "Wingstop",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT WINGSTOP]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM WINGSTOP]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "korean-bbq",
+      "type": "memory",
+      "title": "Korean BBQ",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT KOREAN BBQ]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM KOREAN BBQ]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "korean-food",
+      "type": "memory",
+      "title": "Korean food",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY OF KOREAN FOOD (OTHER THAN BARBECUE)]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO OF KOREAN FOOD]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "type": "memory",
+      "title": "The kitchen",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY OF MAKING FOOD TOGETHER IN THIS KITCHEN]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE KITCHEN]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chef-fei",
+      "type": "memory",
+      "title": "Chef Fei",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT CHEF FEI]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM CHEF FEI]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pho-lee",
+      "type": "memory",
+      "title": "Pho Lee",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT PHO LEE]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM PHO LEE]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mango-mango",
+      "type": "memory",
+      "title": "Mango Mango",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT MANGO MANGO]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM MANGO MANGO]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taco-stand",
+      "type": "memory",
+      "title": "The taco stand",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT THE TACO STAND]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE TACO STAND]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-n-out",
+      "type": "memory",
+      "title": "In-N-Out",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT IN-N-OUT]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM IN-N-OUT]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cheesecake-factory",
+      "type": "memory",
+      "title": "The Cheesecake Factory",
+      "date": "[INSERT DATE]",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "[INSERT A MEMORY AT THE CHEESECAKE FACTORY]"
+          ]
+        },
+        {
+          "type": "photos",
+          "photos": [
+            {
+              "src": "[INSERT PHOTO FROM THE CHEESECAKE FACTORY]",
               "caption": "[INSERT CAPTION]"
             }
           ]
@@ -97,7 +337,9 @@
             "type": "dialogue",
             "speaker": "him",
             "expression": "happy",
-            "pages": ["[INSERT WHAT HE SAYS AT THE FOOD CHAPTER]"]
+            "pages": [
+              "[INSERT WHAT HE SAYS AT THE FOOD CHAPTER]"
+            ]
           },
           {
             "type": "companion",
@@ -108,7 +350,9 @@
           {
             "type": "dialogue",
             "speaker": "him",
-            "pages": ["[INSERT WHAT HE SAYS WHILE YOU LOOK FOR SOMETHING TO EAT]"]
+            "pages": [
+              "[INSERT WHAT HE SAYS WHILE YOU LOOK FOR SOMETHING TO EAT]"
+            ]
           },
           {
             "type": "companion",
@@ -118,56 +362,14 @@
       ]
     },
     {
-      "id": "food-gallery",
-      "icon": "inspect",
-      "steps": [
-        {
-          "type": "gallery",
-          "title": "[INSERT GALLERY TITLE]",
-          "photos": [
-            {
-              "src": "[INSERT FOOD PHOTO 1]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 2]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 3]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 4]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 5]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 6]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 7]",
-              "caption": "[INSERT CAPTION]"
-            },
-            {
-              "src": "[INSERT FOOD PHOTO 8]",
-              "caption": "[INSERT CAPTION]"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meal-counter",
+      "id": "kitchen-stove",
       "steps": [
         {
           "type": "dialogue",
           "speaker": "him",
-          "pages": ["[INSERT WHAT HE SAYS BEFORE YOU MAKE A MEAL TOGETHER]"]
+          "pages": [
+            "[INSERT WHAT HE SAYS BEFORE YOU MAKE A MEAL TOGETHER]"
+          ]
         },
         {
           "type": "minigame",
@@ -280,7 +482,53 @@
           "type": "dialogue",
           "speaker": "him",
           "expression": "happy",
-          "pages": ["[INSERT WHAT HE SAYS ABOUT THE MEAL YOU MADE]"]
+          "pages": [
+            "[INSERT WHAT HE SAYS ABOUT THE MEAL YOU MADE]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food-gallery",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "gallery",
+          "title": "[INSERT GALLERY TITLE]",
+          "photos": [
+            {
+              "src": "[INSERT FOOD PHOTO 1]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 2]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 3]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 4]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 5]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 6]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 7]",
+              "caption": "[INSERT CAPTION]"
+            },
+            {
+              "src": "[INSERT FOOD PHOTO 8]",
+              "caption": "[INSERT CAPTION]"
+            }
+          ]
         }
       ]
     },
@@ -291,8 +539,8 @@
         {
           "type": "dialogue",
           "pages": [
-            "The menu: wooden plaques, one dish on each.",
-            "[INSERT A DISH FROM A MENU YOU REMEMBER]"
+            "An order sheet: how rich, how much garlic, how firm the noodles.",
+            "[INSERT HOW YOU LIKE YOUR RAMEN, OR REMOVE THIS PAGE]"
           ]
         }
       ]
@@ -303,7 +551,9 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["Two bowls of noodles, still steaming, chopsticks laid across."]
+          "pages": [
+            "Two bowls of noodles, still steaming, chopsticks laid across."
+          ]
         }
       ]
     },
@@ -313,37 +563,45 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["\"Tonight's specials\", in chalk, with a little drawing of a bowl."]
+          "pages": [
+            "\"Tonight's specials\", in chalk, with a little drawing of a bowl."
+          ]
         }
       ]
     },
     {
-      "id": "sushi-menu",
-      "icon": "read",
-      "steps": [
-        {
-          "type": "dialogue",
-          "pages": ["The menu, one plate color for each price."]
-        }
-      ]
-    },
-    {
-      "id": "lucky-cat",
+      "id": "dumpling-window",
       "icon": "inspect",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["A lucky cat on the host stand, waving its paw at everyone who comes in."]
+          "pages": [
+            "Behind the glass, cooks in white fold dumplings by hand, one little pleat after another."
+          ]
         }
       ]
     },
     {
-      "id": "sushi-board",
+      "id": "dtf-menu",
       "icon": "read",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["\"Fresh tonight\", in chalk."]
+          "pages": [
+            "The menu: soup dumplings, noodles, fried rice and greens."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dtf-table",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "A basket of soup dumplings, with ginger and vinegar on the side."
+          ]
         }
       ]
     },
@@ -353,7 +611,9 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["The menu: cuts for the grill, and side dishes that keep coming."]
+          "pages": [
+            "The menu: cuts for the grill, and side dishes that keep coming."
+          ]
         }
       ]
     },
@@ -363,7 +623,9 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["Big earthenware jars of kimchi, lids on."]
+          "pages": [
+            "Big earthenware jars of kimchi, lids on."
+          ]
         }
       ]
     },
@@ -373,50 +635,57 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["\"Grill at your table\", in chalk."]
-        }
-      ]
-    },
-    {
-      "id": "boba-stall",
-      "icon": "inspect",
-      "steps": [
-        {
-          "type": "dialogue",
           "pages": [
-            "Milk tea, fruit tea, and a big jar of chewy pearls.",
-            "[INSERT YOUR BOBA ORDER, OR REMOVE THIS PAGE]"
+            "\"Grill at your table\", in chalk."
           ]
         }
       ]
     },
     {
-      "id": "coffee-stall",
+      "id": "cheesecake-booth",
       "icon": "inspect",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["The espresso machine hisses; something sweet is warming in the basket."]
+          "pages": [
+            "A cozy booth, and a menu as thick as a book."
+          ]
         }
       ]
     },
     {
-      "id": "dumpling-stall",
-      "icon": "inspect",
+      "id": "cheesecake-board",
+      "icon": "read",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["Bamboo steamers stacked high, steam curling out of every one."]
+          "pages": [
+            "\"Save room for cheesecake\", in chalk."
+          ]
         }
       ]
     },
     {
-      "id": "skewer-grill",
+      "id": "fridge",
       "icon": "inspect",
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["Skewers sizzling over glowing coals."]
+          "pages": [
+            "Magnets, and a shopping list on the door."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen-table",
+      "icon": "inspect",
+      "steps": [
+        {
+          "type": "dialogue",
+          "pages": [
+            "The little table, set for two."
+          ]
         }
       ]
     },
@@ -426,7 +695,9 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["A little table under the lights, bowls and chopsticks set out."]
+          "pages": [
+            "A little table under the lights, bowls and chopsticks set out."
+          ]
         }
       ]
     },
@@ -436,7 +707,9 @@
       "steps": [
         {
           "type": "dialogue",
-          "pages": ["Two drinks and a slice of cake, waiting for someone to sit down."]
+          "pages": [
+            "Two drinks and a slice of cake, waiting for someone to sit down."
+          ]
         }
       ]
     }
@@ -446,12 +719,16 @@
       "type": "dialogue",
       "speaker": "him",
       "expression": "happy",
-      "pages": ["[INSERT WHAT HE SAYS WHEN YOU HAVE FOUND EVERY FOOD MEMORY]"]
+      "pages": [
+        "[INSERT WHAT HE SAYS WHEN YOU HAVE FOUND EVERY FOOD MEMORY]"
+      ]
     },
     {
       "type": "light-the-way",
       "speaker": "him",
-      "pages": ["[INSERT A HINT THAT THERE IS ONE LAST PLACE TO GO]"]
+      "pages": [
+        "[INSERT A HINT THAT THERE IS ONE LAST PLACE TO GO]"
+      ]
     }
   ]
 }

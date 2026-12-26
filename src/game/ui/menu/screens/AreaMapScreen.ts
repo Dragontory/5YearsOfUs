@@ -101,12 +101,12 @@ export class AreaMapScreen implements MenuScreen {
     node: HTMLElement;
     at: Point;
     inset: Inset;
-    /** Names never cover it (the people). */
+    /** Names never cover it (the people and the hearts). */
     keepClear: boolean;
   }[] = [];
   private readonly labels: { node: HTMLElement; label: AreaLabel; width: number }[] = [];
   private ring: HTMLElement | null = null;
-  /** Where her and him are drawn, for keeping names off them. */
+  /** Where her, him and the hearts are drawn, for keeping names off them. */
   private clear: Box[] = [];
   private full: HTMLCanvasElement | null = null;
   private readonly fit: number;
@@ -310,8 +310,9 @@ export class AreaMapScreen implements MenuScreen {
   }
 
   /**
-   * Area names: inside the picture, apart from each other and from her and him, and
-   * (looking closer) only those wholly in sight.
+   * Area names: inside the picture, apart from each other, off her, him and the hearts
+   * (stepping just below or above one if they'd cover it), and (looking closer) only those
+   * wholly in sight.
    */
   private placeLabels(): void {
     const size = this.pictureSize();
@@ -337,12 +338,21 @@ export class AreaMapScreen implements MenuScreen {
       return { ...point, width: entry.width, index, inSight };
     });
     const candidates = names.filter((name) => name.inSight);
-    const shown = new Set(spreadLabels(candidates, LABEL_HEIGHT, this.clear).map((n) => n.index));
+    const within = {
+      left: Math.max(sight.left, 0),
+      right: Math.min(sight.right, size.width),
+      top: Math.max(sight.top, 0),
+      bottom: Math.min(sight.bottom, size.height),
+    };
+    const shown = new Map(
+      spreadLabels(candidates, LABEL_HEIGHT, this.clear, 3, within).map((n) => [n.index, n]),
+    );
     for (const name of names) {
       const entry = this.labels[name.index];
       if (!entry) continue;
-      entry.node.hidden = !shown.has(name.index);
-      place(entry.node, name);
+      const spot = shown.get(name.index);
+      entry.node.hidden = !spot;
+      place(entry.node, spot ?? name);
     }
   }
 
@@ -362,7 +372,7 @@ export class AreaMapScreen implements MenuScreen {
     for (const memory of this.view.memories) {
       const node = element('span', 'area-map__memory');
       node.title = memory.title;
-      this.add(node, memory.at, INSETS.memory);
+      this.add(node, memory.at, INSETS.memory, true);
     }
     if (this.view.him) {
       const him = this.person(this.view.him, 'area-map__person');

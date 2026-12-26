@@ -54,4 +54,11 @@ export const STEAM_SPECS: Readonly<Partial<Record<PropKind, readonly SteamVent[]
   'dumpling-stall': [steam(-20, -35, 4), steam(-6, -35, 4), steam(21, -35, 4)],
   'coffee-stall': [steam(-20, -26)],
   'meal-counter': [steam(-29, -33), steam(-10, -33)],
+  'round-table': [steam(-4, -21), steam(5, -22)],
+  stove: [steam(-10, -35, 3), steam(7, -28)],
+  // From the kitchen vents on the roofs.
+  'pho-house': [steam(26, -71)],
+  'wok-house': [smoke(26, -71, 2)],
+  'taco-stand': [smoke(26, -28, 5)],
+  'korean-stall': [steam(-24, -27, 6), steam(30, -34, 3)],
 };

@@ -44,10 +44,13 @@ then follows eleven chapters:
 9. **Newport Beach at sundown**: the sun low over the sea, waves, a pier out to a cafe,
    the dory fleet, the boardwalk and cottages, four memories, a walk along the water and
    an optional moment sitting together while the sun sets.
-10. **A night market**: a ramen shop, a sushi bar with a conveyor belt and a Korean
-    barbecue, lantern-lit stalls, a food photo wall and an optional "make a meal
-    together" game. Four memories; the last lights a path of lanterns to the one place
-    left.
+10. **Your food places**, along a street at night: Ramen Nagi, Din Tai Fung, Korean
+    BBQ, The Cheesecake Factory and the kitchen where you cooked together, as rooms to
+    walk into; a taco stand, In-N-Out, Chipotle, Wingstop, a Korean food stall, Pho Lee,
+    Chef Fei, Brassica and Mango Mango along the street; a food photo wall and an
+    optional "make a meal together" game at the kitchen stove. Fourteen memories, one
+    for each place; the last lights a path of lanterns to the one place left. The names
+    are plain lettering on the signs, with no logos (they belong to their owners).
 11. **"Somewhere Just for Us"**, a garden at night that lights up as she arrives. He
     waits in a heart-shaped plaza ringed by a keepsake from every chapter. The ending:
     they walk to each other, talk, hug and turn to the stars; then the memories she found,
@@ -415,10 +418,13 @@ The game is built to run on a phone browser:
   artwork), the beach (the sunset sky with its clouds, sun, glints, island and far
   gulls, the pier and its cafe and telescope, dories and the fish stall, umbrellas,
   chairs, towels, the sandcastle, shells, footprints, the volleyball net, beach
-  cruisers, cottages and the gulls; impressions too), the night market (the restaurant
-  rooms and shopfronts, the sushi belt and its plates, grills, stalls, the 18 dishes,
-  the steam and smoke, string lights, the arch, the photo wall, the garden's lanterns
-  and gate; examples, with no restaurant names or logos), the anniversary garden (its
+  cruisers, cottages and the gulls; impressions too), the food places (the restaurant
+  rooms and shopfronts, the dumpling window, cheesecake case and booths, the kitchen's
+  fridge, stove, counter, sink and pots, the restaurant fronts and stalls along the
+  street, the sushi belt and its plates, grills, the 18 dishes, the steam and smoke,
+  string lights, the arch, the photo wall, the garden's lanterns and gate; impressions
+  of each kind of food, with the restaurants' names as plain lettering and no logos or
+  trade dress), the anniversary garden (its
   tiles, the night sky with its stars, moon and shooting stars, the gazebo, rose arches,
   glowing flowers, fairy lights, floating candles, blossom trees, the heart plaza, the
   ten keepsakes, the photo line, the sky lanterns and motes of light), the hidden stars,

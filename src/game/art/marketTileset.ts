@@ -7,9 +7,11 @@ import { brickAt } from './terrain';
 /**
  * The night market tileset (chapter 10), painted in code. The restaurants are rooms seen
  * cut away, like the club in chapter 1: the top of a wall (`roof`) over its face. Each
- * restaurant has its own walls: cream plaster between dark beams, pale wooden slats, or
- * warm brick, each with a lower row (`*-base`) that meets the floor. Their dark timber
- * fronts (`facade`) line the street. Floors of honey wood, pale wood and dark slate; the
+ * restaurant has its own walls: cream plaster between dark beams, pale wooden slats,
+ * warm brick or gold patterned wallpaper (and the kitchen, white tiles), each with a
+ * lower row (`*-base`) that meets the floor. Their dark timber fronts (`facade`) line
+ * the street. Floors of honey wood, pale wood, dark slate, terracotta and a checked
+ * kitchen floor; the
  * street is red brick (matching the walkways), the sidewalks pale stone. Planters edge
  * the market, and a garden lies beyond it. Original art; light from the upper left.
  *
@@ -40,6 +42,10 @@ export const MARKET = {
   grass: { base: '#4f8a45', dark: '#437a3b', light: '#609c52', blade: '#3a6c33' },
   bloom: ['#ff8fb8', '#ffd36a', '#c9a0ff', '#fff4e8'],
   floor: { base: '#35532f', dark: '#2b4527', light: '#41633a' },
+  wallpaper: { base: '#c98f4a', light: '#ddb070', dark: '#a8733a', motif: '#f0cf8a' },
+  kitchenTiles: { base: '#f4f1ea', light: '#ffffff', grout: '#cfc8bb', trim: '#9db89a' },
+  terracotta: { base: '#c26a44', alt: '#b45f3c', light: '#d6825a', grout: '#8a4a32' },
+  checker: { light: '#efe6d2', dark: '#9db89a', edge: '#d9ceb6' },
 } as const;
 
 /** Seed for the market tiles' grain (same art on every load). */
@@ -258,6 +264,83 @@ function flowers(tile: PixelBuffer, rng: Rng): void {
   }
 }
 
+/** Gold wallpaper with a little pattern of diamonds (the cheesecake place). */
+function wallpaper(tile: PixelBuffer, rng: Rng, base: boolean): void {
+  const { light, dark, motif } = MARKET.wallpaper;
+  tile.fillRect(0, 0, 16, 16, MARKET.wallpaper.base);
+  speckle(tile, rng, dark, 6);
+  for (const [x, y] of [
+    [4, 4],
+    [12, 12],
+    [12, 4],
+    [4, 12],
+  ] as const) {
+    if (base && y > 8) continue;
+    tile.set(x, y - 1, motif);
+    tile.set(x - 1, y, motif);
+    tile.set(x + 1, y, motif);
+    tile.set(x, y + 1, motif);
+    tile.set(x, y, light);
+  }
+  if (base) {
+    // A dark wooden wainscot along the bottom.
+    tile.fillRect(0, 9, 16, 1, MARKET.beam.light);
+    tile.fillRect(0, 10, 16, 6, MARKET.beam.base);
+    tile.fillRect(2, 11, 12, 3, MARKET.beam.dark);
+    tile.fillRect(0, 15, 16, 1, MARKET.beam.dark);
+  } else {
+    capShadow(tile, dark);
+  }
+}
+
+/** White tiles in rows, the joints staggered (the kitchen). */
+function kitchenTiles(tile: PixelBuffer, base: boolean): void {
+  const { light, grout, trim } = MARKET.kitchenTiles;
+  tile.fillRect(0, 0, 16, 16, MARKET.kitchenTiles.base);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 4;
+    tile.fillRect(0, y + 3, 16, 1, grout);
+    tile.fillRect(0, y, 16, 1, light);
+    const offset = (row % 2) * 4;
+    for (let x = offset; x < 16; x += 8) tile.fillRect(x, y, 1, 3, grout);
+  }
+  if (base) {
+    tile.fillRect(0, 12, 16, 1, light);
+    tile.fillRect(0, 13, 16, 3, trim);
+    tile.fillRect(0, 15, 16, 1, '#7a9a78');
+  } else {
+    capShadow(tile, grout);
+  }
+}
+
+/** Warm terracotta squares, four a tile, a little uneven. */
+function terracotta(tile: PixelBuffer, rng: Rng): void {
+  const { base, alt, light, grout } = MARKET.terracotta;
+  tile.fillRect(0, 0, 16, 16, grout);
+  for (const [x, y] of [
+    [0, 0],
+    [8, 0],
+    [0, 8],
+    [8, 8],
+  ] as const) {
+    tile.fillRect(x, y, 7, 7, rng() < 0.5 ? base : alt);
+    tile.fillRect(x, y, 7, 1, light);
+  }
+}
+
+/** A checked floor, cream and sage. */
+function checker(tile: PixelBuffer): void {
+  const { light, dark, edge } = MARKET.checker;
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const on = (Math.floor(x / 8) + Math.floor(y / 8)) % 2 === 0;
+      tile.set(x, y, on ? light : dark);
+    }
+  }
+  tile.fillRect(0, 0, 8, 1, edge);
+  tile.fillRect(8, 8, 8, 1, edge);
+}
+
 /** The shady ground under the trees. */
 function forest(tile: PixelBuffer, rng: Rng): void {
   const { base, dark, light } = MARKET.floor;
@@ -289,6 +372,12 @@ const PAINTERS: Readonly<Record<(typeof TILESETS.market.tiles)[number], Painter>
   // Drawn over by art/terrain.ts.
   path: grass(2),
   woods: forest,
+  wallpaper: (tile, rng) => wallpaper(tile, rng, false),
+  'wallpaper-base': (tile, rng) => wallpaper(tile, rng, true),
+  'kitchen-tiles': (tile) => kitchenTiles(tile, false),
+  'kitchen-tiles-base': (tile) => kitchenTiles(tile, true),
+  terracotta,
+  checker,
 };
 
 /** All market tiles side by side, in the order listed in maps/tilesets.ts. */
